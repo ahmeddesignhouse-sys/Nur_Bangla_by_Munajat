@@ -36,7 +36,6 @@ import androidx.compose.ui.unit.dp
 import com.example.data.model.BangladeshiDistricts
 import com.example.data.model.BdDistrict
 import com.example.util.LocalAppLanguage
-import com.example.util.isEnglishLang
 import com.example.util.tr
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -46,7 +45,7 @@ fun DistrictPickerSheet(
     onSelect: (BdDistrict) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val isEn = isEnglishLang(LocalAppLanguage.current)
+    val lang = LocalAppLanguage.current
     var searchQuery by remember { mutableStateOf("") }
     val filtered = remember(searchQuery) {
         val q = searchQuery.trim()
@@ -68,7 +67,7 @@ fun DistrictPickerSheet(
                 .padding(horizontal = 16.dp)
         ) {
             Text(
-                text = tr(isEn, "বাংলাদেশের ৬৪ জেলা নির্বাচন করুন", "Select Bangladesh District (64)"),
+                text = tr(lang, "বাংলাদেশের ৬৪ জেলা নির্বাচন করুন", "Select Bangladesh District (64)"),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
@@ -79,7 +78,7 @@ fun DistrictPickerSheet(
                 placeholder = {
                     Text(
                         tr(
-                            isEn,
+                            lang,
                             "জেলার নাম বা বিভাগ লিখুন (যেমন: ঢাকা, সিলেট)",
                             "Search district or division (e.g., Dhaka, Sylhet)"
                         )
@@ -111,15 +110,16 @@ fun DistrictPickerSheet(
                     ) {
                         Column {
                             Text(
-                                text = district.displayName(isEn),
+                                text = district.displayName(lang),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
                                 text = tr(
-                                    isEn,
+                                    lang,
                                     "${district.divisionBn} বিভাগ",
-                                    "${district.divisionEn} Division"
+                                    "${district.divisionEn} Division",
+                                    "${district.divisionEn} डिवीज़न"
                                 ),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -128,7 +128,7 @@ fun DistrictPickerSheet(
                         if (isSelected) {
                             Icon(
                                 imageVector = Icons.Default.CheckCircle,
-                                contentDescription = tr(isEn, "নির্বাচিত", "Selected"),
+                                contentDescription = tr(lang, "নির্বাচিত", "Selected"),
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
@@ -140,7 +140,7 @@ fun DistrictPickerSheet(
                 onClick = onDismiss,
                 modifier = Modifier.align(Alignment.End)
             ) {
-                Text(tr(isEn, "বন্ধ করুন", "Close"))
+                Text(tr(lang, "বন্ধ করুন", "Close"))
             }
         }
     }

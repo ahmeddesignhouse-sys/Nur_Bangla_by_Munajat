@@ -20,7 +20,11 @@ import com.example.data.model.AdhanAlertMode
 import com.example.data.model.AdhanVoice
 import com.example.data.model.WaqtType
 import com.example.util.BanglaUtils
-import com.example.util.isEnglishLang
+import com.example.util.DEFAULT_LANGUAGE_CODE
+import com.example.util.LANG_BN
+import com.example.util.LANG_EN
+import com.example.util.normalizeLanguageCode
+import com.example.util.tr
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -34,7 +38,9 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
         val voiceName = intent.getStringExtra(AdhanAlarmScheduler.EXTRA_ADHAN_VOICE)
         val isPreReminder = intent.getBooleanExtra(AdhanAlarmScheduler.EXTRA_IS_PRE_REMINDER, false)
         val preMinutes = intent.getIntExtra(AdhanAlarmScheduler.EXTRA_PRE_MINUTES, 15)
-        val languageCode = intent.getStringExtra(AdhanAlarmScheduler.EXTRA_LANGUAGE_CODE) ?: "bn"
+        val languageCode = normalizeLanguageCode(
+            intent.getStringExtra(AdhanAlarmScheduler.EXTRA_LANGUAGE_CODE) ?: DEFAULT_LANGUAGE_CODE
+        )
 
         val waqt = WaqtType.fromKey(waqtKey)
         val mode = AdhanAlertMode.safeValueOf(modeName)
@@ -46,7 +52,7 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
             voice = voice,
             isPreReminder = isPreReminder,
             preMinutes = preMinutes,
-            isEnglish = isEnglishLang(languageCode)
+            languageCode = languageCode
         )
 
         val pendingResult = goAsync()
@@ -86,7 +92,7 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
             mode: AdhanAlertMode,
             isPreReminder: Boolean = false,
             preMinutes: Int = 15,
-            isEnglish: Boolean = false
+            isEnglish: Boolean = true
         ) {
             triggerAlert(
                 context = context,
@@ -94,7 +100,7 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
                 voice = AdhanVoice.fromLegacyMode(mode),
                 isPreReminder = isPreReminder,
                 preMinutes = preMinutes,
-                isEnglish = isEnglish
+                languageCode = if (isEnglish) LANG_EN else LANG_BN
             )
         }
 
@@ -104,9 +110,31 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
             voice: AdhanVoice,
             isPreReminder: Boolean = false,
             preMinutes: Int = 15,
-            isEnglish: Boolean = false,
+            isEnglish: Boolean,
             isTestMode: Boolean = false
         ) {
+            triggerAlert(
+                context = context,
+                waqt = waqt,
+                voice = voice,
+                isPreReminder = isPreReminder,
+                preMinutes = preMinutes,
+                languageCode = if (isEnglish) LANG_EN else LANG_BN,
+                isTestMode = isTestMode
+            )
+        }
+
+        fun triggerAlert(
+            context: Context,
+            waqt: WaqtType,
+            voice: AdhanVoice,
+            isPreReminder: Boolean = false,
+            preMinutes: Int = 15,
+            languageCode: String = DEFAULT_LANGUAGE_CODE,
+            isTestMode: Boolean = false
+        ) {
+            val lang = normalizeLanguageCode(languageCode)
+
             // Full offline Azan MP3 via dedicated mediaPlayback Foreground Service on USAGE_ALARM.
             // Only stop any local beep ringtone here — AdhanPlaybackService cleanly replaces
             // any previous Adhan playback internally without racing ACTION_STOP vs ACTION_PLAY.
@@ -116,7 +144,7 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
                     context = context,
                     waqt = waqt,
                     voice = voice,
-                    isEnglish = isEnglish,
+                    languageCode = lang,
                     isTestMode = isTestMode
                 )
                 return
@@ -126,37 +154,42 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
             AdhanAlarmScheduler.ensureNotificationChannel(context)
 
             val prefix = if (isTestMode) {
-                if (isEnglish) "[Test] " else "[পরীক্ষামূলক] "
+                tr(lang, "[পরীক্ষামূলক] ", "[Test] ", "[परीक्षण] ")
             } else {
                 ""
             }
 
-            val title = prefix + if (isEnglish) {
-                if (isPreReminder) {
-                    "$preMinutes minutes left for ${waqt.titleEn} prayer"
-                } else {
-                    "${waqt.titleEn} prayer time has begun"
-                }
+            val minsFormatted = BanglaUtils.formatNumber(preMinutes, lang)
+            val title = prefix + if (isPreReminder) {
+                tr(
+                    lang,
+                    "${waqt.titleBn} নামাজের $minsFormatted মিনিট বাকি",
+                    "$preMinutes minutes left for ${waqt.titleEn} prayer",
+                    "${waqt.titleHi} की नमाज़ में $minsFormatted मिनट बाकी हैं"
+                )
             } else {
-                if (isPreReminder) {
-                    "${waqt.titleBn} নামাজের ${BanglaUtils.toBanglaNumber(preMinutes)} মিনিট বাকি"
-                } else {
-                    "${waqt.titleBn} নামাজের ওয়াক্ত শুরু হয়েছে"
-                }
+                tr(
+                    lang,
+                    "${waqt.titleBn} নামাজের ওয়াক্ত শুরু হয়েছে",
+                    "${waqt.titleEn} prayer time has begun",
+                    "${waqt.titleHi} की नमाज़ का समय शुरू हो गया है"
+                )
             }
 
-            val body = if (isEnglish) {
-                if (isPreReminder) {
-                    "Prepare for prayer and perform Wudu."
-                } else {
-                    "Hayya 'alas-Salah — ${voice.titleEn} (${waqt.rakatInfoEn})."
-                }
+            val body = if (isPreReminder) {
+                tr(
+                    lang,
+                    "প্রস্তুতি নিন ও ওযু সম্পন্ন করুন।",
+                    "Prepare for prayer and perform Wudu.",
+                    "नमाज़ की तैयारी करें और वुज़ू कर लें।"
+                )
             } else {
-                if (isPreReminder) {
-                    "প্রস্তুতি নিন ও ওযু সম্পন্ন করুন।"
-                } else {
-                    "হাইয়্যা আলাস সালাহ — ${voice.titleBn} (${waqt.rakatInfoBn})।"
-                }
+                tr(
+                    lang,
+                    "হাইয়্যা আলাস সালাহ — ${voice.titleBn} (${waqt.rakatInfoBn})।",
+                    "Hayya 'alas-Salah — ${voice.titleEn} (${waqt.rakatInfoEn}).",
+                    "हय्या अलस-सलाह — ${voice.titleHi} (${waqt.rakatInfoHi})।"
+                )
             }
 
             val canNotify = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

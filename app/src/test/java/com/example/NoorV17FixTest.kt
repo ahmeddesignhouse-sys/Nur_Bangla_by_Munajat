@@ -268,7 +268,7 @@ class NoorV17FixTest {
         )
         assertEquals(1, restaurants.size)
         assertEquals("Nanna Biryani House", restaurants.first().nameEn)
-        assertEquals("Halal Verified", restaurants.first().halalBadgeEn)
+        assertEquals("Halal", restaurants.first().halalBadgeEn)
 
         // Expansion banner strings
         val bannerEn = formatRadiusExpansionBanner(2000, 10000, isMosque = true, isEnglish = true)
@@ -297,20 +297,23 @@ class NoorV17FixTest {
         )
         assertEquals(MosqueRepository.OVERPASS_MIRRORS, HalalRestaurantRepository.OVERPASS_MIRRORS)
 
-        // 3. Exact simple proven Overpass queries for Narayanganj at 5 km
+        // 3. v1.10 Overpass queries for Narayanganj at 5 km (NO `out center 50;` truncation!)
         val mosqueQuery = MosqueRepository.buildOverpassQuery(23.6238, 90.5000, 5000)
-        assertEquals(
-            """[out:json][timeout:25]; (node["amenity"="place_of_worship"]["religion"="muslim"](around:5000,23.62380,90.50000); way["amenity"="place_of_worship"]["religion"="muslim"](around:5000,23.62380,90.50000);); out center 50;""",
-            mosqueQuery
-        )
+        assertFalse("Must never truncate with out center 50", mosqueQuery.contains("out center 50"))
+        assertTrue(mosqueQuery.contains("node[\"amenity\"=\"place_of_worship\"][\"religion\"=\"muslim\"](around:5000,23.62380,90.50000)"))
+        assertTrue(mosqueQuery.contains("way[\"amenity\"=\"place_of_worship\"][\"religion\"=\"muslim\"](around:5000,23.62380,90.50000)"))
+        assertTrue(mosqueQuery.contains("relation[\"amenity\"=\"place_of_worship\"][\"religion\"=\"muslim\"](around:5000,23.62380,90.50000)"))
+        assertTrue(mosqueQuery.contains("way[\"building\"=\"mosque\"](around:5000,23.62380,90.50000)"))
+        assertTrue(mosqueQuery.endsWith("out center;"))
 
         val halalQuery = HalalRestaurantRepository.buildOverpassQuery(23.6238, 90.5000, 5000)
-        assertEquals(
-            """[out:json][timeout:25]; (node["amenity"~"restaurant|cafe|fast_food"](around:5000,23.62380,90.50000); way["amenity"~"restaurant|cafe|fast_food"](around:5000,23.62380,90.50000);); out center 50;""",
-            halalQuery
-        )
+        assertFalse("Must never truncate with out center 50", halalQuery.contains("out center 50"))
+        assertTrue(halalQuery.contains("node[\"amenity\"~\"restaurant|cafe|fast_food\"](around:5000,23.62380,90.50000)"))
+        assertTrue(halalQuery.contains("way[\"amenity\"~\"restaurant|cafe|fast_food\"](around:5000,23.62380,90.50000)"))
+        assertTrue(halalQuery.endsWith("out center;"))
 
-        // 4. Broad restaurant list puts Halal-named / Halal-tagged restaurants FIRST ahead of closer general cafes
+        // 4. Inside Bangladesh: ALL restaurants labeled Halal & sorted strictly nearest-first;
+        //    Outside Bangladesh: Halal-tagged restaurants sort FIRST ahead of untagged places
         val broadResponseJson = """
             {
               "elements": [
@@ -330,12 +333,19 @@ class NoorV17FixTest {
               ]
             }
         """.trimIndent()
-        val parsedFood = HalalRestaurantRepository.parseOverpassResponse(broadResponseJson, 23.6238, 90.5000)
-        assertEquals(2, parsedFood.size)
-        assertEquals("Bismillah Halal Biryani", parsedFood[0].nameEn)
-        assertTrue(parsedFood[0].isExplicitHalal)
-        assertEquals("Chashara Coffee Corner", parsedFood[1].nameEn)
-        assertFalse(parsedFood[1].isExplicitHalal)
+        val parsedBdFood = HalalRestaurantRepository.parseOverpassResponse(broadResponseJson, 23.6238, 90.5000, isInBangladesh = true)
+        assertEquals(2, parsedBdFood.size)
+        assertEquals("Chashara Coffee Corner", parsedBdFood[0].nameEn)
+        assertTrue(parsedBdFood[0].isExplicitHalal)
+        assertEquals("Bismillah Halal Biryani", parsedBdFood[1].nameEn)
+        assertTrue(parsedBdFood[1].isExplicitHalal)
+
+        val parsedAbroadFood = HalalRestaurantRepository.parseOverpassResponse(broadResponseJson, 23.6238, 90.5000, isInBangladesh = false)
+        assertEquals(2, parsedAbroadFood.size)
+        assertEquals("Bismillah Halal Biryani", parsedAbroadFood[0].nameEn)
+        assertTrue(parsedAbroadFood[0].isExplicitHalal)
+        assertEquals("Chashara Coffee Corner", parsedAbroadFood[1].nameEn)
+        assertFalse(parsedAbroadFood[1].isExplicitHalal)
 
         // 5. Overpass HTTP 200 overload remark is rejected so mirror failover triggers
         var threwOnRemark = false

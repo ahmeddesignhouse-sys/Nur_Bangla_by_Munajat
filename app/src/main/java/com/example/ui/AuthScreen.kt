@@ -62,8 +62,14 @@ import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import com.example.R
+import com.example.util.DEFAULT_LANGUAGE_CODE
+import com.example.util.LANG_BN
+import com.example.util.LANG_EN
+import com.example.util.LANG_HI
 import com.example.util.LocalAppLanguage
+import com.example.util.isBanglaLang
 import com.example.util.isEnglishLang
+import com.example.util.isHindiLang
 import com.example.util.tr
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
@@ -86,7 +92,7 @@ fun AuthScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val isEn = isEnglishLang(LocalAppLanguage.current)
+    val lang = LocalAppLanguage.current
     val credentialManager = remember(context) { CredentialManager.create(context) }
 
     var isLoading by remember { mutableStateOf(false) }
@@ -115,7 +121,7 @@ fun AuthScreen(
                     .padding(horizontal = 24.dp, vertical = 20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // Quick language toggle on Auth screen
+                // Quick 3-language toggle on Auth screen (English / বাংলা / हिन्दी)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.End,
@@ -129,17 +135,24 @@ fun AuthScreen(
                     )
                     Spacer(modifier = Modifier.size(6.dp))
                     FilterChip(
-                        selected = !isEn,
-                        onClick = { onLanguageSelected("bn") },
+                        selected = isEnglishLang(lang),
+                        onClick = { onLanguageSelected(LANG_EN) },
+                        label = { Text("English") },
+                        modifier = Modifier.testTag("auth_lang_en")
+                    )
+                    Spacer(modifier = Modifier.size(6.dp))
+                    FilterChip(
+                        selected = isBanglaLang(lang),
+                        onClick = { onLanguageSelected(LANG_BN) },
                         label = { Text("বাংলা") },
                         modifier = Modifier.testTag("auth_lang_bn")
                     )
                     Spacer(modifier = Modifier.size(6.dp))
                     FilterChip(
-                        selected = isEn,
-                        onClick = { onLanguageSelected("en") },
-                        label = { Text("English") },
-                        modifier = Modifier.testTag("auth_lang_en")
+                        selected = isHindiLang(lang),
+                        onClick = { onLanguageSelected(LANG_HI) },
+                        label = { Text("हिन्दी") },
+                        modifier = Modifier.testTag("auth_lang_hi")
                     )
                 }
 
@@ -153,7 +166,7 @@ fun AuthScreen(
                 ) {
                     Image(
                         painter = painterResource(id = R.drawable.img_islamic_hero),
-                        contentDescription = tr(isEn, "ইসলামিক মসজিদ স্থাপত্য", "Islamic mosque architecture"),
+                        contentDescription = tr(lang, "ইসলামিক মসজিদ স্থাপত্য", "Islamic mosque architecture"),
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop
                     )
@@ -175,14 +188,14 @@ fun AuthScreen(
                             .padding(20.dp)
                     ) {
                         Text(
-                            text = tr(isEn, "নূর বাংলা", "Nur Bangla"),
+                            text = tr(lang, "নূর বাংলা", "Nur Bangla", "नूर बांग्ला"),
                             style = MaterialTheme.typography.headlineLarge,
                             color = Color.White,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
                             text = tr(
-                                isEn,
+                                lang,
                                 "দৈনন্দিন নামাজ ও কুরআনের ইসলামিক সঙ্গী",
                                 "Daily Islamic companion for prayer times & Quran"
                             ),
@@ -205,7 +218,7 @@ fun AuthScreen(
                         verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
                         Text(
-                            text = tr(isEn, "আস-সালামু আলাইকুম", "As-Salamu Alaykum"),
+                            text = tr(lang, "আস-সালামু আলাইকুম", "As-Salamu Alaykum"),
                             style = MaterialTheme.typography.titleLarge,
                             color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.Bold
@@ -213,7 +226,7 @@ fun AuthScreen(
                         FeatureRow(
                             Icons.Default.Mosque,
                             tr(
-                                isEn,
+                                lang,
                                 "বাংলাদেশের ৬৪ জেলা ও বিশ্বব্যাপী অটো জিপিএস নামাজ, সাহরি ও ইফতারের সময়সূচী",
                                 "Accurate prayer, Sahri & Iftar times for all 64 BD districts and worldwide GPS"
                             )
@@ -221,7 +234,7 @@ fun AuthScreen(
                         FeatureRow(
                             Icons.Default.MenuBook,
                             tr(
-                                isEn,
+                                lang,
                                 "অফলাইন আল-কুরআন (আরবি, বাংলা ও ইংরেজি অনুবাদ) এবং দ্রুত সার্চ",
                                 "Offline Al-Quran (Arabic, Bangla & English translations) with instant search"
                             )
@@ -229,7 +242,7 @@ fun AuthScreen(
                         FeatureRow(
                             Icons.Default.Explore,
                             tr(
-                                isEn,
+                                lang,
                                 "কিবলা কম্পাস, ডিজিটাল তাসবিহ ও কাস্টম আযান অ্যালার্ট",
                                 "Qibla compass, Digital Tasbih & customizable Adhan alerts"
                             )
@@ -237,7 +250,7 @@ fun AuthScreen(
                         FeatureRow(
                             Icons.Default.CloudSync,
                             tr(
-                                isEn,
+                                lang,
                                 "কুরআন বুকমার্ক ও সেটিংসের নিরাপদ গুগল ক্লাউড সিঙ্ক",
                                 "Secure Google Cloud sync for Quran bookmarks & preferences"
                             )
@@ -273,7 +286,7 @@ fun AuthScreen(
                         onGoogleSignInClicked(
                             context = context,
                             credentialManager = credentialManager,
-                            isEnglish = isEn,
+                            languageCode = lang,
                             onAuthSuccess = {
                                 isLoading = false
                                 onAuthSuccess()
@@ -306,7 +319,7 @@ fun AuthScreen(
                         )
                     } else {
                         Text(
-                            text = tr(isEn, "গুগল দিয়ে সাইন ইন করুন", "Sign in with Google"),
+                            text = tr(lang, "গুগল দিয়ে সাইন ইন করুন", "Sign in with Google"),
                             style = MaterialTheme.typography.labelLarge
                         )
                     }
@@ -330,7 +343,7 @@ fun AuthScreen(
                     )
                     Spacer(modifier = Modifier.size(8.dp))
                     Text(
-                        text = tr(isEn, "অতিথি হিসেবে ব্যবহার করুন", "Continue as Guest"),
+                        text = tr(lang, "অতিথি হিসেবে ব্যবহার করুন", "Continue as Guest"),
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -339,7 +352,7 @@ fun AuthScreen(
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
                     text = tr(
-                        isEn,
+                        lang,
                         "অতিথি মোডে ইন্টারনেট বা লগইন ছাড়াই নামাজ, কুরআন, কিবলা ও সকল অফলাইন সুবিধা ব্যবহার করতে পারবেন। ক্লাউড ব্যাকআপ চাইলে পরে সেটিংস থেকে গুগল দিয়ে সাইন ইন করা যাবে।",
                         "Use prayer times, Quran, Qibla & all offline features without signing in. You can sign in with Google anytime in Settings for cloud backup."
                     ),
@@ -417,7 +430,27 @@ fun attemptAutoSignIn(
 fun onGoogleSignInClicked(
     context: Context,
     credentialManager: CredentialManager,
-    isEnglish: Boolean = false,
+    isEnglish: Boolean = true,
+    onAuthSuccess: () -> Unit,
+    onAuthError: (String) -> Unit,
+    onAuthCancelled: () -> Unit,
+    scope: CoroutineScope
+) {
+    onGoogleSignInClicked(
+        context = context,
+        credentialManager = credentialManager,
+        languageCode = if (isEnglish) LANG_EN else LANG_BN,
+        onAuthSuccess = onAuthSuccess,
+        onAuthError = onAuthError,
+        onAuthCancelled = onAuthCancelled,
+        scope = scope
+    )
+}
+
+fun onGoogleSignInClicked(
+    context: Context,
+    credentialManager: CredentialManager,
+    languageCode: String = DEFAULT_LANGUAGE_CODE,
     onAuthSuccess: () -> Unit,
     onAuthError: (String) -> Unit,
     onAuthCancelled: () -> Unit,
@@ -428,7 +461,7 @@ fun onGoogleSignInClicked(
     } catch (_: Exception) {
         onAuthError(
             tr(
-                isEnglish,
+                languageCode,
                 "গুগল সাইন-ইন কনফিগারেশন পাওয়া যায়নি (default_web_client_id)",
                 "Google Sign-In configuration missing (default_web_client_id)"
             )
@@ -444,26 +477,28 @@ fun onGoogleSignInClicked(
     scope.launch {
         try {
             val activity = context as? Activity
-                ?: throw IllegalStateException(tr(isEnglish, "অ্যাক্টিভিটি কনটেক্সট পাওয়া যায়নি", "Activity context not found"))
+                ?: throw IllegalStateException(tr(languageCode, "অ্যাক্টিভিটি কনটেক্সট পাওয়া যায়নি", "Activity context not found"))
             val cred = credentialManager.getCredential(activity, request).credential
             if (cred is CustomCredential && cred.type == TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
                 val token = GoogleIdTokenCredential.createFrom(cred.data).idToken
                 Firebase.auth.signInWithCredential(GoogleAuthProvider.getCredential(token, null)).await()
                 onAuthSuccess()
             } else {
-                onAuthError(tr(isEnglish, "অপ্রত্যাশিত ক্রেডেনশিয়াল পাওয়া গেছে", "Unexpected credential received"))
+                onAuthError(tr(languageCode, "অপ্রত্যাশিত ক্রেডেনশিয়াল পাওয়া গেছে", "Unexpected credential received"))
             }
         } catch (e: GetCredentialCancellationException) {
             Log.w("Auth", "Google Sign-In flow cancelled or dismissed: ${e.message}", e)
             onAuthCancelled()
         } catch (e: Exception) {
             Log.e("Auth", "Google Sign-In failed", e)
-            val fallback = tr(isEnglish, "পুনরায় চেষ্টা করুন", "Please try again")
+            val fallback = tr(languageCode, "পুনরায় চেষ্টা করুন", "Please try again")
+            val detail = e.localizedMessage ?: fallback
             onAuthError(
                 tr(
-                    isEnglish,
-                    "সাইন-ইন সম্পন্ন করা যায়নি: ${e.localizedMessage ?: fallback}",
-                    "Sign-in failed: ${e.localizedMessage ?: fallback}"
+                    languageCode,
+                    "সাইন-ইন সম্পন্ন করা যায়নি: $detail",
+                    "Sign-in failed: $detail",
+                    "साइन-इन विफल: $detail"
                 )
             )
         }

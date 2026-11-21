@@ -10,6 +10,7 @@ import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -40,8 +41,10 @@ import androidx.compose.material.icons.filled.LocationOff
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Mosque
 import androidx.compose.material.icons.filled.MyLocation
+import androidx.compose.material.icons.filled.NearMe
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -57,6 +60,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -92,12 +96,14 @@ import com.example.ui.components.openExternalGoogleMapsNearMe
 import com.example.util.BanglaUtils
 import com.example.util.LocalAppLanguage
 import com.example.util.LocationHelper
-import com.example.util.isEnglishLang
+import com.example.util.ResolvedGpsPoint
+import com.example.util.isBanglaLang
 import com.example.util.tr
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import java.util.Locale
+import kotlin.math.roundToInt
 
 private enum class MosqueViewMode { MAP, LIST }
 
@@ -110,6 +116,8 @@ private sealed class MosqueScreenState {
         val requestedRadiusMeters: Int,
         val effectiveRadiusMeters: Int,
         val answeredMirror: String = "",
+        val fromCache: Boolean = false,
+        val cachedAtMs: Long? = null,
         val isBundledFallback: Boolean = false,
         val isOfflineFallback: Boolean = false,
         val diagnostics: List<SourceAttemptDiagnostic> = emptyList()
@@ -136,14 +144,15 @@ fun MosqueFinderScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val lifecycleOwner = LocalLifecycleOwner.current
-    val isEn = isEnglishLang(LocalAppLanguage.current)
+    val lang = LocalAppLanguage.current
     val repository = remember(context) { MosqueRepository(context) }
 
     var screenState by remember { mutableStateOf<MosqueScreenState>(MosqueScreenState.Loading) }
-    var viewMode by remember { mutableStateOf(MosqueViewMode.MAP) }
+    var viewMode by remember { mutableStateOf(MosqueViewMode.LIST) }
     var searchQuery by remember { mutableStateOf("") }
     var radiusMeters by remember { mutableIntStateOf(5000) }
     var userCoords by remember { mutableStateOf<Pair<Double, Double>?>(null) }
+    var resolvedGps by remember { mutableStateOf<ResolvedGpsPoint?>(null) }
     var userPlaceLabel by remember { mutableStateOf(fallbackLocationLabel) }
     var selectedMosque by remember { mutableStateOf<NearbyMosque?>(null) }
     var selectedMapPinId by remember { mutableStateOf<String?>(null) }
@@ -165,25 +174,37 @@ fun MosqueFinderScreen(
     }
 
     fun showOfflineBundledFallback() {
-        val refLat = userCoords?.first ?: fallbackLat ?: 23.6238
-        val refLon = userCoords?.second ?: fallbackLon ?: 90.5000
-        viewMode = MosqueViewMode.LIST
-        screenState = MosqueScreenState.Loaded(
-            mosques = BundledPlacesCatalog.mosquesSortedByDistance(refLat, refLon),
-            requestedRadiusMeters = radiusMeters,
-            effectiveRadiusMeters = radiusMeters,
-            answeredMirror = "",
-            isBundledFallback = true,
-            isOfflineFallback = true,
-            diagnostics = listOf(
-                SourceAttemptDiagnostic(
-                    sourceName = "network",
-                    httpStatus = null,
-                    elapsedMs = 20L,
-                    errorKind = "no internet"
-                )
+        val refLat = userCoords?.first ?: fallbackLat
+        val refLon = userCoords?.second ?: fallbackLon
+        val offlineDiag = listOf(
+            SourceAttemptDiagnostic(
+                sourceName = "network",
+                httpStatus = null,
+                elapsedMs = 20L,
+                errorKind = "no internet"
             )
         )
+        if (refLat != null && refLon != null && LocationHelper.isNearDhakaNarayanganj(refLat, refLon)) {
+            viewMode = MosqueViewMode.LIST
+            screenState = MosqueScreenState.Loaded(
+                mosques = BundledPlacesCatalog.mosquesSortedByDistance(refLat, refLon),
+                requestedRadiusMeters = radiusMeters,
+                effectiveRadiusMeters = radiusMeters,
+                answeredMirror = "",
+                isBundledFallback = true,
+                isOfflineFallback = true,
+                diagnostics = offlineDiag
+            )
+        } else {
+            screenState = MosqueScreenState.Error(
+                message = tr(
+                    lang,
+                    "ইন্টারনেট সংযোগ নেই। ইন্টারনেট চালু করে আবার চেষ্টা করুন অথবা Google Maps খুলুন।",
+                    "No internet connection. Connect to the internet and retry, or open Google Maps."
+                ),
+                diagnostics = offlineDiag
+            )
+        }
     }
 
     fun applyMosqueSearchResult(res: MosqueSearchResult) {
@@ -193,7 +214,10 @@ fun MosqueFinderScreen(
                 mosques = res.mosques,
                 requestedRadiusMeters = res.requestedRadiusMeters,
                 effectiveRadiusMeters = res.effectiveRadiusMeters,
-                answeredMirror = res.answeredMirror
+                answeredMirror = res.answeredMirror,
+                fromCache = res.fromCache,
+                cachedAtMs = res.cachedAtMs,
+                diagnostics = res.diagnostics
             )
             is MosqueSearchResult.FallbackBundled -> {
                 viewMode = MosqueViewMode.LIST
@@ -208,7 +232,7 @@ fun MosqueFinderScreen(
                 )
             }
             is MosqueSearchResult.Error -> screenState = MosqueScreenState.Error(
-                message = if (isEn) res.messageEn else res.messageBn,
+                message = tr(lang, res.messageBn, res.messageEn),
                 diagnostics = res.diagnostics
             )
         }
@@ -238,21 +262,31 @@ fun MosqueFinderScreen(
                         detail = e.message.orEmpty()
                     )
                 )
-                viewMode = MosqueViewMode.LIST
-                screenState = MosqueScreenState.Loaded(
-                    mosques = BundledPlacesCatalog.mosquesSortedByDistance(lat, lon),
-                    requestedRadiusMeters = radius,
-                    effectiveRadiusMeters = radius,
-                    isBundledFallback = true,
-                    isOfflineFallback = !repository.isOnline(),
-                    diagnostics = diag
-                )
+                if (LocationHelper.isNearDhakaNarayanganj(lat, lon)) {
+                    viewMode = MosqueViewMode.LIST
+                    screenState = MosqueScreenState.Loaded(
+                        mosques = BundledPlacesCatalog.mosquesSortedByDistance(lat, lon),
+                        requestedRadiusMeters = radius,
+                        effectiveRadiusMeters = radius,
+                        isBundledFallback = true,
+                        isOfflineFallback = !repository.isOnline(),
+                        diagnostics = diag
+                    )
+                } else {
+                    screenState = MosqueScreenState.Error(
+                        message = tr(
+                            lang,
+                            "মসজিদ খোঁজার সময় সমস্যা হয়েছে। আবার চেষ্টা করুন।",
+                            "Error searching nearby mosques. Please try again."
+                        ),
+                        diagnostics = diag
+                    )
+                }
             }
         }
     }
 
     fun detectGpsAndLoad(forceRefresh: Boolean = false) {
-        // Check offline immediately (< 50 ms) before even touching GPS
         if (!repository.isOnline()) {
             activeSearchJob?.cancel()
             showOfflineBundledFallback()
@@ -272,10 +306,11 @@ fun MosqueFinderScreen(
         activeSearchJob = scope.launch {
             screenState = MosqueScreenState.Loading
             selectedMapPinId = null
-            val resolved = LocationHelper.resolveLocationFast(
+            val resolved = LocationHelper.resolveHighAccuracyLocation(
                 context = context,
                 fallbackLat = fallbackLat,
-                fallbackLon = fallbackLon
+                fallbackLon = fallbackLon,
+                forceFresh = forceRefresh
             )
             if (resolved == null) {
                 screenState = if (!isLocationEnabled()) {
@@ -283,7 +318,7 @@ fun MosqueFinderScreen(
                 } else {
                     MosqueScreenState.Error(
                         tr(
-                            isEn,
+                            lang,
                             "জিপিএস লোকেশন পাওয়া যায়নি। লোকেশন চালু করে আবার চেষ্টা করুন।",
                             "GPS location unavailable. Please enable Location and try again."
                         )
@@ -292,16 +327,16 @@ fun MosqueFinderScreen(
                 return@launch
             }
 
+            resolvedGps = resolved
             userCoords = resolved.latitude to resolved.longitude
 
-            // Non-blocking reverse geocode so Overpass starts immediately
             geocodeJob?.cancel()
             geocodeJob = scope.launch {
                 val place = LocationHelper.reverseGeocodeCityCountry(
                     context,
                     resolved.latitude,
                     resolved.longitude,
-                    isEn
+                    lang
                 )
                 if (!place.isNullOrBlank()) {
                     userPlaceLabel = place
@@ -319,23 +354,35 @@ fun MosqueFinderScreen(
             } catch (ce: CancellationException) {
                 throw ce
             } catch (e: Exception) {
-                viewMode = MosqueViewMode.LIST
-                screenState = MosqueScreenState.Loaded(
-                    mosques = BundledPlacesCatalog.mosquesSortedByDistance(resolved.latitude, resolved.longitude),
-                    requestedRadiusMeters = radiusMeters,
-                    effectiveRadiusMeters = radiusMeters,
-                    isBundledFallback = true,
-                    isOfflineFallback = !repository.isOnline(),
-                    diagnostics = listOf(
-                        SourceAttemptDiagnostic(
-                            sourceName = "search",
-                            httpStatus = null,
-                            elapsedMs = 0L,
-                            errorKind = e.javaClass.simpleName,
-                            detail = e.message.orEmpty()
-                        )
+                val diag = listOf(
+                    SourceAttemptDiagnostic(
+                        sourceName = "search",
+                        httpStatus = null,
+                        elapsedMs = 0L,
+                        errorKind = e.javaClass.simpleName,
+                        detail = e.message.orEmpty()
                     )
                 )
+                if (LocationHelper.isNearDhakaNarayanganj(resolved.latitude, resolved.longitude)) {
+                    viewMode = MosqueViewMode.LIST
+                    screenState = MosqueScreenState.Loaded(
+                        mosques = BundledPlacesCatalog.mosquesSortedByDistance(resolved.latitude, resolved.longitude),
+                        requestedRadiusMeters = radiusMeters,
+                        effectiveRadiusMeters = radiusMeters,
+                        isBundledFallback = true,
+                        isOfflineFallback = !repository.isOnline(),
+                        diagnostics = diag
+                    )
+                } else {
+                    screenState = MosqueScreenState.Error(
+                        message = tr(
+                            lang,
+                            "মসজিদ খোঁজার সময় সমস্যা হয়েছে। আবার চেষ্টা করুন।",
+                            "Error searching nearby mosques. Please try again."
+                        ),
+                        diagnostics = diag
+                    )
+                }
             }
         }
     }
@@ -394,19 +441,19 @@ fun MosqueFinderScreen(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = tr(isEn, "পিছনে যান", "Back")
+                        contentDescription = tr(lang, "পিছনে যান", "Back")
                     )
                 }
                 Column {
                     Text(
-                        text = tr(isEn, "নিকটবর্তী মসজিদ", "Mosque Finder"),
+                        text = tr(lang, "নিকটবর্তী মসজিদ", "Mosque Finder"),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
                         text = userPlaceLabel?.let {
-                            "${tr(isEn, "বর্তমান অবস্থান", "Near")}: $it"
-                        } ?: tr(isEn, "জিপিএস দিয়ে কাছের মসজিদ খুঁজুন", "Find nearby mosques via GPS"),
+                            "${tr(lang, "বর্তমান অবস্থান", "Near")}: $it"
+                        } ?: tr(lang, "জিপিএস দিয়ে কাছের মসজিদ খুঁজুন", "Find nearby mosques via GPS"),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -420,7 +467,7 @@ fun MosqueFinderScreen(
             ) {
                 Icon(
                     imageVector = Icons.Default.Refresh,
-                    contentDescription = tr(isEn, "রিফ্রেশ", "Refresh")
+                    contentDescription = tr(lang, "রিফ্রেশ", "Refresh")
                 )
             }
         }
@@ -442,7 +489,7 @@ fun MosqueFinderScreen(
                         modifier = Modifier.size(18.dp)
                     )
                 },
-                label = { Text(tr(isEn, "ম্যাপ (Map)", "Map View")) },
+                label = { Text(tr(lang, "ম্যাপ (Map)", "Map View")) },
                 modifier = Modifier
                     .weight(1f)
                     .testTag("mosque_view_map")
@@ -457,7 +504,7 @@ fun MosqueFinderScreen(
                         modifier = Modifier.size(18.dp)
                     )
                 },
-                label = { Text(tr(isEn, "তালিকা (List)", "List View")) },
+                label = { Text(tr(lang, "তালিকা (List)", "List View")) },
                 modifier = Modifier
                     .weight(1f)
                     .testTag("mosque_view_list")
@@ -473,7 +520,7 @@ fun MosqueFinderScreen(
             placeholder = {
                 Text(
                     tr(
-                        isEn,
+                        lang,
                         "মসজিদের নাম বা এলাকা খুঁজুন...",
                         "Search mosque by name or area..."
                     )
@@ -483,7 +530,7 @@ fun MosqueFinderScreen(
             trailingIcon = {
                 if (searchQuery.isNotEmpty()) {
                     IconButton(onClick = { searchQuery = "" }) {
-                        Icon(Icons.Default.Clear, contentDescription = tr(isEn, "মুছুন", "Clear"))
+                        Icon(Icons.Default.Clear, contentDescription = tr(lang, "মুছুন", "Clear"))
                     }
                 }
             },
@@ -497,7 +544,7 @@ fun MosqueFinderScreen(
 
         Spacer(modifier = Modifier.height(6.dp))
 
-        // Radius Filter Row (2 / 5 / 10 / 20 km)
+        // Radius Filter Row (500 m / 1 / 2 / 5 / 10 / 20 km)
         LazyRow(
             modifier = Modifier.fillMaxWidth(),
             contentPadding = PaddingValues(horizontal = 16.dp),
@@ -506,13 +553,12 @@ fun MosqueFinderScreen(
         ) {
             item {
                 Text(
-                    text = tr(isEn, "দূরত্ব:", "Radius:"),
+                    text = tr(lang, "দূরত্ব:", "Radius:"),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             items(MosqueRepository.RADIUS_STEPS_METERS) { r ->
-                val km = r / 1000
                 FilterChip(
                     selected = radiusMeters == r,
                     onClick = {
@@ -525,26 +571,92 @@ fun MosqueFinderScreen(
                         }
                     },
                     label = {
-                        Text("${BanglaUtils.formatNumber(km, isEn)} ${tr(isEn, "কি.মি.", "km")}")
+                        Text(MosqueRepository.formatRadiusLabel(r, lang))
                     },
                     modifier = Modifier.testTag("mosque_radius_$r")
                 )
             }
         }
 
-        Spacer(modifier = Modifier.height(6.dp))
+        // GPS Coordinates + Accuracy Strip (and Low-Accuracy Warning if > 100 m)
+        userCoords?.let { (lat, lon) ->
+            val accMeters = resolvedGps?.accuracyMeters?.roundToInt()
+            val latStr = String.format(Locale.US, "%.5f", lat)
+            val lonStr = String.format(Locale.US, "%.5f", lon)
+            val accText = if (accMeters != null) {
+                val accNum = BanglaUtils.formatNumber(accMeters, lang)
+                tr(lang, " • নির্ভুলতা: ±$accNum মি", " • Accuracy: ±$accNum m", " • सटीकता: ±$accNum मी")
+            } else {
+                ""
+            }
+            Text(
+                text = tr(
+                    lang,
+                    "আপনার অবস্থান: $latStr, $lonStr$accText",
+                    "Your GPS: $latStr, $lonStr$accText",
+                    "आपका GPS: $latStr, $lonStr$accText"
+                ),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier
+                    .padding(horizontal = 16.dp, vertical = 2.dp)
+                    .testTag("mosque_gps_accuracy_strip")
+            )
+            if (accMeters != null && accMeters > 100) {
+                Surface(
+                    color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.7f),
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 3.dp)
+                        .testTag("mosque_low_gps_accuracy_banner")
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.WarningAmber,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = tr(
+                                lang,
+                                "GPS নির্ভুলতা কম (±${BanglaUtils.toBanglaNumber(accMeters)} মি) — খোলা জায়গায় গিয়ে আবার চেষ্টা করুন",
+                                "Low GPS accuracy (±$accMeters m) — move outdoors and refresh",
+                                "GPS सटीकता कम है (±${BanglaUtils.toHindiNumber(accMeters)} मी) — बाहर जाकर रीफ्रेश करें"
+                            ),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            modifier = Modifier.weight(1f)
+                        )
+                        TextButton(
+                            onClick = { detectGpsAndLoad(forceRefresh = true) },
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                        ) {
+                            Text(tr(lang, "রিফ্রেশ", "Refresh"), style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(4.dp))
 
         when (val state = screenState) {
             is MosqueScreenState.NeedsPermission -> {
                 MosqueStatusCard(
                     icon = Icons.Default.MyLocation,
-                    title = tr(isEn, "লোকেশন অনুমতি প্রয়োজন", "Location Permission Needed"),
+                    title = tr(lang, "লোকেশন অনুমতি প্রয়োজন", "Location Permission Needed"),
                     body = tr(
-                        isEn,
+                        lang,
                         "আপনার কাছাকাছি মসজিদগুলো দূরত্ব অনুযায়ী দেখাতে জিপিএস লোকেশন অনুমতি দিন।",
                         "Grant location permission so we can find nearby mosques sorted by distance."
                     ),
-                    primaryButtonLabel = tr(isEn, "লোকেশন অনুমতি দিন", "Allow Location"),
+                    primaryButtonLabel = tr(lang, "লোকেশন অনুমতি দিন", "Allow Location"),
                     onPrimaryClick = {
                         permLauncher.launch(
                             arrayOf(
@@ -560,13 +672,13 @@ fun MosqueFinderScreen(
             is MosqueScreenState.LocationOff -> {
                 MosqueStatusCard(
                     icon = Icons.Default.LocationOff,
-                    title = tr(isEn, "জিপিএস / লোকেশন বন্ধ আছে", "GPS / Location Is Turned Off"),
+                    title = tr(lang, "জিপিএস / লোকেশন বন্ধ আছে", "GPS / Location Is Turned Off"),
                     body = tr(
-                        isEn,
+                        lang,
                         "কাছাকাছি মসজিদ খুঁজতে অনুগ্রহ করে ফোনের লোকেশন (GPS) চালু করুন।",
                         "Please turn on your device Location (GPS) to find nearby mosques."
                     ),
-                    primaryButtonLabel = tr(isEn, "লোকেশন সেটিংস খুলুন", "Open Location Settings"),
+                    primaryButtonLabel = tr(lang, "লোকেশন সেটিংস খুলুন", "Open Location Settings"),
                     onPrimaryClick = {
                         context.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
                     },
@@ -586,14 +698,14 @@ fun MosqueFinderScreen(
                     ) {
                         CircularProgressIndicator()
                         Text(
-                            text = tr(isEn, "কাছাকাছি মসজিদ খোঁজা হচ্ছে...", "Searching for nearby mosques..."),
+                            text = tr(lang, "কাছাকাছি মসজিদ খোঁজা হচ্ছে...", "Searching for nearby mosques..."),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
                         )
                         Text(
                             text = tr(
-                                isEn,
+                                lang,
                                 "সর্বোচ্চ ১৫ সেকেন্ডের মধ্যে ফলাফল দেখানো হবে",
                                 "Results or saved list will load within 15 seconds"
                             ),
@@ -607,10 +719,10 @@ fun MosqueFinderScreen(
 
             is MosqueScreenState.Error -> {
                 val diagSummary = if (state.diagnostics.isNotEmpty()) {
-                    state.diagnostics.joinToString("\n") { it.formatLine(isEn) }
+                    state.diagnostics.joinToString("\n") { it.formatLine(lang) }
                 } else {
                     tr(
-                        isEn,
+                        lang,
                         "অবস্থান যাচাই করে আবার চেষ্টা করুন অথবা সরাসরি Google Maps-এ খুঁজুন।",
                         "Please verify location and retry, or open directly in Google Maps."
                     )
@@ -619,7 +731,7 @@ fun MosqueFinderScreen(
                     icon = Icons.Default.Mosque,
                     title = state.message,
                     body = diagSummary,
-                    primaryButtonLabel = tr(isEn, "আবার চেষ্টা করুন", "Try Again"),
+                    primaryButtonLabel = tr(lang, "আবার চেষ্টা করুন", "Try Again"),
                     onPrimaryClick = { detectGpsAndLoad(forceRefresh = true) },
                     buttonTag = "mosque_error_retry"
                 )
@@ -630,12 +742,55 @@ fun MosqueFinderScreen(
                     MosqueRepository.filterMosques(state.mosques, searchQuery)
                 }
 
+                // Cache Age Notice Banner (only when returning cached data after live fallback)
+                if (state.fromCache && state.cachedAtMs != null) {
+                    val ageMin = ((System.currentTimeMillis() - state.cachedAtMs) / 60_000L).toInt().coerceAtLeast(1)
+                    Surface(
+                        color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.7f),
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 3.dp)
+                            .testTag("mosque_cache_age_banner")
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Info,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Text(
+                                text = tr(
+                                    lang,
+                                    "সংরক্ষিত ফলাফল (${BanglaUtils.toBanglaNumber(ageMin)} মিনিট আগের)",
+                                    "Cached result ($ageMin min ago)",
+                                    "कैश्ड परिणाम (${BanglaUtils.toHindiNumber(ageMin)} मिनट पहले)"
+                                ),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                modifier = Modifier.weight(1f)
+                            )
+                            TextButton(
+                                onClick = { detectGpsAndLoad(forceRefresh = true) },
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                            ) {
+                                Text(tr(lang, "রিফ্রেশ", "Refresh"), style = MaterialTheme.typography.labelSmall)
+                            }
+                        }
+                    }
+                }
+
                 // Fallback banner with real server diagnostics + Retry + Open in Google Maps
                 if (state.isBundledFallback) {
                     FallbackSavedListBanner(
                         isOffline = state.isOfflineFallback,
                         diagnostics = state.diagnostics,
-                        isEnglish = isEn,
+                        isEnglish = !isBanglaLang(lang),
                         onRetry = { detectGpsAndLoad(forceRefresh = true) },
                         onOpenGoogleMaps = {
                             openExternalGoogleMapsNearMe(
@@ -643,7 +798,7 @@ fun MosqueFinderScreen(
                                 latitude = userCoords?.first ?: fallbackLat,
                                 longitude = userCoords?.second ?: fallbackLon,
                                 queryTerm = "mosque near me",
-                                isEnglish = isEn,
+                                languageCode = lang,
                                 onStatusMessage = onStatusMessage
                             )
                         },
@@ -677,7 +832,7 @@ fun MosqueFinderScreen(
                                     requestedRadiusMeters = state.requestedRadiusMeters,
                                     effectiveRadiusMeters = state.effectiveRadiusMeters,
                                     isMosque = true,
-                                    isEnglish = isEn
+                                    languageCode = lang
                                 ),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.SemiBold,
@@ -691,17 +846,19 @@ fun MosqueFinderScreen(
                 if (filtered.isEmpty()) {
                     MosqueStatusCard(
                         icon = Icons.Default.Mosque,
-                        title = tr(isEn, "এই এলাকায় মসজিদ পাওয়া যায়নি", "No Mosques Found in This Area"),
+                        title = tr(lang, "এই এলাকায় মসজিদ পাওয়া যায়নি", "No Mosques Found Within 20 km"),
                         body = if (searchQuery.isNotBlank()) {
-                            tr(isEn, "আপনার অনুসন্ধানের সাথে মিলে এমন কোনো মসজিদ পাওয়া যায়নি।", "No mosques matched your search query.")
+                            tr(lang, "আপনার অনুসন্ধানের সাথে মিলে এমন কোনো মসজিদ পাওয়া যায়নি।", "No mosques matched your search query.")
                         } else {
+                            val mirrorNote = if (state.answeredMirror.isNotBlank()) " (${state.answeredMirror})" else ""
                             tr(
-                                isEn,
-                                "২০ কিমি দূরত্বের মধ্যে কোনো মসজিদ পাওয়া যায়নি। আবার চেষ্টা করুন।",
-                                "No mosques were found even after expanding to 20 km. Please try again."
+                                lang,
+                                "২০ কিমি দূরত্বের মধ্যে ওপেনস্ট্রিটম্যাপে কোনো মসজিদ পাওয়া যায়নি$mirrorNote। সরাসরি Google Maps-এ খুঁজুন বা আবার চেষ্টা করুন।",
+                                "No mosques found on OpenStreetMap within 20 km$mirrorNote. Try Google Maps or search again.",
+                                "२० किमी के भीतर OpenStreetMap पर कोई मस्जिद नहीं मिली$mirrorNote। Google Maps आज़माएँ या फिर से खोजें।"
                             )
                         },
-                        primaryButtonLabel = tr(isEn, "পুনরায় খুঁজুন", "Search Again"),
+                        primaryButtonLabel = tr(lang, "পুনরায় খুঁজুন", "Search Again"),
                         onPrimaryClick = { detectGpsAndLoad(forceRefresh = true) },
                         buttonTag = "mosque_empty_retry"
                     )
@@ -709,17 +866,17 @@ fun MosqueFinderScreen(
                     val coords = userCoords
                     val mapLat = coords?.first ?: filtered.first().latitude
                     val mapLon = coords?.second ?: filtered.first().longitude
-                    val pins = remember(filtered, isEn) {
+                    val pins = remember(filtered, lang) {
                         filtered.map { m ->
-                            val dist = formatDistanceKm(m.distanceKm, isEn)
-                            val dir = MosqueRepository.cardinalLabel(m.bearingFromUserDeg, isEn)
-                            val qiblaDeg = BanglaUtils.formatNumber(m.qiblaBearingDeg.toInt(), isEn)
+                            val dist = formatDistanceKm(m.distanceKm, lang)
+                            val dir = MosqueRepository.cardinalLabel(m.bearingFromUserDeg, lang)
+                            val qiblaDeg = BanglaUtils.formatNumber(m.qiblaBearingDeg.toInt(), lang)
                             MapPlacePin(
                                 id = m.id,
-                                title = m.displayName(isEn),
+                                title = m.displayName(lang),
                                 subtitle = m.address,
                                 distanceLabel = "$dist ($dir)",
-                                badge = "${tr(isEn, "কিবলা", "Qibla")} $qiblaDeg°",
+                                badge = "${tr(lang, "কিবলা", "Qibla")} $qiblaDeg°",
                                 latitude = m.latitude,
                                 longitude = m.longitude
                             )
@@ -728,54 +885,92 @@ fun MosqueFinderScreen(
                     NearbyPlacesMapView(
                         userLat = mapLat,
                         userLon = mapLon,
-                        userLocationLabel = userPlaceLabel ?: tr(isEn, "আপনার অবস্থান", "Your Location"),
+                        userLocationLabel = userPlaceLabel ?: tr(lang, "আপনার অবস্থান", "Your Location"),
                         pins = pins,
                         selectedPinId = selectedMapPinId,
-                        isEnglish = isEn,
+                        isEnglish = !isBanglaLang(lang),
                         countBadgeText = tr(
-                            isEn,
-                            "${BanglaUtils.formatNumber(filtered.size, false)}টি মসজিদ",
-                            "${filtered.size} Mosques"
+                            lang,
+                            "${BanglaUtils.formatNumber(filtered.size, "bn")}টি মসজিদ • কাছে: ${formatDistanceKm(filtered.first().distanceKm, "bn")}",
+                            "${filtered.size} Mosques • Nearest: ${formatDistanceKm(filtered.first().distanceKm, "en")}",
+                            "${BanglaUtils.toHindiNumber(filtered.size)} मस्जिदें • सबसे पास: ${formatDistanceKm(filtered.first().distanceKm, "hi")}"
                         ),
                         pinColor = MaterialTheme.colorScheme.primary,
                         mirrorSourceLabel = state.answeredMirror,
                         onSelectPin = { pinId -> selectedMapPinId = pinId },
                         onClearSelection = { selectedMapPinId = null },
                         onOpenDirections = { pin ->
-                            openMosqueDirectionsInGoogleMaps(context, pin.latitude, pin.longitude, pin.title, isEn, onStatusMessage)
+                            openMosqueDirectionsInGoogleMaps(context, pin.latitude, pin.longitude, pin.title, lang, onStatusMessage)
                         },
                         modifier = Modifier.weight(1f)
                     )
                 } else {
+                    val nearest = filtered.first()
+                    val remaining = filtered.drop(1)
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
+                        // Visible Diagnostic Summary Header (Mirror, Count, Radius, Nearest Distance)
                         item {
-                            val mirrorTag = if (state.answeredMirror.isNotBlank()) " • ${state.answeredMirror}" else ""
-                            Text(
-                                text = tr(
-                                    isEn,
-                                    "${BanglaUtils.formatNumber(filtered.size, false)}টি মসজিদ পাওয়া গেছে (দূরত্ব অনুযায়ী)$mirrorTag",
-                                    "${filtered.size} mosques found (sorted by distance)$mirrorTag"
-                                ),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            val mirrorLabel = state.answeredMirror.ifBlank {
+                                if (state.isBundledFallback) tr(lang, "অফলাইন তালিকা", "Offline saved list") else "OSM"
+                            }
+                            val radiusLabel = MosqueRepository.formatRadiusLabel(state.effectiveRadiusMeters, lang)
+                            val nearestDist = formatDistanceKm(nearest.distanceKm, lang)
+                            Surface(
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("mosque_diagnostic_header")
+                            ) {
+                                Text(
+                                    text = tr(
+                                        lang,
+                                        "${BanglaUtils.formatNumber(filtered.size, "bn")}টি মসজিদ • কাছে: $nearestDist • রেডিয়াস: $radiusLabel • সোর্স: $mirrorLabel",
+                                        "${filtered.size} mosques • Nearest: $nearestDist • Radius: $radiusLabel • Source: $mirrorLabel",
+                                        "${BanglaUtils.toHindiNumber(filtered.size)} मस्जिदें • सबसे पास: $nearestDist • दायरा: $radiusLabel • स्रोत: $mirrorLabel"
+                                    ),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                                )
+                            }
+                        }
+
+                        // Highlighted "সবচেয়ে কাছের মসজিদ / Nearest Mosque" Card at TOP of list
+                        item(key = "nearest_${nearest.id}") {
+                            NearestMosqueHighlightCard(
+                                mosque = nearest,
+                                languageCode = lang,
+                                onClick = { selectedMosque = nearest },
+                                onOpenMaps = {
+                                    openMosqueDirectionsInGoogleMaps(
+                                        context,
+                                        nearest.latitude,
+                                        nearest.longitude,
+                                        nearest.displayName(lang),
+                                        lang,
+                                        onStatusMessage
+                                    )
+                                }
                             )
                         }
-                        items(filtered, key = { it.id }) { mosque ->
+
+                        items(remaining, key = { it.id }) { mosque ->
                             MosqueListCard(
                                 mosque = mosque,
-                                isEnglish = isEn,
+                                languageCode = lang,
                                 onClick = { selectedMosque = mosque },
                                 onOpenMaps = {
                                     openMosqueDirectionsInGoogleMaps(
                                         context,
                                         mosque.latitude,
                                         mosque.longitude,
-                                        mosque.displayName(isEn),
-                                        isEn,
+                                        mosque.displayName(lang),
+                                        lang,
                                         onStatusMessage
                                     )
                                 }
@@ -790,10 +985,10 @@ fun MosqueFinderScreen(
 
     // Mosque Detail Sheet with Qibla direction + Directions
     selectedMosque?.let { mosque ->
-        val distStr = formatDistanceKm(mosque.distanceKm, isEn)
-        val dirStr = MosqueRepository.cardinalLabel(mosque.bearingFromUserDeg, isEn)
-        val qiblaDirStr = MosqueRepository.cardinalLabel(mosque.qiblaBearingDeg, isEn)
-        val qiblaDegStr = BanglaUtils.formatNumber(mosque.qiblaBearingDeg.toInt(), isEn)
+        val distStr = formatDistanceKm(mosque.distanceKm, lang)
+        val dirStr = MosqueRepository.cardinalLabel(mosque.bearingFromUserDeg, lang)
+        val qiblaDirStr = MosqueRepository.cardinalLabel(mosque.qiblaBearingDeg, lang)
+        val qiblaDegStr = BanglaUtils.formatNumber(mosque.qiblaBearingDeg.toInt(), lang)
 
         ModalBottomSheet(onDismissRequest = { selectedMosque = null }) {
             Column(
@@ -821,7 +1016,7 @@ fun MosqueFinderScreen(
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = mosque.displayName(isEn),
+                            text = mosque.displayName(lang),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold
                         )
@@ -846,7 +1041,7 @@ fun MosqueFinderScreen(
                     ) {
                         Column(modifier = Modifier.padding(12.dp)) {
                             Text(
-                                text = tr(isEn, "দূরত্ব ও দিক", "Distance & Direction"),
+                                text = tr(lang, "দূরত্ব ও দিক", "Distance & Direction"),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -875,7 +1070,7 @@ fun MosqueFinderScreen(
                                     modifier = Modifier.size(14.dp)
                                 )
                                 Text(
-                                    text = tr(isEn, "এখান থেকে কিবলা", "Qibla from here"),
+                                    text = tr(lang, "এখান থেকে কিবলা", "Qibla from here"),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.primary,
                                     fontWeight = FontWeight.Bold
@@ -904,7 +1099,7 @@ fun MosqueFinderScreen(
                     ) {
                         Icon(Icons.Default.Map, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text(tr(isEn, "ম্যাপে দেখুন", "Show on Map"))
+                        Text(tr(lang, "ম্যাপে দেখুন", "Show on Map"))
                     }
                     Button(
                         onClick = {
@@ -912,8 +1107,8 @@ fun MosqueFinderScreen(
                                 context,
                                 mosque.latitude,
                                 mosque.longitude,
-                                mosque.displayName(isEn),
-                                isEn,
+                                mosque.displayName(lang),
+                                lang,
                                 onStatusMessage
                             )
                         },
@@ -923,7 +1118,7 @@ fun MosqueFinderScreen(
                     ) {
                         Icon(Icons.Default.Directions, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text(tr(isEn, "দিকনির্দেশনা", "Directions"))
+                        Text(tr(lang, "দিকনির্দেশনা", "Directions"))
                     }
                 }
 
@@ -936,14 +1131,14 @@ fun MosqueFinderScreen(
 @Composable
 private fun MosqueListCard(
     mosque: NearbyMosque,
-    isEnglish: Boolean,
+    languageCode: String,
     onClick: () -> Unit,
     onOpenMaps: () -> Unit
 ) {
-    val distStr = formatDistanceKm(mosque.distanceKm, isEnglish)
-    val dirStr = MosqueRepository.cardinalLabel(mosque.bearingFromUserDeg, isEnglish)
-    val qiblaDeg = BanglaUtils.formatNumber(mosque.qiblaBearingDeg.toInt(), isEnglish)
-    val qiblaDir = MosqueRepository.cardinalLabel(mosque.qiblaBearingDeg, isEnglish)
+    val distStr = formatDistanceKm(mosque.distanceKm, languageCode)
+    val dirStr = MosqueRepository.cardinalLabel(mosque.bearingFromUserDeg, languageCode)
+    val qiblaDeg = BanglaUtils.formatNumber(mosque.qiblaBearingDeg.toInt(), languageCode)
+    val qiblaDir = MosqueRepository.cardinalLabel(mosque.qiblaBearingDeg, languageCode)
 
     Card(
         modifier = Modifier
@@ -979,7 +1174,7 @@ private fun MosqueListCard(
                 verticalArrangement = Arrangement.spacedBy(3.dp)
             ) {
                 Text(
-                    text = mosque.displayName(isEnglish),
+                    text = mosque.displayName(languageCode),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
@@ -991,7 +1186,7 @@ private fun MosqueListCard(
                     )
                 }
                 Text(
-                    text = "$distStr ($dirStr) • ${tr(isEnglish, "কিবলা", "Qibla")} $qiblaDeg° $qiblaDir",
+                    text = "$distStr ($dirStr) • ${tr(languageCode, "কিবলা", "Qibla")} $qiblaDeg° $qiblaDir",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.SemiBold
@@ -1001,7 +1196,7 @@ private fun MosqueListCard(
                 onClick = onOpenMaps,
                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
             ) {
-                Icon(Icons.Default.Directions, contentDescription = tr(isEnglish, "দিকনির্দেশনা", "Directions"), modifier = Modifier.size(16.dp))
+                Icon(Icons.Default.Directions, contentDescription = tr(languageCode, "দিকনির্দেশনা", "Directions"), modifier = Modifier.size(16.dp))
             }
         }
     }
@@ -1064,9 +1259,112 @@ private fun MosqueStatusCard(
     }
 }
 
-private fun formatDistanceKm(distanceKm: Double, isEnglish: Boolean): String {
-    val formatted = String.format(Locale.US, "%.2f", distanceKm)
-    return if (isEnglish) "$formatted km" else "${BanglaUtils.toBanglaDigits(formatted)} কি.মি."
+@Composable
+private fun NearestMosqueHighlightCard(
+    mosque: NearbyMosque,
+    languageCode: String,
+    onClick: () -> Unit,
+    onOpenMaps: () -> Unit
+) {
+    val distStr = formatDistanceKm(mosque.distanceKm, languageCode)
+    val dirStr = MosqueRepository.cardinalLabel(mosque.bearingFromUserDeg, languageCode)
+    val qiblaDeg = BanglaUtils.formatNumber(mosque.qiblaBearingDeg.toInt(), languageCode)
+    val qiblaDir = MosqueRepository.cardinalLabel(mosque.qiblaBearingDeg, languageCode)
+
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .testTag("nearest_mosque_highlight_card"),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary),
+        shape = RoundedCornerShape(20.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Surface(
+                    color = MaterialTheme.colorScheme.primary,
+                    shape = RoundedCornerShape(10.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.NearMe,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Text(
+                            text = tr(languageCode, "সবচেয়ে কাছের মসজিদ", "Nearest Mosque"),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onPrimary
+                        )
+                    }
+                }
+                Text(
+                    text = distStr,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+
+            Text(
+                text = mosque.displayName(languageCode),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onPrimaryContainer
+            )
+
+            if (mosque.address.isNotBlank()) {
+                Text(
+                    text = mosque.address,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
+                )
+            }
+
+            Text(
+                text = "$distStr ($dirStr) • ${tr(languageCode, "কিবলা", "Qibla")} $qiblaDeg° $qiblaDir",
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onPrimaryContainer
+            )
+
+            Button(
+                onClick = onOpenMaps,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("nearest_mosque_directions_button"),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Icon(Icons.Default.Directions, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = tr(languageCode, "দিকনির্দেশনা (Directions)", "Directions"),
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+    }
+}
+
+private fun formatDistanceKm(distanceKm: Double, languageCode: String): String {
+    return MosqueRepository.formatDistanceMetersOrKm(distanceKm, languageCode)
 }
 
 private fun openMosqueDirectionsInGoogleMaps(
@@ -1074,7 +1372,7 @@ private fun openMosqueDirectionsInGoogleMaps(
     latitude: Double,
     longitude: Double,
     placeName: String,
-    isEnglish: Boolean,
+    languageCode: String,
     onStatusMessage: (String) -> Unit
 ) {
     val navUri = Uri.parse("google.navigation:q=$latitude,$longitude")
@@ -1095,7 +1393,7 @@ private fun openMosqueDirectionsInGoogleMaps(
         }
     } catch (_: Exception) {
         onStatusMessage(
-            tr(isEnglish, "দিকনির্দেশনা খোলা যায়নি", "Could not open directions")
+            tr(languageCode, "দিকনির্দেশনা খোলা যায়নি", "Could not open directions")
         )
     }
 }

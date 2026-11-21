@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.FormatSize
 import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
@@ -76,7 +77,7 @@ import com.example.ui.theme.AmiriFontFamily
 import com.example.util.BanglaUtils
 import com.example.util.LocalAppLanguage
 import com.example.util.QuranAudioState
-import com.example.util.isEnglishLang
+import com.example.util.isHindiLang
 import com.example.util.tr
 
 @Composable
@@ -94,7 +95,7 @@ fun QuranSearchScreen(
     onStopAudio: () -> Unit,
     onToggleAyahReadToday: (Int, Int) -> Unit
 ) {
-    val isEn = isEnglishLang(LocalAppLanguage.current)
+    val lang = LocalAppLanguage.current
     var selectedSurah by remember { mutableStateOf<Surah?>(null) }
     var showOnlyBookmarks by remember { mutableStateOf(false) }
     var showReaderSettings by remember { mutableStateOf(false) }
@@ -146,19 +147,19 @@ fun QuranSearchScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                    contentDescription = tr(isEn, "ফিরে যান", "Back"),
+                                    contentDescription = tr(lang, "ফিরে যান", "Back"),
                                     tint = readerText
                                 )
                             }
                             Column {
                                 Text(
-                                    text = "${BanglaUtils.formatNumber(surah.number, isEn)}. ${surah.displayName(isEn)}",
+                                    text = "${BanglaUtils.formatNumber(surah.number, lang)}. ${surah.displayName(lang)}",
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = readerText
                                 )
                                 Text(
-                                    text = "${surah.revelationType(isEn)} • ${BanglaUtils.formatNumber(surah.ayahs.size, isEn)} ${tr(isEn, "আয়াত", "Ayahs")}",
+                                    text = "${surah.revelationType(lang)} • ${BanglaUtils.formatNumber(surah.ayahs.size, lang)} ${tr(lang, "আয়াত", "Ayahs")}",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = readerSubText
                                 )
@@ -180,9 +181,9 @@ fun QuranSearchScreen(
                                     Icon(
                                         imageVector = if (isThisSurahPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
                                         contentDescription = if (isThisSurahPlaying) {
-                                            tr(isEn, "তিলাওয়াত থামান", "Pause recitation")
+                                            tr(lang, "তিলাওয়াত থামান", "Pause recitation")
                                         } else {
-                                            tr(isEn, "সূরা তিলাওয়াত শুনুন", "Play Surah recitation")
+                                            tr(lang, "সূরা তিলাওয়াত শুনুন", "Play Surah recitation")
                                         },
                                         tint = MaterialTheme.colorScheme.primary
                                     )
@@ -191,7 +192,7 @@ fun QuranSearchScreen(
                             IconButton(onClick = { showReaderSettings = !showReaderSettings }) {
                                 Icon(
                                     Icons.Default.FormatSize,
-                                    contentDescription = tr(isEn, "ফন্ট ও ডার্ক মোড", "Font & Dark Mode"),
+                                    contentDescription = tr(lang, "ফন্ট ও ডার্ক মোড", "Font & Dark Mode"),
                                     tint = readerText
                                 )
                             }
@@ -215,7 +216,7 @@ fun QuranSearchScreen(
                             ) {
                                 Icon(Icons.Default.DarkMode, contentDescription = null, tint = readerText)
                                 Text(
-                                    text = tr(isEn, "চোখের আরামের ডার্ক মোড", "Eye-Comfort Dark Mode"),
+                                    text = tr(lang, "চোখের আরামের ডার্ক মোড", "Eye-Comfort Dark Mode"),
                                     color = readerText,
                                     style = MaterialTheme.typography.bodyMedium
                                 )
@@ -226,7 +227,7 @@ fun QuranSearchScreen(
                             )
                         }
                         Text(
-                            text = "${tr(isEn, "ফন্ট সাইজ", "Font Size")}: ${BanglaUtils.formatNumber(uiState.settings.quranFontSize, isEn)}",
+                            text = "${tr(lang, "ফন্ট সাইজ", "Font Size")}: ${BanglaUtils.formatNumber(uiState.settings.quranFontSize, lang)}",
                             color = readerSubText,
                             style = MaterialTheme.typography.labelMedium
                         )
@@ -247,6 +248,11 @@ fun QuranSearchScreen(
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
+                if (isHindiLang(lang)) {
+                    item(key = "hindi_coming_soon_reader") {
+                        HindiQuranComingSoonBanner()
+                    }
+                }
                 items(surah.ayahs, key = { it.number }) { ayah ->
                     val bId = "${surah.number}_${ayah.number}"
                     val isBookmarked = uiState.bookmarks.any { it.bookmarkId == bId }
@@ -287,7 +293,7 @@ fun QuranSearchScreen(
                                         shape = CircleShape
                                     ) {
                                         Text(
-                                            text = BanglaUtils.formatNumber(ayah.number, isEn),
+                                            text = BanglaUtils.formatNumber(ayah.number, lang),
                                             style = MaterialTheme.typography.labelMedium,
                                             color = if (isAyahActive) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimaryContainer,
                                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
@@ -310,8 +316,8 @@ fun QuranSearchScreen(
                                                     modifier = Modifier.size(12.dp)
                                                 )
                                                 Text(
-                                                    text = if (isAyahLoading) tr(isEn, "লোড হচ্ছে", "Loading")
-                                                    else tr(isEn, "চলছে", "Playing"),
+                                                    text = if (isAyahLoading) tr(lang, "লোড হচ্ছে", "Loading")
+                                                    else tr(lang, "চলছে", "Playing"),
                                                     style = MaterialTheme.typography.labelSmall,
                                                     color = MaterialTheme.colorScheme.onPrimary,
                                                     fontWeight = FontWeight.Bold
@@ -337,9 +343,9 @@ fun QuranSearchScreen(
                                             Icon(
                                                 imageVector = if (isAyahPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
                                                 contentDescription = if (isAyahPlaying) {
-                                                    tr(isEn, "আয়াত থামান", "Pause Ayah")
+                                                    tr(lang, "আয়াত থামান", "Pause Ayah")
                                                 } else {
-                                                    tr(isEn, "আয়াত শুনুন", "Play Ayah")
+                                                    tr(lang, "আয়াত শুনুন", "Play Ayah")
                                                 },
                                                 tint = if (isAyahActive) MaterialTheme.colorScheme.primary else readerSubText
                                             )
@@ -353,7 +359,7 @@ fun QuranSearchScreen(
                                     ) {
                                         Icon(
                                             imageVector = if (isReadToday) Icons.Filled.CheckCircle else Icons.Outlined.CheckCircle,
-                                            contentDescription = tr(isEn, "আজকের পাঠে চিহ্নিত করুন", "Mark read for daily goal"),
+                                            contentDescription = tr(lang, "আজকের পাঠে চিহ্নিত করুন", "Mark read for daily goal"),
                                             tint = if (isReadToday) MaterialTheme.colorScheme.primary else readerSubText
                                         )
                                     }
@@ -363,7 +369,7 @@ fun QuranSearchScreen(
                                     ) {
                                         Icon(
                                             imageVector = if (isBookmarked) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
-                                            contentDescription = tr(isEn, "বুকমার্ক", "Bookmark"),
+                                            contentDescription = tr(lang, "বুকমার্ক", "Bookmark"),
                                             tint = if (isBookmarked) MaterialTheme.colorScheme.primary else readerSubText
                                         )
                                     }
@@ -381,9 +387,9 @@ fun QuranSearchScreen(
                                 modifier = Modifier.fillMaxWidth()
                             )
 
-                            // Translation follows app language: Bangla in bn mode, English in en mode
+                            // Translation follows app language: Bangla in bn, English in en & hi (never blank/Bangla in hi)
                             Text(
-                                text = ayah.translation(isEn),
+                                text = ayah.translation(lang),
                                 fontSize = uiState.settings.quranFontSize.sp,
                                 lineHeight = (uiState.settings.quranFontSize + 8).sp,
                                 color = readerSubText
@@ -396,7 +402,7 @@ fun QuranSearchScreen(
             if (audioState.isActive) {
                 QuranAudioPlayerBar(
                     audioState = audioState,
-                    isEnglish = isEn,
+                    languageCode = lang,
                     onTogglePlayPause = onToggleAudioPlayPause,
                     onPrevious = onPreviousAudioAyah,
                     onNext = onNextAudioAyah,
@@ -427,7 +433,7 @@ fun QuranSearchScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = tr(isEn, "আল-কুরআন ও অনুসন্ধান", "Al-Quran & Search"),
+                        text = tr(lang, "আল-কুরআন ও অনুসন্ধান", "Al-Quran & Search"),
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold,
                         color = readerText,
@@ -438,10 +444,16 @@ fun QuranSearchScreen(
                     IconButton(onClick = { onQuranDarkModeChanged(!quranDark) }) {
                         Icon(
                             imageVector = Icons.Default.DarkMode,
-                            contentDescription = tr(isEn, "কুরআন ডার্ক মোড", "Quran Dark Mode"),
+                            contentDescription = tr(lang, "কুরআন ডার্ক মোড", "Quran Dark Mode"),
                             tint = if (quranDark) MaterialTheme.colorScheme.primary else readerSubText
                         )
                     }
+                }
+            }
+
+            if (isHindiLang(lang)) {
+                item(key = "hindi_coming_soon_index") {
+                    HindiQuranComingSoonBanner()
                 }
             }
 
@@ -466,16 +478,17 @@ fun QuranSearchScreen(
                         ) {
                             Text(
                                 text = tr(
-                                    isEn,
+                                    lang,
                                     "আজকের লক্ষ্য: ${BanglaUtils.toBanglaNumber(readCount)} / ${BanglaUtils.toBanglaNumber(goal)} আয়াত",
-                                    "Today: $readCount / $goal Ayahs"
+                                    "Today: $readCount / $goal Ayahs",
+                                    "आज का लक्ष्य: ${BanglaUtils.toHindiNumber(readCount)} / ${BanglaUtils.toHindiNumber(goal)} आयत"
                                 ),
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary
                             )
                             Text(
-                                text = audioState.reciter.displayName(isEn),
+                                text = audioState.reciter.displayName(lang),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = readerSubText
                             )
@@ -498,7 +511,7 @@ fun QuranSearchScreen(
                 placeholder = {
                     Text(
                         tr(
-                            isEn,
+                            lang,
                             "কুরআনের সূরা বা আয়াত খুঁজুন...",
                             "Search Quran Surahs or verses..."
                         )
@@ -508,7 +521,7 @@ fun QuranSearchScreen(
                 trailingIcon = {
                     if (uiState.globalSearchQuery.isNotEmpty()) {
                         IconButton(onClick = { onSearchChanged("") }) {
-                            Icon(Icons.Default.Clear, contentDescription = tr(isEn, "মুছুন", "Clear"))
+                            Icon(Icons.Default.Clear, contentDescription = tr(lang, "মুছুন", "Clear"))
                         }
                     }
                 },
@@ -523,7 +536,7 @@ fun QuranSearchScreen(
         if (uiState.globalSearchQuery.isNotBlank()) {
             item {
                 Text(
-                    text = "${tr(isEn, "কুরআনের ফলাফল", "Quran Results")} (${BanglaUtils.formatNumber(uiState.quranSearchResults.size, isEn)})",
+                    text = "${tr(lang, "কুরআনের ফলাফল", "Quran Results")} (${BanglaUtils.formatNumber(uiState.quranSearchResults.size, lang)})",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
@@ -533,7 +546,7 @@ fun QuranSearchScreen(
                 item {
                     Text(
                         text = tr(
-                            isEn,
+                            lang,
                             "এই শব্দে কোনো কুরআনের আয়াত পাওয়া যায়নি।",
                             "No Quran verses matched your search."
                         ),
@@ -555,7 +568,7 @@ fun QuranSearchScreen(
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             Text(
-                                text = "${hit.surah.displayName(isEn)} • ${tr(isEn, "আয়াত", "Ayah")} ${BanglaUtils.formatNumber(hit.ayah.number, isEn)}",
+                                text = "${hit.surah.displayName(lang)} • ${tr(lang, "আয়াত", "Ayah")} ${BanglaUtils.formatNumber(hit.ayah.number, lang)}",
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.Bold
@@ -569,7 +582,7 @@ fun QuranSearchScreen(
                                 modifier = Modifier.fillMaxWidth()
                             )
                             Text(
-                                text = hit.ayah.translation(isEn),
+                                text = hit.ayah.translation(lang),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = readerSubText
                             )
@@ -584,7 +597,7 @@ fun QuranSearchScreen(
                         selected = !showOnlyBookmarks,
                         onClick = { showOnlyBookmarks = false },
                         label = {
-                            Text("${tr(isEn, "সকল সূরা", "All Surahs")} (${BanglaUtils.formatNumber(uiState.surahs.size, isEn)})")
+                            Text("${tr(lang, "সকল সূরা", "All Surahs")} (${BanglaUtils.formatNumber(uiState.surahs.size, lang)})")
                         },
                         leadingIcon = { Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null, modifier = Modifier.size(16.dp)) }
                     )
@@ -592,7 +605,7 @@ fun QuranSearchScreen(
                         selected = showOnlyBookmarks,
                         onClick = { showOnlyBookmarks = true },
                         label = {
-                            Text("${tr(isEn, "বুকমার্ক", "Bookmarks")} (${BanglaUtils.formatNumber(uiState.bookmarks.size, isEn)})")
+                            Text("${tr(lang, "বুকমার্ক", "Bookmarks")} (${BanglaUtils.formatNumber(uiState.bookmarks.size, lang)})")
                         },
                         leadingIcon = { Icon(Icons.Default.Bookmark, contentDescription = null, modifier = Modifier.size(16.dp)) }
                     )
@@ -616,7 +629,7 @@ fun QuranSearchScreen(
                                 Icon(Icons.Default.BookmarkBorder, contentDescription = null, modifier = Modifier.size(36.dp), tint = readerSubText)
                                 Text(
                                     text = tr(
-                                        isEn,
+                                        lang,
                                         "এখনো কোনো আয়াত বুকমার্ক করা হয়নি।",
                                         "No bookmarked verses yet."
                                     ),
@@ -629,8 +642,8 @@ fun QuranSearchScreen(
                     items(uiState.bookmarks, key = { it.bookmarkId }) { bm ->
                         val matchingSurah = uiState.surahs.find { it.number == bm.surahNumber }
                         val matchingAyah = matchingSurah?.ayahs?.find { it.number == bm.ayahNumber }
-                        val displaySurahName = matchingSurah?.displayName(isEn) ?: bm.surahNameBn
-                        val displayTranslation = matchingAyah?.translation(isEn) ?: bm.banglaText
+                        val displaySurahName = matchingSurah?.displayName(lang) ?: bm.surahNameBn
+                        val displayTranslation = matchingAyah?.translation(lang) ?: bm.banglaText
 
                         Card(
                             modifier = Modifier
@@ -649,7 +662,7 @@ fun QuranSearchScreen(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        text = "$displaySurahName • ${tr(isEn, "আয়াত", "Ayah")} ${BanglaUtils.formatNumber(bm.ayahNumber, isEn)}",
+                                        text = "$displaySurahName • ${tr(lang, "আয়াত", "Ayah")} ${BanglaUtils.formatNumber(bm.ayahNumber, lang)}",
                                         style = MaterialTheme.typography.titleMedium,
                                         color = MaterialTheme.colorScheme.primary,
                                         fontWeight = FontWeight.Bold,
@@ -661,7 +674,7 @@ fun QuranSearchScreen(
                                         }) {
                                             Icon(
                                                 Icons.Default.Bookmark,
-                                                contentDescription = tr(isEn, "বুকমার্ক সরান", "Remove bookmark"),
+                                                contentDescription = tr(lang, "বুকমার্ক সরান", "Remove bookmark"),
                                                 tint = MaterialTheme.colorScheme.primary
                                             )
                                         }
@@ -716,7 +729,7 @@ fun QuranSearchScreen(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(
-                                        text = BanglaUtils.formatNumber(surah.number, isEn),
+                                        text = BanglaUtils.formatNumber(surah.number, lang),
                                         style = MaterialTheme.typography.labelLarge,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -724,13 +737,13 @@ fun QuranSearchScreen(
                                 }
                                 Column {
                                     Text(
-                                        text = surah.displayName(isEn),
+                                        text = surah.displayName(lang),
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
                                         color = readerText
                                     )
                                     Text(
-                                        text = "${surah.revelationType(isEn)} • ${BanglaUtils.formatNumber(surah.ayahs.size, isEn)} ${tr(isEn, "আয়াত", "Ayahs")}",
+                                        text = "${surah.revelationType(lang)} • ${BanglaUtils.formatNumber(surah.ayahs.size, lang)} ${tr(lang, "আয়াত", "Ayahs")}",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = readerSubText
                                     )
@@ -765,9 +778,9 @@ fun QuranSearchScreen(
                                         Icon(
                                             imageVector = if (isSurahPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
                                             contentDescription = if (isSurahPlaying) {
-                                                tr(isEn, "থামান", "Pause")
+                                                tr(lang, "থামান", "Pause")
                                             } else {
-                                                tr(isEn, "তিলাওয়াত শুনুন", "Play recitation")
+                                                tr(lang, "তিলাওয়াত শুনুন", "Play recitation")
                                             },
                                             tint = MaterialTheme.colorScheme.primary
                                         )
@@ -784,7 +797,7 @@ fun QuranSearchScreen(
         if (audioState.isActive) {
             QuranAudioPlayerBar(
                 audioState = audioState,
-                isEnglish = isEn,
+                languageCode = lang,
                 onTogglePlayPause = onToggleAudioPlayPause,
                 onPrevious = onPreviousAudioAyah,
                 onNext = onNextAudioAyah,
@@ -795,15 +808,47 @@ fun QuranSearchScreen(
 }
 
 @Composable
+private fun HindiQuranComingSoonBanner() {
+    Surface(
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        shape = RoundedCornerShape(14.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("quran_hindi_coming_soon_banner")
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Default.Info,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.size(18.dp)
+            )
+            Text(
+                text = "हिंदी अनुवाद जल्द आ रहा है / Hindi translation coming soon",
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSecondaryContainer
+            )
+        }
+    }
+}
+
+@Composable
 private fun QuranAudioPlayerBar(
     audioState: QuranAudioState,
-    isEnglish: Boolean,
+    languageCode: String,
     onTogglePlayPause: () -> Unit,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
     onClose: () -> Unit
 ) {
-    val errorMsg = audioState.errorMessage(isEnglish)
+    val errorMsg = audioState.errorMessage(languageCode)
     Surface(
         color = MaterialTheme.colorScheme.surfaceVariant,
         tonalElevation = 6.dp,
@@ -851,14 +896,14 @@ private fun QuranAudioPlayerBar(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "${audioState.surahTitle(isEnglish)} • ${tr(isEnglish, "আয়াত", "Ayah")} ${BanglaUtils.formatNumber(audioState.ayahNumber ?: 0, isEnglish)}",
+                        text = "${audioState.surahTitle(languageCode)} • ${tr(languageCode, "আয়াত", "Ayah")} ${BanglaUtils.formatNumber(audioState.ayahNumber ?: 0, languageCode)}",
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = audioState.reciter.displayName(isEnglish),
+                        text = audioState.reciter.displayName(languageCode),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -876,7 +921,7 @@ private fun QuranAudioPlayerBar(
                     ) {
                         Icon(
                             imageVector = Icons.Default.SkipPrevious,
-                            contentDescription = tr(isEnglish, "আগের আয়াত", "Previous Ayah")
+                            contentDescription = tr(languageCode, "আগের আয়াত", "Previous Ayah")
                         )
                     }
                     IconButton(
@@ -896,9 +941,9 @@ private fun QuranAudioPlayerBar(
                             Icon(
                                 imageVector = if (audioState.isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
                                 contentDescription = if (audioState.isPlaying) {
-                                    tr(isEnglish, "বিরতি", "Pause")
+                                    tr(languageCode, "বিরতি", "Pause")
                                 } else {
-                                    tr(isEnglish, "চালু করুন", "Play")
+                                    tr(languageCode, "চালু করুন", "Play")
                                 },
                                 tint = MaterialTheme.colorScheme.onPrimary
                             )
@@ -913,7 +958,7 @@ private fun QuranAudioPlayerBar(
                     ) {
                         Icon(
                             imageVector = Icons.Default.SkipNext,
-                            contentDescription = tr(isEnglish, "পরের আয়াত", "Next Ayah")
+                            contentDescription = tr(languageCode, "পরের আয়াত", "Next Ayah")
                         )
                     }
                     IconButton(
@@ -924,7 +969,7 @@ private fun QuranAudioPlayerBar(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Close,
-                            contentDescription = tr(isEnglish, "বন্ধ করুন", "Close player")
+                            contentDescription = tr(languageCode, "বন্ধ করুন", "Close player")
                         )
                     }
                 }

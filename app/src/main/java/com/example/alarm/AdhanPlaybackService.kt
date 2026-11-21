@@ -21,6 +21,12 @@ import androidx.core.content.ContextCompat
 import com.example.R
 import com.example.data.model.AdhanVoice
 import com.example.data.model.WaqtType
+import com.example.util.DEFAULT_LANGUAGE_CODE
+import com.example.util.LANG_BN
+import com.example.util.LANG_EN
+import com.example.util.isEnglishLang
+import com.example.util.normalizeLanguageCode
+import com.example.util.tr
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -38,7 +44,8 @@ data class AdhanPlaybackState(
     val waqt: WaqtType = WaqtType.FAJR,
     val voice: AdhanVoice = AdhanVoice.MAKKAH,
     val isTestMode: Boolean = false,
-    val isEnglish: Boolean = false,
+    val isEnglish: Boolean = true,
+    val languageCode: String = DEFAULT_LANGUAGE_CODE,
     val positionMs: Int = 0,
     val durationMs: Int = 0
 )
@@ -80,7 +87,7 @@ class AdhanPlaybackService : Service() {
                         buildOngoingNotification(
                             waqt = _playbackState.value.waqt,
                             voice = _playbackState.value.voice,
-                            isEnglish = _playbackState.value.isEnglish,
+                            languageCode = _playbackState.value.languageCode,
                             isTestMode = _playbackState.value.isTestMode
                         )
                     )
@@ -91,11 +98,11 @@ class AdhanPlaybackService : Service() {
             ACTION_PLAY -> {
                 val waqt = WaqtType.fromKey(intent.getStringExtra(EXTRA_WAQT_KEY) ?: WaqtType.FAJR.key)
                 val voice = AdhanVoice.safeValueOf(intent.getStringExtra(EXTRA_VOICE_NAME))
-                val isEnglish = intent.getBooleanExtra(EXTRA_IS_ENGLISH, false)
+                val languageCode = resolveLanguageCode(intent)
                 val isTestMode = intent.getBooleanExtra(EXTRA_IS_TEST_MODE, false)
 
                 // Always promote to foreground IMMEDIATELY before any media/audio work
-                promoteToForeground(buildOngoingNotification(waqt, voice, isEnglish, isTestMode))
+                promoteToForeground(buildOngoingNotification(waqt, voice, languageCode, isTestMode))
 
                 if (pendingStopRequested) {
                     pendingStopRequested = false
@@ -103,7 +110,7 @@ class AdhanPlaybackService : Service() {
                     return START_NOT_STICKY
                 }
 
-                beginFullAdhanPlayback(waqt, voice, isEnglish, isTestMode, startId)
+                beginFullAdhanPlayback(waqt, voice, languageCode, isTestMode, startId)
                 return START_NOT_STICKY
             }
             else -> {
@@ -112,7 +119,7 @@ class AdhanPlaybackService : Service() {
                         buildOngoingNotification(
                             waqt = _playbackState.value.waqt,
                             voice = _playbackState.value.voice,
-                            isEnglish = _playbackState.value.isEnglish,
+                            languageCode = _playbackState.value.languageCode,
                             isTestMode = _playbackState.value.isTestMode
                         )
                     )
@@ -120,6 +127,18 @@ class AdhanPlaybackService : Service() {
                 stopPlaybackAndSelf(startId)
                 return START_NOT_STICKY
             }
+        }
+    }
+
+    private fun resolveLanguageCode(intent: Intent): String {
+        val explicit = intent.getStringExtra(EXTRA_LANGUAGE_CODE)
+        if (!explicit.isNullOrBlank()) {
+            return normalizeLanguageCode(explicit)
+        }
+        return if (intent.hasExtra(EXTRA_IS_ENGLISH)) {
+            if (intent.getBooleanExtra(EXTRA_IS_ENGLISH, true)) LANG_EN else LANG_BN
+        } else {
+            DEFAULT_LANGUAGE_CODE
         }
     }
 
@@ -139,10 +158,11 @@ class AdhanPlaybackService : Service() {
     private fun beginFullAdhanPlayback(
         waqt: WaqtType,
         voice: AdhanVoice,
-        isEnglish: Boolean,
+        languageCode: String,
         isTestMode: Boolean,
         startId: Int
     ) {
+        val lang = normalizeLanguageCode(languageCode)
         releasePlaybackResources()
         acquireWakeLock()
         requestAlarmAudioFocus()
@@ -180,7 +200,8 @@ class AdhanPlaybackService : Service() {
                 waqt = waqt,
                 voice = voice,
                 isTestMode = isTestMode,
-                isEnglish = isEnglish,
+                isEnglish = isEnglishLang(lang),
+                languageCode = lang,
                 positionMs = 0,
                 durationMs = duration
             )
@@ -205,24 +226,27 @@ class AdhanPlaybackService : Service() {
     private fun buildOngoingNotification(
         waqt: WaqtType,
         voice: AdhanVoice,
-        isEnglish: Boolean,
+        languageCode: String,
         isTestMode: Boolean
     ): Notification {
+        val lang = normalizeLanguageCode(languageCode)
         val prefix = if (isTestMode) {
-            if (isEnglish) "[Test] " else "[পরীক্ষামূলক] "
+            tr(lang, "[পরীক্ষামূলক] ", "[Test] ", "[परीक्षण] ")
         } else {
             ""
         }
-        val title = prefix + if (isEnglish) {
-            "${waqt.titleEn} Adhan — ${voice.titleEn}"
-        } else {
-            "${waqt.titleBn} আযান — ${voice.titleBn}"
-        }
-        val body = if (isEnglish) {
-            "Hayya 'alas-Salah • Tap Stop to silence Adhan"
-        } else {
-            "হাইয়্যা আলাস সালাহ • আযান বন্ধ করতে 'বন্ধ করুন' ট্যাপ করুন"
-        }
+        val title = prefix + tr(
+            lang,
+            "${waqt.titleBn} আযান — ${voice.titleBn}",
+            "${waqt.titleEn} Adhan — ${voice.titleEn}",
+            "${waqt.titleHi} अज़ान — ${voice.titleHi}"
+        )
+        val body = tr(
+            lang,
+            "হাইয়্যা আলাস সালাহ • আযান বন্ধ করতে 'বন্ধ করুন' ট্যাপ করুন",
+            "Hayya 'alas-Salah • Tap Stop to silence Adhan",
+            "हय्या अलस-सलाह • अज़ान बंद करने के लिए 'बंद करें' टैप करें"
+        )
 
         val stopIntent = Intent(this, AdhanPlaybackService::class.java).apply {
             action = ACTION_STOP
@@ -238,7 +262,8 @@ class AdhanPlaybackService : Service() {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
             putExtra(EXTRA_WAQT_KEY, waqt.key)
             putExtra(EXTRA_VOICE_NAME, voice.name)
-            putExtra(EXTRA_IS_ENGLISH, isEnglish)
+            putExtra(EXTRA_LANGUAGE_CODE, lang)
+            putExtra(EXTRA_IS_ENGLISH, isEnglishLang(lang))
             putExtra(EXTRA_IS_TEST_MODE, isTestMode)
         }
         val alarmScreenPendingIntent = PendingIntent.getActivity(
@@ -260,7 +285,7 @@ class AdhanPlaybackService : Service() {
             .setContentIntent(alarmScreenPendingIntent)
             .addAction(
                 R.mipmap.ic_launcher,
-                if (isEnglish) "Stop Adhan" else "আযান বন্ধ করুন",
+                tr(lang, "আযান বন্ধ করুন", "Stop Adhan", "अज़ान बंद करें"),
                 stopPendingIntent
             )
 
@@ -372,6 +397,7 @@ class AdhanPlaybackService : Service() {
         const val EXTRA_WAQT_KEY = "extra_waqt_key"
         const val EXTRA_VOICE_NAME = "extra_voice_name"
         const val EXTRA_IS_ENGLISH = "extra_is_english"
+        const val EXTRA_LANGUAGE_CODE = "extra_language_code"
         const val EXTRA_IS_TEST_MODE = "extra_is_test_mode"
 
         const val PLAYBACK_CHANNEL_ID = "noor_bangla_full_adhan_alarm_v17"
@@ -400,7 +426,7 @@ class AdhanPlaybackService : Service() {
                 if (nm.getNotificationChannel(PLAYBACK_CHANNEL_ID) == null) {
                     val channel = NotificationChannel(
                         PLAYBACK_CHANNEL_ID,
-                        "আযান অ্যালার্ম (Full Adhan Alarm)",
+                        "Full Adhan Alarm (আযান অ্যালার্ম)",
                         NotificationManager.IMPORTANCE_HIGH
                     ).apply {
                         description = "Plays full offline Makkah, Madinah, and Al-Aqsa Adhan at prayer times."
@@ -420,13 +446,31 @@ class AdhanPlaybackService : Service() {
             isEnglish: Boolean,
             isTestMode: Boolean
         ) {
+            startPlayback(
+                context = context,
+                waqt = waqt,
+                voice = voice,
+                languageCode = if (isEnglish) LANG_EN else LANG_BN,
+                isTestMode = isTestMode
+            )
+        }
+
+        fun startPlayback(
+            context: Context,
+            waqt: WaqtType,
+            voice: AdhanVoice,
+            languageCode: String = DEFAULT_LANGUAGE_CODE,
+            isTestMode: Boolean = false
+        ) {
+            val lang = normalizeLanguageCode(languageCode)
             pendingStopRequested = false
             val appContext = context.applicationContext
             val intent = Intent(appContext, AdhanPlaybackService::class.java).apply {
                 action = ACTION_PLAY
                 putExtra(EXTRA_WAQT_KEY, waqt.key)
                 putExtra(EXTRA_VOICE_NAME, voice.name)
-                putExtra(EXTRA_IS_ENGLISH, isEnglish)
+                putExtra(EXTRA_LANGUAGE_CODE, lang)
+                putExtra(EXTRA_IS_ENGLISH, isEnglishLang(lang))
                 putExtra(EXTRA_IS_TEST_MODE, isTestMode)
             }
             try {

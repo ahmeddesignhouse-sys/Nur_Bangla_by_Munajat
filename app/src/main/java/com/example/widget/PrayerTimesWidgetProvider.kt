@@ -17,7 +17,8 @@ import com.example.data.local.PreferencesDataStore
 import com.example.data.model.BangladeshiDistricts
 import com.example.util.BanglaUtils
 import com.example.util.PrayerTimeCalculator
-import com.example.util.isEnglishLang
+import com.example.util.normalizeLanguageCode
+import com.example.util.tr
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -96,7 +97,7 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
             settings: LocalAppSettings,
             nowMillis: Long = System.currentTimeMillis()
         ): PrayerWidgetSnapshot {
-            val isEn = isEnglishLang(settings.languageCode)
+            val lang = normalizeLanguageCode(settings.languageCode)
             val district = BangladeshiDistricts.findById(settings.districtId)
             val gpsLat = settings.gpsLatitude
             val gpsLon = settings.gpsLongitude
@@ -111,7 +112,7 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
                 atMillis = nowMillis
             )
             val tzHours = targetTz.getOffset(nowMillis) / 3_600_000.0
-            val tzLabel = PrayerTimeCalculator.formatTimeZoneLabel(targetTz, nowMillis, isEn)
+            val tzLabel = PrayerTimeCalculator.formatTimeZoneLabel(targetTz, nowMillis, lang)
 
             val now = Calendar.getInstance(targetTz).apply { timeInMillis = nowMillis }
             val todaySchedule = PrayerTimeCalculator.calculateForDate(
@@ -140,18 +141,18 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
                 tomorrowFajrMinute = tomorrowSchedule.fajrMinute
             )
 
-            val appTitle = if (isEn) "Nur Bangla" else "নূর বাংলা"
+            val appTitle = tr(lang, "নূর বাংলা", "Nur Bangla", "नूर बांग्ला")
             val placeName = when {
-                isManual -> district.displayName(isEn)
+                isManual -> district.displayName(lang)
                 !settings.gpsLocationLabel.isNullOrBlank() -> settings.gpsLocationLabel
-                PrayerTimeCalculator.isInsideBangladesh(lat, lon) -> district.displayName(isEn)
+                PrayerTimeCalculator.isInsideBangladesh(lat, lon) -> district.displayName(lang)
                 else -> String.format(Locale.US, "%.2f°, %.2f°", lat, lon)
             }
 
-            val nextTimeFormatted = BanglaUtils.formatTime12h(nextWaqt.targetMinuteOfDay, isEn)
-            val sehriFormatted = BanglaUtils.formatTime12h(todaySchedule.sehriEndMinute, isEn)
-            val iftarFormatted = BanglaUtils.formatTime12h(todaySchedule.iftarMinute, isEn)
-            val hijriFormatted = BanglaUtils.getHijriDate(now, isEn, settings.hijriDayOffset)
+            val nextTimeFormatted = BanglaUtils.formatTime12h(nextWaqt.targetMinuteOfDay, lang)
+            val sehriFormatted = BanglaUtils.formatTime12h(todaySchedule.sehriEndMinute, lang)
+            val iftarFormatted = BanglaUtils.formatTime12h(todaySchedule.iftarMinute, lang)
+            val hijriFormatted = BanglaUtils.getHijriDate(now, lang, settings.hijriDayOffset)
 
             // Refresh right after the next prayer boundary (plus 2s safety) or midnight, whichever comes first
             val nextPrayerDelayMs = (nextWaqt.remainingSeconds.coerceAtLeast(15L) + 2L) * 1000L
@@ -168,13 +169,13 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
             return PrayerWidgetSnapshot(
                 locationHeader = "$appTitle • $placeName",
                 hijriDate = hijriFormatted,
-                nextLabel = if (isEn) "Next Prayer" else "পরবর্তী ওয়াক্ত",
-                nextPrayerTitle = "${nextWaqt.waqt.title(isEn)} • $nextTimeFormatted",
-                countdownLabel = if (isEn) "In" else "বাকি",
+                nextLabel = tr(lang, "পরবর্তী ওয়াক্ত", "Next Prayer", "अगली नमाज़"),
+                nextPrayerTitle = "${nextWaqt.waqt.title(lang)} • $nextTimeFormatted",
+                countdownLabel = tr(lang, "বাকি", "In", "बाकी"),
                 remainingSeconds = nextWaqt.remainingSeconds.coerceAtLeast(0L),
-                sehriLabel = if (isEn) "Sehri" else "সাহরি",
+                sehriLabel = tr(lang, "সাহরি", "Sehri", "सहरी"),
                 sehriTime = sehriFormatted,
-                iftarLabel = if (isEn) "Iftar" else "ইফতার",
+                iftarLabel = tr(lang, "ইফতার", "Iftar", "इफ़्तार"),
                 iftarTime = iftarFormatted,
                 nextRefreshDelayMillis = refreshDelayMs
             )

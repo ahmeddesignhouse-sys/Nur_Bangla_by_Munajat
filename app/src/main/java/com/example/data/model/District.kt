@@ -1,5 +1,6 @@
 package com.example.data.model
 
+import com.example.util.isBanglaLang
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
@@ -16,6 +17,9 @@ data class BdDistrict(
 ) {
     fun displayName(isEnglish: Boolean): String = if (isEnglish) nameEn else nameBn
     fun displayDivision(isEnglish: Boolean): String = if (isEnglish) divisionEn else divisionBn
+
+    fun displayName(lang: String): String = if (isBanglaLang(lang)) nameBn else nameEn
+    fun displayDivision(lang: String): String = if (isBanglaLang(lang)) divisionBn else divisionEn
 }
 
 object BangladeshiDistricts {

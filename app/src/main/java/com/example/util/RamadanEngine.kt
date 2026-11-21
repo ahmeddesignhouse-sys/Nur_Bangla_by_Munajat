@@ -22,20 +22,24 @@ data class SehriIftarCountdown(
     val targetMinuteOfDay: Int,
     val remainingSeconds: Long
 ) {
-    fun label(isEnglish: Boolean): String {
-        val timer = BanglaUtils.formatCountdown(remainingSeconds, isEnglish)
+    fun label(isEnglish: Boolean): String = label(if (isEnglish) LANG_EN else LANG_BN)
+
+    fun label(lang: String): String {
+        val timer = BanglaUtils.formatCountdown(remainingSeconds, lang)
         return if (isNextIftar) {
-            if (isEnglish) "Next Iftar in $timer" else "পরবর্তী ইফতার বাকি $timer"
+            tr(lang, "পরবর্তী ইফতার বাকি $timer", "Next Iftar in $timer", "अगला इफ़्तार $timer में")
         } else {
-            if (isEnglish) "Next Sehri in $timer" else "পরবর্তী সাহরি বাকি $timer"
+            tr(lang, "পরবর্তী সাহরি বাকি $timer", "Next Sehri in $timer", "अगली सहरी $timer में")
         }
     }
 
-    fun shortEventTitle(isEnglish: Boolean): String {
+    fun shortEventTitle(isEnglish: Boolean): String = shortEventTitle(if (isEnglish) LANG_EN else LANG_BN)
+
+    fun shortEventTitle(lang: String): String {
         return if (isNextIftar) {
-            if (isEnglish) "Next Iftar" else "পরবর্তী ইফতার"
+            tr(lang, "পরবর্তী ইফতার", "Next Iftar", "अगला इफ़्तार")
         } else {
-            if (isEnglish) "Next Sehri" else "পরবর্তী সাহরি"
+            tr(lang, "পরবর্তী সাহরি", "Next Sehri", "अगली सहरी")
         }
     }
 }

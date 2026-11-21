@@ -68,7 +68,6 @@ import com.example.util.HijriDate
 import com.example.util.HijriEventOccurrence
 import com.example.util.HijriMonthDayCell
 import com.example.util.LocalAppLanguage
-import com.example.util.isEnglishLang
 import com.example.util.tr
 import java.util.Calendar
 import java.util.TimeZone
@@ -80,7 +79,7 @@ fun HijriCalendarScreen(
     onBack: () -> Unit,
     onHijriOffsetChanged: (Int) -> Unit
 ) {
-    val isEn = isEnglishLang(LocalAppLanguage.current)
+    val lang = LocalAppLanguage.current
     val dayOffset = uiState.settings.hijriDayOffset
     val targetTz = remember(uiState.activeTimeZoneId) { TimeZone.getTimeZone(uiState.activeTimeZoneId) }
     val todayCal = remember(targetTz, dayOffset) { Calendar.getInstance(targetTz) }
@@ -149,17 +148,17 @@ fun HijriCalendarScreen(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = tr(isEn, "পিছনে যান", "Back")
+                        contentDescription = tr(lang, "পিছনে যান", "Back")
                     )
                 }
                 Column {
                     Text(
-                        text = tr(isEn, "হিজরি ক্যালেন্ডার", "Hijri Calendar"),
+                        text = tr(lang, "হিজরি ক্যালেন্ডার", "Hijri Calendar"),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = tr(isEn, "ইসলামিক তারিখ ও বিশেষ দিবস", "Islamic Dates & Events"),
+                        text = tr(lang, "ইসলামিক তারিখ ও বিশেষ দিবস", "Islamic Dates & Events"),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -175,7 +174,7 @@ fun HijriCalendarScreen(
             ) {
                 Icon(Icons.Default.Today, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(modifier = Modifier.width(4.dp))
-                Text(tr(isEn, "আজ", "Today"))
+                Text(tr(lang, "আজ", "Today"))
             }
         }
 
@@ -213,7 +212,7 @@ fun HijriCalendarScreen(
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Text(
-                                    text = tr(isEn, "আজকের তারিখ", "Today's Date"),
+                                    text = tr(lang, "আজকের তারিখ", "Today's Date"),
                                     style = MaterialTheme.typography.labelLarge,
                                     color = MaterialTheme.colorScheme.primary,
                                     fontWeight = FontWeight.Bold
@@ -226,7 +225,7 @@ fun HijriCalendarScreen(
                                 ) {
                                     val sign = if (dayOffset > 0) "+" else ""
                                     Text(
-                                        text = "${tr(isEn, "চাঁদ সমন্বয়", "Hijri Adj.")}: ${BanglaUtils.formatDigits("$sign$dayOffset", isEn)}",
+                                        text = "${tr(lang, "চাঁদ সমন্বয়", "Hijri Adj.")}: ${BanglaUtils.formatDigits("$sign$dayOffset", lang)}",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onPrimary,
                                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
@@ -246,14 +245,14 @@ fun HijriCalendarScreen(
                             ) {
                                 Column(modifier = Modifier.padding(12.dp)) {
                                     Text(
-                                        text = tr(isEn, "হিজরি তারিখ", "Hijri Date"),
+                                        text = tr(lang, "হিজরি তারিখ", "Hijri Date"),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.primary,
                                         fontWeight = FontWeight.SemiBold
                                     )
                                     Spacer(modifier = Modifier.height(2.dp))
                                     Text(
-                                        text = HijriCalendarEngine.formatHijriDate(todayHijri, isEn),
+                                        text = HijriCalendarEngine.formatHijriDate(todayHijri, lang),
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.onSurface
@@ -267,14 +266,14 @@ fun HijriCalendarScreen(
                             ) {
                                 Column(modifier = Modifier.padding(12.dp)) {
                                     Text(
-                                        text = tr(isEn, "ইংরেজি তারিখ", "Gregorian Date"),
+                                        text = tr(lang, "ইংরেজি তারিখ", "Gregorian Date"),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.secondary,
                                         fontWeight = FontWeight.SemiBold
                                     )
                                     Spacer(modifier = Modifier.height(2.dp))
                                     Text(
-                                        text = HijriCalendarEngine.formatGregorianFull(todayGregorian, isEn),
+                                        text = HijriCalendarEngine.formatGregorianFull(todayGregorian, lang),
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.onSurface
@@ -331,18 +330,18 @@ fun HijriCalendarScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                                    contentDescription = tr(isEn, "আগের মাস", "Previous month")
+                                    contentDescription = tr(lang, "আগের মাস", "Previous month")
                                 )
                             }
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(
-                                    text = "${HijriCalendarEngine.monthName(displayedMonth, isEn)} ${BanglaUtils.formatNumber(displayedYear, isEn)}",
+                                    text = "${HijriCalendarEngine.monthName(displayedMonth, lang)} ${BanglaUtils.formatNumber(displayedYear, lang)}",
                                     style = MaterialTheme.typography.titleLarge,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.primary
                                 )
                                 Text(
-                                    text = HijriCalendarEngine.formatGregorianMonthSpan(monthCells, isEn),
+                                    text = HijriCalendarEngine.formatGregorianMonthSpan(monthCells, lang),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -355,13 +354,13 @@ fun HijriCalendarScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                    contentDescription = tr(isEn, "পরের মাস", "Next month")
+                                    contentDescription = tr(lang, "পরের মাস", "Next month")
                                 )
                             }
                         }
 
                         // Weekday Header Row (Sun..Sat)
-                        val weekdays = if (isEn) HijriCalendarEngine.shortWeekdaysEn else HijriCalendarEngine.shortWeekdaysBn
+                        val weekdays = HijriCalendarEngine.shortWeekdays(lang)
                         Row(modifier = Modifier.fillMaxWidth()) {
                             weekdays.forEachIndexed { idx, dayName ->
                                 Text(
@@ -396,7 +395,7 @@ fun HijriCalendarScreen(
                                             HijriDayTile(
                                                 cell = cell,
                                                 isSelected = cell.hijriDate.day == selectedHijriDay,
-                                                isEnglish = isEn,
+                                                languageCode = lang,
                                                 onClick = {
                                                     selectedHijriDay = cell.hijriDate.day
                                                     val firstEvent = cell.events.firstOrNull()
@@ -424,7 +423,7 @@ fun HijriCalendarScreen(
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             Text(
-                                text = tr(isEn, "মাস বদলাতে সোয়াইপ করুন", "Swipe left/right to change month"),
+                                text = tr(lang, "মাস বদলাতে সোয়াইপ করুন", "Swipe left/right to change month"),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -434,9 +433,9 @@ fun HijriCalendarScreen(
                             ) {
                                 listOf(-1, 0, 1).forEach { offset ->
                                     val label = when (offset) {
-                                        -1 -> tr(isEn, "-১ দিন", "-1d")
-                                        1 -> tr(isEn, "+১ দিন", "+1d")
-                                        else -> tr(isEn, "০ (অটো)", "0 (Auto)")
+                                        -1 -> tr(lang, "-১ দিন", "-1d", "-१ दिन")
+                                        1 -> tr(lang, "+১ দিন", "+1d", "+१ दिन")
+                                        else -> tr(lang, "০ (অটো)", "0 (Auto)", "० (ऑटो)")
                                     }
                                     FilterChip(
                                         selected = dayOffset == offset,
@@ -468,13 +467,13 @@ fun HijriCalendarScreen(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
-                                text = tr(isEn, "নির্বাচিত দিনের বিবরণ", "Selected Day"),
+                                text = tr(lang, "নির্বাচিত দিনের বিবরণ", "Selected Day"),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "${HijriCalendarEngine.formatGregorianFull(selectedCell.gregorianDate, isEn)}  /  ${HijriCalendarEngine.formatHijriDate(selectedCell.hijriDate, isEn)}",
+                                text = "${HijriCalendarEngine.formatGregorianFull(selectedCell.gregorianDate, lang)}  /  ${HijriCalendarEngine.formatHijriDate(selectedCell.hijriDate, lang)}",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
@@ -506,13 +505,13 @@ fun HijriCalendarScreen(
                                         )
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(
-                                                text = ev.title(isEn),
+                                                text = ev.title(lang),
                                                 style = MaterialTheme.typography.titleSmall,
                                                 fontWeight = FontWeight.Bold,
                                                 color = MaterialTheme.colorScheme.onSecondaryContainer
                                             )
                                             Text(
-                                                text = tr(isEn, "বিস্তারিত দেখতে ট্যাপ করুন", "Tap for event details"),
+                                                text = tr(lang, "বিস্তারিত দেখতে ট্যাপ করুন", "Tap for event details"),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f)
                                             )
@@ -532,7 +531,7 @@ fun HijriCalendarScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        text = tr(isEn, "ইসলামিক দিবসসমূহ", "Islamic Events"),
+                        text = tr(lang, "ইসলামিক দিবসসমূহ", "Islamic Events"),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
@@ -543,7 +542,7 @@ fun HijriCalendarScreen(
                         FilterChip(
                             selected = !showAllYearEvents,
                             onClick = { showAllYearEvents = false },
-                            label = { Text(tr(isEn, "এই মাস", "This Month")) },
+                            label = { Text(tr(lang, "এই মাস", "This Month")) },
                             modifier = Modifier
                                 .weight(1f)
                                 .testTag("events_filter_month")
@@ -551,7 +550,7 @@ fun HijriCalendarScreen(
                         FilterChip(
                             selected = showAllYearEvents,
                             onClick = { showAllYearEvents = true },
-                            label = { Text(tr(isEn, "সারা বছর", "All Year")) },
+                            label = { Text(tr(lang, "সারা বছর", "All Year")) },
                             modifier = Modifier
                                 .weight(1f)
                                 .testTag("events_filter_year")
@@ -576,7 +575,7 @@ fun HijriCalendarScreen(
                         ) {
                             Text(
                                 text = tr(
-                                    isEn,
+                                    lang,
                                     "এই হিজরি মাসে কোনো নির্ধারিত প্রধান দিবস নেই।",
                                     "No major Islamic events in this Hijri month."
                                 ),
@@ -585,7 +584,7 @@ fun HijriCalendarScreen(
                                 textAlign = TextAlign.Center
                             )
                             TextButton(onClick = { showAllYearEvents = true }) {
-                                Text(tr(isEn, "সারা বছরের দিবস দেখুন", "View All Year Events"))
+                                Text(tr(lang, "সারা বছরের দিবস দেখুন", "View All Year Events"))
                             }
                         }
                     }
@@ -634,12 +633,12 @@ fun HijriCalendarScreen(
                             }
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = occ.event.title(isEn),
+                                    text = occ.event.title(lang),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
-                                    text = "${HijriCalendarEngine.formatHijriDate(occ.hijriDate, isEn)} • ${HijriCalendarEngine.formatGregorianFull(occ.gregorianDate, isEn)}",
+                                    text = "${HijriCalendarEngine.formatHijriDate(occ.hijriDate, lang)} • ${HijriCalendarEngine.formatGregorianFull(occ.gregorianDate, lang)}",
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -673,7 +672,7 @@ fun HijriCalendarScreen(
                         modifier = Modifier.size(28.dp)
                     )
                     Text(
-                        text = occ.event.title(isEn),
+                        text = occ.event.title(lang),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold
                     )
@@ -690,13 +689,13 @@ fun HijriCalendarScreen(
                     ) {
                         Column(modifier = Modifier.padding(12.dp)) {
                             Text(
-                                text = tr(isEn, "হিজরি তারিখ", "Hijri Date"),
+                                text = tr(lang, "হিজরি তারিখ", "Hijri Date"),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = HijriCalendarEngine.formatHijriDate(occ.hijriDate, isEn),
+                                text = HijriCalendarEngine.formatHijriDate(occ.hijriDate, lang),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
@@ -709,13 +708,13 @@ fun HijriCalendarScreen(
                     ) {
                         Column(modifier = Modifier.padding(12.dp)) {
                             Text(
-                                text = tr(isEn, "ইংরেজি তারিখ", "Gregorian Date"),
+                                text = tr(lang, "ইংরেজি তারিখ", "Gregorian Date"),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.secondary,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = HijriCalendarEngine.formatGregorianFull(occ.gregorianDate, isEn),
+                                text = HijriCalendarEngine.formatGregorianFull(occ.gregorianDate, lang),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
@@ -724,14 +723,14 @@ fun HijriCalendarScreen(
                 }
 
                 Text(
-                    text = occ.event.description(isEn),
+                    text = occ.event.description(lang),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
                 Text(
                     text = tr(
-                        isEn,
+                        lang,
                         "* চাঁদ দেখার ওপর নির্ভর করে হিজরি তারিখ ১ দিন আগে বা পরে হতে পারে। সেটিংস থেকে ±১ দিন সমন্বয় করা যাবে।",
                         "* Actual Islamic dates may vary by ±1 day depending on local moon sighting. You can adjust ±1 day in Settings."
                     ),
@@ -749,7 +748,7 @@ fun HijriCalendarScreen(
                         },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(tr(isEn, "ক্যালেন্ডারে এই মাসে যান", "Jump to this month on calendar"))
+                        Text(tr(lang, "ক্যালেন্ডারে এই মাসে যান", "Jump to this month on calendar"))
                     }
                 }
                 Spacer(modifier = Modifier.height(16.dp))
@@ -762,7 +761,7 @@ fun HijriCalendarScreen(
 private fun HijriDayTile(
     cell: HijriMonthDayCell,
     isSelected: Boolean,
-    isEnglish: Boolean,
+    languageCode: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -800,13 +799,13 @@ private fun HijriDayTile(
         verticalArrangement = Arrangement.SpaceBetween
     ) {
         Text(
-            text = BanglaUtils.formatNumber(cell.hijriDate.day, isEnglish),
+            text = BanglaUtils.formatNumber(cell.hijriDate.day, languageCode),
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold,
             color = mainTextColor
         )
         Text(
-            text = HijriCalendarEngine.formatGregorianShort(cell.gregorianDate, isEnglish),
+            text = HijriCalendarEngine.formatGregorianShort(cell.gregorianDate, languageCode),
             fontSize = 9.sp,
             lineHeight = 10.sp,
             maxLines = 1,

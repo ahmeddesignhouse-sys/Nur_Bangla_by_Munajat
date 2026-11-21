@@ -34,6 +34,12 @@ class ExampleRobolectricTest {
         }
         val enContext = baseContext.createConfigurationContext(enConfig)
         assertEquals("Nur Bangla", enContext.getString(R.string.app_name))
+
+        val hiConfig = Configuration(baseContext.resources.configuration).apply {
+            setLocale(Locale.forLanguageTag("hi"))
+        }
+        val hiContext = baseContext.createConfigurationContext(hiConfig)
+        assertEquals("नूर बांग्ला", hiContext.getString(R.string.app_name))
     }
 
     @Test
@@ -61,16 +67,19 @@ class ExampleRobolectricTest {
     }
 
     @Test
-    fun `language preference defaults to bn and persists en in datastore`() = runTest {
+    fun `language preference defaults to en and persists bn and hi in datastore`() = runTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val prefs = PreferencesDataStore(context)
-        assertEquals("bn", prefs.settingsFlow.first().languageCode)
-
-        prefs.setLanguageCode("en")
         assertEquals("en", prefs.settingsFlow.first().languageCode)
 
         prefs.setLanguageCode("bn")
         assertEquals("bn", prefs.settingsFlow.first().languageCode)
+
+        prefs.setLanguageCode("hi")
+        assertEquals("hi", prefs.settingsFlow.first().languageCode)
+
+        prefs.setLanguageCode("en")
+        assertEquals("en", prefs.settingsFlow.first().languageCode)
     }
 
     @Test

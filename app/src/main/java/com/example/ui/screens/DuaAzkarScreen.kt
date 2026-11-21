@@ -61,7 +61,6 @@ import com.example.data.repository.DuaRepository
 import com.example.ui.theme.AmiriFontFamily
 import com.example.util.BanglaUtils
 import com.example.util.LocalAppLanguage
-import com.example.util.isEnglishLang
 import com.example.util.tr
 
 @Composable
@@ -72,7 +71,7 @@ fun DuaAzkarScreen(
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
-    val isEn = isEnglishLang(LocalAppLanguage.current)
+    val lang = LocalAppLanguage.current
     val repository = remember(context) { DuaRepository(context) }
 
     var allDuas by remember { mutableStateOf<List<DuaItem>>(emptyList()) }
@@ -118,20 +117,21 @@ fun DuaAzkarScreen(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = tr(isEn, "পিছনে যান", "Back")
+                        contentDescription = tr(lang, "পিছনে যান", "Back")
                     )
                 }
                 Column {
                     Text(
-                        text = tr(isEn, "দোয়া ও আজকার", "Dua & Azkar"),
+                        text = tr(lang, "দোয়া ও আজকার", "Dua & Azkar"),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
                         text = tr(
-                            isEn,
+                            lang,
                             "${BanglaUtils.formatNumber(allDuas.size, false)}টি মাসনুন দোয়া ও জিকির",
-                            "${allDuas.size} Authentic Supplications & Adhkar"
+                            "${allDuas.size} Authentic Supplications & Adhkar",
+                            "${BanglaUtils.toHindiNumber(allDuas.size)} मसनून दुआ और ज़िक्र"
                         ),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -144,7 +144,7 @@ fun DuaAzkarScreen(
                 onClick = { showTransliteration = !showTransliteration },
                 label = {
                     Text(
-                        text = tr(isEn, "উচ্চারণ", "Translit."),
+                        text = tr(lang, "উচ্চারণ", "Translit."),
                         style = MaterialTheme.typography.labelSmall
                     )
                 },
@@ -161,7 +161,7 @@ fun DuaAzkarScreen(
             placeholder = {
                 Text(
                     tr(
-                        isEn,
+                        lang,
                         "দোয়া খুঁজুন (যেমন: সকাল, সফর, ইফতার, বিপদ)...",
                         "Search duas (e.g., Morning, Travel, Iftar, Hardship)..."
                     )
@@ -171,7 +171,7 @@ fun DuaAzkarScreen(
             trailingIcon = {
                 if (searchQuery.isNotEmpty()) {
                     IconButton(onClick = { searchQuery = "" }) {
-                        Icon(Icons.Default.Clear, contentDescription = tr(isEn, "মুছুন", "Clear"))
+                        Icon(Icons.Default.Clear, contentDescription = tr(lang, "মুছুন", "Clear"))
                     }
                 }
             },
@@ -197,7 +197,7 @@ fun DuaAzkarScreen(
                         selectedCategory = null
                         favoritesOnly = false
                     },
-                    label = { Text(tr(isEn, "সবগুলো", "All")) },
+                    label = { Text(tr(lang, "সবগুলো", "All")) },
                     modifier = Modifier.testTag("dua_cat_all")
                 )
             }
@@ -217,7 +217,7 @@ fun DuaAzkarScreen(
                     },
                     label = {
                         Text(
-                            "${tr(isEn, "প্রিয়", "Favorites")} (${BanglaUtils.formatNumber(favoriteDuaIds.size, isEn)})"
+                            "${tr(lang, "প্রিয়", "Favorites")} (${BanglaUtils.formatNumber(favoriteDuaIds.size, lang)})"
                         )
                     },
                     modifier = Modifier.testTag("dua_cat_favorites")
@@ -230,7 +230,7 @@ fun DuaAzkarScreen(
                         favoritesOnly = false
                         selectedCategory = if (selectedCategory == cat) null else cat
                     },
-                    label = { Text(cat.title(isEn)) },
+                    label = { Text(cat.title(lang)) },
                     modifier = Modifier.testTag("dua_cat_${cat.key}")
                 )
             }
@@ -249,13 +249,13 @@ fun DuaAzkarScreen(
                 Text(
                     text = if (favoritesOnly) {
                         tr(
-                            isEn,
+                            lang,
                             "এখনো কোনো দোয়া বুকমার্ক করা হয়নি। যেকোনো দোয়ার বুকমার্ক আইকনে ট্যাপ করে সংরক্ষণ করুন।",
                             "No bookmarked duas yet. Tap the bookmark icon on any dua to save it here."
                         )
                     } else {
                         tr(
-                            isEn,
+                            lang,
                             "আপনার অনুসন্ধানের সাথে মিলে এমন কোনো দোয়া পাওয়া যায়নি।",
                             "No duas matched your search."
                         )
@@ -275,27 +275,27 @@ fun DuaAzkarScreen(
                     val isFav = favoriteDuaIds.contains(dua.id)
                     DuaCard(
                         dua = dua,
-                        isEnglish = isEn,
+                        languageCode = lang,
                         isFavorite = isFav,
                         showTransliteration = showTransliteration,
                         onToggleFavorite = { onToggleFavorite(dua.id) },
                         onCopy = {
-                            val textToCopy = buildShareableDuaText(dua, isEn, showTransliteration)
+                            val textToCopy = buildShareableDuaText(dua, lang, showTransliteration)
                             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                            clipboard.setPrimaryClip(ClipData.newPlainText(dua.title(isEn), textToCopy))
+                            clipboard.setPrimaryClip(ClipData.newPlainText(dua.title(lang), textToCopy))
                             onStatusMessage(
-                                tr(isEn, "দোয়া কপি করা হয়েছে", "Dua copied to clipboard")
+                                tr(lang, "দোয়া কপি করা হয়েছে", "Dua copied to clipboard")
                             )
                         },
                         onShare = {
-                            val shareText = buildShareableDuaText(dua, isEn, showTransliteration)
+                            val shareText = buildShareableDuaText(dua, lang, showTransliteration)
                             val intent = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/plain"
-                                putExtra(Intent.EXTRA_SUBJECT, dua.title(isEn))
+                                putExtra(Intent.EXTRA_SUBJECT, dua.title(lang))
                                 putExtra(Intent.EXTRA_TEXT, shareText)
                             }
                             context.startActivity(
-                                Intent.createChooser(intent, tr(isEn, "দোয়া শেয়ার করুন", "Share Dua"))
+                                Intent.createChooser(intent, tr(lang, "দোয়া শেয়ার করুন", "Share Dua"))
                             )
                         }
                     )
@@ -309,7 +309,7 @@ fun DuaAzkarScreen(
 @Composable
 private fun DuaCard(
     dua: DuaItem,
-    isEnglish: Boolean,
+    languageCode: String,
     isFavorite: Boolean,
     showTransliteration: Boolean,
     onToggleFavorite: () -> Unit,
@@ -341,7 +341,7 @@ private fun DuaCard(
                         shape = RoundedCornerShape(8.dp)
                     ) {
                         Text(
-                            text = dua.category.title(isEnglish),
+                            text = dua.category.title(languageCode),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
                             fontWeight = FontWeight.SemiBold,
@@ -349,7 +349,7 @@ private fun DuaCard(
                         )
                     }
                     Text(
-                        text = dua.title(isEnglish),
+                        text = dua.title(languageCode),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
@@ -363,9 +363,9 @@ private fun DuaCard(
                     Icon(
                         imageVector = if (isFavorite) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
                         contentDescription = if (isFavorite) {
-                            tr(isEnglish, "বুকমার্ক সরান", "Remove bookmark")
+                            tr(languageCode, "বুকমার্ক সরান", "Remove bookmark")
                         } else {
-                            tr(isEnglish, "বুকমার্ক করুন", "Bookmark dua")
+                            tr(languageCode, "বুকমার্ক করুন", "Bookmark dua")
                         },
                         tint = if (isFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -401,14 +401,14 @@ private fun DuaCard(
             }
 
             Text(
-                text = dua.meaning(isEnglish),
+                text = dua.meaning(languageCode),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface
             )
 
-            if (dua.reference(isEnglish).isNotBlank()) {
+            if (dua.reference(languageCode).isNotBlank()) {
                 Text(
-                    text = "${tr(isEnglish, "সূত্র", "Reference")}: ${dua.reference(isEnglish)}",
+                    text = "${tr(languageCode, "সূত্র", "Reference")}: ${dua.reference(languageCode)}",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -428,7 +428,7 @@ private fun DuaCard(
                 ) {
                     Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text(tr(isEnglish, "কপি করুন", "Copy"))
+                    Text(tr(languageCode, "কপি করুন", "Copy"))
                 }
                 OutlinedButton(
                     onClick = onShare,
@@ -438,7 +438,7 @@ private fun DuaCard(
                 ) {
                     Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text(tr(isEnglish, "শেয়ার করুন", "Share"))
+                    Text(tr(languageCode, "শেয়ার করুন", "Share"))
                 }
             }
         }
@@ -447,11 +447,11 @@ private fun DuaCard(
 
 private fun buildShareableDuaText(
     dua: DuaItem,
-    isEnglish: Boolean,
+    languageCode: String,
     includeTransliteration: Boolean
 ): String {
     return buildString {
-        appendLine(dua.title(isEnglish))
+        appendLine(dua.title(languageCode))
         appendLine()
         appendLine(dua.arabic)
         if (includeTransliteration && dua.transliteration.isNotBlank()) {
@@ -459,10 +459,10 @@ private fun buildShareableDuaText(
             appendLine(dua.transliteration)
         }
         appendLine()
-        appendLine(dua.meaning(isEnglish))
-        if (dua.reference(isEnglish).isNotBlank()) {
+        appendLine(dua.meaning(languageCode))
+        if (dua.reference(languageCode).isNotBlank()) {
             appendLine()
-            append("(${dua.reference(isEnglish)})")
+            append("(${dua.reference(languageCode)})")
         }
     }
 }

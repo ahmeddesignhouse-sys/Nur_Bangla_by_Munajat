@@ -1,5 +1,10 @@
 package com.example.data.model
 
+import com.example.util.LANG_BN
+import com.example.util.LANG_HI
+import com.example.util.isBanglaLang
+import com.example.util.normalizeLanguageCode
+
 data class Ayah(
     val number: Int,
     val arabic: String,
@@ -8,6 +13,9 @@ data class Ayah(
 ) {
     fun translation(isEnglish: Boolean): String =
         if (isEnglish && english.isNotBlank()) english else bangla
+
+    fun translation(lang: String): String =
+        if (isBanglaLang(lang)) bangla else english.ifBlank { bangla }
 }
 
 data class Surah(
@@ -23,8 +31,17 @@ data class Surah(
     fun displayName(isEnglish: Boolean): String =
         if (isEnglish && nameEnglish.isNotBlank()) nameEnglish else nameBangla
 
+    fun displayName(lang: String): String =
+        if (isBanglaLang(lang)) nameBangla else nameEnglish.ifBlank { nameBangla }
+
     fun revelationType(isEnglish: Boolean): String =
         if (isEnglish && revelationTypeEn.isNotBlank()) revelationTypeEn else revelationTypeBn
+
+    fun revelationType(lang: String): String = when (normalizeLanguageCode(lang)) {
+        LANG_BN -> revelationTypeBn
+        LANG_HI -> if (revelationTypeEn.equals("Meccan", ignoreCase = true) || revelationTypeBn.contains("মক্কী")) "मक्की" else "मदनी"
+        else -> revelationTypeEn.ifBlank { revelationTypeBn }
+    }
 }
 
 data class QuranSearchHit(
@@ -43,6 +60,34 @@ data class DhikrItem(
 ) {
     fun title(isEnglish: Boolean): String = if (isEnglish) englishTitle else banglaTitle
     fun meaning(isEnglish: Boolean): String = if (isEnglish) englishMeaning else banglaMeaning
+
+    fun title(lang: String): String = when (normalizeLanguageCode(lang)) {
+        LANG_BN -> banglaTitle
+        LANG_HI -> when (id) {
+            "subhanallah" -> "सुब्हानल्लाह"
+            "alhamdulillah" -> "अल्हम्दुलिल्लाह"
+            "allahuakbar" -> "अल्लाहु अकबर"
+            "lailahaillallah" -> "ला इलाहा इल्लल्लाह"
+            "astaghfirullah" -> "अस्तग़फ़िरुल्लाह"
+            "durood" -> "दरूद शरीफ़"
+            else -> englishTitle
+        }
+        else -> englishTitle
+    }
+
+    fun meaning(lang: String): String = when (normalizeLanguageCode(lang)) {
+        LANG_BN -> banglaMeaning
+        LANG_HI -> when (id) {
+            "subhanallah" -> "अल्लाह पाक और महान है"
+            "alhamdulillah" -> "सारी तारीफ़ अल्लाह के लिए है"
+            "allahuakbar" -> "अल्लाह सबसे बड़ा है"
+            "lailahaillallah" -> "अल्लाह के सिवा कोई इबादत के लायक़ नहीं"
+            "astaghfirullah" -> "मैं अल्लाह से माफ़ी माँगता हूँ"
+            "durood" -> "ऐ अल्लाह! मुहम्मद (स.अ.व.) पर रहमत नाज़िल फ़रमा"
+            else -> englishMeaning
+        }
+        else -> englishMeaning
+    }
 }
 
 object BanglaDhikrCatalog {

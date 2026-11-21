@@ -88,7 +88,6 @@ import com.example.util.BanglaUtils
 import com.example.util.CompassAccuracyLevel
 import com.example.util.LocalAppLanguage
 import com.example.util.QiblaCompassMath
-import com.example.util.isEnglishLang
 import com.example.util.tr
 import kotlin.math.abs
 import kotlin.math.cos
@@ -117,7 +116,7 @@ fun IslamicToolsScreen(
     onOpenHajjUmrahGuide: () -> Unit,
     onOpenHalalFinder: () -> Unit
 ) {
-    val isEn = isEnglishLang(LocalAppLanguage.current)
+    val lang = LocalAppLanguage.current
 
     LazyColumn(
         modifier = Modifier
@@ -128,7 +127,7 @@ fun IslamicToolsScreen(
     ) {
         item {
             Text(
-                text = tr(isEn, "ইসলামিক টুলস", "Islamic Tools"),
+                text = tr(lang, "ইসলামিক টুলস", "Islamic Tools"),
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold
             )
@@ -144,7 +143,7 @@ fun IslamicToolsScreen(
                 ) {
                     ToolFeatureShortcutCard(
                         icon = Icons.Default.CalendarMonth,
-                        title = tr(isEn, "হিজরি\nক্যালেন্ডার", "Hijri\nCalendar"),
+                        title = tr(lang, "হিজরি\nক্যালেন্ডার", "Hijri\nCalendar", "हिजरी\nकैलेंडर"),
                         onClick = onOpenHijriCalendar,
                         modifier = Modifier
                             .weight(1f)
@@ -152,7 +151,7 @@ fun IslamicToolsScreen(
                     )
                     ToolFeatureShortcutCard(
                         icon = Icons.AutoMirrored.Filled.MenuBook,
-                        title = tr(isEn, "দোয়া ও\nআজকার", "Dua &\nAzkar"),
+                        title = tr(lang, "দোয়া ও\nআজকার", "Dua &\nAzkar", "दुआ और\nअज़कार"),
                         onClick = onOpenDuaAzkar,
                         modifier = Modifier
                             .weight(1f)
@@ -160,7 +159,7 @@ fun IslamicToolsScreen(
                     )
                     ToolFeatureShortcutCard(
                         icon = Icons.Default.AutoAwesome,
-                        title = tr(isEn, "আল্লাহর\n৯৯ নাম", "99 Names\nof Allah"),
+                        title = tr(lang, "আল্লাহর\n৯৯ নাম", "99 Names\nof Allah", "अल्लाह के\n९९ नाम"),
                         onClick = onOpenAsmaulHusna,
                         modifier = Modifier
                             .weight(1f)
@@ -175,7 +174,7 @@ fun IslamicToolsScreen(
                 ) {
                     ToolFeatureShortcutCard(
                         icon = Icons.Default.NightsStay,
-                        title = tr(isEn, "রমজান\nক্যালেন্ডার", "Ramadan\nCalendar"),
+                        title = tr(lang, "রমজান\nক্যালেন্ডার", "Ramadan\nCalendar", "रमज़ान\nकैलेंडर"),
                         onClick = onOpenRamadanCalendar,
                         modifier = Modifier
                             .weight(1f)
@@ -183,7 +182,7 @@ fun IslamicToolsScreen(
                     )
                     ToolFeatureShortcutCard(
                         icon = Icons.Default.Calculate,
-                        title = tr(isEn, "যাকাত\nহিসাব", "Zakat\nCalculator"),
+                        title = tr(lang, "যাকাত\nহিসাব", "Zakat\nCalculator", "ज़कात\nकैलकुलेटर"),
                         onClick = onOpenZakatCalculator,
                         modifier = Modifier
                             .weight(1f)
@@ -191,7 +190,7 @@ fun IslamicToolsScreen(
                     )
                     ToolFeatureShortcutCard(
                         icon = Icons.Default.Mosque,
-                        title = tr(isEn, "নিকটবর্তী\nমসজিদ", "Mosque\nFinder"),
+                        title = tr(lang, "নিকটবর্তী\nমসজিদ", "Mosque\nFinder", "नज़दीकी\nमस्जिद"),
                         onClick = onOpenMosqueFinder,
                         modifier = Modifier
                             .weight(1f)
@@ -206,7 +205,7 @@ fun IslamicToolsScreen(
                 ) {
                     ToolFeatureShortcutCard(
                         icon = Icons.Default.TravelExplore,
-                        title = tr(isEn, "হজ্জ ও উমরাহ\nগাইড", "Hajj & Umrah\nGuide"),
+                        title = tr(lang, "হজ্জ ও উমরাহ\nগাইড", "Hajj & Umrah\nGuide", "हज व उमराह\nगाइड"),
                         onClick = onOpenHajjUmrahGuide,
                         modifier = Modifier
                             .weight(1f)
@@ -214,7 +213,7 @@ fun IslamicToolsScreen(
                     )
                     ToolFeatureShortcutCard(
                         icon = Icons.Default.Restaurant,
-                        title = tr(isEn, "হালাল\nরেস্টুরেন্ট", "Halal Food\nFinder"),
+                        title = tr(lang, "হালাল\nরেস্টুরেন্ট", "Halal Food\nFinder", "हलाल\nरेस्टोरेंट"),
                         onClick = onOpenHalalFinder,
                         modifier = Modifier
                             .weight(1f)
@@ -226,14 +225,14 @@ fun IslamicToolsScreen(
 
         // Dedicated Full-Width Qibla Compass Card (fixed 320dp compass area — never clipped or overlapped)
         item {
-            QiblaCompassSectionCard(uiState = uiState, isEn = isEn)
+            QiblaCompassSectionCard(uiState = uiState, lang = lang)
         }
 
         // Dedicated Full-Width Digital Tasbih Card directly below Qibla Compass
         item {
             DigitalTasbihSectionCard(
                 uiState = uiState,
-                isEn = isEn,
+                lang = lang,
                 currentDhikr = currentDhikr,
                 onIncrement = onIncrementTasbih,
                 onReset = onResetTasbih,
@@ -282,7 +281,7 @@ private fun ToolFeatureShortcutCard(
 }
 
 @Composable
-private fun QiblaCompassSectionCard(uiState: NoorUiState, isEn: Boolean) {
+private fun QiblaCompassSectionCard(uiState: NoorUiState, lang: String) {
     val context = LocalContext.current
     var continuousAzimuthDeg by remember { mutableFloatStateOf(0f) }
     var normalizedAzimuthDeg by remember { mutableFloatStateOf(0f) }
@@ -420,7 +419,7 @@ private fun QiblaCompassSectionCard(uiState: NoorUiState, isEn: Boolean) {
     val textDirectionSummary = QiblaCompassMath.formatTextDirectionSummary(
         qiblaBearingDeg = qiblaBearing,
         distanceKm = uiState.distanceToKaabaKm.toDouble(),
-        isEnglish = isEn
+        lang = lang
     )
 
     Card(
@@ -458,7 +457,7 @@ private fun QiblaCompassSectionCard(uiState: NoorUiState, isEn: Boolean) {
                         modifier = Modifier.size(24.dp)
                     )
                     Text(
-                        text = tr(isEn, "কিবলা কম্পাস", "Qibla Compass"),
+                        text = tr(lang, "কিবলা কম্পাস", "Qibla Compass"),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
@@ -471,7 +470,7 @@ private fun QiblaCompassSectionCard(uiState: NoorUiState, isEn: Boolean) {
                         modifier = Modifier.testTag("qibla_accuracy_badge")
                     ) {
                         Text(
-                            text = accuracyLevel.title(isEn),
+                            text = accuracyLevel.title(lang),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = accuracyBadgeColor,
@@ -484,13 +483,13 @@ private fun QiblaCompassSectionCard(uiState: NoorUiState, isEn: Boolean) {
             Text(
                 text = if (isAligned) {
                     tr(
-                        isEn,
+                        lang,
                         "আলহামদুলিল্লাহ! আপনি সঠিক কিবলামুখী হয়েছেন",
                         "Alhamdulillah! You are facing the Qibla"
                     )
                 } else {
                     tr(
-                        isEn,
+                        lang,
                         "ফোন সমতল করে ধরুন এবং কিবলার দিকে ঘোরান",
                         "Hold your phone flat and rotate toward Qibla"
                     )
@@ -512,9 +511,10 @@ private fun QiblaCompassSectionCard(uiState: NoorUiState, isEn: Boolean) {
 
             Text(
                 text = tr(
-                    isEn,
+                    lang,
                     "সত্য উত্তর সমন্বয় (True North): ${uiState.locationDisplayTitle}",
-                    "True North calibrated for ${uiState.locationDisplayTitle}"
+                    "True North calibrated for ${uiState.locationDisplayTitle}",
+                    "सच्चा उत्तर (True North): ${uiState.locationDisplayTitle}"
                 ),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -606,7 +606,7 @@ private fun QiblaCompassSectionCard(uiState: NoorUiState, isEn: Boolean) {
                     ) {
                         Text(
                             text = tr(
-                                isEn,
+                                lang,
                                 "কম্পাস ক্যালিব্রেট করতে ফোনটি ৮ (figure-8) আকারে ঘোরান",
                                 "Move your phone in a figure-8 (8) motion to calibrate the compass"
                             ),
@@ -615,7 +615,7 @@ private fun QiblaCompassSectionCard(uiState: NoorUiState, isEn: Boolean) {
                             color = MaterialTheme.colorScheme.onSecondaryContainer
                         )
                         Text(
-                            text = "${tr(isEn, "ফোন সমতল করে ধরুন", "Hold phone flat")} • $textDirectionSummary",
+                            text = "${tr(lang, "ফোন সমতল করে ধরুন", "Hold phone flat")} • $textDirectionSummary",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSecondaryContainer
                         )
@@ -637,7 +637,7 @@ private fun QiblaCompassSectionCard(uiState: NoorUiState, isEn: Boolean) {
                     ) {
                         Text(
                             text = tr(
-                                isEn,
+                                lang,
                                 "এই ডিভাইসে ম্যাগনেটোমিটার সেন্সর পাওয়া যায়নি। ফোন সমতল করে ধরুন।",
                                 "Magnetometer sensor not found on this device. Hold phone flat."
                             ),
@@ -660,7 +660,7 @@ private fun QiblaCompassSectionCard(uiState: NoorUiState, isEn: Boolean) {
 @Composable
 private fun DigitalTasbihSectionCard(
     uiState: NoorUiState,
-    isEn: Boolean,
+    lang: String,
     currentDhikr: DhikrItem,
     onIncrement: () -> Boolean,
     onReset: () -> Unit,
@@ -703,7 +703,7 @@ private fun DigitalTasbihSectionCard(
                     modifier = Modifier.size(24.dp)
                 )
                 Text(
-                    text = tr(isEn, "ডিজিটাল তাসবিহ", "Digital Tasbih"),
+                    text = tr(lang, "ডিজিটাল তাসবিহ", "Digital Tasbih"),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
@@ -717,7 +717,7 @@ private fun DigitalTasbihSectionCard(
                     FilterChip(
                         selected = item.id == currentDhikr.id,
                         onClick = { onSelectDhikr(item) },
-                        label = { Text(item.title(isEn)) }
+                        label = { Text(item.title(lang)) }
                     )
                 }
             }
@@ -742,13 +742,13 @@ private fun DigitalTasbihSectionCard(
                         textAlign = TextAlign.Center
                     )
                     Text(
-                        text = currentDhikr.title(isEn),
+                        text = currentDhikr.title(lang),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center
                     )
                     Text(
-                        text = currentDhikr.meaning(isEn),
+                        text = currentDhikr.meaning(lang),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center
@@ -805,18 +805,18 @@ private fun DigitalTasbihSectionCard(
                         verticalArrangement = Arrangement.Center
                     ) {
                         Text(
-                            text = BanglaUtils.formatNumber(count, isEn),
+                            text = BanglaUtils.formatNumber(count, lang),
                             style = MaterialTheme.typography.displayLarge,
                             color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = "${tr(isEn, "লক্ষ্য", "Target")}: ${BanglaUtils.formatNumber(target, isEn)}",
+                            text = "${tr(lang, "লক্ষ্য", "Target")}: ${BanglaUtils.formatNumber(target, lang)}",
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
-                            text = tr(isEn, "ট্যাপ করুন", "Tap to count"),
+                            text = tr(lang, "ট্যাপ করুন", "Tap to count"),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.secondary
                         )
@@ -826,9 +826,10 @@ private fun DigitalTasbihSectionCard(
 
             Text(
                 text = tr(
-                    isEn,
+                    lang,
                     "সম্পন্ন চক্র: ${BanglaUtils.formatNumber(cycles, false)} বার",
-                    "Completed Cycles: ${BanglaUtils.formatNumber(cycles, true)}"
+                    "Completed Cycles: ${BanglaUtils.formatNumber(cycles, true)}",
+                    "पूर्ण चक्र: ${BanglaUtils.toHindiNumber(cycles)}"
                 ),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold
@@ -844,7 +845,7 @@ private fun DigitalTasbihSectionCard(
                     FilterChip(
                         selected = target == preset,
                         onClick = { onSetTarget(preset) },
-                        label = { Text(BanglaUtils.formatNumber(preset, isEn)) },
+                        label = { Text(BanglaUtils.formatNumber(preset, lang)) },
                         modifier = Modifier.testTag("tasbih_target_$preset")
                     )
                 }
@@ -861,7 +862,7 @@ private fun DigitalTasbihSectionCard(
                         .weight(1f)
                         .testTag("tasbih_custom_target_button")
                 ) {
-                    Text(tr(isEn, "কাস্টম লক্ষ্য", "Custom Target"))
+                    Text(tr(lang, "কাস্টম লক্ষ্য", "Custom Target"))
                 }
                 OutlinedButton(
                     onClick = onReset,
@@ -875,7 +876,7 @@ private fun DigitalTasbihSectionCard(
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text(tr(isEn, "রিসেট", "Reset"))
+                    Text(tr(lang, "রিসেট", "Reset"))
                 }
             }
         }
@@ -885,14 +886,14 @@ private fun DigitalTasbihSectionCard(
         var input by remember { mutableStateOf(target.toString()) }
         AlertDialog(
             onDismissRequest = { showCustomTargetDialog = false },
-            title = { Text(tr(isEn, "কাস্টম তাসবিহ লক্ষ্য", "Custom Tasbih Target")) },
+            title = { Text(tr(lang, "কাস্টম তাসবিহ লক্ষ্য", "Custom Tasbih Target")) },
             text = {
                 OutlinedTextField(
                     value = input,
                     onValueChange = { input = it.filter { ch -> ch.isDigit() }.take(4) },
                     label = {
                         Text(
-                            tr(isEn, "সংখ্যা লিখুন (যেমন: ১০০০)", "Enter target count (e.g., 1000)")
+                            tr(lang, "সংখ্যা লিখুন (যেমন: ১০০০)", "Enter target count (e.g., 1000)")
                         )
                     },
                     singleLine = true
@@ -906,12 +907,12 @@ private fun DigitalTasbihSectionCard(
                     }
                     showCustomTargetDialog = false
                 }) {
-                    Text(tr(isEn, "সেট করুন", "Set"))
+                    Text(tr(lang, "সেট করুন", "Set"))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showCustomTargetDialog = false }) {
-                    Text(tr(isEn, "বাতিল", "Cancel"))
+                    Text(tr(lang, "বাতিল", "Cancel"))
                 }
             }
         )

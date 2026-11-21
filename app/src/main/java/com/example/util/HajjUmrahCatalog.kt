@@ -1,11 +1,17 @@
 package com.example.util
 
-enum class HajjStepCategory(val titleBn: String, val titleEn: String) {
-    ALL("সকল ধাপ", "All Steps"),
-    UMRAH("উমরাহ", "Umrah"),
-    HAJJ("হজ্জ", "Hajj");
+enum class HajjStepCategory(val titleBn: String, val titleEn: String, val titleHi: String) {
+    ALL("সকল ধাপ", "All Steps", "सभी चरण"),
+    UMRAH("উমরাহ", "Umrah", "उमरा"),
+    HAJJ("হজ্জ", "Hajj", "हज");
 
     fun title(isEnglish: Boolean): String = if (isEnglish) titleEn else titleBn
+
+    fun title(lang: String): String = when (normalizeLanguageCode(lang)) {
+        LANG_BN -> titleBn
+        LANG_HI -> titleHi
+        else -> titleEn
+    }
 }
 
 data class HajjGuideStep(
@@ -32,6 +38,12 @@ data class HajjGuideStep(
     fun description(isEnglish: Boolean): String = if (isEnglish) descriptionEn else descriptionBn
     fun duaTitle(isEnglish: Boolean): String = if (isEnglish) duaTitleEn else duaTitleBn
     fun checklistPrompt(isEnglish: Boolean): String = if (isEnglish) checklistPromptEn else checklistPromptBn
+
+    fun title(lang: String): String = if (isBanglaLang(lang)) titleBn else titleEn
+    fun subtitle(lang: String): String = if (isBanglaLang(lang)) subtitleBn else subtitleEn
+    fun description(lang: String): String = if (isBanglaLang(lang)) descriptionBn else descriptionEn
+    fun duaTitle(lang: String): String = if (isBanglaLang(lang)) duaTitleBn else duaTitleEn
+    fun checklistPrompt(lang: String): String = if (isBanglaLang(lang)) checklistPromptBn else checklistPromptEn
 }
 
 data class HajjPracticalSection(
@@ -43,6 +55,9 @@ data class HajjPracticalSection(
 ) {
     fun title(isEnglish: Boolean): String = if (isEnglish) titleEn else titleBn
     fun items(isEnglish: Boolean): List<String> = if (isEnglish) itemsEn else itemsBn
+
+    fun title(lang: String): String = if (isBanglaLang(lang)) titleBn else titleEn
+    fun items(lang: String): List<String> = if (isBanglaLang(lang)) itemsBn else itemsEn
 }
 
 object HajjUmrahCatalog {

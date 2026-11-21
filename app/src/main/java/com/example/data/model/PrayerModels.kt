@@ -1,34 +1,44 @@
 package com.example.data.model
 
+import com.example.util.LANG_BN
+import com.example.util.LANG_EN
+import com.example.util.tr
+
 enum class WaqtType(
     val key: String,
     val titleBn: String,
     val titleEn: String,
+    val titleHi: String,
     val rakatInfoBn: String,
-    val rakatInfoEn: String
+    val rakatInfoEn: String,
+    val rakatInfoHi: String
 ) {
-    FAJR("fajr", "ফজর", "Fajr", "২ সুন্নত, ২ ফরয", "2 Sunnah, 2 Fard"),
-    DHUHR("dhuhr", "যোহর", "Dhuhr", "৪ সুন্নত, ৪ ফরয, ২ সুন্নত, ২ নফল", "4 Sunnah, 4 Fard, 2 Sunnah, 2 Nafl"),
-    ASR("asr", "আসর", "Asr", "৪ সুন্নত (গাইরে মুয়াক্কাদাহ), ৪ ফরয", "4 Sunnah (Ghair Mu'akkadah), 4 Fard"),
-    MAGHRIB("maghrib", "মাগরিব", "Maghrib", "৩ ফরয, ২ সুন্নত, ২ নফল", "3 Fard, 2 Sunnah, 2 Nafl"),
-    ISHA("isha", "এশা", "Isha", "৪ ফরয, ২ সুন্নত, ২ নফল, ৩ বিতর", "4 Fard, 2 Sunnah, 2 Nafl, 3 Witr");
+    FAJR("fajr", "ফজর", "Fajr", "फ़ज्र", "২ সুন্নত, ২ ফরয", "2 Sunnah, 2 Fard", "२ सुन्नत, २ फ़र्ज़"),
+    DHUHR("dhuhr", "যোহর", "Dhuhr", "ज़ुहर", "৪ সুন্নত, ৪ ফরয, ২ সুন্নত, ২ নফল", "4 Sunnah, 4 Fard, 2 Sunnah, 2 Nafl", "४ सुन्नत, ४ फ़र्ज़, २ सुन्नत, २ नफ़्ल"),
+    ASR("asr", "আসর", "Asr", "अस्र", "৪ সুন্নত (গাইরে মুয়াক্কাদাহ), ৪ ফরয", "4 Sunnah (Ghair Mu'akkadah), 4 Fard", "४ सुन्नत (ग़ैर मुअक्कदा), ४ फ़र्ज़"),
+    MAGHRIB("maghrib", "মাগরিব", "Maghrib", "मग़रिब", "৩ ফরয, ২ সুন্নত, ২ নফল", "3 Fard, 2 Sunnah, 2 Nafl", "३ फ़र्ज़, २ सुन्नत, २ नफ़्ल"),
+    ISHA("isha", "এশা", "Isha", "इशा", "৪ ফরয, ২ সুন্নত, ২ নফল, ৩ বিতর", "4 Fard, 2 Sunnah, 2 Nafl, 3 Witr", "४ फ़र्ज़, २ सुन्नत, २ नफ़्ल, ३ वित्र");
 
     fun title(isEnglish: Boolean): String = if (isEnglish) titleEn else titleBn
+    fun title(lang: String): String = tr(lang, titleBn, titleEn, titleHi)
     fun rakatInfo(isEnglish: Boolean): String = if (isEnglish) rakatInfoEn else rakatInfoBn
+    fun rakatInfo(lang: String): String = tr(lang, rakatInfoBn, rakatInfoEn, rakatInfoHi)
 
     companion object {
         fun fromKey(key: String): WaqtType = entries.firstOrNull { it.key == key } ?: FAJR
     }
 }
 
-enum class AsrMethod(val titleBn: String, val titleEn: String, val shadowFactor: Int) {
-    HANAFI("হানাফি (বাংলাদেশ প্রচলিত)", "Hanafi (Standard in BD)", 2),
-    SHAFI("শাফেয়ী / জমহুর", "Shafi'i / Standard", 1);
+enum class AsrMethod(val titleBn: String, val titleEn: String, val titleHi: String, val shadowFactor: Int) {
+    HANAFI("হানাফি (বাংলাদেশ প্রচলিত)", "Hanafi (Standard in South Asia)", "हनफ़ी (दक्षिण एशिया में प्रचलित)", 2),
+    SHAFI("শাফেয়ী / জমহুর", "Shafi'i / Standard", "शाफ़ई / जम्हूर", 1);
 
     fun title(isEnglish: Boolean): String = if (isEnglish) titleEn else titleBn
-    fun shortTitle(isEnglish: Boolean): String = when (this) {
-        HANAFI -> if (isEnglish) "Hanafi" else "হানাফি"
-        SHAFI -> if (isEnglish) "Shafi'i" else "শাফেয়ী"
+    fun title(lang: String): String = tr(lang, titleBn, titleEn, titleHi)
+    fun shortTitle(isEnglish: Boolean): String = shortTitle(if (isEnglish) LANG_EN else LANG_BN)
+    fun shortTitle(lang: String): String = when (this) {
+        HANAFI -> tr(lang, "হানাফি", "Hanafi", "हनफ़ी")
+        SHAFI -> tr(lang, "শাফেয়ী", "Shafi'i", "शाफ़ई")
     }
 
     companion object {
@@ -40,18 +50,31 @@ enum class AsrMethod(val titleBn: String, val titleEn: String, val shadowFactor:
 enum class CalculationMethod(
     val titleBn: String,
     val titleEn: String,
+    val titleHi: String,
     val fajrAngle: Double,
     val ishaAngle: Double,
     val ishaIntervalMinutes: Int? = null
 ) {
-    AUTO("অটো (দেশ ও জিপিএস অনুযায়ী)", "Auto (By Country & GPS)", 18.0, 18.0),
-    BANGLADESH_KARACHI("ইসলামিক ফাউন্ডেশন / করাচি", "Islamic Foundation / Karachi", 18.0, 18.0),
-    MWL("মুসলিম ওয়ার্ল্ড লীগ (MWL)", "Muslim World League (MWL)", 18.0, 17.0),
-    ISNA("উত্তর আমেরিকা (ISNA)", "ISNA (North America)", 15.0, 15.0),
-    UMM_AL_QURA("উম্মুল কুরা (মক্কা)", "Umm al-Qura (Makkah)", 18.5, 0.0, ishaIntervalMinutes = 90),
-    EGYPT("মিশরীয় জেনারেল অথরিটি", "Egyptian General Authority", 19.5, 17.5);
+    AUTO("অটো (দেশ ও জিপিএস অনুযায়ী)", "Auto (By Country & GPS)", "ऑटो (देश और जीपीएस के अनुसार)", 18.0, 18.0),
+    BANGLADESH_KARACHI("ইসলামিক ফাউন্ডেশন / করাচি", "Islamic Foundation / Karachi", "इस्लामिक फ़ाउंडेशन / कराची", 18.0, 18.0),
+    MWL("মুসলিম ওয়ার্ল্ড লীগ (MWL)", "Muslim World League (MWL)", "मुस्लिम वर्ल्ड लीग (MWL)", 18.0, 17.0),
+    ISNA("উত্তর আমেরিকা (ISNA)", "ISNA (North America)", "उत्तरी अमेरिका (ISNA)", 15.0, 15.0),
+    UMM_AL_QURA("উম্মুল কুরা (মক্কা)", "Umm al-Qura (Makkah)", "उम्मुल क़ुरा (मक्का)", 18.5, 0.0, ishaIntervalMinutes = 90),
+    EGYPT("মিশরীয় জেনারেল অথরিটি", "Egyptian General Authority", "मिस्री जनरल अथॉरिटी", 19.5, 17.5);
 
     fun title(isEnglish: Boolean): String = if (isEnglish) titleEn else titleBn
+    fun title(lang: String): String = tr(lang, titleBn, titleEn, titleHi)
+
+    fun shortLabel(isEnglish: Boolean): String = shortLabel(if (isEnglish) LANG_EN else LANG_BN)
+
+    fun shortLabel(lang: String): String = when (this) {
+        AUTO -> tr(lang, "অটো", "Auto", "ऑटो")
+        BANGLADESH_KARACHI -> tr(lang, "ইফা/করাচি", "Karachi/BD", "कराची/द.एशिया")
+        MWL -> "MWL"
+        ISNA -> "ISNA"
+        UMM_AL_QURA -> tr(lang, "উম্মুল কুরা", "Umm al-Qura", "उम्मुल क़ुरा")
+        EGYPT -> tr(lang, "মিশরীয়", "Egypt", "मिस्र")
+    }
 
     companion object {
         fun safeValueOf(raw: String): CalculationMethod =
@@ -62,21 +85,38 @@ enum class CalculationMethod(
 enum class AdhanAlertMode(
     val titleBn: String,
     val titleEn: String,
+    val titleHi: String,
     val descriptionBn: String,
-    val descriptionEn: String
+    val descriptionEn: String,
+    val descriptionHi: String
 ) {
-    FULL_ADHAN("পূর্ণ আযান", "Full Adhan", "নির্ধারিত সময়ে আযানের সুর বাজবে", "Plays full Adhan sound at prayer time"),
-    BEEP("সংক্ষিপ্ত বিপ", "Short Beep", "হালকা নোটিফিকেশন শব্দ বাজবে", "Plays a brief notification tone"),
-    VIBRATE("ভাইব্রেশন", "Vibrate", "শব্দ ছাড়া শুধুমাত্র ভাইব্রেট হবে", "Vibrates silently without audio"),
-    SILENT("নীরব", "Silent", "কোনো শব্দ বা ভাইব্রেশন হবে না", "No sound or vibration");
+    FULL_ADHAN(
+        "পূর্ণ আযান", "Full Adhan", "पूर्ण अज़ान",
+        "নির্ধারিত সময়ে আযানের সুর বাজবে", "Plays full Adhan sound at prayer time", "नमाज़ के समय पूरी अज़ान बजेगी"
+    ),
+    BEEP(
+        "সংক্ষিপ্ত বিপ", "Short Beep", "छोटा बीप",
+        "হালকা নোটিফিকেশন শব্দ বাজবে", "Plays a brief notification tone", "हल्की नोटिफ़िकेशन टोन बजेगी"
+    ),
+    VIBRATE(
+        "ভাইব্রেশন", "Vibrate", "वाइब्रेट",
+        "শব্দ ছাড়া শুধুমাত্র ভাইব্রেট হবে", "Vibrates silently without audio", "बिना आवाज़ के केवल वाइब्रेशन होगा"
+    ),
+    SILENT(
+        "নীরব", "Silent", "साइलेंट",
+        "কোনো শব্দ বা ভাইব্রেশন হবে না", "No sound or vibration", "कोई आवाज़ या वाइब्रेशन नहीं"
+    );
 
     fun title(isEnglish: Boolean): String = if (isEnglish) titleEn else titleBn
+    fun title(lang: String): String = tr(lang, titleBn, titleEn, titleHi)
     fun description(isEnglish: Boolean): String = if (isEnglish) descriptionEn else descriptionBn
-    fun shortTitle(isEnglish: Boolean): String = when (this) {
-        FULL_ADHAN -> if (isEnglish) "Adhan" else "আযান"
-        BEEP -> if (isEnglish) "Beep" else "বিপ"
-        VIBRATE -> if (isEnglish) "Vibrate" else "ভাইব্রেট"
-        SILENT -> if (isEnglish) "Silent" else "নীরব"
+    fun description(lang: String): String = tr(lang, descriptionBn, descriptionEn, descriptionHi)
+    fun shortTitle(isEnglish: Boolean): String = shortTitle(if (isEnglish) LANG_EN else LANG_BN)
+    fun shortTitle(lang: String): String = when (this) {
+        FULL_ADHAN -> tr(lang, "আযান", "Adhan", "अज़ान")
+        BEEP -> tr(lang, "বিপ", "Beep", "बीप")
+        VIBRATE -> tr(lang, "ভাইব্রেট", "Vibrate", "वाइब्रेट")
+        SILENT -> tr(lang, "নীরব", "Silent", "साइलेंट")
     }
 
     companion object {
@@ -85,12 +125,13 @@ enum class AdhanAlertMode(
     }
 }
 
-enum class ThemeMode(val titleBn: String, val titleEn: String) {
-    SYSTEM("সিস্টেম ডিফল্ট", "System"),
-    LIGHT("লাইট মোড", "Light"),
-    DARK("ডার্ক মোড", "Dark");
+enum class ThemeMode(val titleBn: String, val titleEn: String, val titleHi: String) {
+    SYSTEM("সিস্টেম ডিফল্ট", "System", "सिस्टम डिफ़ॉल्ट"),
+    LIGHT("লাইট মোড", "Light", "लाइट मोड"),
+    DARK("ডার্ক মোড", "Dark", "डार्क मोड");
 
     fun title(isEnglish: Boolean): String = if (isEnglish) titleEn else titleBn
+    fun title(lang: String): String = tr(lang, titleBn, titleEn, titleHi)
 
     companion object {
         fun safeValueOf(raw: String): ThemeMode =
@@ -101,17 +142,19 @@ enum class ThemeMode(val titleBn: String, val titleEn: String) {
 enum class AccentTheme(
     val titleBn: String,
     val titleEn: String,
+    val titleHi: String,
     val primaryColorHex: Long,
     val secondaryColorHex: Long
 ) {
-    ISLAMIC_GREEN("ইসলামিক সবুজ", "Islamic Green", 0xFF0B6E4FL, 0xFF9A6B16L),
-    ROYAL_BLUE("রয়্যাল নীল", "Royal Blue", 0xFF1B4965L, 0xFFB07D20L),
-    GOLD("মক্কা সোনালি", "Makkah Gold", 0xFF8C5E10L, 0xFF1F6B52L),
-    MEDINA_TEAL("মদীনা টিল", "Madinah Teal", 0xFF0E6B74L, 0xFFB56E22L),
-    DESERT_ROSE("মরুর গোলাপ", "Desert Rose", 0xFF8E2B44L, 0xFF8C6A23L),
-    NIGHT_INDIGO("তাহাজ্জুদ বেগুনি", "Tahajjud Indigo", 0xFF543C88L, 0xFFB8862DL);
+    ISLAMIC_GREEN("ইসলামিক সবুজ", "Islamic Green", "इस्लामी हरा", 0xFF0B6E4FL, 0xFF9A6B16L),
+    ROYAL_BLUE("রয়্যাল নীল", "Royal Blue", "रॉयल नीला", 0xFF1B4965L, 0xFFB07D20L),
+    GOLD("মক্কা সোনালি", "Makkah Gold", "मक्का सुनहरा", 0xFF8C5E10L, 0xFF1F6B52L),
+    MEDINA_TEAL("মদীনা টিল", "Madinah Teal", "मदीना टील", 0xFF0E6B74L, 0xFFB56E22L),
+    DESERT_ROSE("মরুর গোলাপ", "Desert Rose", "रेगिस्तानी गुलाब", 0xFF8E2B44L, 0xFF8C6A23L),
+    NIGHT_INDIGO("তাহাজ্জুদ বেগুনি", "Tahajjud Indigo", "तहज्जुद नील", 0xFF543C88L, 0xFFB8862DL);
 
     fun title(isEnglish: Boolean): String = if (isEnglish) titleEn else titleBn
+    fun title(lang: String): String = tr(lang, titleBn, titleEn, titleHi)
 
     companion object {
         fun safeValueOf(raw: String): AccentTheme =
@@ -123,9 +166,11 @@ data class ForbiddenTimeWindow(
     val labelBn: String,
     val labelEn: String,
     val startMinute: Int,
-    val endMinute: Int
+    val endMinute: Int,
+    val labelHi: String = labelEn
 ) {
     fun label(isEnglish: Boolean): String = if (isEnglish) labelEn else labelBn
+    fun label(lang: String): String = tr(lang, labelBn, labelEn, labelHi)
 }
 
 data class DailyPrayerSchedule(
@@ -144,6 +189,7 @@ data class DailyPrayerSchedule(
     val ishaEndMinute: Int = fajrMinute
 ) {
     fun appliedMethodTitle(isEnglish: Boolean): String = appliedMethod.title(isEnglish)
+    fun appliedMethodTitle(lang: String): String = appliedMethod.title(lang)
 
     fun minuteFor(waqt: WaqtType): Int = when (waqt) {
         WaqtType.FAJR -> fajrMinute
@@ -172,61 +218,82 @@ data class NextWaqtInfo(
 enum class AdhanVoice(
     val titleBn: String,
     val titleEn: String,
+    val titleHi: String,
     val shortTitleBn: String,
     val shortTitleEn: String,
+    val shortTitleHi: String,
     val subtitleBn: String,
     val subtitleEn: String,
+    val subtitleHi: String,
     val isFullAdhan: Boolean
 ) {
     MAKKAH(
         titleBn = "মক্কা আযান (মসজিদুল হারাম)",
         titleEn = "Makkah Adhan (Masjid al-Haram)",
+        titleHi = "मक्का अज़ान (मस्जिद अल-हराम)",
         shortTitleBn = "মক্কা (পূর্ণ)",
         shortTitleEn = "Makkah Full",
+        shortTitleHi = "मक्का (पूर्ण)",
         subtitleBn = "পূর্ণ অফলাইন মক্কা আযান (প্রায় ৩.৫ মিনিট)",
         subtitleEn = "Full offline Makkah Masjid al-Haram Adhan (~3.5 min)",
+        subtitleHi = "पूर्ण ऑफ़लाइन मक्का मस्जिद अल-हराम अज़ान (~३.५ मिनट)",
         isFullAdhan = true
     ),
     MADINAH(
         titleBn = "মদীনা আযান (মসজিদে নববী)",
         titleEn = "Madinah Adhan (Masjid an-Nabawi)",
+        titleHi = "मदीना अज़ान (मस्जिद अन-नबवी)",
         shortTitleBn = "মদীনা (পূর্ণ)",
         shortTitleEn = "Madinah Full",
+        shortTitleHi = "मदीना (पूर्ण)",
         subtitleBn = "পূর্ণ অফলাইন মদীনা আযান (প্রায় ৩.৫ মিনিট)",
         subtitleEn = "Full offline Madinah Masjid an-Nabawi Adhan (~3.5 min)",
+        subtitleHi = "पूर्ण ऑफ़लाइन मदीना मस्जिद अन-नबवी अज़ान (~३.५ मिनट)",
         isFullAdhan = true
     ),
     AL_AQSA(
         titleBn = "আল-আকসা আযান (পূর্ণ)",
         titleEn = "Al-Aqsa Adhan (Full)",
+        titleHi = "अल-अक़्सा अज़ान (पूर्ण)",
         shortTitleBn = "আল-আকসা",
         shortTitleEn = "Al-Aqsa Full",
+        shortTitleHi = "अल-अक़्सा",
         subtitleBn = "পূর্ণ অফলাইন মসজিদুল আকসা আযান (প্রায় ৩ মিনিট)",
         subtitleEn = "Full offline Masjid al-Aqsa Adhan (~3 min)",
+        subtitleHi = "पूर्ण ऑफ़लाइन मस्जिद अल-अक़्सा अज़ान (~३ मिनट)",
         isFullAdhan = true
     ),
     SHORT_BEEP(
         titleBn = "সংক্ষিপ্ত নোটিফিকেশন বিপ",
         titleEn = "Short Notification Beep",
+        titleHi = "संक्षिप्त नोटिफ़िकेशन बीप",
         shortTitleBn = "বিপ",
         shortTitleEn = "Beep",
+        shortTitleHi = "बीप",
         subtitleBn = "আযান ছাড়া হালকা সিস্টেম নোটিফিকেশন শব্দ",
         subtitleEn = "Brief notification tone without Adhan",
+        subtitleHi = "अज़ान के बिना हल्की नोटिफ़िकेशन टोन",
         isFullAdhan = false
     ),
     SILENT_VIBRATE(
         titleBn = "নীরব / শুধু ভাইব্রেশন",
         titleEn = "Silent / Vibration Only",
+        titleHi = "साइलेंट / केवल वाइब्रेशन",
         shortTitleBn = "ভাইব্রেট",
         shortTitleEn = "Vibrate",
+        shortTitleHi = "वाइब्रेट",
         subtitleBn = "শব্দ ছাড়া শুধুমাত্র ভাইব্রেশন ও নোটিফিকেশন",
         subtitleEn = "Vibration & notification without sound",
+        subtitleHi = "आवाज़ के बिना केवल वाइब्रेशन और नोटिफ़िकेशन",
         isFullAdhan = false
     );
 
     fun title(isEnglish: Boolean): String = if (isEnglish) titleEn else titleBn
+    fun title(lang: String): String = tr(lang, titleBn, titleEn, titleHi)
     fun shortTitle(isEnglish: Boolean): String = if (isEnglish) shortTitleEn else shortTitleBn
+    fun shortTitle(lang: String): String = tr(lang, shortTitleBn, shortTitleEn, shortTitleHi)
     fun subtitle(isEnglish: Boolean): String = if (isEnglish) subtitleEn else subtitleBn
+    fun subtitle(lang: String): String = tr(lang, subtitleBn, subtitleEn, subtitleHi)
 
     fun toLegacyAlertMode(enabled: Boolean): AdhanAlertMode {
         if (!enabled) return AdhanAlertMode.SILENT

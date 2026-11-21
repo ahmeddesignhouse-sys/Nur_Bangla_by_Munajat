@@ -25,15 +25,18 @@ import com.example.data.repository.NoorRepository
 import com.example.util.BanglaUtils
 import com.example.util.DailyInspirationCatalog
 import com.example.util.DailyInspirationEntry
+import com.example.util.LANG_BN
+import com.example.util.LANG_HI
 import com.example.util.PrayerTimeCalculator
 import com.example.util.QuranAudioController
 import com.example.util.QuranAudioState
 import com.example.util.QuranReciter
 import com.example.util.RamadanEngine
 import com.example.util.SehriIftarCountdown
+import com.example.util.ShareCardDesign
 import com.example.util.ZakatCalculator
 import com.example.util.ZakatHistoryRecord
-import com.example.util.isEnglishLang
+import com.example.util.normalizeLanguageCode
 import com.example.util.tr
 import com.google.firebase.firestore.FirebaseFirestoreException
 import kotlinx.coroutines.CancellationException
@@ -57,8 +60,8 @@ data class NoorUiState(
     val isGuest: Boolean = false,
     val settings: LocalAppSettings = LocalAppSettings(),
     val activeDistrict: BdDistrict = BangladeshiDistricts.DEFAULT,
-    val locationDisplayTitle: String = "ঢাকা জেলা",
-    val locationSubtitle: String = "ঢাকা বিভাগ • GMT+৬",
+    val locationDisplayTitle: String = "Dhaka District",
+    val locationSubtitle: String = "Dhaka • GMT+6",
     val activeLatitude: Double = BangladeshiDistricts.DEFAULT.latitude,
     val activeLongitude: Double = BangladeshiDistricts.DEFAULT.longitude,
     val activeTimeZoneId: String = "Asia/Dhaka",
@@ -139,7 +142,7 @@ class NoorViewModel(
                 repository.observeLocalBookmarks(currentUserId),
                 tzRefreshTick
             ) { settings, bookmarks, _ ->
-                val isEn = isEnglishLang(settings.languageCode)
+                val lang = normalizeLanguageCode(settings.languageCode)
                 val district = BangladeshiDistricts.findById(settings.districtId)
                 val gpsLat = settings.gpsLatitude
                 val gpsLon = settings.gpsLongitude
@@ -155,7 +158,7 @@ class NoorViewModel(
                     atMillis = nowMillis
                 )
                 val tzHours = targetTz.getOffset(nowMillis) / 3_600_000.0
-                val tzLabel = PrayerTimeCalculator.formatTimeZoneLabel(targetTz, nowMillis, isEn)
+                val tzLabel = PrayerTimeCalculator.formatTimeZoneLabel(targetTz, nowMillis, lang)
 
                 val now = Calendar.getInstance(targetTz)
                 val todayBase = PrayerTimeCalculator.calculateForDate(
@@ -190,34 +193,35 @@ class NoorViewModel(
                 val todayDateKey = DailyInspirationCatalog.dateKeyFor(now)
                 val todayReadKeys = settings.todayReadAyahKeys(todayDateKey)
                 val activeSlotKey = DailyInspirationCatalog.slotKeyFor(now)
-                val nextSlotCountdown = DailyInspirationCatalog.formatNextSlotCountdown(now, isEn)
+                val nextSlotCountdown = DailyInspirationCatalog.formatNextSlotCountdown(now, lang)
                 val recentInspirations = DailyInspirationCatalog.todayAndPreviousSevenDays(
                     todayCalendar = now,
                     hijriDayOffset = settings.hijriDayOffset
                 )
                 quranAudioController.setReciter(QuranReciter.fromId(settings.quranReciterId))
 
+                val methodTag = todaySchedule.appliedMethod.shortLabel(lang)
                 val (title, subtitle) = if (isManual) {
-                    if (isEn) {
-                        "${district.nameEn} District" to "${district.divisionEn} Division • $tzLabel"
-                    } else {
-                        "${district.nameBn} জেলা" to "${district.divisionBn} বিভাগ • $tzLabel"
+                    when (lang) {
+                        LANG_BN -> "${district.nameBn} জেলা" to "${district.divisionBn} • $tzLabel • $methodTag"
+                        LANG_HI -> "${district.nameEn} ज़िला" to "${district.divisionEn} • $tzLabel • $methodTag"
+                        else -> "${district.nameEn} District" to "${district.divisionEn} • $tzLabel • $methodTag"
                     }
                 } else if (PrayerTimeCalculator.isInsideBangladesh(lat, lon)) {
-                    val label = settings.gpsLocationLabel?.takeIf { it.isNotBlank() } ?: district.displayName(isEn)
-                    if (isEn) {
-                        "$label (GPS)" to "${district.divisionEn} Division • $tzLabel"
-                    } else {
-                        "$label (জিপিএস)" to "${district.divisionBn} বিভাগ • $tzLabel"
+                    val label = settings.gpsLocationLabel?.takeIf { it.isNotBlank() } ?: district.displayName(lang)
+                    when (lang) {
+                        LANG_BN -> "$label (জিপিএস)" to "${district.divisionBn} • $tzLabel • $methodTag"
+                        LANG_HI -> "$label (जीपीएस)" to "${district.divisionEn} • $tzLabel • $methodTag"
+                        else -> "$label (GPS)" to "${district.divisionEn} • $tzLabel • $methodTag"
                     }
                 } else {
                     val coords = String.format(Locale.US, "%.2f°, %.2f°", lat, lon)
                     val label = settings.gpsLocationLabel?.takeIf { it.isNotBlank() }
-                        ?: BanglaUtils.formatDigits(coords, isEn)
-                    if (isEn) {
-                        "$label (GPS)" to "Auto Worldwide Schedule • $tzLabel"
-                    } else {
-                        "$label (জিপিএস)" to "স্বয়ংক্রিয় বিশ্বব্যাপী সময়সূচী • $tzLabel"
+                        ?: BanglaUtils.formatDigits(coords, lang)
+                    when (lang) {
+                        LANG_BN -> "$label (জিপিএস)" to "$tzLabel • $methodTag"
+                        LANG_HI -> "$label (जीपीएस)" to "$tzLabel • $methodTag"
+                        else -> "$label (GPS)" to "$tzLabel • $methodTag"
                     }
                 }
 
@@ -244,9 +248,9 @@ class NoorViewModel(
                     recentInspirations = recentInspirations,
                     activeInspirationSlotKey = activeSlotKey,
                     nextInspirationCountdown = nextSlotCountdown,
-                    englishDate = BanglaUtils.getGregorianDate(now, isEn),
-                    banglaDate = BanglaUtils.getBanglaCalendarDate(now, isEn),
-                    hijriDate = BanglaUtils.getHijriDate(now, isEn, settings.hijriDayOffset),
+                    englishDate = BanglaUtils.getGregorianDate(now, lang),
+                    banglaDate = BanglaUtils.getBanglaCalendarDate(now, lang),
+                    hijriDate = BanglaUtils.getHijriDate(now, lang, settings.hijriDayOffset),
                     qiblaBearing = PrayerTimeCalculator.calculateQiblaBearing(lat, lon),
                     distanceToKaabaKm = PrayerTimeCalculator.distanceToKaabaKm(lat, lon),
                     bookmarks = bookmarks
@@ -277,11 +281,11 @@ class NoorViewModel(
                         .firstOrNull()
                     if (fsErr == null && error is CancellationException) throw error
                     Log.w(TAG, "Cloud bookmark sync paused", fsErr ?: error)
-                    val isEn = isEnglishLang(_uiState.value.settings.languageCode)
+                    val lang = _uiState.value.settings.languageCode
                     _uiState.update {
                         it.copy(
                             cloudSyncError = tr(
-                                isEn,
+                                lang,
                                 "ক্লাউড সিঙ্ক অফলাইনে রয়েছে (লোকাল ডেটা সুরক্ষিত)",
                                 "Cloud sync is offline (local data is safe)"
                             )
@@ -318,12 +322,12 @@ class NoorViewModel(
                 delay(1000L)
                 val state = _uiState.value
                 val schedule = state.todaySchedule ?: continue
-                val isEn = isEnglishLang(state.settings.languageCode)
+                val lang = state.settings.languageCode
                 val targetTz = TimeZone.getTimeZone(state.activeTimeZoneId)
                 val now = Calendar.getInstance(targetTz)
                 val nowMillis = now.timeInMillis
                 val tzHours = targetTz.getOffset(nowMillis) / 3_600_000.0
-                val tzLabel = PrayerTimeCalculator.formatTimeZoneLabel(targetTz, nowMillis, isEn)
+                val tzLabel = PrayerTimeCalculator.formatTimeZoneLabel(targetTz, nowMillis, lang)
                 val tomorrow = (now.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, 1) }
                 val tomorrowSchedule = PrayerTimeCalculator.calculateForDate(
                     calendar = tomorrow,
@@ -343,7 +347,7 @@ class NoorViewModel(
                 )
                 val currentDayKey = DailyInspirationCatalog.dateKeyFor(now)
                 val currentSlotKey = DailyInspirationCatalog.slotKeyFor(now)
-                val nextSlotCountdown = DailyInspirationCatalog.formatNextSlotCountdown(now, isEn)
+                val nextSlotCountdown = DailyInspirationCatalog.formatNextSlotCountdown(now, lang)
                 val slotChanged = state.activeInspirationSlotKey.isNotEmpty() &&
                     currentSlotKey != state.activeInspirationSlotKey
                 if ((state.todayDateKey.isNotEmpty() && currentDayKey != state.todayDateKey) || slotChanged) {
@@ -374,15 +378,25 @@ class NoorViewModel(
 
     fun setLanguageCode(code: String, onAlarmsNeedUpdate: (LocalAppSettings) -> Unit) {
         viewModelScope.launch {
-            val normalized = if (code == "en") "en" else "bn"
+            val normalized = normalizeLanguageCode(code)
             repository.preferences.setLanguageCode(normalized)
             val latest = repository.settingsFlow.first()
             onAlarmsNeedUpdate(latest)
             repository.syncPreferencesToCloud(currentUserId, latest)
             showMessage(
-                if (normalized == "en") "Language switched to English"
-                else "ভাষা বাংলায় পরিবর্তন করা হয়েছে"
+                tr(
+                    normalized,
+                    "ভাষা বাংলায় পরিবর্তন করা হয়েছে",
+                    "Language switched to English",
+                    "भाषा हिन्दी में बदल गई है"
+                )
             )
+        }
+    }
+
+    fun setShareCardDesign(design: ShareCardDesign) {
+        viewModelScope.launch {
+            repository.preferences.setShareCardDesign(design.name)
         }
     }
 
@@ -392,13 +406,14 @@ class NoorViewModel(
             val latest = repository.settingsFlow.first()
             onAlarmsNeedUpdate(latest)
             if (!enabled) {
-                val isEn = isEnglishLang(latest.languageCode)
+                val lang = latest.languageCode
                 val district = BangladeshiDistricts.findById(latest.districtId)
                 showMessage(
                     tr(
-                        isEn,
+                        lang,
                         "ম্যানুয়াল জেলা চালু হয়েছে: ${district.nameBn}",
-                        "Manual district enabled: ${district.nameEn}"
+                        "Manual district enabled: ${district.nameEn}",
+                        "मैनुअल ज़िला चालू: ${district.nameEn}"
                     )
                 )
             }
@@ -419,12 +434,13 @@ class NoorViewModel(
             val latest = repository.settingsFlow.first()
             onAlarmsNeedUpdate(latest)
             repository.syncPreferencesToCloud(currentUserId, latest)
-            val isEn = isEnglishLang(latest.languageCode)
+            val lang = latest.languageCode
             showMessage(
                 tr(
-                    isEn,
+                    lang,
                     "${district.nameBn} জেলার সময়সূচী নির্বাচিত হয়েছে",
-                    "Prayer times updated for ${district.nameEn} District"
+                    "Prayer times updated for ${district.nameEn} District",
+                    "${district.nameEn} ज़िले का नमाज़ समय अपडेट हुआ"
                 )
             )
         }
@@ -438,11 +454,11 @@ class NoorViewModel(
         onAlarmsNeedUpdate: (LocalAppSettings) -> Unit
     ) {
         viewModelScope.launch {
-            val isEn = isEnglishLang(_uiState.value.settings.languageCode)
+            val lang = _uiState.value.settings.languageCode
             val nearest = BangladeshiDistricts.findNearest(lat, lon)
             val displayLabel = when {
                 !resolvedPlaceLabel.isNullOrBlank() -> resolvedPlaceLabel
-                PrayerTimeCalculator.isInsideBangladesh(lat, lon) -> nearest.displayName(isEn)
+                PrayerTimeCalculator.isInsideBangladesh(lat, lon) -> nearest.displayName(lang)
                 else -> String.format(Locale.US, "%.2f°, %.2f°", lat, lon)
             }
             repository.preferences.setGpsLocation(lat, lon, nearest.id, displayLabel)
@@ -452,9 +468,10 @@ class NoorViewModel(
             if (showToast) {
                 showMessage(
                     tr(
-                        isEn,
+                        lang,
                         "জিপিএস লোকেশন আপডেট হয়েছে: $displayLabel",
-                        "GPS location updated: $displayLabel"
+                        "GPS location updated: $displayLabel",
+                        "जीपीएस लोकेशन अपडेट हुई: $displayLabel"
                     )
                 )
             }
@@ -475,12 +492,13 @@ class NoorViewModel(
             repository.preferences.setCalculationMethod(method)
             val latest = repository.settingsFlow.first()
             onAlarmsNeedUpdate(latest)
-            val isEn = isEnglishLang(latest.languageCode)
+            val lang = latest.languageCode
             showMessage(
                 tr(
-                    isEn,
+                    lang,
                     "হিসাব পদ্ধতি: ${method.titleBn}",
-                    "Calculation method: ${method.titleEn}"
+                    "Calculation method: ${method.titleEn}",
+                    "गणना पद्धति: ${method.titleHi}"
                 )
             )
         }
@@ -531,10 +549,13 @@ class NoorViewModel(
             repository.preferences.setWaqtEnabled(waqt, enabled)
             val latest = repository.settingsFlow.first()
             onAlarmsNeedUpdate(latest)
-            val isEn = isEnglishLang(latest.languageCode)
+            val lang = latest.languageCode
             showMessage(
-                if (enabled) tr(isEn, "${waqt.titleBn} নোটিফিকেশন চালু হয়েছে", "${waqt.titleEn} notification enabled")
-                else tr(isEn, "${waqt.titleBn} নোটিফিকেশন বন্ধ করা হয়েছে", "${waqt.titleEn} notification turned off")
+                if (enabled) {
+                    tr(lang, "${waqt.titleBn} নোটিফিকেশন চালু হয়েছে", "${waqt.titleEn} notification enabled", "${waqt.titleHi} नोटिफिकेशन चालू")
+                } else {
+                    tr(lang, "${waqt.titleBn} নোটিফিকেশন বন্ধ করা হয়েছে", "${waqt.titleEn} notification turned off", "${waqt.titleHi} नोटिफिकेशन बंद")
+                }
             )
         }
     }
@@ -544,12 +565,13 @@ class NoorViewModel(
             repository.preferences.setWaqtAdhanVoice(waqt, voice)
             val latest = repository.settingsFlow.first()
             onAlarmsNeedUpdate(latest)
-            val isEn = isEnglishLang(latest.languageCode)
+            val lang = latest.languageCode
             showMessage(
                 tr(
-                    isEn,
+                    lang,
                     "${waqt.titleBn}: ${voice.titleBn}",
-                    "${waqt.titleEn}: ${voice.titleEn}"
+                    "${waqt.titleEn}: ${voice.titleEn}",
+                    "${waqt.titleHi}: ${voice.titleHi}"
                 )
             )
         }
@@ -560,15 +582,21 @@ class NoorViewModel(
             repository.preferences.setWaqtReminderMinutes(waqt, minutes)
             val latest = repository.settingsFlow.first()
             onAlarmsNeedUpdate(latest)
-            val isEn = isEnglishLang(latest.languageCode)
+            val lang = latest.languageCode
             showMessage(
                 if (minutes == 0) {
-                    tr(isEn, "${waqt.titleBn} পূর্ব-সতর্কতা বন্ধ করা হয়েছে", "${waqt.titleEn} pre-reminder turned off")
+                    tr(
+                        lang,
+                        "${waqt.titleBn} পূর্ব-সতর্কতা বন্ধ করা হয়েছে",
+                        "${waqt.titleEn} pre-reminder turned off",
+                        "${waqt.titleHi} पूर्व-रिमाइंडर बंद"
+                    )
                 } else {
                     tr(
-                        isEn,
+                        lang,
                         "${waqt.titleBn}: ${BanglaUtils.toBanglaNumber(minutes)} মিনিট আগে রিমাইন্ডার",
-                        "${waqt.titleEn}: Remind $minutes min before"
+                        "${waqt.titleEn}: Remind $minutes min before",
+                        "${waqt.titleHi}: ${BanglaUtils.toHindiNumber(minutes)} मिनट पहले रिमाइंडर"
                     )
                 }
             )
@@ -586,15 +614,15 @@ class NoorViewModel(
 
     fun toggleBookmark(surah: Surah, ayahNumber: Int, arabicText: String, banglaText: String) {
         viewModelScope.launch {
-            val isEn = isEnglishLang(_uiState.value.settings.languageCode)
+            val lang = _uiState.value.settings.languageCode
             val bId = "${surah.number}_$ayahNumber"
             val exists = _uiState.value.bookmarks.any { it.bookmarkId == bId }
             repository.toggleBookmark(currentUserId, surah, ayahNumber, arabicText, banglaText, exists)
             showMessage(
                 if (exists) {
-                    tr(isEn, "বুকমার্ক সরানো হয়েছে", "Bookmark removed")
+                    tr(lang, "বুকমার্ক সরানো হয়েছে", "Bookmark removed")
                 } else {
-                    tr(isEn, "আয়াত বুকমার্ক করা হয়েছে", "Ayah bookmarked")
+                    tr(lang, "আয়াত বুকমার্ক করা হয়েছে", "Ayah bookmarked")
                 }
             )
         }
@@ -674,17 +702,18 @@ class NoorViewModel(
         viewModelScope.launch {
             val clamped = offset.coerceIn(-1, 1)
             repository.preferences.setHijriDayOffset(clamped)
-            val isEn = isEnglishLang(_uiState.value.settings.languageCode)
+            val lang = _uiState.value.settings.languageCode
             val label = when (clamped) {
-                -1 -> tr(isEn, "-১ দিন", "-1 day")
-                1 -> tr(isEn, "+১ দিন", "+1 day")
-                else -> tr(isEn, "০ দিন (স্বয়ংক্রিয়)", "0 days (Auto)")
+                -1 -> tr(lang, "-১ দিন", "-1 day", "-१ दिन")
+                1 -> tr(lang, "+১ দিন", "+1 day", "+१ दिन")
+                else -> tr(lang, "০ দিন (স্বয়ংক্রিয়)", "0 days (Auto)", "० दिन (ऑटो)")
             }
             showMessage(
                 tr(
-                    isEn,
+                    lang,
                     "হিজরি তারিখ সমন্বয়: $label",
-                    "Hijri date adjustment: $label"
+                    "Hijri date adjustment: $label",
+                    "हिजरी तारीख़ समायोजन: $label"
                 )
             )
         }
@@ -693,10 +722,10 @@ class NoorViewModel(
     fun toggleFavoriteDua(duaId: String) {
         viewModelScope.launch {
             val added = repository.preferences.toggleFavoriteDua(duaId)
-            val isEn = isEnglishLang(_uiState.value.settings.languageCode)
+            val lang = _uiState.value.settings.languageCode
             showMessage(
-                if (added) tr(isEn, "দোয়া বুকমার্ক করা হয়েছে", "Dua saved to favorites")
-                else tr(isEn, "দোয়া বুকমার্ক থেকে সরানো হয়েছে", "Dua removed from favorites")
+                if (added) tr(lang, "দোয়া বুকমার্ক করা হয়েছে", "Dua saved to favorites")
+                else tr(lang, "দোয়া বুকমার্ক থেকে সরানো হয়েছে", "Dua removed from favorites")
             )
         }
     }
@@ -704,10 +733,10 @@ class NoorViewModel(
     fun setRamadanMode(enabled: Boolean) {
         viewModelScope.launch {
             repository.preferences.setRamadanMode(enabled)
-            val isEn = isEnglishLang(_uiState.value.settings.languageCode)
+            val lang = _uiState.value.settings.languageCode
             showMessage(
-                if (enabled) tr(isEn, "রমজান মোড চালু হয়েছে — হোমে সাহরি ও ইফতার দেখাবে", "Ramadan mode enabled — Home highlights Sehri & Iftar")
-                else tr(isEn, "রমজান মোড বন্ধ করা হয়েছে", "Ramadan mode turned off")
+                if (enabled) tr(lang, "রমজান মোড চালু হয়েছে — হোমে সাহরি ও ইফতার দেখাবে", "Ramadan mode enabled — Home highlights Sehri & Iftar")
+                else tr(lang, "রমজান মোড বন্ধ করা হয়েছে", "Ramadan mode turned off")
             )
         }
     }
@@ -715,9 +744,9 @@ class NoorViewModel(
     fun setMetalPrices(goldPerGramBdt: Double, silverPerGramBdt: Double) {
         viewModelScope.launch {
             repository.preferences.setMetalPrices(goldPerGramBdt, silverPerGramBdt)
-            val isEn = isEnglishLang(_uiState.value.settings.languageCode)
+            val lang = _uiState.value.settings.languageCode
             showMessage(
-                tr(isEn, "স্বর্ণ ও রূপার বাজারদর সংরক্ষিত হয়েছে", "Gold & silver rates saved")
+                tr(lang, "স্বর্ণ ও রূপার বাজারদর সংরক্ষিত হয়েছে", "Gold & silver rates saved")
             )
         }
     }
@@ -725,9 +754,9 @@ class NoorViewModel(
     fun saveZakatCalculation(record: ZakatHistoryRecord) {
         viewModelScope.launch {
             repository.preferences.addZakatHistoryRecord(record)
-            val isEn = isEnglishLang(_uiState.value.settings.languageCode)
+            val lang = _uiState.value.settings.languageCode
             showMessage(
-                tr(isEn, "যাকাত হিসাব ইতিহাসে সংরক্ষিত হয়েছে", "Zakat calculation saved to history")
+                tr(lang, "যাকাত হিসাব ইতিহাসে সংরক্ষিত হয়েছে", "Zakat calculation saved to history")
             )
         }
     }
@@ -735,9 +764,9 @@ class NoorViewModel(
     fun deleteZakatCalculation(recordId: String) {
         viewModelScope.launch {
             repository.preferences.deleteZakatHistoryRecord(recordId)
-            val isEn = isEnglishLang(_uiState.value.settings.languageCode)
+            val lang = _uiState.value.settings.languageCode
             showMessage(
-                tr(isEn, "যাকাত হিসাব মুছে ফেলা হয়েছে", "Zakat history item deleted")
+                tr(lang, "যাকাত হিসাব মুছে ফেলা হয়েছে", "Zakat history item deleted")
             )
         }
     }
@@ -746,12 +775,13 @@ class NoorViewModel(
         viewModelScope.launch {
             repository.preferences.setQuranReciter(reciter.id)
             quranAudioController.setReciter(reciter)
-            val isEn = isEnglishLang(_uiState.value.settings.languageCode)
+            val lang = _uiState.value.settings.languageCode
             showMessage(
                 tr(
-                    isEn,
+                    lang,
                     "ক্বারী নির্বাচিত: ${reciter.nameBn}",
-                    "Reciter selected: ${reciter.nameEn}"
+                    "Reciter selected: ${reciter.nameEn}",
+                    "क़ारी चुना गया: ${reciter.nameEn}"
                 )
             )
         }
@@ -760,12 +790,13 @@ class NoorViewModel(
     fun setDailyQuranGoal(goalAyahs: Int) {
         viewModelScope.launch {
             repository.preferences.setDailyQuranGoal(goalAyahs)
-            val isEn = isEnglishLang(_uiState.value.settings.languageCode)
+            val lang = _uiState.value.settings.languageCode
             showMessage(
                 tr(
-                    isEn,
+                    lang,
                     "দৈনিক কুরআন লক্ষ্য: ${BanglaUtils.toBanglaNumber(goalAyahs)} আয়াত",
-                    "Daily Quran goal set to $goalAyahs Ayahs"
+                    "Daily Quran goal set to $goalAyahs Ayahs",
+                    "दैनिक क़ुरआन लक्ष्य: ${BanglaUtils.toHindiNumber(goalAyahs)} आयतें"
                 )
             )
         }
@@ -810,9 +841,9 @@ class NoorViewModel(
             val tz = TimeZone.getTimeZone(_uiState.value.activeTimeZoneId)
             val todayKey = DailyInspirationCatalog.dateKeyFor(Calendar.getInstance(tz))
             val marked = repository.preferences.toggleQuranAyahRead(todayKey, surahNumber, ayahNumber)
-            val isEn = isEnglishLang(_uiState.value.settings.languageCode)
+            val lang = _uiState.value.settings.languageCode
             if (marked) {
-                showMessage(tr(isEn, "আজকের পাঠে যুক্ত হয়েছে", "Added to today's Quran goal"))
+                showMessage(tr(lang, "আজকের পাঠে যুক্ত হয়েছে", "Added to today's Quran goal"))
             }
         }
     }
@@ -826,8 +857,8 @@ class NoorViewModel(
     fun resetHajjChecklist() {
         viewModelScope.launch {
             repository.preferences.resetHajjChecklist()
-            val isEn = isEnglishLang(_uiState.value.settings.languageCode)
-            showMessage(tr(isEn, "হজ্জ ও উমরাহ চেকলিস্ট রিসেট করা হয়েছে", "Hajj & Umrah checklist reset"))
+            val lang = _uiState.value.settings.languageCode
+            showMessage(tr(lang, "হজ্জ ও উমরাহ চেকলিস্ট রিসেট করা হয়েছে", "Hajj & Umrah checklist reset"))
         }
     }
 

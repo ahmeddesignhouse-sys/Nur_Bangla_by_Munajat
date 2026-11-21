@@ -95,6 +95,12 @@ object PrayerTimeCalculator {
         tz: TimeZone,
         atMillis: Long = System.currentTimeMillis(),
         isEnglish: Boolean = false
+    ): String = formatTimeZoneLabel(tz, atMillis, lang = if (isEnglish) LANG_EN else LANG_BN)
+
+    fun formatTimeZoneLabel(
+        tz: TimeZone,
+        atMillis: Long = System.currentTimeMillis(),
+        lang: String
     ): String {
         val offsetMins = tz.getOffset(atMillis) / 60_000
         val sign = if (offsetMins >= 0) "+" else "-"
@@ -106,7 +112,7 @@ object PrayerTimeCalculator {
         } else {
             String.format(Locale.US, "GMT%s%d:%02d", sign, hours, mins)
         }
-        return BanglaUtils.formatDigits(raw, isEnglish)
+        return BanglaUtils.formatDigits(raw, lang)
     }
 
     fun resolveCalculationMethod(
@@ -149,7 +155,12 @@ object PrayerTimeCalculator {
         val transit = 12.0 + timeZoneHours - longitude / 15.0 - eqT
         val sunriseHours = transit - hourAngle(latitude, decl, SUNRISE_SUNSET_ANGLE)
         val sunsetHours = transit + hourAngle(latitude, decl, SUNRISE_SUNSET_ANGLE)
-        val fajrHours = transit - hourAngle(latitude, decl, effectiveMethod.fajrAngle)
+        val nightDurationHours = (24.0 - (sunsetHours - sunriseHours)).coerceAtLeast(1.0)
+
+        // Use standard Angle-Based high-latitude rule (MWL/ISNA) when sun never reaches Fajr/Isha depression
+        // angle in summer (e.g. London/Europe/Canada June-July), leaving normal latitudes 100% unchanged.
+        val fajrHours = hourAngleOrNull(latitude, decl, effectiveMethod.fajrAngle)?.let { transit - it }
+            ?: (sunriseHours - (effectiveMethod.fajrAngle / 60.0) * nightDurationHours)
 
         val asrShadow = asrMethod.shadowFactor.toDouble()
         val asrAngle = -Math.toDegrees(atan(1.0 / (asrShadow + tan(Math.toRadians(abs(latitude - decl))))))
@@ -166,7 +177,9 @@ object PrayerTimeCalculator {
         val ishaMin = if (effectiveMethod.ishaIntervalMinutes != null) {
             (maghribMin + effectiveMethod.ishaIntervalMinutes) % 1440
         } else {
-            toMinutes(transit + hourAngle(latitude, decl, effectiveMethod.ishaAngle))
+            val ishaHours = hourAngleOrNull(latitude, decl, effectiveMethod.ishaAngle)?.let { transit + it }
+                ?: (sunsetHours + (effectiveMethod.ishaAngle / 60.0) * nightDurationHours)
+            toMinutes(ishaHours)
         }
         val sehriEndMin = ((fajrMin - 5) + 1440) % 1440
         val iftarMin = maghribMin
@@ -176,19 +189,22 @@ object PrayerTimeCalculator {
                 labelBn = "সূর্যোদয়ের নিষিদ্ধ সময়",
                 labelEn = "Sunrise Forbidden Time",
                 startMinute = sunriseMin,
-                endMinute = (sunriseMin + 15) % 1440
+                endMinute = (sunriseMin + 15) % 1440,
+                labelHi = "सूर्योदय का मकरूह (निषिद्ध) समय"
             ),
             ForbiddenTimeWindow(
                 labelBn = "দ্বিপ্রহর (যাওয়াল) নিষিদ্ধ সময়",
                 labelEn = "Solar Noon (Zawal) Forbidden",
                 startMinute = ((solarNoonMin - 10) + 1440) % 1440,
-                endMinute = solarNoonMin
+                endMinute = solarNoonMin,
+                labelHi = "ज़वाल (दोपहर) का मकरूह समय"
             ),
             ForbiddenTimeWindow(
                 labelBn = "সূর্যাস্তের নিষিদ্ধ সময়",
                 labelEn = "Sunset Forbidden Time",
                 startMinute = ((sunsetMin - 15) + 1440) % 1440,
-                endMinute = sunsetMin
+                endMinute = sunsetMin,
+                labelHi = "सूर्यास्त का मकरूह (निषिद्ध) समय"
             )
         )
 
@@ -302,6 +318,17 @@ object PrayerTimeCalculator {
         val eqT = q / 15.0 - fixHour(ra)
         val decl = Math.toDegrees(asin(sin(Math.toRadians(e)) * sin(Math.toRadians(l))))
         return decl to eqT
+    }
+
+    private fun hourAngleOrNull(latitude: Double, decl: Double, angle: Double): Double? {
+        val latRad = Math.toRadians(latitude)
+        val declRad = Math.toRadians(decl)
+        val num = -sin(Math.toRadians(angle)) - sin(latRad) * sin(declRad)
+        val den = cos(latRad) * cos(declRad)
+        if (abs(den) < 1e-9) return null
+        val ratio = num / den
+        if (ratio <= -0.999 || ratio >= 0.999) return null
+        return Math.toDegrees(acos(ratio)) / 15.0
     }
 
     private fun hourAngle(latitude: Double, decl: Double, angle: Double): Double {

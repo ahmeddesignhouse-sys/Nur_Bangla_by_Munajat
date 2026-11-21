@@ -48,6 +48,10 @@ import com.example.data.model.AdhanVoice
 import com.example.data.model.WaqtType
 import com.example.ui.theme.NoorBanglaTheme
 import com.example.util.BanglaUtils
+import com.example.util.DEFAULT_LANGUAGE_CODE
+import com.example.util.LANG_BN
+import com.example.util.LANG_EN
+import com.example.util.normalizeLanguageCode
 import com.example.util.tr
 import java.util.Locale
 
@@ -69,14 +73,21 @@ class AdhanAlarmActivity : ComponentActivity() {
         val initialVoice = AdhanVoice.safeValueOf(
             intent.getStringExtra(AdhanPlaybackService.EXTRA_VOICE_NAME)
         )
-        val initialIsEnglish = intent.getBooleanExtra(AdhanPlaybackService.EXTRA_IS_ENGLISH, false)
+        val explicitLang = intent.getStringExtra(AdhanPlaybackService.EXTRA_LANGUAGE_CODE)
+        val initialLang = if (!explicitLang.isNullOrBlank()) {
+            normalizeLanguageCode(explicitLang)
+        } else if (intent.hasExtra(AdhanPlaybackService.EXTRA_IS_ENGLISH)) {
+            if (intent.getBooleanExtra(AdhanPlaybackService.EXTRA_IS_ENGLISH, true)) LANG_EN else LANG_BN
+        } else {
+            DEFAULT_LANGUAGE_CODE
+        }
 
         setContent {
             NoorBanglaTheme {
                 val state by AdhanPlaybackService.playbackState.collectAsStateWithLifecycle()
                 val waqt = if (state.isPlaying) state.waqt else initialWaqt
                 val voice = if (state.isPlaying) state.voice else initialVoice
-                val isEn = if (state.isPlaying) state.isEnglish else initialIsEnglish
+                val lang = normalizeLanguageCode(if (state.isPlaying) state.languageCode else initialLang)
 
                 LaunchedEffect(state.isPlaying, state.positionMs) {
                     if (!state.isPlaying && state.durationMs > 0) {
@@ -106,13 +117,13 @@ class AdhanAlarmActivity : ComponentActivity() {
                         // Top app identity
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
-                                text = "নূর বাংলা",
+                                text = tr(lang, "নূর বাংলা", "Nur Bangla", "नूर बांग्ला"),
                                 fontSize = 24.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color(0xFFF5D57A)
                             )
                             Text(
-                                text = tr(isEn, "নামাজের ওয়াক্ত শুরু হয়েছে", "Prayer Time Has Begun"),
+                                text = tr(lang, "নামাজের ওয়াক্ত শুরু হয়েছে", "Prayer Time Has Begun", "नमाज़ का समय शुरू हो गया है"),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = Color.White.copy(alpha = 0.85f)
                             )
@@ -140,7 +151,7 @@ class AdhanAlarmActivity : ComponentActivity() {
                             }
 
                             Text(
-                                text = waqt.title(isEn),
+                                text = waqt.title(lang),
                                 fontSize = 42.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = Color.White,
@@ -152,7 +163,7 @@ class AdhanAlarmActivity : ComponentActivity() {
                                 shape = RoundedCornerShape(14.dp)
                             ) {
                                 Text(
-                                    text = voice.title(isEn),
+                                    text = voice.title(lang),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     color = Color(0xFFF5D57A),
@@ -162,7 +173,7 @@ class AdhanAlarmActivity : ComponentActivity() {
                             }
 
                             Text(
-                                text = waqt.rakatInfo(isEn),
+                                text = waqt.rakatInfo(lang),
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = Color.White.copy(alpha = 0.80f),
                                 textAlign = TextAlign.Center
@@ -189,7 +200,7 @@ class AdhanAlarmActivity : ComponentActivity() {
                                     trackColor = Color.White.copy(alpha = 0.20f)
                                 )
                                 Text(
-                                    text = "${formatMmSs(state.positionMs, isEn)} / ${formatMmSs(state.durationMs, isEn)}",
+                                    text = "${formatMmSs(state.positionMs, lang)} / ${formatMmSs(state.durationMs, lang)}",
                                     style = MaterialTheme.typography.labelLarge,
                                     color = Color.White.copy(alpha = 0.85f),
                                     modifier = Modifier.align(Alignment.CenterHorizontally)
@@ -220,7 +231,7 @@ class AdhanAlarmActivity : ComponentActivity() {
                             )
                             Spacer(modifier = Modifier.width(10.dp))
                             Text(
-                                text = tr(isEn, "আযান বন্ধ করুন", "Stop Adhan"),
+                                text = tr(lang, "আযান বন্ধ করুন", "Stop Adhan", "अज़ान बंद करें"),
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold
                             )
@@ -247,11 +258,11 @@ class AdhanAlarmActivity : ComponentActivity() {
         }
     }
 
-    private fun formatMmSs(ms: Int, isEnglish: Boolean): String {
+    private fun formatMmSs(ms: Int, languageCode: String): String {
         val totalSec = (ms / 1000).coerceAtLeast(0)
         val min = totalSec / 60
         val sec = totalSec % 60
         val formatted = String.format(Locale.US, "%02d:%02d", min, sec)
-        return if (isEnglish) formatted else BanglaUtils.toBanglaDigits(formatted)
+        return BanglaUtils.formatDigits(formatted, languageCode)
     }
 }

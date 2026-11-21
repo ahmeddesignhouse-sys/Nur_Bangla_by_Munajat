@@ -13,11 +13,13 @@ enum class CompassAccuracyLevel {
     LOW,
     UNRELIABLE;
 
-    fun title(isEnglish: Boolean): String = when (this) {
-        HIGH -> tr(isEnglish, "নির্ভুলতা: উচ্চ", "Accuracy: High")
-        MEDIUM -> tr(isEnglish, "নির্ভুলতা: মাঝারি", "Accuracy: Medium")
-        LOW -> tr(isEnglish, "নির্ভুলতা: কম", "Accuracy: Low")
-        UNRELIABLE -> tr(isEnglish, "নির্ভুলতা: ক্যালিব্রেশন দরকার", "Accuracy: Calibration Needed")
+    fun title(isEnglish: Boolean): String = title(if (isEnglish) LANG_EN else LANG_BN)
+
+    fun title(lang: String): String = when (this) {
+        HIGH -> tr(lang, "নির্ভুলতা: উচ্চ", "Accuracy: High", "सटीकता: उच्च")
+        MEDIUM -> tr(lang, "নির্ভুলতা: মাঝারি", "Accuracy: Medium", "सटीकता: मध्यम")
+        LOW -> tr(lang, "নির্ভুলতা: কম", "Accuracy: Low", "सटीकता: कम")
+        UNRELIABLE -> tr(lang, "নির্ভুলতা: ক্যালিব্রেশন দরকার", "Accuracy: Calibration Needed", "सटीकता: कैलिब्रेशन आवश्यक")
     }
 
     val needsCalibration: Boolean
@@ -130,17 +132,20 @@ object QiblaCompassMath {
         return earthRadiusKm * c
     }
 
-    fun cardinalDirection(bearingDeg: Float, isEnglish: Boolean): String {
+    fun cardinalDirection(bearingDeg: Float, isEnglish: Boolean): String =
+        cardinalDirection(bearingDeg, if (isEnglish) LANG_EN else LANG_BN)
+
+    fun cardinalDirection(bearingDeg: Float, lang: String): String {
         val norm = normalizeDegrees(bearingDeg)
         return when {
-            norm < 22.5f || norm >= 337.5f -> tr(isEnglish, "উত্তর", "North")
-            norm < 67.5f -> tr(isEnglish, "উত্তর-পূর্ব", "North-East")
-            norm < 112.5f -> tr(isEnglish, "পূর্ব", "East")
-            norm < 157.5f -> tr(isEnglish, "দক্ষিণ-পূর্ব", "South-East")
-            norm < 202.5f -> tr(isEnglish, "দক্ষিণ", "South")
-            norm < 247.5f -> tr(isEnglish, "দক্ষিণ-পশ্চিম", "South-West")
-            norm < 292.5f -> tr(isEnglish, "পশ্চিম", "West")
-            else -> tr(isEnglish, "উত্তর-পশ্চিম", "North-West")
+            norm < 22.5f || norm >= 337.5f -> tr(lang, "উত্তর", "North", "उत्तर")
+            norm < 67.5f -> tr(lang, "উত্তর-পূর্ব", "North-East", "उत्तर-पूर्व")
+            norm < 112.5f -> tr(lang, "পূর্ব", "East", "पूर्व")
+            norm < 157.5f -> tr(lang, "দক্ষিণ-পূর্ব", "South-East", "दक्षिण-पूर्व")
+            norm < 202.5f -> tr(lang, "দক্ষিণ", "South", "दक्षिण")
+            norm < 247.5f -> tr(lang, "দক্ষিণ-পশ্চিম", "South-West", "दक्षिण-पश्चिम")
+            norm < 292.5f -> tr(lang, "পশ্চিম", "West", "पश्चिम")
+            else -> tr(lang, "উত্তর-পশ্চিম", "North-West", "उत्तर-पश्चिम")
         }
     }
 
@@ -148,14 +153,20 @@ object QiblaCompassMath {
         qiblaBearingDeg: Float,
         distanceKm: Double,
         isEnglish: Boolean
+    ): String = formatTextDirectionSummary(qiblaBearingDeg, distanceKm, if (isEnglish) LANG_EN else LANG_BN)
+
+    fun formatTextDirectionSummary(
+        qiblaBearingDeg: Float,
+        distanceKm: Double,
+        lang: String
     ): String {
         val degInt = normalizeDegrees(qiblaBearingDeg).toInt()
         val distInt = distanceKm.toInt()
-        val dir = cardinalDirection(qiblaBearingDeg, isEnglish)
-        return if (isEnglish) {
-            "Kaaba direction $degInt° $dir, distance to Makkah approx. $distInt km"
-        } else {
-            "কাবার দিক ${BanglaUtils.toBanglaNumber(degInt)}° $dir, মক্কার দূরত্ব প্রায় ${BanglaUtils.toBanglaNumber(distInt)} কিমি"
+        val dir = cardinalDirection(qiblaBearingDeg, lang)
+        return when (normalizeLanguageCode(lang)) {
+            LANG_BN -> "কাবার দিক ${BanglaUtils.toBanglaNumber(degInt)}° $dir, মক্কার দূরত্ব প্রায় ${BanglaUtils.toBanglaNumber(distInt)} কিমি"
+            LANG_HI -> "काबा की दिशा ${BanglaUtils.toHindiNumber(degInt)}° $dir, मक्का की दूरी लगभग ${BanglaUtils.toHindiNumber(distInt)} किमी"
+            else -> "Kaaba direction $degInt° $dir, distance to Makkah approx. $distInt km"
         }
     }
 }

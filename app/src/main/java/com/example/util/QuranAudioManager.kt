@@ -56,6 +56,13 @@ enum class QuranReciter(
     fun displayName(isEnglish: Boolean): String = if (isEnglish) nameEn else nameBn
     fun style(isEnglish: Boolean): String = if (isEnglish) styleEn else styleBn
 
+    fun displayName(lang: String): String = if (isBanglaLang(lang)) nameBn else nameEn
+    fun style(lang: String): String = when (normalizeLanguageCode(lang)) {
+        LANG_BN -> styleBn
+        LANG_HI -> BanglaUtils.toHindiDigits(styleEn)
+        else -> styleEn
+    }
+
     companion object {
         const val AUDIO_SOURCE_BASE_URL = "https://everyayah.com/data"
 
@@ -96,6 +103,13 @@ data class QuranAudioState(
 
     fun surahTitle(isEnglish: Boolean): String = if (isEnglish) surahNameEn else surahNameBn
     fun errorMessage(isEnglish: Boolean): String? = if (isEnglish) errorMessageEn else errorMessageBn
+
+    fun surahTitle(lang: String): String = if (isBanglaLang(lang)) surahNameBn else surahNameEn
+    fun errorMessage(lang: String): String? = when (normalizeLanguageCode(lang)) {
+        LANG_BN -> errorMessageBn
+        LANG_HI -> errorMessageEn?.let { HindiUiStrings.translate(it) }
+        else -> errorMessageEn
+    }
 }
 
 class QuranAudioController(

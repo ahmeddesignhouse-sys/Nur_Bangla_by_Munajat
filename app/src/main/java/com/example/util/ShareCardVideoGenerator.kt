@@ -19,58 +19,81 @@ import android.provider.MediaStore
 import androidx.annotation.RawRes
 import androidx.core.content.FileProvider
 import com.example.R
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileInputStream
 import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.roundToInt
 
 enum class ShareVideoDuration(
     val seconds: Int,
     val labelBn: String,
-    val labelEn: String
+    val labelEn: String,
+    val labelHi: String
 ) {
-    SEC_15(15, "১৫ সেকেন্ড", "15 sec"),
-    SEC_30(30, "৩০ সেকেন্ড", "30 sec"),
-    SEC_60(60, "৬০ সেকেন্ড", "60 sec");
+    SEC_15(15, "১৫ সেকেন্ড", "15 sec", "१५ सेकंड"),
+    SEC_30(30, "৩০ সেকেন্ড", "30 sec", "३० सेकंड"),
+    SEC_60(60, "৬০ সেকেন্ড", "60 sec", "६० सेकंड");
+
+    fun label(lang: String): String = when (normalizeLanguageCode(lang)) {
+        LANG_BN -> labelBn
+        LANG_HI -> labelHi
+        else -> labelEn
+    }
 
     fun label(isEnglish: Boolean): String = if (isEnglish) labelEn else labelBn
 }
 
 /**
- * Royalty-free bundled background music tracks for Share Card Story/Reels videos.
+ * Royalty-free bundled Islamic / Arabian background music tracks for Share Card Story/Reels videos.
  *
- * Audio License & Provenance:
+ * Audio License & Provenance (v1.10):
+ * - `R.raw.bg_arabian_oud` ("আরবিয়ান উদ মেলোডি" / "Arabian Oud Melody"):
+ *   Original 30-second seamless-loop Arabian instrumental melody composed for Nur Bangla using
+ *   Karplus-Strong plucked Oud synthesis and breathy Ney flute counter-melody in Maqam Hijaz
+ *   (no drums, no beats, real changing melodic phrases). Released under CC0 1.0 Universal (Public Domain).
  * - `R.raw.bg_nasheed_calm` ("শান্ত নাশিদ টোন" / "Calm Nasheed Tone"):
- *   Original procedurally synthesized vocal-pad modal harmony (D Hijaz / Nahawand),
- *   created specifically for Nur Bangla and released under CC0 1.0 Universal (Public Domain).
- *   Pre-mastered at low background level (~22% perceived volume / -14 dBFS) as a 15s seamless loop.
- * - `R.raw.bg_islamic_soft` ("হালকা ইসলামিক টোন" / "Soft Islamic Tone"):
- *   Original procedurally synthesized gentle acoustic oud/drone modal progression,
- *   created specifically for Nur Bangla and released under CC0 1.0 Universal (Public Domain).
- *   Pre-mastered at low background level (~22% perceived volume / -14 dBFS) as a 15s seamless loop.
+ *   Original 30-second seamless-loop vocal-only Islamic Nasheed melody composed for Nur Bangla using
+ *   warm male vocal-tract formant synthesis ("Oo/Ah/Mm") with soft humming choir harmony
+ *   (no drums, slow contemplative phrasing). Released under CC0 1.0 Universal (Public Domain).
  * - `NO_MUSIC`: Silent video with no audio track.
+ *
+ * Both audio tracks are mastered cleanly at -4.5 dBFS peak so runtime volume selection
+ * (10% / 20% / 30% / 40%, default 30%) is clearly audible, soft, and balanced on phone speakers.
  */
 enum class ShareVideoMusic(
     @RawRes val rawResId: Int?,
     val labelBn: String,
-    val labelEn: String
+    val labelEn: String,
+    val labelHi: String
 ) {
+    ARABIAN_OUD(
+        rawResId = R.raw.bg_arabian_oud,
+        labelBn = "আরবিয়ান উদ মেলোডি",
+        labelEn = "Arabian Oud Melody",
+        labelHi = "अरबियन ऊद मेलोडी"
+    ),
     CALM_NASHEED(
         rawResId = R.raw.bg_nasheed_calm,
         labelBn = "শান্ত নাশিদ টোন",
-        labelEn = "Calm Nasheed Tone"
-    ),
-    SOFT_ISLAMIC(
-        rawResId = R.raw.bg_islamic_soft,
-        labelBn = "হালকা ইসলামিক টোন",
-        labelEn = "Soft Islamic Tone"
+        labelEn = "Calm Nasheed Tone",
+        labelHi = "शांत नशीद धुन"
     ),
     NO_MUSIC(
         rawResId = null,
         labelBn = "কোনো মিউজিক নয়",
-        labelEn = "No Music"
+        labelEn = "No Music",
+        labelHi = "कोई संगीत नहीं"
     );
+
+    fun label(lang: String): String = when (normalizeLanguageCode(lang)) {
+        LANG_BN -> labelBn
+        LANG_HI -> labelHi
+        else -> labelEn
+    }
 
     fun label(isEnglish: Boolean): String = if (isEnglish) labelEn else labelBn
 }
@@ -79,35 +102,47 @@ enum class VideoShareDestination(
     val candidatePackages: List<String>,
     val labelBn: String,
     val labelEn: String,
+    val labelHi: String,
     val storyAction: String? = null
 ) {
     FACEBOOK_ALL(
         candidatePackages = listOf("com.facebook.katana"),
         labelBn = "ভিডিও — Facebook",
-        labelEn = "Video — Facebook"
+        labelEn = "Video — Facebook",
+        labelHi = "वीडियो — Facebook"
     ),
     FACEBOOK_STORY(
         candidatePackages = listOf("com.facebook.katana"),
         labelBn = "ভিডিও — Facebook Story",
         labelEn = "Video — Facebook Story",
+        labelHi = "वीडियो — Facebook Story",
         storyAction = "com.facebook.stories.ADD_TO_STORY"
     ),
     INSTAGRAM_STORY_REELS(
         candidatePackages = listOf("com.instagram.android"),
         labelBn = "ভিডিও — Instagram Story / Reels",
         labelEn = "Video — Instagram Story / Reels",
+        labelHi = "वीडियो — Instagram Story / Reels",
         storyAction = "com.instagram.share.ADD_TO_STORY"
     ),
     WHATSAPP_STATUS(
         candidatePackages = listOf("com.whatsapp", "com.whatsapp.w4b"),
         labelBn = "ভিডিও — WhatsApp Status",
-        labelEn = "Video — WhatsApp Status"
+        labelEn = "Video — WhatsApp Status",
+        labelHi = "वीडियो — WhatsApp Status"
     ),
     TELEGRAM(
         candidatePackages = listOf("org.telegram.messenger", "org.telegram.messenger.web"),
         labelBn = "ভিডিও — Telegram",
-        labelEn = "Video — Telegram"
+        labelEn = "Video — Telegram",
+        labelHi = "वीडियो — Telegram"
     );
+
+    fun label(lang: String): String = when (normalizeLanguageCode(lang)) {
+        LANG_BN -> labelBn
+        LANG_HI -> labelHi
+        else -> labelEn
+    }
 
     fun label(isEnglish: Boolean): String = if (isEnglish) labelEn else labelBn
 }
@@ -115,9 +150,10 @@ enum class VideoShareDestination(
 /**
  * Renders any Nur Bangla Share Card into a vertical 1080x1920 H.264 MP4 video with:
  * - Subtle Ken Burns slow zoom (1.00x -> 1.06x smooth ease-in-out so the frame is never frozen)
- * - Seamlessly looped low-volume (~20-25%) royalty-free AAC background music for 15 / 30 / 60s
- * - Direct video share to Facebook (Groups/Feed/Reels/Story chooser), Facebook Story,
- *   Instagram Story/Reels, WhatsApp Status, Telegram, plus zero-permission Gallery save.
+ * - Seamlessly looped royalty-free Islamic / Arabian AAC background music for 15 / 30 / 60s
+ *   at the user's chosen volume (10% / 20% / 30% / 40%, default 30%)
+ * - Direct video share to Facebook, Facebook Story, Instagram Story/Reels, WhatsApp Status,
+ *   Telegram, plus zero-permission Gallery save (Movies/NurBangla).
  */
 object ShareCardVideoGenerator {
 
@@ -126,6 +162,23 @@ object ShareCardVideoGenerator {
     const val VIDEO_FPS = 15
     private const val VIDEO_BITRATE = 3_500_000
     private const val MAX_ZOOM_DELTA = 0.06f
+
+    val VOLUME_OPTIONS_PERCENT: List<Int> = listOf(10, 20, 30, 40)
+    const val DEFAULT_VOLUME_PERCENT: Int = 30
+
+    /**
+     * Maps user volume preset (10% / 20% / 30% / 40%) to a pleasant, clearly audible
+     * linear amplitude gain for both in-app MediaPlayer preview and MP4 AAC mixing.
+     * At default 30%, gain is 0.62f (clearly audible on phone speakers while remaining soft & calm).
+     */
+    fun volumePercentToGain(volumePercent: Int): Float {
+        return when (volumePercent.coerceIn(10, 40)) {
+            in 0..14 -> 0.24f
+            in 15..24 -> 0.42f
+            in 25..34 -> 0.62f
+            else -> 0.85f
+        }
+    }
 
     /**
      * Smooth ease-in-out Ken Burns zoom scale in [1.0f, 1.06f] for progress in [0f, 1f].
@@ -136,12 +189,18 @@ object ShareCardVideoGenerator {
         return 1.0f + (MAX_ZOOM_DELTA * eased.toFloat())
     }
 
+    private data class EncodedAacTrack(
+        val format: MediaFormat,
+        val samples: List<Pair<ByteArray, Long>> // (encoded bytes, ptsUs)
+    )
+
     fun generateVideoMp4(
         context: Context,
         cardBitmap: Bitmap,
         dateKey: String,
         duration: ShareVideoDuration,
         music: ShareVideoMusic,
+        volumePercent: Int = DEFAULT_VOLUME_PERCENT,
         onProgress: (Float) -> Unit = {}
     ): Result<File> = runCatching {
         val outDir = File(context.cacheDir, "shared_videos").apply { mkdirs() }
@@ -150,7 +209,11 @@ object ShareCardVideoGenerator {
                 old.delete()
             }
         }
-        val outFile = File(outDir, "nur_bangla_${dateKey}_${duration.seconds}s_${music.name.lowercase()}.mp4")
+        val safeVol = volumePercent.coerceIn(10, 40)
+        val outFile = File(
+            outDir,
+            "nur_bangla_${dateKey}_${duration.seconds}s_${music.name.lowercase()}_v${safeVol}.mp4"
+        )
         if (outFile.exists()) outFile.delete()
 
         // Ensure card bitmap matches 1080x1920 vertical video aspect cleanly
@@ -164,9 +227,19 @@ object ShareCardVideoGenerator {
         val frameDurationUs = 1_000_000L / VIDEO_FPS
         val targetDurationUs = duration.seconds * 1_000_000L
 
+        // Pre-prepare volume-scaled AAC audio track (with safe fallback to raw AAC copy)
+        val gain = volumePercentToGain(safeVol)
+        val preScaledAudio: EncodedAacTrack? = if (music.rawResId != null) {
+            runCatching {
+                buildVolumeScaledAacTrack(context, music.rawResId, duration.seconds, gain)
+            }.getOrNull()
+        } else {
+            null
+        }
+
         var encoder: MediaCodec? = null
         var muxer: MediaMuxer? = null
-        var audioExtractor: MediaExtractor? = null
+        var fallbackExtractor: MediaExtractor? = null
         var inputSurface: android.view.Surface? = null
         var muxerStarted = false
 
@@ -189,22 +262,22 @@ object ShareCardVideoGenerator {
 
             muxer = MediaMuxer(outFile.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
 
-            // Prepare optional AAC audio track from bundled .m4a raw resource
-            var audioFormat: MediaFormat? = null
+            // Prepare audio track format (volume-scaled AAC preferred, raw AAC fallback)
+            var audioFormat: MediaFormat? = preScaledAudio?.format
             var audioSourceTrackIdx = -1
-            if (music.rawResId != null) {
+            if (audioFormat == null && music.rawResId != null) {
                 val afd = context.resources.openRawResourceFd(music.rawResId)
-                audioExtractor = MediaExtractor().apply {
+                fallbackExtractor = MediaExtractor().apply {
                     setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
                 }
                 afd.close()
-                for (i in 0 until audioExtractor.trackCount) {
-                    val fmt = audioExtractor.getTrackFormat(i)
+                for (i in 0 until fallbackExtractor.trackCount) {
+                    val fmt = fallbackExtractor.getTrackFormat(i)
                     val mime = fmt.getString(MediaFormat.KEY_MIME).orEmpty()
                     if (mime.startsWith("audio/")) {
                         audioFormat = fmt
                         audioSourceTrackIdx = i
-                        audioExtractor.selectTrack(i)
+                        fallbackExtractor.selectTrack(i)
                         break
                     }
                 }
@@ -244,7 +317,6 @@ object ShareCardVideoGenerator {
                             ) {
                                 encodedData.position(bufferInfo.offset)
                                 encodedData.limit(bufferInfo.offset + bufferInfo.size)
-                                // Ensure strictly monotonically increasing timestamps
                                 val pts = if (bufferInfo.presentationTimeUs <= lastVideoPtsUs) {
                                     lastVideoPtsUs + frameDurationUs
                                 } else {
@@ -286,48 +358,65 @@ object ShareCardVideoGenerator {
             }
             drainEncoder(endOfStream = true)
 
-            // Seamlessly loop pre-encoded low-volume AAC audio frames to fill targetDurationUs
-            if (muxerStarted && audioExtractor != null && audioTrackIndex >= 0 && audioSourceTrackIdx >= 0) {
-                val audioBuf = ByteBuffer.allocate(256 * 1024)
-                val audioInfo = MediaCodec.BufferInfo()
-                var loopOffsetUs = 0L
-                var lastAudioPtsUs = -1L
-                val loopFrameGapUs = 23_220L // ~1024 samples @ 44.1kHz
-
-                while (loopOffsetUs < targetDurationUs) {
-                    audioExtractor.seekTo(0L, MediaExtractor.SEEK_TO_CLOSEST_SYNC)
-                    var loopMaxSampleTimeUs = 0L
-                    while (true) {
-                        val sampleSize = audioExtractor.readSampleData(audioBuf, 0)
-                        if (sampleSize < 0) break
-                        val rawSampleUs = audioExtractor.sampleTime
-                        if (rawSampleUs < 0L) break
-                        val outPtsUs = loopOffsetUs + rawSampleUs
-                        if (outPtsUs >= targetDurationUs) {
-                            loopOffsetUs = targetDurationUs
-                            break
-                        }
-                        if (outPtsUs > lastAudioPtsUs) {
+            // Write volume-scaled AAC samples (or fallback raw loop) cleanly into MP4 muxer
+            if (muxerStarted && audioTrackIndex >= 0) {
+                if (preScaledAudio != null && preScaledAudio.samples.isNotEmpty()) {
+                    val audioInfo = MediaCodec.BufferInfo()
+                    var lastAudioPtsUs = -1L
+                    for ((bytes, ptsUs) in preScaledAudio.samples) {
+                        if (ptsUs >= targetDurationUs) break
+                        if (ptsUs > lastAudioPtsUs) {
+                            val buf = ByteBuffer.wrap(bytes)
                             audioInfo.offset = 0
-                            audioInfo.size = sampleSize
-                            audioInfo.presentationTimeUs = outPtsUs
-                            audioInfo.flags = audioExtractor.sampleFlags
-                            muxer.writeSampleData(audioTrackIndex, audioBuf, audioInfo)
-                            lastAudioPtsUs = outPtsUs
+                            audioInfo.size = bytes.size
+                            audioInfo.presentationTimeUs = ptsUs
+                            audioInfo.flags = 0
+                            muxer.writeSampleData(audioTrackIndex, buf, audioInfo)
+                            lastAudioPtsUs = ptsUs
                         }
-                        if (rawSampleUs > loopMaxSampleTimeUs) {
-                            loopMaxSampleTimeUs = rawSampleUs
-                        }
-                        audioExtractor.advance()
                     }
-                    if (loopMaxSampleTimeUs <= 0L) break
-                    loopOffsetUs += loopMaxSampleTimeUs + loopFrameGapUs
+                } else if (fallbackExtractor != null && audioSourceTrackIdx >= 0) {
+                    val audioBuf = ByteBuffer.allocate(256 * 1024)
+                    val audioInfo = MediaCodec.BufferInfo()
+                    var loopOffsetUs = 0L
+                    var lastAudioPtsUs = -1L
+                    val loopFrameGapUs = 23_220L
+
+                    while (loopOffsetUs < targetDurationUs) {
+                        fallbackExtractor.seekTo(0L, MediaExtractor.SEEK_TO_CLOSEST_SYNC)
+                        var loopMaxSampleTimeUs = 0L
+                        while (true) {
+                            val sampleSize = fallbackExtractor.readSampleData(audioBuf, 0)
+                            if (sampleSize < 0) break
+                            val rawSampleUs = fallbackExtractor.sampleTime
+                            if (rawSampleUs < 0L) break
+                            val outPtsUs = loopOffsetUs + rawSampleUs
+                            if (outPtsUs >= targetDurationUs) {
+                                loopOffsetUs = targetDurationUs
+                                break
+                            }
+                            if (outPtsUs > lastAudioPtsUs) {
+                                audioInfo.offset = 0
+                                audioInfo.size = sampleSize
+                                audioInfo.presentationTimeUs = outPtsUs
+                                audioInfo.flags = fallbackExtractor.sampleFlags
+                                muxer.writeSampleData(audioTrackIndex, audioBuf, audioInfo)
+                                lastAudioPtsUs = outPtsUs
+                            }
+                            if (rawSampleUs > loopMaxSampleTimeUs) {
+                                loopMaxSampleTimeUs = rawSampleUs
+                            }
+                            fallbackExtractor.advance()
+                        }
+                        if (loopMaxSampleTimeUs <= 0L) break
+                        loopOffsetUs += loopMaxSampleTimeUs + loopFrameGapUs
+                    }
                 }
             }
 
             onProgress(1.0f)
         } finally {
-            runCatching { audioExtractor?.release() }
+            runCatching { fallbackExtractor?.release() }
             runCatching { encoder?.stop() }
             runCatching { encoder?.release() }
             runCatching { inputSurface?.release() }
@@ -342,6 +431,191 @@ object ShareCardVideoGenerator {
 
         check(outFile.exists() && outFile.length() > 1024L) { "Generated MP4 is empty" }
         outFile
+    }
+
+    /**
+     * Decodes a bundled `.m4a` track to 16-bit PCM, scales by [gain] with smooth end fade-out,
+     * loops seamlessly to [durationSeconds], and re-encodes cleanly to AAC for MP4 muxing.
+     */
+    private fun buildVolumeScaledAacTrack(
+        context: Context,
+        @RawRes rawResId: Int,
+        durationSeconds: Int,
+        gain: Float
+    ): EncodedAacTrack? {
+        val extractor = MediaExtractor()
+        var decoder: MediaCodec? = null
+        var aacEncoder: MediaCodec? = null
+
+        return try {
+            val afd = context.resources.openRawResourceFd(rawResId)
+            extractor.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
+            afd.close()
+
+            var audioTrackIdx = -1
+            var srcFormat: MediaFormat? = null
+            for (i in 0 until extractor.trackCount) {
+                val fmt = extractor.getTrackFormat(i)
+                val mime = fmt.getString(MediaFormat.KEY_MIME).orEmpty()
+                if (mime.startsWith("audio/")) {
+                    audioTrackIdx = i
+                    srcFormat = fmt
+                    extractor.selectTrack(i)
+                    break
+                }
+            }
+            if (audioTrackIdx < 0 || srcFormat == null) return null
+
+            val sampleRate = srcFormat.getInteger(MediaFormat.KEY_SAMPLE_RATE)
+            val channelCount = srcFormat.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
+            val srcMime = srcFormat.getString(MediaFormat.KEY_MIME) ?: return null
+
+            // Step 1: Decode source .m4a to raw 16-bit PCM bytes
+            decoder = MediaCodec.createDecoderByType(srcMime)
+            decoder.configure(srcFormat, null, null, 0)
+            decoder.start()
+
+            val pcmOut = ByteArrayOutputStream(sampleRate * channelCount * 2 * 32)
+            val decInfo = MediaCodec.BufferInfo()
+            var decInputDone = false
+            var decOutputDone = false
+            while (!decOutputDone) {
+                if (!decInputDone) {
+                    val inIdx = decoder.dequeueInputBuffer(10_000L)
+                    if (inIdx >= 0) {
+                        val inBuf = decoder.getInputBuffer(inIdx)
+                        if (inBuf != null) {
+                            val sz = extractor.readSampleData(inBuf, 0)
+                            if (sz < 0) {
+                                decoder.queueInputBuffer(inIdx, 0, 0, 0L, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                                decInputDone = true
+                            } else {
+                                decoder.queueInputBuffer(inIdx, 0, sz, extractor.sampleTime, 0)
+                                extractor.advance()
+                            }
+                        }
+                    }
+                }
+                val outIdx = decoder.dequeueOutputBuffer(decInfo, 10_000L)
+                if (outIdx >= 0) {
+                    if (decInfo.size > 0) {
+                        val outBuf = decoder.getOutputBuffer(outIdx)
+                        if (outBuf != null) {
+                            val chunk = ByteArray(decInfo.size)
+                            outBuf.position(decInfo.offset)
+                            outBuf.get(chunk)
+                            pcmOut.write(chunk)
+                        }
+                    }
+                    decoder.releaseOutputBuffer(outIdx, false)
+                    if ((decInfo.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) {
+                        decOutputDone = true
+                    }
+                }
+            }
+            val loopPcmBytes = pcmOut.toByteArray()
+            val srcShortsCount = loopPcmBytes.size / 2
+            if (srcShortsCount < sampleRate) return null
+
+            val srcShorts = ShortArray(srcShortsCount)
+            ByteBuffer.wrap(loopPcmBytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(srcShorts)
+
+            // Step 2: Loop seamlessly & apply exact volume gain + smooth 0.5s fade-out at end
+            val totalShorts = durationSeconds * sampleRate * channelCount
+            val fadeOutShorts = (0.5f * sampleRate * channelCount).toInt().coerceAtMost(totalShorts / 4)
+            val scaledPcm = ByteArray(totalShorts * 2)
+            val scaledBuf = ByteBuffer.wrap(scaledPcm).order(ByteOrder.LITTLE_ENDIAN)
+            for (i in 0 until totalShorts) {
+                val base = srcShorts[i % srcShortsCount].toFloat() * gain
+                val fadeMul = if (i >= totalShorts - fadeOutShorts && fadeOutShorts > 0) {
+                    (totalShorts - i).toFloat() / fadeOutShorts.toFloat()
+                } else {
+                    1f
+                }
+                val sample = (base * fadeMul).roundToInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt())
+                scaledBuf.putShort(sample.toShort())
+            }
+
+            // Step 3: Encode volume-scaled PCM to AAC
+            val encFormat = MediaFormat.createAudioFormat(
+                MediaFormat.MIMETYPE_AUDIO_AAC,
+                sampleRate,
+                channelCount
+            ).apply {
+                setInteger(MediaFormat.KEY_AAC_PROFILE, MediaCodecInfo.CodecProfileLevel.AACObjectLC)
+                setInteger(MediaFormat.KEY_BIT_RATE, 96_000)
+                setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, 16 * 1024)
+            }
+            aacEncoder = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_AUDIO_AAC)
+            aacEncoder.configure(encFormat, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+            aacEncoder.start()
+
+            val encodedPackets = ArrayList<Pair<ByteArray, Long>>(durationSeconds * 50)
+            var outMediaFormat: MediaFormat? = null
+            val encInfo = MediaCodec.BufferInfo()
+            var offsetBytes = 0
+            val bytesPerSampleFrame = 2 * channelCount
+            var encInputDone = false
+            var encOutputDone = false
+
+            while (!encOutputDone) {
+                if (!encInputDone) {
+                    val inIdx = aacEncoder.dequeueInputBuffer(10_000L)
+                    if (inIdx >= 0) {
+                        val inBuf = aacEncoder.getInputBuffer(inIdx)
+                        if (inBuf != null) {
+                            inBuf.clear()
+                            val remaining = scaledPcm.size - offsetBytes
+                            if (remaining <= 0) {
+                                aacEncoder.queueInputBuffer(inIdx, 0, 0, 0L, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                                encInputDone = true
+                            } else {
+                                val toWrite = remaining.coerceAtMost(inBuf.capacity())
+                                inBuf.put(scaledPcm, offsetBytes, toWrite)
+                                val ptsUs = ((offsetBytes / bytesPerSampleFrame).toLong() * 1_000_000L) / sampleRate
+                                aacEncoder.queueInputBuffer(inIdx, 0, toWrite, ptsUs, 0)
+                                offsetBytes += toWrite
+                            }
+                        }
+                    }
+                }
+                val outIdx = aacEncoder.dequeueOutputBuffer(encInfo, 10_000L)
+                when {
+                    outIdx == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> {
+                        outMediaFormat = aacEncoder.outputFormat
+                    }
+                    outIdx >= 0 -> {
+                        if (encInfo.size > 0 && (encInfo.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0) {
+                            val outBuf = aacEncoder.getOutputBuffer(outIdx)
+                            if (outBuf != null) {
+                                val packet = ByteArray(encInfo.size)
+                                outBuf.position(encInfo.offset)
+                                outBuf.get(packet)
+                                encodedPackets.add(packet to encInfo.presentationTimeUs)
+                            }
+                        }
+                        aacEncoder.releaseOutputBuffer(outIdx, false)
+                        if ((encInfo.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) {
+                            encOutputDone = true
+                        }
+                    }
+                }
+            }
+
+            if (outMediaFormat != null && encodedPackets.isNotEmpty()) {
+                EncodedAacTrack(outMediaFormat, encodedPackets)
+            } else {
+                null
+            }
+        } catch (_: Exception) {
+            null
+        } finally {
+            runCatching { decoder?.stop() }
+            runCatching { decoder?.release() }
+            runCatching { aacEncoder?.stop() }
+            runCatching { aacEncoder?.release() }
+            runCatching { extractor.release() }
+        }
     }
 
     fun getVideoUri(context: Context, videoFile: File): Uri {
@@ -404,16 +678,29 @@ object ShareCardVideoGenerator {
         videoFile: File,
         entry: DailyInspirationEntry,
         isEnglish: Boolean
+    ): Result<Unit> = shareVideoToDestination(
+        context = context,
+        destination = destination,
+        videoFile = videoFile,
+        entry = entry,
+        languageCode = if (isEnglish) LANG_EN else LANG_BN
+    )
+
+    fun shareVideoToDestination(
+        context: Context,
+        destination: VideoShareDestination?,
+        videoFile: File,
+        entry: DailyInspirationEntry,
+        languageCode: String
     ): Result<Unit> = runCatching {
         val uri = getVideoUri(context, videoFile)
-        val caption = entry.formatShareText(isEnglish)
+        val caption = entry.formatShareText(languageCode)
         val pm = context.packageManager
 
         val targetPackage = destination?.candidatePackages?.firstOrNull {
             DailyShareCardGenerator.isPackageInstalled(context, it)
         }
 
-        // Dedicated Story composer for Facebook Story / Instagram Story when requested
         if (destination?.storyAction != null && targetPackage != null) {
             context.grantUriPermission(targetPackage, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
             val storyIntent = Intent(destination.storyAction).apply {
@@ -430,7 +717,6 @@ object ShareCardVideoGenerator {
             }
         }
 
-        // Direct package ACTION_SEND (e.g. Facebook shows Your Groups / Feed / Reels / Your Story)
         if (targetPackage != null) {
             val sendIntent = Intent(Intent.ACTION_SEND).apply {
                 type = "video/mp4"
@@ -447,7 +733,6 @@ object ShareCardVideoGenerator {
             }
         }
 
-        // Fallback to standard system video share chooser
         val genericIntent = Intent(Intent.ACTION_SEND).apply {
             type = "video/mp4"
             putExtra(Intent.EXTRA_STREAM, uri)
@@ -457,7 +742,7 @@ object ShareCardVideoGenerator {
         }
         val chooser = Intent.createChooser(
             genericIntent,
-            if (isEnglish) "Share Video Card" else "ভিডিও কার্ড শেয়ার করুন"
+            tr(languageCode, "ভিডিও কার্ড শেয়ার করুন", "Share Video Card", "वीडियो कार्ड शेयर करें")
         ).apply {
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }

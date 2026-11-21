@@ -5,9 +5,12 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,6 +33,7 @@ import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.GpsFixed
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Palette
@@ -84,16 +88,23 @@ import com.example.ui.NoorUiState
 import com.example.ui.onGoogleSignInClicked
 import com.example.ui.components.DistrictPickerSheet
 import com.example.ui.theme.StatusOnTimeColor
+import com.example.util.AppLinks
 import com.example.util.BanglaUtils
+import com.example.util.LANG_BN
+import com.example.util.LANG_EN
+import com.example.util.LANG_HI
 import com.example.util.LocalAppLanguage
 import com.example.util.LocationHelper
 import com.example.util.QuranReciter
+import com.example.util.isBanglaLang
 import com.example.util.isEnglishLang
+import com.example.util.isHindiLang
 import com.example.util.tr
 import com.example.widget.PrayerTimesWidgetProvider
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ProfileSettingsScreen(
     uiState: NoorUiState,
@@ -118,10 +129,10 @@ fun ProfileSettingsScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val credentialManager = remember(context) { CredentialManager.create(context) }
-    val isEn = isEnglishLang(LocalAppLanguage.current)
+    val lang = LocalAppLanguage.current
     val currentUser = if (uiState.isGuest) null else Firebase.auth.currentUser
     val userName = currentUser?.displayName?.takeIf { it.isNotBlank() }
-        ?: tr(isEn, "মুসলিম ব্যবহারকারী", "Muslim User")
+        ?: tr(lang, "মুসলিম ব্যবহারকারী", "Muslim User")
     val userEmail = currentUser?.email ?: ""
 
     var isSigningIn by remember { mutableStateOf(false) }
@@ -145,8 +156,8 @@ fun ProfileSettingsScreen(
     ) { granted ->
         hasNotifPermission = granted
         onStatusMessage(
-            if (granted) tr(isEn, "আযান নোটিফিকেশন অনুমতি চালু হয়েছে", "Adhan notification permission enabled")
-            else tr(isEn, "নোটিফিকেশন অনুমতি ছাড়া আযান অ্যালার্ট দেখানো যাবে না", "Notification permission is required for Adhan alerts")
+            if (granted) tr(lang, "আযান নোটিফিকেশন অনুমতি চালু হয়েছে", "Adhan notification permission enabled")
+            else tr(lang, "নোটিফিকেশন অনুমতি ছাড়া আযান অ্যালার্ট দেখানো যাবে না", "Notification permission is required for Adhan alerts")
         )
     }
 
@@ -154,7 +165,7 @@ fun ProfileSettingsScreen(
         LocationHelper.fetchCurrentGpsLocation(
             context = context,
             scope = scope,
-            isEnglish = isEn,
+            languageCode = lang,
             showToast = true,
             onResolved = onGpsResolved,
             onError = onStatusMessage
@@ -170,7 +181,7 @@ fun ProfileSettingsScreen(
             onUseGpsChanged(false)
             onStatusMessage(
                 tr(
-                    isEn,
+                    lang,
                     "লোকেশন অনুমতি দেওয়া হয়নি; ম্যানুয়াল জেলা ব্যবহার করা হচ্ছে।",
                     "Location permission denied; using manual district."
                 )
@@ -219,13 +230,13 @@ fun ProfileSettingsScreen(
                             }
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = tr(isEn, "অতিথি মোড (লোকাল সংরক্ষণ)", "Guest Mode (Local Storage)"),
+                                    text = tr(lang, "অতিথি মোড (লোকাল সংরক্ষণ)", "Guest Mode (Local Storage)"),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
                                     text = tr(
-                                        isEn,
+                                        lang,
                                         "ক্লাউড সিঙ্ক বন্ধ • সকল তথ্য আপনার ফোনেই সংরক্ষিত",
                                         "Cloud Sync Off • All data saved locally on device"
                                     ),
@@ -238,7 +249,7 @@ fun ProfileSettingsScreen(
 
                         Text(
                             text = tr(
-                                isEn,
+                                lang,
                                 "আপনি অতিথি মোডে ব্যবহার করছেন — আপনার বুকমার্ক ও সেটিংস ক্লাউডে ব্যাকআপ রাখতে গুগল দিয়ে সাইন ইন করুন।",
                                 "You are using Guest Mode — sign in with Google to back up your bookmarks & settings to the cloud."
                             ),
@@ -252,7 +263,7 @@ fun ProfileSettingsScreen(
                                 onGoogleSignInClicked(
                                     context = context,
                                     credentialManager = credentialManager,
-                                    isEnglish = isEn,
+                                    languageCode = lang,
                                     onAuthSuccess = {
                                         isSigningIn = false
                                         val uid = Firebase.auth.currentUser?.uid
@@ -289,7 +300,7 @@ fun ProfileSettingsScreen(
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Spacer(modifier = Modifier.size(8.dp))
-                                Text(tr(isEn, "গুগল দিয়ে সাইন ইন করুন", "Sign in with Google"))
+                                Text(tr(lang, "গুগল দিয়ে সাইন ইন করুন", "Sign in with Google"))
                             }
                         }
                     }
@@ -330,7 +341,7 @@ fun ProfileSettingsScreen(
                                     Text(userEmail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 Text(
-                                    text = tr(isEn, "গুগল ক্লাউড সিঙ্ক যুক্ত", "Google Cloud Sync Connected"),
+                                    text = tr(lang, "গুগল ক্লাউড সিঙ্ক যুক্ত", "Google Cloud Sync Connected"),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = StatusOnTimeColor
                                 )
@@ -343,14 +354,14 @@ fun ProfileSettingsScreen(
                         ) {
                             Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.size(4.dp))
-                            Text(tr(isEn, "সাইন আউট", "Sign Out"))
+                            Text(tr(lang, "সাইন আউট", "Sign Out"))
                         }
                     }
                 }
             }
         }
 
-        // Language Setting Card (Immediate Bangla / English switch)
+        // Language Setting Card (Immediate English / বাংলা / हिन्दी switch)
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -368,15 +379,16 @@ fun ProfileSettingsScreen(
                         Icon(Icons.Default.Language, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                         Column {
                             Text(
-                                text = tr(isEn, "ভাষা (Language)", "Language (ভাষা)"),
+                                text = tr(lang, "ভাষা (Language)", "Language / ভাষা / भाषा", "भाषा (Language)"),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
                                 text = tr(
-                                    isEn,
-                                    "রিস্টার্ট ছাড়াই সম্পূর্ণ অ্যাপ ও কুরআন অনুবাদের ভাষা পরিবর্তন করুন",
-                                    "Switch the entire app & Quran translation immediately"
+                                    lang,
+                                    "রিস্টার্ট ছাড়াই সম্পূর্ণ অ্যাপের ভাষা পরিবর্তন করুন",
+                                    "Switch the entire app language immediately without restart",
+                                    "बिना रीस्टार्ट किए पूरे ऐप की भाषा तुरंत बदलें"
                                 ),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -384,27 +396,36 @@ fun ProfileSettingsScreen(
                         }
                     }
 
-                    Row(
+                    Column(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         LanguageOptionCard(
-                            title = "বাংলা",
-                            subtitle = "Bangla (Default)",
-                            selected = !isEn,
-                            onClick = { onLanguageChanged("bn") },
+                            title = "English",
+                            subtitle = tr(lang, "ইংরেজি (ডিফল্ট)", "Default", "अंग्रेज़ी (डिफ़ॉल्ट)"),
+                            selected = isEnglishLang(lang),
+                            onClick = { onLanguageChanged(LANG_EN) },
                             modifier = Modifier
-                                .weight(1f)
+                                .fillMaxWidth()
+                                .testTag("lang_option_en")
+                        )
+                        LanguageOptionCard(
+                            title = "বাংলা",
+                            subtitle = tr(lang, "বাংলা", "Bangla", "बांग्ला"),
+                            selected = isBanglaLang(lang),
+                            onClick = { onLanguageChanged(LANG_BN) },
+                            modifier = Modifier
+                                .fillMaxWidth()
                                 .testTag("lang_option_bn")
                         )
                         LanguageOptionCard(
-                            title = "English",
-                            subtitle = "ইংরেজি",
-                            selected = isEn,
-                            onClick = { onLanguageChanged("en") },
+                            title = "हिन्दी",
+                            subtitle = tr(lang, "হিন্দি", "Hindi", "हिन्दी"),
+                            selected = isHindiLang(lang),
+                            onClick = { onLanguageChanged(LANG_HI) },
                             modifier = Modifier
-                                .weight(1f)
-                                .testTag("lang_option_en")
+                                .fillMaxWidth()
+                                .testTag("lang_option_hi")
                         )
                     }
                 }
@@ -441,15 +462,16 @@ fun ProfileSettingsScreen(
                             )
                             Column {
                                 Text(
-                                    text = tr(isEn, "অ্যাপ ভার্সন ও পরিচিতি", "App Version & About"),
+                                    text = tr(lang, "অ্যাপ ভার্সন ও পরিচিতি", "App Version & About"),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
                                     text = tr(
-                                        isEn,
-                                        "নূর বাংলা — বাংলা ইসলামিক নামাজ, কুরআন ও দোয়া অ্যাপ",
-                                        "Nur Bangla — Islamic Prayer Times, Quran & Dua App"
+                                        lang,
+                                        "নূর বাংলা — ইসলামিক নামাজ, কুরআন ও দোয়া অ্যাপ",
+                                        "Nur Bangla — Islamic Prayer Times, Quran & Dua App",
+                                        "नूर बांग्ला — इस्लामिक नमाज़, क़ुरआन और दुआ ऐप"
                                     ),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -485,9 +507,10 @@ fun ProfileSettingsScreen(
                         ) {
                             Text(
                                 text = tr(
-                                    isEn,
+                                    lang,
                                     "নতুন যা যুক্ত হয়েছে (v${BuildConfig.VERSION_NAME}):",
-                                    "What's New (v${BuildConfig.VERSION_NAME}):"
+                                    "What's New (v${BuildConfig.VERSION_NAME}):",
+                                    "नया क्या है (v${BuildConfig.VERSION_NAME}):"
                                 ),
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold,
@@ -495,12 +518,92 @@ fun ProfileSettingsScreen(
                             )
                             Text(
                                 text = tr(
-                                    isEn,
-                                    "• ১,০৯৫টি সহিহ হাদিস ও ১,০৯৫টি কুরআনের আয়াত — প্রতিদিন ৩ ঘণ্টা পর পর নতুন স্লট ও বিশেষ দিনের ব্যাজ।\n• শেয়ার কার্ডে ১২টি থিম, ৫টি ফন্ট সাইজ (Small–XXL) এবং ১৫/৩০/৬০ সেকেন্ডের মিউজিকসহ MP4 ভিডিও শেয়ার।\n• ফেসবুক অ্যাকাউন্ট বদলানোর সহজ নির্দেশনা, ছবি সেভ + লেখা কপি ও অ্যাপ ডাউনলোড লিংক।\n• Google Play Store-এর জন্য প্রস্তুত নিরাপদ রিলিজ।",
-                                    "• 1,095 verified Hadiths & 1,095 Quran Ayahs rotating every 3 hours with special-day badges.\n• Share Card Studio: 12 Islamic themes, 5 text sizes (Small–XXL) & 15/30/60s MP4 video with royalty-free music.\n• Facebook account switch guide, Save Image + Copy Caption, and tap/long-press app link.\n• Play Store compliant release build."
+                                    lang,
+                                    "• নতুন ব্যবহারকারীদের জন্য ডিফল্ট ভাষা ইংরেজি + প্রথমবার ওপেনে ভাষা বাছাই স্ক্রিন (English / বাংলা / हिन्दी)।\n• সম্পূর্ণ হিন্দি ভাষা যুক্ত হয়েছে — সকল স্ক্রিন, দেবনাগরী সংখ্যা, তারিখ, ১,০৯৫ দৈনিক আয়াত ও হাদিস সমর্থন।\n• শেয়ার কার্ডে ৩০টি ভিন্ন ইসলামিক কার্ড ডিজাইন (বর্ডার, আর্চ, ক্যালিগ্রাফি, মসজিদ, কা'বা, সূর্যাস্ত, রমজান ও আরও অনেক কিছু)।",
+                                    "• English is now the default language with a first-run language picker (English / বাংলা / हिन्दी).\n• Full Hindi language added across all screens, Devanagari digits, dates, 1,095 Daily Ayahs & Daily Hadiths.\n• 30 distinct Islamic Share Card Designs (Mosque Arch, Kaaba Silhouette, Calligraphy, Lanterns, Sunset, Watercolors & more) combinable with all 12 themes, 2 formats & 5 font sizes.",
+                                    "• नए यूज़र्स के लिए अंग्रेज़ी डिफ़ॉल्ट भाषा + पहली बार खोलने पर भाषा चुनने की स्क्रीन (English / বাংলা / हिन्दी)।\n• पूरा हिन्दी सपोर्ट — सभी स्क्रीन, देवनागरी अंक, तारीख़, १,०९५ दैनिक आयतें और हदीसें।\n• शेयर कार्ड के लिए ३० अलग इस्लामिक कार्ड डिज़ाइन (मस्जिद मेहराब, काबा, कैलीग्राफ़ी, रमज़ान लालटेन, सूर्यास्त व अन्य)।"
                                 ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+
+                    // Dedicated App Download Link Card inside Settings (Single source: AppLinks.APP_DOWNLOAD_URL)
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .combinedClickable(
+                                onClick = {
+                                    val opened = AppLinks.openDownloadPage(context)
+                                    if (!opened) {
+                                        onStatusMessage(
+                                            tr(lang, "ব্রাউজার খোলা যায়নি", "Could not open browser")
+                                        )
+                                    }
+                                },
+                                onLongClick = {
+                                    AppLinks.copyDownloadLink(context, showToast = true, lang = lang)
+                                }
+                            )
+                            .testTag("settings_app_download_link_card")
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Link,
+                                    contentDescription = "GitHub repo and app link to download",
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = "GitHub repo and app link to download",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Text(
+                                        text = tr(
+                                            lang,
+                                            "গিটহাব রিপো ও অ্যাপ ডাউনলোড লিংক",
+                                            "গিটহাব রিপো ও অ্যাপ ডাউনলোড লিংক",
+                                            "गिटहब रिपो और ऐप डाउनलोड लिंक"
+                                        ),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                }
+                            }
+                            Text(
+                                text = tr(
+                                    lang,
+                                    "অ্যাপ লিংক — একবার চাপলে খুলবে, চেপে ধরে রাখলে কপি হবে / Tap to open, long-press to copy",
+                                    "Tap to open, long-press to copy / অ্যাপ লিংক — একবার চাপলে খুলবে, চেপে ধরে রাখলে কপি হবে",
+                                    "खोलने के लिए टैप करें, कॉपी करने के लिए दबाकर रखें / Tap to open, long-press to copy"
+                                ),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(
+                                text = AppLinks.APP_DOWNLOAD_URL,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.primary
                             )
                         }
                     }
@@ -517,16 +620,17 @@ fun ProfileSettingsScreen(
                     ) {
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(
-                                text = tr(isEn, "পরিচিতি (About)", "About"),
+                                text = tr(lang, "পরিচিতি (About)", "About"),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary
                             )
                             Text(
                                 text = tr(
-                                    isEn,
+                                    lang,
                                     "ডেভেলপার: বুলবুল আহমেদ • Developed by Bulbul Ahmed © 2026",
-                                    "Developed by Bulbul Ahmed © 2026"
+                                    "Developed by Bulbul Ahmed © 2026",
+                                    "डेवलपर: बुलबुल अहमद • Developed by Bulbul Ahmed © 2026"
                                 ),
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = FontWeight.Medium,
@@ -560,13 +664,13 @@ fun ProfileSettingsScreen(
                         )
                         Column {
                             Text(
-                                text = tr(isEn, "হিজরি তারিখ সমন্বয় (চাঁদ দেখা)", "Hijri Date Adjustment (Moon Sighting)"),
+                                text = tr(lang, "হিজরি তারিখ সমন্বয় (চাঁদ দেখা)", "Hijri Date Adjustment (Moon Sighting)"),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
                                 text = tr(
-                                    isEn,
+                                    lang,
                                     "স্থানীয় চাঁদ দেখার পার্থক্যের জন্য ±১ দিন সমন্বয় করুন",
                                     "Adjust ±1 day to match local moon sighting"
                                 ),
@@ -582,9 +686,9 @@ fun ProfileSettingsScreen(
                     ) {
                         listOf(-1, 0, 1).forEach { offset ->
                             val label = when (offset) {
-                                -1 -> tr(isEn, "-১ দিন", "-1 Day")
-                                1 -> tr(isEn, "+১ দিন", "+1 Day")
-                                else -> tr(isEn, "০ (অটো)", "0 (Auto)")
+                                -1 -> tr(lang, "-১ দিন", "-1 Day", "-१ दिन")
+                                1 -> tr(lang, "+১ দিন", "+1 Day", "+१ दिन")
+                                else -> tr(lang, "০ (অটো)", "0 (Auto)", "० (ऑटो)")
                             }
                             FilterChip(
                                 selected = uiState.settings.hijriDayOffset == offset,
@@ -598,7 +702,7 @@ fun ProfileSettingsScreen(
                     }
 
                     Text(
-                        text = "${tr(isEn, "বর্তমান হিজরি তারিখ", "Current Hijri Date")}: ${uiState.hijriDate}",
+                        text = "${tr(lang, "বর্তমান হিজরি তারিখ", "Current Hijri Date")}: ${uiState.hijriDate}",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.SemiBold
@@ -630,13 +734,13 @@ fun ProfileSettingsScreen(
                         )
                         Column {
                             Text(
-                                text = tr(isEn, "কুরআন অডিও ও দৈনিক লক্ষ্য", "Quran Audio & Daily Goal"),
+                                text = tr(lang, "কুরআন অডিও ও দৈনিক লক্ষ্য", "Quran Audio & Daily Goal"),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
                                 text = tr(
-                                    isEn,
+                                    lang,
                                     "আরবি তিলাওয়াতের ক্বারী ও প্রতিদিনের আয়াত লক্ষ্য নির্ধারণ করুন",
                                     "Choose Arabic reciter & daily Ayah reading goal"
                                 ),
@@ -647,7 +751,7 @@ fun ProfileSettingsScreen(
                     }
 
                     Text(
-                        text = tr(isEn, "ক্বারী নির্বাচন করুন (অনলাইন স্ট্রিমিং):", "Select Reciter (Online Streaming):"),
+                        text = tr(lang, "ক্বারী নির্বাচন করুন (অনলাইন স্ট্রিমিং):", "Select Reciter (Online Streaming):"),
                         style = MaterialTheme.typography.labelLarge
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -672,12 +776,12 @@ fun ProfileSettingsScreen(
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = reciter.displayName(isEn),
+                                            text = reciter.displayName(lang),
                                             style = MaterialTheme.typography.bodyMedium,
                                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
                                         )
                                         Text(
-                                            text = reciter.style(isEn),
+                                            text = reciter.style(lang),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -685,7 +789,7 @@ fun ProfileSettingsScreen(
                                     if (selected) {
                                         Icon(
                                             imageVector = Icons.Default.CheckCircle,
-                                            contentDescription = tr(isEn, "নির্বাচিত", "Selected"),
+                                            contentDescription = tr(lang, "নির্বাচিত", "Selected"),
                                             tint = MaterialTheme.colorScheme.primary,
                                             modifier = Modifier.size(18.dp)
                                         )
@@ -698,7 +802,7 @@ fun ProfileSettingsScreen(
                     HorizontalDivider()
 
                     Text(
-                        text = tr(isEn, "দৈনিক কুরআন লক্ষ্য (প্রতিদিন আয়াত সংখ্যা):", "Daily Quran Goal (Ayahs per Day):"),
+                        text = tr(lang, "দৈনিক কুরআন লক্ষ্য (প্রতিদিন আয়াত সংখ্যা):", "Daily Quran Goal (Ayahs per Day):"),
                         style = MaterialTheme.typography.labelLarge
                     )
                     Column(
@@ -717,9 +821,10 @@ fun ProfileSettingsScreen(
                                         label = {
                                             Text(
                                                 tr(
-                                                    isEn,
+                                                    lang,
                                                     "${BanglaUtils.toBanglaNumber(goalCount)} আয়াত",
-                                                    "$goalCount Ayahs"
+                                                    "$goalCount Ayahs",
+                                                    "${BanglaUtils.toHindiNumber(goalCount)} आयतें"
                                                 )
                                             )
                                         },
@@ -733,9 +838,10 @@ fun ProfileSettingsScreen(
                     }
                     Text(
                         text = tr(
-                            isEn,
+                            lang,
                             "আজকের অগ্রগতি: ${BanglaUtils.toBanglaNumber(uiState.dailyQuranReadCount)} / ${BanglaUtils.toBanglaNumber(uiState.settings.dailyQuranGoal)} আয়াত (প্রতিদিন মধ্যরাতে রিসেট হয়)",
-                            "Today's progress: ${uiState.dailyQuranReadCount} / ${uiState.settings.dailyQuranGoal} Ayahs (resets daily)"
+                            "Today's progress: ${uiState.dailyQuranReadCount} / ${uiState.settings.dailyQuranGoal} Ayahs (resets daily)",
+                            "आज की प्रगति: ${BanglaUtils.toHindiNumber(uiState.dailyQuranReadCount)} / ${BanglaUtils.toHindiNumber(uiState.settings.dailyQuranGoal)} आयतें (रोज़ रीसेट)"
                         ),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary
@@ -766,13 +872,13 @@ fun ProfileSettingsScreen(
                         )
                         Column {
                             Text(
-                                text = tr(isEn, "হোম স্ক্রিন উইজেট", "Home Screen Widget"),
+                                text = tr(lang, "হোম স্ক্রিন উইজেট", "Home Screen Widget"),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
                                 text = tr(
-                                    isEn,
+                                    lang,
                                     "পরবর্তী নামাজ, লাইভ কাউন্টডাউন, সাহরি, ইফতার ও হিজরি তারিখ সরাসরি হোম স্ক্রিনে দেখুন",
                                     "See next prayer, live countdown, Sehri, Iftar & Hijri date right on your home screen"
                                 ),
@@ -792,7 +898,7 @@ fun ProfileSettingsScreen(
                                 if (pinned) {
                                     onStatusMessage(
                                         tr(
-                                            isEn,
+                                            lang,
                                             "হোম স্ক্রিনে উইজেট যোগ করার পপ-আপ খোলা হয়েছে",
                                             "System prompt opened to pin widget to home screen"
                                         )
@@ -807,13 +913,13 @@ fun ProfileSettingsScreen(
                         ) {
                             Icon(Icons.Default.Widgets, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.size(6.dp))
-                            Text(tr(isEn, "হোম স্ক্রিনে উইজেট যোগ করুন", "Add widget to home screen"))
+                            Text(tr(lang, "হোম স্ক্রিনে উইজেট যোগ করুন", "Add widget to home screen"))
                         }
                         OutlinedButton(
                             onClick = { showWidgetGuideDialog = true },
                             modifier = Modifier.testTag("widget_help_button")
                         ) {
-                            Text(tr(isEn, "নিয়ম", "Guide"))
+                            Text(tr(lang, "নিয়ম", "Guide"))
                         }
                     }
                 }
@@ -837,7 +943,7 @@ fun ProfileSettingsScreen(
                     ) {
                         Icon(Icons.Default.GpsFixed, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                         Text(
-                            text = tr(isEn, "লোকেশন ও নামাজ গণনা", "Location & Prayer Calculation"),
+                            text = tr(lang, "লোকেশন ও নামাজ গণনা", "Location & Prayer Calculation"),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
@@ -851,13 +957,13 @@ fun ProfileSettingsScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = tr(isEn, "বর্তমান লোকেশন ব্যবহার করুন (জিপিএস)", "Use my current location (GPS)"),
+                                text = tr(lang, "বর্তমান লোকেশন ব্যবহার করুন (জিপিএস)", "Use my current location (GPS)"),
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
                                 text = tr(
-                                    isEn,
+                                    lang,
                                     "বিদেশে ভ্রমণ করলে স্বয়ংক্রিয়ভাবে দেশ, শহর ও টাইমজোন অনুযায়ী সময় দেখাবে",
                                     "Auto-detects country, city & timezone when traveling abroad"
                                 ),
@@ -896,13 +1002,13 @@ fun ProfileSettingsScreen(
                     ) {
                         Column(modifier = Modifier.padding(12.dp)) {
                             Text(
-                                text = "${tr(isEn, "সক্রিয় অবস্থান", "Active Location")}: ${uiState.locationDisplayTitle}",
+                                text = "${tr(lang, "সক্রিয় অবস্থান", "Active Location")}: ${uiState.locationDisplayTitle}",
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
                             Text(
-                                text = "${tr(isEn, "টাইমজোন", "Timezone")}: ${uiState.activeTimeZoneId} (${uiState.todaySchedule?.timeZoneLabel ?: ""})",
+                                text = "${tr(lang, "টাইমজোন", "Timezone")}: ${uiState.activeTimeZoneId} (${uiState.todaySchedule?.timeZoneLabel ?: ""})",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -934,19 +1040,19 @@ fun ProfileSettingsScreen(
                                 Icon(Icons.Default.LocationOn, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                                 Column {
                                     Text(
-                                        text = tr(isEn, "ম্যানুয়াল জেলা নির্বাচন (বাংলাদেশ ৬৪ জেলা)", "Manual District (Bangladesh 64 Districts)"),
+                                        text = tr(lang, "ম্যানুয়াল জেলা নির্বাচন (বাংলাদেশ ৬৪ জেলা)", "Manual District (Bangladesh 64 Districts)"),
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = FontWeight.SemiBold
                                     )
                                     Text(
-                                        text = "${uiState.activeDistrict.displayName(isEn)} • ${uiState.activeDistrict.displayDivision(isEn)}",
+                                        text = "${uiState.activeDistrict.displayName(lang)} • ${uiState.activeDistrict.displayDivision(lang)}",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }
                             Text(
-                                text = tr(isEn, "পরিবর্তন", "Select"),
+                                text = tr(lang, "পরিবর্তন", "Select"),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.Bold
@@ -958,7 +1064,7 @@ fun ProfileSettingsScreen(
 
                     // Asr Juristic Method
                     Text(
-                        text = tr(isEn, "আসরের হিসাব (মাজহাব):", "Asr Calculation Method:"),
+                        text = tr(lang, "আসরের হিসাব (মাজহাব):", "Asr Calculation Method:"),
                         style = MaterialTheme.typography.labelLarge
                     )
                     Row(
@@ -969,7 +1075,7 @@ fun ProfileSettingsScreen(
                             FilterChip(
                                 selected = uiState.settings.asrMethod == method,
                                 onClick = { onAsrMethodChanged(method) },
-                                label = { Text(method.shortTitle(isEn)) },
+                                label = { Text(method.shortTitle(lang)) },
                                 modifier = Modifier.weight(1f)
                             )
                         }
@@ -977,7 +1083,7 @@ fun ProfileSettingsScreen(
 
                     // Calculation Method Selector (Auto, IFB/Karachi, MWL, ISNA, Umm al-Qura, Egypt)
                     Text(
-                        text = tr(isEn, "নামাজ গণনা পদ্ধতি:", "Prayer Calculation Method:"),
+                        text = tr(lang, "নামাজ গণনা পদ্ধতি:", "Prayer Calculation Method:"),
                         style = MaterialTheme.typography.labelLarge
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -1000,7 +1106,7 @@ fun ProfileSettingsScreen(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        text = method.title(isEn),
+                                        text = method.title(lang),
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
                                         modifier = Modifier
@@ -1010,7 +1116,7 @@ fun ProfileSettingsScreen(
                                     if (selected) {
                                         Icon(
                                             Icons.Default.CheckCircle,
-                                            contentDescription = tr(isEn, "নির্বাচিত", "Selected"),
+                                            contentDescription = tr(lang, "নির্বাচিত", "Selected"),
                                             tint = MaterialTheme.colorScheme.primary,
                                             modifier = Modifier.size(18.dp)
                                         )
@@ -1040,7 +1146,7 @@ fun ProfileSettingsScreen(
                     ) {
                         Icon(Icons.Default.Palette, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                         Text(
-                            text = tr(isEn, "থিম ও অ্যাকসেন্ট রঙ", "Theme & Accent Colors"),
+                            text = tr(lang, "থিম ও অ্যাকসেন্ট রঙ", "Theme & Accent Colors"),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
@@ -1054,14 +1160,14 @@ fun ProfileSettingsScreen(
                             FilterChip(
                                 selected = uiState.settings.themeMode == mode,
                                 onClick = { onThemeModeChanged(mode) },
-                                label = { Text(mode.title(isEn), style = MaterialTheme.typography.labelSmall) },
+                                label = { Text(mode.title(lang), style = MaterialTheme.typography.labelSmall) },
                                 modifier = Modifier.weight(1f)
                             )
                         }
                     }
 
                     Text(
-                        text = tr(isEn, "থিমের রঙ বেছে নিন (৬টি থিম):", "Choose Color Theme (6 Themes):"),
+                        text = tr(lang, "থিমের রঙ বেছে নিন (৬টি থিম):", "Choose Color Theme (6 Themes):"),
                         style = MaterialTheme.typography.labelLarge
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -1072,7 +1178,7 @@ fun ProfileSettingsScreen(
                             ) {
                                 rowThemes.forEach { accent ->
                                     AccentSwatch(
-                                        title = accent.title(isEn),
+                                        title = accent.title(lang),
                                         primaryColor = Color(accent.primaryColorHex),
                                         secondaryColor = Color(accent.secondaryColorHex),
                                         selected = uiState.settings.accentTheme == accent,
@@ -1113,13 +1219,13 @@ fun ProfileSettingsScreen(
                             Icon(Icons.Default.NotificationsActive, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                             Column {
                                 Text(
-                                    text = tr(isEn, "প্রতি ওয়াক্তের আযান ও নোটিফিকেশন", "Per-Prayer Adhan & Notifications"),
+                                    text = tr(lang, "প্রতি ওয়াক্তের আযান ও নোটিফিকেশন", "Per-Prayer Adhan & Notifications"),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
                                     text = tr(
-                                        isEn,
+                                        lang,
                                         "প্রতিটি নামাজের জন্য আলাদা চালু/বন্ধ, আযানের সুর ও পূর্ব-রিমাইন্ডার বেছে নিন",
                                         "Toggle notifications, choose Adhan voice & pre-prayer reminder per prayer"
                                     ),
@@ -1132,13 +1238,13 @@ fun ProfileSettingsScreen(
                             onClick = {
                                 AdhanAlarmReceiver.stopActiveAudio(context)
                                 onStatusMessage(
-                                    tr(isEn, "আযান শব্দ বন্ধ করা হয়েছে", "Adhan sound stopped")
+                                    tr(lang, "আযান শব্দ বন্ধ করা হয়েছে", "Adhan sound stopped")
                                 )
                             },
                             modifier = Modifier.testTag("stop_adhan_audio_button")
                         ) {
                             Icon(Icons.Default.Stop, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Text(tr(isEn, "বন্ধ", "Stop"))
+                            Text(tr(lang, "বন্ধ", "Stop"))
                         }
                     }
 
@@ -1173,16 +1279,17 @@ fun ProfileSettingsScreen(
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
                                             text = tr(
-                                                isEn,
+                                                lang,
                                                 "চলছে: ${adhanPlayback.voice.titleBn}",
-                                                "Playing: ${adhanPlayback.voice.titleEn}"
+                                                "Playing: ${adhanPlayback.voice.titleEn}",
+                                                "चल रहा है: ${adhanPlayback.voice.titleHi}"
                                             ),
                                             style = MaterialTheme.typography.labelLarge,
                                             fontWeight = FontWeight.Bold,
                                             color = MaterialTheme.colorScheme.onPrimaryContainer
                                         )
                                         Text(
-                                            text = if (isEn) timeText else BanglaUtils.toBanglaDigits(timeText),
+                                            text = BanglaUtils.formatDigits(timeText, lang),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.primary
                                         )
@@ -1190,13 +1297,13 @@ fun ProfileSettingsScreen(
                                     Button(
                                         onClick = {
                                             AdhanAlarmReceiver.stopActiveAudio(context)
-                                            onStatusMessage(tr(isEn, "আযান বন্ধ করা হয়েছে", "Adhan stopped"))
+                                            onStatusMessage(tr(lang, "আযান বন্ধ করা হয়েছে", "Adhan stopped"))
                                         },
                                         modifier = Modifier.testTag("adhan_banner_stop_button")
                                     ) {
                                         Icon(Icons.Default.Stop, contentDescription = null, modifier = Modifier.size(16.dp))
                                         Spacer(modifier = Modifier.size(4.dp))
-                                        Text(tr(isEn, "থামান", "Stop"))
+                                        Text(tr(lang, "থামান", "Stop"))
                                     }
                                 }
                                 LinearProgressIndicator(
@@ -1216,15 +1323,16 @@ fun ProfileSettingsScreen(
                                 .fillMaxWidth()
                                 .testTag("allow_notifications_button")
                         ) {
-                            Text(tr(isEn, "নোটিফিকেশন অনুমতি দিন", "Allow Notifications"))
+                            Text(tr(lang, "নোটিফিকেশন অনুমতি দিন", "Allow Notifications"))
                         }
                     }
 
                     Text(
                         text = tr(
-                            isEn,
+                            lang,
                             "ভ্রমণের সময় অটো-সিঙ্ক টাইমজোন (${uiState.activeTimeZoneId}) অনুযায়ী স্থানীয় সময়ে অ্যালার্ট বাজবে।",
-                            "Alerts automatically sync to your local travel timezone (${uiState.activeTimeZoneId})."
+                            "Alerts automatically sync to your local travel timezone (${uiState.activeTimeZoneId}).",
+                            "यात्रा के दौरान अलर्ट आपके स्थानीय टाइमज़ोन (${uiState.activeTimeZoneId}) के अनुसार अपने आप सिंक होंगे।"
                         ),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary
@@ -1256,7 +1364,7 @@ fun ProfileSettingsScreen(
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = waqt.title(isEn),
+                                            text = waqt.title(lang),
                                             style = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.Bold
                                         )
@@ -1264,16 +1372,17 @@ fun ProfileSettingsScreen(
                                             text = if (setting.enabled) {
                                                 val remStr = if (setting.reminderMinutesBefore > 0) {
                                                     tr(
-                                                        isEn,
+                                                        lang,
                                                         " • ${BanglaUtils.toBanglaNumber(setting.reminderMinutesBefore)} মি. আগে",
-                                                        " • ${setting.reminderMinutesBefore}m before"
+                                                        " • ${setting.reminderMinutesBefore}m before",
+                                                        " • ${BanglaUtils.toHindiNumber(setting.reminderMinutesBefore)} मि. पहले"
                                                     )
                                                 } else {
                                                     ""
                                                 }
-                                                "${setting.voice.title(isEn)}$remStr"
+                                                "${setting.voice.title(lang)}$remStr"
                                             } else {
-                                                tr(isEn, "নোটিফিকেশন বন্ধ আছে", "Notifications off")
+                                                tr(lang, "নোটিফিকেশন বন্ধ আছে", "Notifications off")
                                             },
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -1289,7 +1398,7 @@ fun ProfileSettingsScreen(
                                 if (setting.enabled) {
                                     // Adhan Sound Selection (3 Adhan voices + Beep + Silent/Vibrate)
                                     Text(
-                                        text = tr(isEn, "আযানের সুর:", "Adhan Sound:"),
+                                        text = tr(lang, "আযানের সুর:", "Adhan Sound:"),
                                         style = MaterialTheme.typography.labelMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -1303,7 +1412,7 @@ fun ProfileSettingsScreen(
                                                 onClick = { onWaqtAdhanVoiceChanged(waqt, voice) },
                                                 label = {
                                                     Text(
-                                                        text = voice.shortTitle(isEn),
+                                                        text = voice.shortTitle(lang),
                                                         style = MaterialTheme.typography.labelSmall,
                                                         maxLines = 1
                                                     )
@@ -1325,9 +1434,9 @@ fun ProfileSettingsScreen(
                                                 label = {
                                                     Text(
                                                         text = if (voice == AdhanVoice.SILENT_VIBRATE) {
-                                                            tr(isEn, "নীরব / ভাইব্রেট", "Silent / Vibrate")
+                                                            tr(lang, "নীরব / ভাইব্রেট", "Silent / Vibrate")
                                                         } else {
-                                                            tr(isEn, "সংক্ষিপ্ত বিপ", "Short Beep")
+                                                            tr(lang, "সংক্ষিপ্ত বিপ", "Short Beep")
                                                         },
                                                         style = MaterialTheme.typography.labelSmall,
                                                         maxLines = 1
@@ -1342,7 +1451,7 @@ fun ProfileSettingsScreen(
 
                                     // Per-prayer "Remind X minutes before" (Off / 5 / 10 / 15 min)
                                     Text(
-                                        text = tr(isEn, "কত মিনিট আগে রিমাইন্ডার:", "Remind before prayer:"),
+                                        text = tr(lang, "কত মিনিট আগে রিমাইন্ডার:", "Remind before prayer:"),
                                         style = MaterialTheme.typography.labelMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -1362,9 +1471,9 @@ fun ProfileSettingsScreen(
                                                         label = {
                                                             Text(
                                                                 text = if (mins == 0) {
-                                                                    tr(isEn, "বন্ধ", "Off")
+                                                                    tr(lang, "বন্ধ", "Off")
                                                                 } else {
-                                                                    "${BanglaUtils.formatNumber(mins, isEn)} ${tr(isEn, "মিনিট", "min")}"
+                                                                    "${BanglaUtils.formatNumber(mins, lang)} ${tr(lang, "মিনিট", "min")}"
                                                                 },
                                                                 style = MaterialTheme.typography.labelSmall
                                                             )
@@ -1387,14 +1496,15 @@ fun ProfileSettingsScreen(
                                                 voice = setting.voice,
                                                 isPreReminder = false,
                                                 preMinutes = setting.reminderMinutesBefore,
-                                                isEnglish = isEn,
+                                                languageCode = lang,
                                                 isTestMode = true
                                             )
                                             onStatusMessage(
                                                 tr(
-                                                    isEn,
+                                                    lang,
                                                     "${waqt.titleBn} টেস্ট নোটিফিকেশন পাঠানো হয়েছে (${setting.voice.shortTitleBn})",
-                                                    "Test notification triggered for ${waqt.titleEn} (${setting.voice.shortTitleEn})"
+                                                    "Test notification triggered for ${waqt.titleEn} (${setting.voice.shortTitleEn})",
+                                                    "${waqt.titleHi} टेस्ट नोटिफिकेशन भेजा गया (${setting.voice.shortTitleHi})"
                                                 )
                                             )
                                         },
@@ -1407,9 +1517,10 @@ fun ProfileSettingsScreen(
                                         Spacer(modifier = Modifier.size(6.dp))
                                         Text(
                                             tr(
-                                                isEn,
+                                                lang,
                                                 "${waqt.titleBn} টেস্ট নোটিফিকেশন",
-                                                "Test ${waqt.titleEn} notification"
+                                                "Test ${waqt.titleEn} notification",
+                                                "${waqt.titleHi} टेस्ट नोटिफिकेशन"
                                             )
                                         )
                                     }
@@ -1438,22 +1549,23 @@ fun ProfileSettingsScreen(
             onDismissRequest = { showWidgetGuideDialog = false },
             title = {
                 Text(
-                    text = tr(isEn, "হোম স্ক্রিনে উইজেট যোগ করার নিয়ম", "How to Add Home Screen Widget"),
+                    text = tr(lang, "হোম স্ক্রিনে উইজেট যোগ করার নিয়ম", "How to Add Home Screen Widget"),
                     fontWeight = FontWeight.Bold
                 )
             },
             text = {
                 Text(
                     text = tr(
-                        isEn,
-                        "১. ফোনের হোম স্ক্রিনের ফাঁকা জায়গায় কিছুক্ষণ চেপে ধরুন।\n২. নিচের মেনু থেকে \"উইজেট (Widgets)\" অপশনে ট্যাপ করুন।\n৩. তালিকা থেকে \"নূর বাংলা নামাজের সময়সূচী\" খুঁজে বের করে হোম স্ক্রিনে টেনে বসিয়ে দিন।\n\nউইজেটটি আপনার ভাষা (বাংলা/English), লাইট/ডার্ক থিম, লোকেশন ও টাইমজোন অনুযায়ী স্বয়ংক্রিয়ভাবে আপডেট হবে।",
-                        "1. Touch and hold an empty space on your phone's Home screen.\n2. Tap \"Widgets\" from the menu.\n3. Find \"Nur Bangla Prayer Times\" and drag it onto your Home screen.\n\nThe widget automatically syncs with your app language (English/Bangla), Light/Dark theme, location, and timezone."
+                        lang,
+                        "১. ফোনের হোম স্ক্রিনের ফাঁকা জায়গায় কিছুক্ষণ চেপে ধরুন।\n২. নিচের মেনু থেকে \"উইজেট (Widgets)\" অপশনে ট্যাপ করুন।\n৩. তালিকা থেকে \"নূর বাংলা নামাজের সময়সূচী\" খুঁজে বের করে হোম স্ক্রিনে টেনে বসিয়ে দিন।\n\nউইজেটটি আপনার ভাষা (English/বাংলা/हिन्दी), লাইট/ডার্ক থিম, লোকেশন ও টাইমজোন অনুযায়ী স্বয়ংক্রিয়ভাবে আপডেট হবে।",
+                        "1. Touch and hold an empty space on your phone's Home screen.\n2. Tap \"Widgets\" from the menu.\n3. Find \"Nur Bangla Prayer Times\" and drag it onto your Home screen.\n\nThe widget automatically syncs with your app language (English/Bangla/Hindi), Light/Dark theme, location, and timezone.",
+                        "१. अपने फ़ोन की होम स्क्रीन पर खाली जगह को दबाकर रखें।\n२. मेन्यू से \"Widgets\" पर टैप करें।\n३. \"Nur Bangla Prayer Times\" खोजें और होम स्क्रीन पर रखें।\n\nविजेट आपकी ऐप भाषा (English/বাংলা/हिन्दी), लाइट/डार्क थीम, लोकेशन और टाइमज़ोन के अनुसार अपने आप अपडेट होगा।"
                     )
                 )
             },
             confirmButton = {
                 TextButton(onClick = { showWidgetGuideDialog = false }) {
-                    Text(tr(isEn, "বুঝেছি", "Got it"))
+                    Text(tr(lang, "বুঝেছি", "Got it"))
                 }
             }
         )

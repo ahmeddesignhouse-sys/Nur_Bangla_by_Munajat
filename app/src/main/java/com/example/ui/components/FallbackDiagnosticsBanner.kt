@@ -39,6 +39,10 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.data.repository.SourceAttemptDiagnostic
+import com.example.util.BanglaUtils
+import com.example.util.LANG_BN
+import com.example.util.LANG_EN
+import com.example.util.LocalAppLanguage
 import com.example.util.tr
 
 /**
@@ -60,19 +64,22 @@ fun FallbackSavedListBanner(
     testTagPrefix: String,
     modifier: Modifier = Modifier
 ) {
+    val lang = LocalAppLanguage.current
     var showFullLog by remember { mutableStateOf(true) }
 
     val headline = if (isOffline) {
         tr(
-            isEnglish,
+            lang,
             "ইন্টারনেট নেই — সংরক্ষিত তালিকা দেখানো হচ্ছে",
-            "No Internet — showing saved list"
+            "No Internet — showing saved list",
+            "इंटरनेट नहीं है — सहेजी गई सूची दिखाई जा रही है"
         )
     } else {
         tr(
-            isEnglish,
+            lang,
             "অনলাইনে খুঁজে পাওয়া যায়নি — সংরক্ষিত তালিকা দেখানো হচ্ছে",
-            "Could not find online — showing saved list"
+            "Could not find online — showing saved list",
+            "ऑनलाइन नहीं मिला — सहेजी गई सूची दिखाई जा रही है"
         )
     }
 
@@ -118,9 +125,10 @@ fun FallbackSavedListBanner(
                     ) {
                         Text(
                             text = tr(
-                                isEnglish,
-                                "সার্ভার ডায়াগনস্টিক (${diagnostics.size}টি উৎস পরীক্ষিত)",
-                                "Server Diagnostics (${diagnostics.size} sources checked)"
+                                lang,
+                                "সার্ভার ডায়াগনস্টিক (${BanglaUtils.toBanglaNumber(diagnostics.size)}টি উৎস পরীক্ষিত)",
+                                "Server Diagnostics (${diagnostics.size} sources checked)",
+                                "सर्वर डायग्नोस्टिक्स (${BanglaUtils.toHindiNumber(diagnostics.size)} स्रोत जांचे गए)"
                             ),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
@@ -151,7 +159,7 @@ fun FallbackSavedListBanner(
                             ) {
                                 diagnostics.forEach { diag ->
                                     Text(
-                                        text = diag.formatLine(isEnglish),
+                                        text = diag.formatLine(lang),
                                         style = MaterialTheme.typography.labelSmall,
                                         fontFamily = FontFamily.Monospace,
                                         color = MaterialTheme.colorScheme.onSurface
@@ -181,7 +189,7 @@ fun FallbackSavedListBanner(
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = tr(isEnglish, "আবার চেষ্টা করুন", "Retry"),
+                        text = tr(lang, "আবার চেষ্টা করুন", "Retry"),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -201,7 +209,7 @@ fun FallbackSavedListBanner(
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = tr(isEnglish, "Google Maps-এ খুলুন", "Open in Google Maps"),
+                        text = tr(lang, "Google Maps-এ খুলুন", "Open in Google Maps", "Google Maps में खोलें"),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -219,7 +227,7 @@ fun openExternalGoogleMapsNearMe(
     latitude: Double?,
     longitude: Double?,
     queryTerm: String,
-    isEnglish: Boolean,
+    languageCode: String,
     onStatusMessage: (String) -> Unit
 ) {
     val encodedQuery = Uri.encode(queryTerm)
@@ -249,7 +257,23 @@ fun openExternalGoogleMapsNearMe(
         }
     } catch (_: Exception) {
         onStatusMessage(
-            tr(isEnglish, "Google Maps খোলা যায়নি", "Could not open Google Maps")
+            tr(languageCode, "Google Maps খোলা যায়নি", "Could not open Google Maps", "Google Maps नहीं खुल सका")
         )
     }
 }
+
+fun openExternalGoogleMapsNearMe(
+    context: Context,
+    latitude: Double?,
+    longitude: Double?,
+    queryTerm: String,
+    isEnglish: Boolean,
+    onStatusMessage: (String) -> Unit
+) = openExternalGoogleMapsNearMe(
+    context = context,
+    latitude = latitude,
+    longitude = longitude,
+    queryTerm = queryTerm,
+    languageCode = if (isEnglish) LANG_EN else LANG_BN,
+    onStatusMessage = onStatusMessage
+)

@@ -11,23 +11,33 @@ import java.util.TimeZone
 enum class InspirationSlot(
     val index: Int,
     val labelBn: String,
-    val labelEn: String
+    val labelEn: String,
+    val labelHi: String
 ) {
     SLOT_1(
         index = 0,
         labelBn = "সকাল ৫টা – ৮টা",
-        labelEn = "5:00 AM – 8:00 AM"
+        labelEn = "5:00 AM – 8:00 AM",
+        labelHi = "सुबह ५:०० – ८:००"
     ),
     SLOT_2(
         index = 1,
         labelBn = "সকাল ৮টা – ১১টা",
-        labelEn = "8:00 AM – 11:00 AM"
+        labelEn = "8:00 AM – 11:00 AM",
+        labelHi = "सुबह ८:०० – ११:००"
     ),
     SLOT_3(
         index = 2,
         labelBn = "সকাল ১১টা – পরদিন ভোর ৫টা",
-        labelEn = "11:00 AM – 5:00 AM"
+        labelEn = "11:00 AM – 5:00 AM",
+        labelHi = "सुबह ११:०० – अगले दिन ५:००"
     );
+
+    fun label(lang: String): String = when (normalizeLanguageCode(lang)) {
+        LANG_BN -> labelBn
+        LANG_HI -> labelHi
+        else -> labelEn
+    }
 
     fun label(isEnglish: Boolean): String = if (isEnglish) labelEn else labelBn
 }
@@ -35,16 +45,23 @@ enum class InspirationSlot(
 enum class SpecialIslamicDay(
     val tag: String,
     val labelBn: String,
-    val labelEn: String
+    val labelEn: String,
+    val labelHi: String
 ) {
-    EID_UL_FITR("eid_ul_fitr", "পবিত্র ঈদুল ফিতর", "Eid ul-Fitr"),
-    EID_UL_ADHA("eid_ul_adha", "পবিত্র ঈদুল আযহা", "Eid ul-Adha"),
-    ARAFAH("arafah", "পবিত্র আরাফার দিন", "Day of Arafah"),
-    LAYLATUL_QADR("laylatul_qadr", "রমজানের শেষ ১০ রাত • লাইলাতুল কদর", "Last 10 Nights • Laylatul Qadr"),
-    RAMADAN("ramadan", "পবিত্র রমজান", "Blessed Ramadan"),
-    SHAB_E_BARAT("shab_e_barat", "শবে বরাত (১৫ শাবান)", "Shab-e-Barat (15 Sha'ban)"),
-    MUHARRAM_ASHURA("muharram_ashura", "মুহররম / পবিত্র আশুরা", "Muharram / Day of Ashura"),
-    JUMMAH("jummah", "জুমার দিন", "Blessed Friday (Jummah)");
+    EID_UL_FITR("eid_ul_fitr", "পবিত্র ঈদুল ফিতর", "Eid ul-Fitr", "पवित्र ईद-उल-फ़ित्र"),
+    EID_UL_ADHA("eid_ul_adha", "পবিত্র ঈদুল আযহা", "Eid ul-Adha", "पवित्र ईद-उल-अज़हा"),
+    ARAFAH("arafah", "পবিত্র আরাফার দিন", "Day of Arafah", "पवित्र अरफ़ा का दिन"),
+    LAYLATUL_QADR("laylatul_qadr", "রমজানের শেষ ১০ রাত • লাইলাতুল কদর", "Last 10 Nights • Laylatul Qadr", "रमज़ान की आख़िरी १० रातें • लैलतुल क़द्र"),
+    RAMADAN("ramadan", "পবিত্র রমজান", "Blessed Ramadan", "पवित्र रमज़ान"),
+    SHAB_E_BARAT("shab_e_barat", "শবে বরাত (১৫ শাবান)", "Shab-e-Barat (15 Sha'ban)", "शब-ए-बरात (१५ शाबान)"),
+    MUHARRAM_ASHURA("muharram_ashura", "মুহররম / পবিত্র আশুরা", "Muharram / Day of Ashura", "मुहर्रम / पवित्र आशूरा"),
+    JUMMAH("jummah", "জুমার দিন", "Blessed Friday (Jummah)", "जुमा का मुबारक दिन");
+
+    fun label(lang: String): String = when (normalizeLanguageCode(lang)) {
+        LANG_BN -> labelBn
+        LANG_HI -> labelHi
+        else -> labelEn
+    }
 
     fun label(isEnglish: Boolean): String = if (isEnglish) labelEn else labelBn
 }
@@ -54,14 +71,43 @@ data class DailyHadithItem(
     val arabic: String,
     val bangla: String,
     val english: String,
+    val hindi: String = "",
     val sourceBn: String,
     val sourceEn: String,
+    val sourceHi: String = "",
     val narratorBn: String,
     val narratorEn: String,
+    val narratorHi: String = "",
     val specialDay: String? = null
 ) {
+    val hasHindiTranslation: Boolean
+        get() = hindi.isNotBlank()
+
+    fun isHindiFallbackToEnglish(lang: String): Boolean =
+        isHindiLang(lang) && hindi.isBlank()
+
+    fun meaning(lang: String): String = when (normalizeLanguageCode(lang)) {
+        LANG_BN -> bangla
+        LANG_HI -> hindi.takeIf { it.isNotBlank() } ?: english
+        else -> english
+    }
+
     fun meaning(isEnglish: Boolean): String = if (isEnglish) english else bangla
+
+    fun source(lang: String): String = when (normalizeLanguageCode(lang)) {
+        LANG_BN -> sourceBn
+        LANG_HI -> sourceHi.takeIf { it.isNotBlank() } ?: sourceEn
+        else -> sourceEn
+    }
+
     fun source(isEnglish: Boolean): String = if (isEnglish) sourceEn else sourceBn
+
+    fun narrator(lang: String): String = when (normalizeLanguageCode(lang)) {
+        LANG_BN -> narratorBn
+        LANG_HI -> narratorHi.takeIf { it.isNotBlank() } ?: narratorEn
+        else -> narratorEn
+    }
+
     fun narrator(isEnglish: Boolean): String = if (isEnglish) narratorEn else narratorBn
 }
 
@@ -70,11 +116,32 @@ data class DailyAyahItem(
     val arabic: String,
     val bangla: String,
     val english: String,
+    val hindi: String = "",
     val sourceBn: String,
     val sourceEn: String,
+    val sourceHi: String = "",
     val specialDay: String? = null
 ) {
+    val hasHindiTranslation: Boolean
+        get() = hindi.isNotBlank()
+
+    fun isHindiFallbackToEnglish(lang: String): Boolean =
+        isHindiLang(lang) && hindi.isBlank()
+
+    fun meaning(lang: String): String = when (normalizeLanguageCode(lang)) {
+        LANG_BN -> bangla
+        LANG_HI -> hindi.takeIf { it.isNotBlank() } ?: english
+        else -> english
+    }
+
     fun meaning(isEnglish: Boolean): String = if (isEnglish) english else bangla
+
+    fun source(lang: String): String = when (normalizeLanguageCode(lang)) {
+        LANG_BN -> sourceBn
+        LANG_HI -> sourceHi.takeIf { it.isNotBlank() } ?: sourceEn
+        else -> sourceEn
+    }
+
     fun source(isEnglish: Boolean): String = if (isEnglish) sourceEn else sourceBn
 }
 
@@ -83,17 +150,64 @@ data class DailyInspirationEntry(
     val daysAgo: Int,
     val gregorianDateBn: String,
     val gregorianDateEn: String,
+    val gregorianDateHi: String = gregorianDateEn,
     val hijriDateBn: String,
     val hijriDateEn: String,
+    val hijriDateHi: String = hijriDateEn,
     val hadith: DailyHadithItem,
     val ayah: DailyAyahItem,
     val slot: InspirationSlot = InspirationSlot.SLOT_1,
     val specialDay: SpecialIslamicDay? = null
 ) {
+    fun gregorianDate(lang: String): String = when (normalizeLanguageCode(lang)) {
+        LANG_BN -> gregorianDateBn
+        LANG_HI -> gregorianDateHi
+        else -> gregorianDateEn
+    }
+
     fun gregorianDate(isEnglish: Boolean): String = if (isEnglish) gregorianDateEn else gregorianDateBn
+
+    fun hijriDate(lang: String): String = when (normalizeLanguageCode(lang)) {
+        LANG_BN -> hijriDateBn
+        LANG_HI -> hijriDateHi
+        else -> hijriDateEn
+    }
+
     fun hijriDate(isEnglish: Boolean): String = if (isEnglish) hijriDateEn else hijriDateBn
+
+    fun slotLabel(lang: String): String = slot.label(lang)
     fun slotLabel(isEnglish: Boolean): String = slot.label(isEnglish)
+
+    fun specialDayLabel(lang: String): String? = specialDay?.label(lang)
     fun specialDayLabel(isEnglish: Boolean): String? = specialDay?.label(isEnglish)
+
+    fun formatShareText(lang: String): String = when (normalizeLanguageCode(lang)) {
+        LANG_HI -> buildString {
+            appendLine("नूर बांग्ला — दैनिक हदीस व आयत ($gregorianDateHi | $hijriDateHi)")
+            specialDay?.let { appendLine("विशेष दिन: ${it.labelHi}") }
+            appendLine()
+            appendLine("हदीस (${hadith.source(LANG_HI)}):")
+            appendLine(hadith.arabic)
+            if (hadith.hasHindiTranslation) {
+                appendLine("हिन्दी: ${hadith.hindi}")
+            } else {
+                appendLine("हिन्दी अनुवाद शीघ्र जोड़ा जाएगा — अभी अंग्रेज़ी में:")
+            }
+            appendLine("English: ${hadith.english}")
+            appendLine()
+            appendLine("आयत (${ayah.source(LANG_HI)}):")
+            appendLine(ayah.arabic)
+            if (ayah.hasHindiTranslation) {
+                appendLine("हिन्दी: ${ayah.hindi}")
+            }
+            appendLine("English: ${ayah.english}")
+            appendLine()
+            append(AppLinks.shareCaptionFooter(LANG_HI))
+        }.trim()
+
+        LANG_BN -> formatShareText(isEnglish = false)
+        else -> formatShareText(isEnglish = true)
+    }
 
     fun formatShareText(isEnglish: Boolean): String = buildString {
         if (isEnglish) {
@@ -146,6 +260,7 @@ object DailyInspirationCatalog {
 
     const val HADITHS_ASSET_FILE = "hadiths_catalog.json"
     const val AYAHS_ASSET_FILE = "ayahs_catalog.json"
+    const val HINDI_FALLBACK_NOTE = "हिंदी अनुवाद जल्द जोड़ा जाएगा (अभी अंग्रेज़ी)"
     val DHAKA_TIMEZONE: TimeZone = TimeZone.getTimeZone("Asia/Dhaka")
 
     @Volatile
@@ -241,10 +356,13 @@ object DailyInspirationCatalog {
                     arabic = obj.getString("arabic"),
                     bangla = obj.getString("bangla"),
                     english = obj.getString("english"),
+                    hindi = obj.optString("hindi", ""),
                     sourceBn = obj.getString("sourceBn"),
                     sourceEn = obj.getString("sourceEn"),
+                    sourceHi = obj.optString("sourceHi", ""),
                     narratorBn = obj.getString("narratorBn"),
                     narratorEn = obj.getString("narratorEn"),
+                    narratorHi = obj.optString("narratorHi", ""),
                     specialDay = special
                 )
             )
@@ -265,8 +383,10 @@ object DailyInspirationCatalog {
                     arabic = obj.getString("arabic"),
                     bangla = obj.getString("bangla"),
                     english = obj.getString("english"),
+                    hindi = obj.optString("hindi", ""),
                     sourceBn = obj.getString("sourceBn"),
                     sourceEn = obj.getString("sourceEn"),
+                    sourceHi = obj.optString("sourceHi", ""),
                     specialDay = special
                 )
             )
@@ -274,22 +394,12 @@ object DailyInspirationCatalog {
         return result
     }
 
-    /**
-     * Converts any [Calendar] instant to an Asia/Dhaka calendar for consistent slot boundaries.
-     */
     fun toDhakaCalendar(source: Calendar): Calendar {
         return Calendar.getInstance(DHAKA_TIMEZONE).apply {
             timeInMillis = source.timeInMillis
         }
     }
 
-    /**
-     * Resolves the current rotation slot in Asia/Dhaka time:
-     * - 05:00 – 07:59 -> SLOT_1 (0)
-     * - 08:00 – 10:59 -> SLOT_2 (1)
-     * - 11:00 – 23:59 -> SLOT_3 (2) of today
-     * - 00:00 – 04:59 -> SLOT_3 (2) of the previous day
-     */
     fun slotFor(calendar: Calendar): InspirationSlot {
         val dhaka = toDhakaCalendar(calendar)
         val hour = dhaka.get(Calendar.HOUR_OF_DAY)
@@ -300,10 +410,6 @@ object DailyInspirationCatalog {
         }
     }
 
-    /**
-     * Logical rotation day calendar in Asia/Dhaka time:
-     * between 00:00 and 04:59, the active slot belongs to the previous day's Slot 3 (11:00–05:00).
-     */
     fun logicalDayCalendar(calendar: Calendar): Calendar {
         val dhaka = toDhakaCalendar(calendar)
         if (dhaka.get(Calendar.HOUR_OF_DAY) < 5) {
@@ -312,11 +418,6 @@ object DailyInspirationCatalog {
         return dhaka
     }
 
-    /**
-     * Deterministic index into the 1,095-entry catalog:
-     * index = (dayOfYear - 1) * 3 + slot, where dayOfYear is 1..365 and slot is 0, 1, 2.
-     * For leap years (day 366), day 366 reuses indices 0..2 for that extra day.
-     */
     fun catalogIndexFor(dayOfYear: Int, slot: InspirationSlot): Int {
         val normalizedDay = if (dayOfYear >= 366) 1 else dayOfYear.coerceIn(1, 365)
         return (normalizedDay - 1) * 3 + slot.index
@@ -346,9 +447,6 @@ object DailyInspirationCatalog {
         }
     }
 
-    /**
-     * Minutes remaining until the next Asia/Dhaka slot boundary (05:00, 08:00, or 11:00).
-     */
     fun minutesUntilNextSlot(calendar: Calendar): Int {
         val dhaka = toDhakaCalendar(calendar)
         val hour = dhaka.get(Calendar.HOUR_OF_DAY)
@@ -361,6 +459,24 @@ object DailyInspirationCatalog {
             else -> 24 * 60 + 5 * 60 // 05:00 next morning
         }
         return (nextBoundaryMinutes - nowMinutes).coerceAtLeast(1)
+    }
+
+    fun formatNextSlotCountdown(calendar: Calendar, lang: String): String {
+        val totalMinutes = minutesUntilNextSlot(calendar)
+        val hours = totalMinutes / 60
+        val mins = totalMinutes % 60
+        return when (normalizeLanguageCode(lang)) {
+            LANG_HI -> when {
+                hours > 0 && mins > 0 ->
+                    "अगली हदीस: ${BanglaUtils.toHindiNumber(hours)} घंटे ${BanglaUtils.toHindiNumber(mins)} मिनट"
+                hours > 0 ->
+                    "अगली हदीस: ${BanglaUtils.toHindiNumber(hours)} घंटे"
+                else ->
+                    "अगली हदीस: ${BanglaUtils.toHindiNumber(mins)} मिनट"
+            }
+            LANG_BN -> formatNextSlotCountdown(calendar, isEnglish = false)
+            else -> formatNextSlotCountdown(calendar, isEnglish = true)
+        }
     }
 
     fun formatNextSlotCountdown(calendar: Calendar, isEnglish: Boolean): String {
@@ -412,7 +528,6 @@ object DailyInspirationCatalog {
         val dayOfYear = logicalCal.get(Calendar.DAY_OF_YEAR)
         val baseIndex = catalogIndexFor(dayOfYear, slot)
 
-        // Day-relevant override applies ONLY on Slot 1
         val specialDay = if (slot == InspirationSlot.SLOT_1) {
             detectSpecialDay(logicalCal, hijriDayOffset)
         } else {
@@ -427,10 +542,12 @@ object DailyInspirationCatalog {
         return DailyInspirationEntry(
             dateKey = dateKeyFor(logicalCal),
             daysAgo = daysAgo,
-            gregorianDateBn = BanglaUtils.getGregorianDate(logicalCal, isEnglish = false),
-            gregorianDateEn = BanglaUtils.getGregorianDate(logicalCal, isEnglish = true),
-            hijriDateBn = BanglaUtils.getHijriDate(logicalCal, false, hijriDayOffset),
-            hijriDateEn = BanglaUtils.getHijriDate(logicalCal, true, hijriDayOffset),
+            gregorianDateBn = BanglaUtils.getGregorianDate(logicalCal, LANG_BN),
+            gregorianDateEn = BanglaUtils.getGregorianDate(logicalCal, LANG_EN),
+            gregorianDateHi = BanglaUtils.getGregorianDate(logicalCal, LANG_HI),
+            hijriDateBn = BanglaUtils.getHijriDate(logicalCal, LANG_BN, hijriDayOffset),
+            hijriDateEn = BanglaUtils.getHijriDate(logicalCal, LANG_EN, hijriDayOffset),
+            hijriDateHi = BanglaUtils.getHijriDate(logicalCal, LANG_HI, hijriDayOffset),
             hadith = hadith,
             ayah = ayah,
             slot = slot,
@@ -438,9 +555,6 @@ object DailyInspirationCatalog {
         )
     }
 
-    /**
-     * Index 0 is the current live slot entry; indices 1..7 are the previous 7 days (each showing Slot 1).
-     */
     fun todayAndPreviousSevenDays(
         todayCalendar: Calendar,
         hijriDayOffset: Int = 0

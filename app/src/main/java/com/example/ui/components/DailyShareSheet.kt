@@ -5,6 +5,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.graphics.Bitmap
 import android.media.MediaPlayer
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -24,11 +25,14 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -37,25 +41,30 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -63,12 +72,14 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -83,13 +94,19 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.example.util.AppLinks
 import com.example.util.BanglaUtils
 import com.example.util.DailyInspirationEntry
 import com.example.util.DailyShareCardGenerator
 import com.example.util.DirectShareTarget
+import com.example.util.LocalAppLanguage
+import com.example.util.ShareCardDesign
+import com.example.util.ShareCardDesignRenderer
 import com.example.util.ShareCardFontSize
 import com.example.util.ShareCardFormat
 import com.example.util.ShareCardTheme
@@ -103,92 +120,113 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Interactive Share Card Customizer & Direct Image/Video Share Sheet (v1.9):
- * - Live PNG card preview + live animated Ken Burns & background music Preview
- * - 12 Islamic themes (2-column scrollable grid) & 5 font sizes (Small..XXL)
- * - Story 9:16 & Post 1:1 formats with zero-clipping guarantee
+ * Interactive Share Card Customizer & Direct Image/Video Share Sheet (v1.11):
+ * - 3 separate pickers:
+ *   1. Card Design (30 distinct Islamic layouts with live miniature thumbnail grid)
+ *   2. Theme (12 color palettes)
+ *   3. Format (Story 9:16 & Post 1:1)
+ * - Plus 5 font sizes (Small..XXL) & DataStore persistence for selected Design
+ * - Live PNG card preview + full-screen animated Ken Burns & background music Preview
  * - Image share (PNG), installed direct share targets, Save PNG, Share Text, Copy
- * - Video share (15 / 30 / 60s H.264 1080x1920 MP4) with 3 royalty-free music choices
- *   and 5 social video share destinations + Save Video (MP4)
- * - Honest Facebook Account Switch helper + Save Image & Copy Caption
- * - App download link row (tap to open, long-press to copy — no QR code)
+ * - Video share (15 / 30 / 60s H.264 1080x1920 MP4) with 3 music options & 10/20/30/40% volume
+ * - Honest Facebook Account Switch helper + App download link row (NO QR code)
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun DailyShareSheet(
     entry: DailyInspirationEntry,
-    isEnglish: Boolean,
+    languageCode: String = LocalAppLanguage.current,
+    initialDesignId: String = ShareCardDesign.CLASSIC_MOSQUE_ARCH.name,
+    onDesignSelected: (ShareCardDesign) -> Unit = {},
     onStatusMessage: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val lang = languageCode
 
+    var selectedDesign by remember(initialDesignId) {
+        mutableStateOf(ShareCardDesign.fromId(initialDesignId))
+    }
     var selectedFormat by remember { mutableStateOf(ShareCardFormat.STORY) }
     var selectedTheme by remember { mutableStateOf(ShareCardTheme.DARK_MOSQUE) }
     var selectedFontSize by remember { mutableStateOf(ShareCardFontSize.MEDIUM) }
     var selectedVideoDuration by remember { mutableStateOf(ShareVideoDuration.SEC_30) }
-    var selectedVideoMusic by remember { mutableStateOf(ShareVideoMusic.CALM_NASHEED) }
+    var selectedVideoMusic by remember { mutableStateOf(ShareVideoMusic.ARABIAN_OUD) }
+    var selectedVolumePercent by remember { mutableIntStateOf(ShareCardVideoGenerator.DEFAULT_VOLUME_PERCENT) }
 
     var previewBitmap by remember { mutableStateOf<Bitmap?>(null) }
+    var fullScreenStoryBitmap by remember { mutableStateOf<Bitmap?>(null) }
+    var designThumbnails by remember { mutableStateOf<Map<ShareCardDesign, Bitmap>>(emptyMap()) }
     var isWorking by remember { mutableStateOf(false) }
     var isEncodingVideo by remember { mutableStateOf(false) }
     var videoProgress by remember { mutableFloatStateOf(0f) }
-    var isPreviewingVideo by remember { mutableStateOf(false) }
+    var showFullScreenPreview by remember { mutableStateOf(false) }
 
     val installedTargets = remember(context) {
         DailyShareCardGenerator.getInstalledShareTargets(context)
     }
 
-    // Re-render card preview whenever entry, language, format, theme, or font size changes
-    LaunchedEffect(entry.dateKey, entry.slot, isEnglish, selectedFormat, selectedTheme, selectedFontSize) {
-        previewBitmap = withContext(Dispatchers.Default) {
-            DailyShareCardGenerator.renderDailyCard(
-                context = context,
-                entry = entry,
-                isEnglish = isEnglish,
-                format = selectedFormat,
-                theme = selectedTheme,
-                fontSize = selectedFontSize
-            ).bitmap
-        }
-    }
-
-    // Play/stop royalty-free background music during in-app video preview
-    DisposableEffect(isPreviewingVideo, selectedVideoMusic) {
-        var player: MediaPlayer? = null
-        val resId = selectedVideoMusic.rawResId
-        if (isPreviewingVideo && resId != null) {
-            player = runCatching {
-                MediaPlayer.create(context, resId)?.apply {
-                    isLooping = true
-                    setVolume(0.85f, 0.85f) // Track is already pre-mastered at ~22% background level
-                    start()
-                }
-            }.getOrNull()
-        }
-        onDispose {
-            runCatching {
-                if (player?.isPlaying == true) player.stop()
-                player?.release()
+    // Generate lightweight miniature visual thumbnails for all 30 designs whenever the Theme changes
+    LaunchedEffect(selectedTheme) {
+        designThumbnails = withContext(Dispatchers.Default) {
+            ShareCardDesign.entries.associateWith { design ->
+                ShareCardDesignRenderer.renderDesignThumbnail(design, selectedTheme)
             }
         }
     }
 
-    val previewZoom by if (isPreviewingVideo) {
-        val transition = rememberInfiniteTransition(label = "ken_burns_preview")
-        transition.animateFloat(
-            initialValue = 1.0f,
-            targetValue = 1.06f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis = 6000, easing = LinearEasing),
-                repeatMode = RepeatMode.Reverse
-            ),
-            label = "ken_burns_scale"
-        )
-    } else {
-        remember { mutableFloatStateOf(1.0f) }
+    // Re-render live card preview whenever entry, language, design, format, theme, or font size changes
+    LaunchedEffect(
+        entry.dateKey,
+        entry.slot,
+        lang,
+        selectedDesign,
+        selectedFormat,
+        selectedTheme,
+        selectedFontSize
+    ) {
+        previewBitmap = withContext(Dispatchers.Default) {
+            DailyShareCardGenerator.renderDailyCard(
+                context = context,
+                entry = entry,
+                languageCode = lang,
+                format = selectedFormat,
+                theme = selectedTheme,
+                fontSize = selectedFontSize,
+                design = selectedDesign
+            ).bitmap
+        }
+    }
+
+    // Render crisp 1080x1920 vertical story bitmap when Full-Screen Preview opens (with selected Design)
+    LaunchedEffect(
+        showFullScreenPreview,
+        entry.dateKey,
+        entry.slot,
+        lang,
+        selectedDesign,
+        selectedTheme,
+        selectedFontSize
+    ) {
+        if (showFullScreenPreview) {
+            fullScreenStoryBitmap = if (selectedFormat == ShareCardFormat.STORY && previewBitmap != null) {
+                previewBitmap
+            } else {
+                withContext(Dispatchers.Default) {
+                    DailyShareCardGenerator.renderDailyCard(
+                        context = context,
+                        entry = entry,
+                        languageCode = lang,
+                        format = ShareCardFormat.STORY,
+                        theme = selectedTheme,
+                        fontSize = selectedFontSize,
+                        design = selectedDesign
+                    ).bitmap
+                }
+            }
+        }
     }
 
     fun generateAndHandleVideo(
@@ -196,7 +234,7 @@ fun DailyShareSheet(
         saveOnly: Boolean
     ) {
         if (isWorking || isEncodingVideo) return
-        isPreviewingVideo = false
+        showFullScreenPreview = false
         isEncodingVideo = true
         videoProgress = 0.05f
         scope.launch {
@@ -204,10 +242,11 @@ fun DailyShareSheet(
                 val storyBitmap = DailyShareCardGenerator.renderDailyCard(
                     context = context,
                     entry = entry,
-                    isEnglish = isEnglish,
+                    languageCode = lang,
                     format = ShareCardFormat.STORY,
                     theme = selectedTheme,
-                    fontSize = selectedFontSize
+                    fontSize = selectedFontSize,
+                    design = selectedDesign
                 ).bitmap
                 ShareCardVideoGenerator.generateVideoMp4(
                     context = context,
@@ -215,6 +254,7 @@ fun DailyShareSheet(
                     dateKey = entry.dateKey,
                     duration = selectedVideoDuration,
                     music = selectedVideoMusic,
+                    volumePercent = selectedVolumePercent,
                     onProgress = { p -> videoProgress = p.coerceIn(0.05f, 1f) }
                 )
             }
@@ -223,7 +263,7 @@ fun DailyShareSheet(
                 videoProgress = 0f
                 onStatusMessage(
                     tr(
-                        isEnglish,
+                        lang,
                         "ভিডিও তৈরি করা যায়নি। আবার চেষ্টা করুন।",
                         "Could not generate MP4 video. Please try again."
                     )
@@ -245,7 +285,7 @@ fun DailyShareSheet(
                 if (saved.isSuccess) {
                     onStatusMessage(
                         tr(
-                            isEnglish,
+                            lang,
                             "ভিডিও গ্যালারিতে (Movies/NurBangla) সেভ হয়েছে",
                             "Video saved to Gallery (Movies/NurBangla)"
                         )
@@ -253,7 +293,7 @@ fun DailyShareSheet(
                 } else {
                     onStatusMessage(
                         tr(
-                            isEnglish,
+                            lang,
                             "ভিডিও গ্যালারিতে সেভ করা যায়নি",
                             "Could not save video to Gallery"
                         )
@@ -265,14 +305,14 @@ fun DailyShareSheet(
                     destination = destination,
                     videoFile = videoFile,
                     entry = entry,
-                    isEnglish = isEnglish
+                    languageCode = lang
                 )
                 isEncodingVideo = false
                 videoProgress = 0f
                 if (shared.isFailure) {
                     onStatusMessage(
                         tr(
-                            isEnglish,
+                            lang,
                             "ভিডিও শেয়ার করা যায়নি। আবার চেষ্টা করুন।",
                             "Could not share video. Please try again."
                         )
@@ -286,7 +326,7 @@ fun DailyShareSheet(
 
     ModalBottomSheet(
         onDismissRequest = {
-            isPreviewingVideo = false
+            showFullScreenPreview = false
             onDismiss()
         },
         sheetState = sheetState
@@ -300,21 +340,22 @@ fun DailyShareSheet(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
-                text = tr(isEnglish, "হাদিস ও আয়াত কার্ড শেয়ার করুন", "Customize & Share Daily Card"),
+                text = tr(lang, "হাদিস ও আয়াত কার্ড শেয়ার করুন", "Customize & Share Daily Card"),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
             Text(
                 text = tr(
-                    isEnglish,
-                    "১২টি থিম, ৫টি ফন্ট সাইজ ও ছবি বা মিউজিকসহ ভিডিও বেছে নিন",
-                    "Pick from 12 themes, 5 text sizes, and share as crisp PNG image or MP4 video with music"
+                    lang,
+                    "৩০টি কার্ড ডিজাইন, ১২টি থিম, ৫টি ফন্ট সাইজ ও ছবি বা মিউজিকসহ ভিডিও বেছে নিন",
+                    "Pick from 30 card designs, 12 themes, 5 text sizes, and share as PNG image or MP4 video with music",
+                    "३० कार्ड डिज़ाइन, १२ थीम, ५ फ़ॉन्ट आकार चुनें और PNG चित्र या संगीत के साथ MP4 वीडियो शेयर करें"
                 ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            // Live Rendered PNG / Animated Video Preview
+            // Live Rendered PNG Preview
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -336,45 +377,83 @@ fun DailyShareSheet(
                     ) {
                         Image(
                             bitmap = bmp.asImageBitmap(),
-                            contentDescription = tr(isEnglish, "শেয়ার কার্ড প্রিভিউ", "Share card preview"),
+                            contentDescription = tr(lang, "শেয়ার কার্ড প্রিভিউ", "Share card preview"),
                             contentScale = ContentScale.Fit,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .graphicsLayer {
-                                    scaleX = previewZoom
-                                    scaleY = previewZoom
-                                }
+                            modifier = Modifier.fillMaxWidth()
                         )
-                        if (isPreviewingVideo) {
-                            Surface(
-                                color = Color.Black.copy(alpha = 0.65f),
-                                shape = RoundedCornerShape(10.dp),
-                                modifier = Modifier
-                                    .align(Alignment.TopEnd)
-                                    .padding(8.dp)
-                            ) {
-                                Text(
-                                    text = tr(
-                                        isEnglish,
-                                        "প্রিভিউ • ${selectedVideoDuration.labelBn}",
-                                        "Preview • ${selectedVideoDuration.labelEn}"
-                                    ),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = Color.White,
-                                    fontWeight = FontWeight.SemiBold,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                                )
-                            }
-                        }
                     }
                 } else {
                     CircularProgressIndicator()
                 }
             }
 
-            // 1. Format selector (Story 9:16 vs Post 1:1)
+            // PICKER 1 of 3: 30 CARD DESIGNS (Scrollable 2-row visual thumbnail grid)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Palette,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Text(
+                        text = tr(
+                            lang,
+                            "কার্ড ডিজাইন নির্বাচন করুন (৩০টি ডিজাইন)",
+                            "Choose Card Design (30 Designs)",
+                            "कार्ड डिज़ाइन चुनें (३० डिज़ाइन)"
+                        ),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+                Text(
+                    text = selectedDesign.label(lang),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.secondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            val designColumns = remember { ShareCardDesign.entries.chunked(2) }
+            LazyRow(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("share_design_picker_grid"),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                contentPadding = PaddingValues(vertical = 2.dp)
+            ) {
+                items(designColumns, key = { col -> col.first().name }) { pair ->
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        pair.forEach { design ->
+                            DesignThumbnailTile(
+                                design = design,
+                                thumbnail = designThumbnails[design],
+                                label = design.label(lang),
+                                isSelected = selectedDesign == design,
+                                onClick = {
+                                    selectedDesign = design
+                                    onDesignSelected(design)
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+
+            // PICKER 2 of 3: Format selector (Story 9:16 vs Post 1:1)
             Text(
-                text = tr(isEnglish, "কার্ড ফরম্যাট", "Card Format"),
+                text = tr(lang, "কার্ড ফরম্যাট", "Card Format"),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.primary
@@ -389,7 +468,7 @@ fun DailyShareSheet(
                         onClick = { selectedFormat = fmt },
                         label = {
                             Text(
-                                text = fmt.label(isEnglish),
+                                text = fmt.label(lang),
                                 style = MaterialTheme.typography.labelMedium,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
@@ -402,9 +481,9 @@ fun DailyShareSheet(
                 }
             }
 
-            // 2. 12 Themes (2-column scrollable grid so every theme name stays clear)
+            // PICKER 3 of 3: 12 Color Themes (2-column grid)
             Text(
-                text = tr(isEnglish, "থিম নির্বাচন করুন (১২টি থিম)", "Choose Theme (12 Themes)"),
+                text = tr(lang, "থিম নির্বাচন করুন (১২টি থিম)", "Choose Theme (12 Themes)"),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.primary
@@ -454,7 +533,7 @@ fun DailyShareSheet(
                                             .border(2.dp, Color(cardTheme.previewAccentArgb), CircleShape)
                                     )
                                     Text(
-                                        text = cardTheme.label(isEnglish),
+                                        text = cardTheme.label(lang),
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                                         color = if (isSelected) {
@@ -475,9 +554,9 @@ fun DailyShareSheet(
                 }
             }
 
-            // 3. 5 Font Sizes (Small, Medium, Large, Extra Large, XXL — 2 clean rows)
+            // 5 Font Sizes (Small..XXL)
             Text(
-                text = tr(isEnglish, "লেখার আকার (৫টি সাইজ)", "Text Size (5 Sizes)"),
+                text = tr(lang, "লেখার আকার (৫টি সাইজ)", "Text Size (5 Sizes)"),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.primary
@@ -495,7 +574,7 @@ fun DailyShareSheet(
                             onClick = { selectedFontSize = sizeOption },
                             label = {
                                 Text(
-                                    text = sizeOption.label(isEnglish),
+                                    text = sizeOption.label(lang),
                                     style = MaterialTheme.typography.labelMedium,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
@@ -517,7 +596,7 @@ fun DailyShareSheet(
                             onClick = { selectedFontSize = sizeOption },
                             label = {
                                 Text(
-                                    text = sizeOption.label(isEnglish),
+                                    text = sizeOption.label(lang),
                                     style = MaterialTheme.typography.labelMedium,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
@@ -533,28 +612,29 @@ fun DailyShareSheet(
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
 
-            // 4. Primary CTA: Share as Image (PNG via FileProvider)
+            // Primary CTA: Share as Image (PNG via FileProvider)
             Button(
                 onClick = {
                     if (isWorking || isEncodingVideo) return@Button
-                    isPreviewingVideo = false
+                    showFullScreenPreview = false
                     isWorking = true
                     scope.launch {
                         val result = withContext(Dispatchers.IO) {
                             DailyShareCardGenerator.shareCardImage(
                                 context = context,
                                 entry = entry,
-                                isEnglish = isEnglish,
+                                languageCode = lang,
                                 format = selectedFormat,
                                 theme = selectedTheme,
-                                fontSize = selectedFontSize
+                                fontSize = selectedFontSize,
+                                design = selectedDesign
                             )
                         }
                         isWorking = false
                         if (result.isFailure) {
                             onStatusMessage(
                                 tr(
-                                    isEnglish,
+                                    lang,
                                     "ছবি শেয়ার করা যায়নি। আবার চেষ্টা করুন।",
                                     "Could not share image. Please try again."
                                 )
@@ -582,7 +662,7 @@ fun DailyShareSheet(
                 }
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = tr(isEnglish, "ছবি হিসেবে শেয়ার করুন (PNG)", "Share as Image (PNG)"),
+                    text = tr(lang, "ছবি হিসেবে শেয়ার করুন (PNG)", "Share as Image (PNG)"),
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -599,7 +679,7 @@ fun DailyShareSheet(
                 ) {
                     Text(
                         text = tr(
-                            isEnglish,
+                            lang,
                             "টিপস: ছবি শেয়ার করার পর Facebook Story-তে Music sticker দিয়ে গান যোগ করতে পারবেন।",
                             "Tip: After sharing an image to Facebook Story, you can add music with Facebook's Music sticker."
                         ),
@@ -608,7 +688,7 @@ fun DailyShareSheet(
                     )
                     Text(
                         text = tr(
-                            isEnglish,
+                            lang,
                             "প্রোফাইল ছবির জন্য শুধু ছবি (PNG) শেয়ার করা যায়, ভিডিও নয়।",
                             "Note: Only PNG images can be used for profile pictures, not videos."
                         ),
@@ -619,10 +699,10 @@ fun DailyShareSheet(
                 }
             }
 
-            // 5. Direct App Image Share Targets (ONLY shown for installed apps on this device)
+            // Direct App Image Share Targets (ONLY shown for installed apps on this device)
             if (installedTargets.isNotEmpty()) {
                 Text(
-                    text = tr(isEnglish, "সরাসরি অ্যাপে ছবি শেয়ার করুন", "Share Image Directly to App"),
+                    text = tr(lang, "সরাসরি অ্যাপে ছবি শেয়ার করুন", "Share Image Directly to App"),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.primary
@@ -637,11 +717,11 @@ fun DailyShareSheet(
                     items(installedTargets, key = { it.name }) { target ->
                         DirectShareTargetChip(
                             target = target,
-                            isEnglish = isEnglish,
+                            languageCode = lang,
                             enabled = !isWorking && !isEncodingVideo,
                             onClick = {
                                 if (isWorking || isEncodingVideo) return@DirectShareTargetChip
-                                isPreviewingVideo = false
+                                showFullScreenPreview = false
                                 isWorking = true
                                 scope.launch {
                                     val result = withContext(Dispatchers.IO) {
@@ -649,19 +729,21 @@ fun DailyShareSheet(
                                             context = context,
                                             target = target,
                                             entry = entry,
-                                            isEnglish = isEnglish,
+                                            languageCode = lang,
                                             format = selectedFormat,
                                             theme = selectedTheme,
-                                            fontSize = selectedFontSize
+                                            fontSize = selectedFontSize,
+                                            design = selectedDesign
                                         )
                                     }
                                     isWorking = false
                                     if (result.isFailure) {
                                         onStatusMessage(
                                             tr(
-                                                isEnglish,
-                                                "${target.label(false)}-এ শেয়ার করা যায়নি",
-                                                "Could not open ${target.label(true)}"
+                                                lang,
+                                                "${target.label(lang)}-এ শেয়ার করা যায়নি",
+                                                "Could not open ${target.label(lang)}",
+                                                "${target.label(lang)} में शेयर नहीं किया जा सका"
                                             )
                                         )
                                     } else {
@@ -674,7 +756,7 @@ fun DailyShareSheet(
                 }
             }
 
-            // 6. Save PNG to Gallery + Share Text + Copy
+            // Save PNG to Gallery + Share Text + Copy
             OutlinedButton(
                 onClick = {
                     if (isWorking || isEncodingVideo) return@OutlinedButton
@@ -684,10 +766,11 @@ fun DailyShareSheet(
                             val bmp = previewBitmap ?: DailyShareCardGenerator.renderDailyCard(
                                 context = context,
                                 entry = entry,
-                                isEnglish = isEnglish,
+                                languageCode = lang,
                                 format = selectedFormat,
                                 theme = selectedTheme,
-                                fontSize = selectedFontSize
+                                fontSize = selectedFontSize,
+                                design = selectedDesign
                             ).bitmap
                             DailyShareCardGenerator.saveCardPngToGallery(
                                 context = context,
@@ -700,7 +783,7 @@ fun DailyShareSheet(
                         if (result.isSuccess) {
                             onStatusMessage(
                                 tr(
-                                    isEnglish,
+                                    lang,
                                     "কার্ডটি গ্যালারিতে (Pictures/NurBangla) সেভ হয়েছে",
                                     "Card saved to Gallery (Pictures/NurBangla)"
                                 )
@@ -708,7 +791,7 @@ fun DailyShareSheet(
                         } else {
                             onStatusMessage(
                                 tr(
-                                    isEnglish,
+                                    lang,
                                     "গ্যালারিতে সেভ করা যায়নি। আবার চেষ্টা করুন।",
                                     "Could not save PNG to Gallery. Please try again."
                                 )
@@ -726,7 +809,7 @@ fun DailyShareSheet(
                 Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = tr(isEnglish, "গ্যালারিতে সেভ করুন (PNG)", "Save PNG to Gallery"),
+                    text = tr(lang, "গ্যালারিতে সেভ করুন (PNG)", "Save PNG to Gallery"),
                     fontWeight = FontWeight.SemiBold
                 )
             }
@@ -737,10 +820,10 @@ fun DailyShareSheet(
             ) {
                 OutlinedButton(
                     onClick = {
-                        val result = DailyShareCardGenerator.sharePlainText(context, entry, isEnglish)
+                        val result = DailyShareCardGenerator.sharePlainText(context, entry, lang)
                         if (result.isFailure) {
                             onStatusMessage(
-                                tr(isEnglish, "শেয়ার অ্যাপ পাওয়া যায়নি", "No share app available")
+                                tr(lang, "শেয়ার অ্যাপ পাওয়া যায়নি", "No share app available")
                             )
                         } else {
                             onDismiss()
@@ -754,28 +837,28 @@ fun DailyShareSheet(
                 ) {
                     Icon(Icons.Default.TextFields, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text(tr(isEnglish, "টেক্সট শেয়ার", "Share as Text"))
+                    Text(tr(lang, "টেক্সট শেয়ার", "Share as Text"))
                 }
 
                 TextButton(
                     onClick = {
                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                         clipboard?.setPrimaryClip(
-                            ClipData.newPlainText("Nur Bangla Daily", entry.formatShareText(isEnglish))
+                            ClipData.newPlainText("Nur Bangla Daily", entry.formatShareText(lang))
                         )
-                        onStatusMessage(tr(isEnglish, "সম্পূর্ণ লেখা কপি করা হয়েছে", "Full text copied"))
+                        onStatusMessage(tr(lang, "সম্পূর্ণ লেখা কপি করা হয়েছে", "Full text copied"))
                     },
                     modifier = Modifier.testTag("share_copy_full_text_button")
                 ) {
                     Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text(tr(isEnglish, "কপি", "Copy"))
+                    Text(tr(lang, "কপি", "Copy"))
                 }
             }
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
 
-            // 7. VIDEO SHARE WITH BACKGROUND MUSIC (15 / 30 / 60 sec MP4, Default 30s)
+            // VIDEO SHARE WITH BACKGROUND MUSIC (15 / 30 / 60 sec MP4, Default 30s)
             Surface(
                 color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.35f),
                 shape = RoundedCornerShape(16.dp),
@@ -800,18 +883,20 @@ fun DailyShareSheet(
                         Column {
                             Text(
                                 text = tr(
-                                    isEnglish,
+                                    lang,
                                     "ভিডিও হিসেবে শেয়ার করুন (মিউজিক সহ)",
                                     "Share as Video (with Music)"
                                 ),
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold
                             )
+                            val volStr = BanglaUtils.formatNumber(selectedVolumePercent, lang)
                             Text(
                                 text = tr(
-                                    isEnglish,
-                                    "১০৮০×১৯২০ ভার্টিক্যাল MP4 • হালকা জুম অ্যানিমেশন • কম ভলিউমে (২০%)",
-                                    "1080×1920 vertical MP4 • subtle zoom motion • low volume (20%)"
+                                    lang,
+                                    "১০৮০×১৯২০ ভার্টিক্যাল MP4 • হালকা জুম • ভলিউম $volStr%",
+                                    "1080×1920 vertical MP4 • subtle zoom • volume $volStr%",
+                                    "१०८०×१९२० वर्टिकल MP4 • हल्का ज़ूम • वॉल्यूम $volStr%"
                                 ),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -821,7 +906,7 @@ fun DailyShareSheet(
 
                     // Duration Picker (15s / 30s / 60s)
                     Text(
-                        text = tr(isEnglish, "ভিডিওর সময়কাল", "Video Duration"),
+                        text = tr(lang, "ভিডিওর সময়কাল", "Video Duration"),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.primary
@@ -837,7 +922,7 @@ fun DailyShareSheet(
                                 enabled = !isEncodingVideo,
                                 label = {
                                     Text(
-                                        text = dur.label(isEnglish),
+                                        text = dur.label(lang),
                                         style = MaterialTheme.typography.labelMedium,
                                         maxLines = 1
                                     )
@@ -849,20 +934,20 @@ fun DailyShareSheet(
                         }
                     }
 
-                    // Music Picker (3 royalty-free options)
+                    // Music Picker (Arabian Oud Melody, Calm Nasheed Tone, No Music)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = tr(isEnglish, "ব্যাকগ্রাউন্ড মিউজিক", "Background Music"),
+                            text = tr(lang, "ব্যাকগ্রাউন্ড মিউজিক", "Background Music"),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.primary
                         )
                         Text(
-                            text = tr(isEnglish, "কম ভলিউমে (২০%)", "Low volume (20%)"),
+                            text = tr(lang, "রয়্যালটি-ফ্রি (CC0)", "Royalty-free (CC0)"),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -907,7 +992,7 @@ fun DailyShareSheet(
                                         modifier = Modifier.size(18.dp)
                                     )
                                     Text(
-                                        text = music.label(isEnglish),
+                                        text = music.label(lang),
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                                         color = MaterialTheme.colorScheme.onSurface
@@ -917,29 +1002,90 @@ fun DailyShareSheet(
                         }
                     }
 
-                    // In-app Video + Music Preview Play/Stop button
+                    // Music Volume Selector (10% / 20% / 30% / 40%, Default 30%)
+                    if (selectedVideoMusic.rawResId != null) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.VolumeUp,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Text(
+                                    text = tr(lang, "মিউজিক ভলিউম", "Music Volume"),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                            Text(
+                                text = tr(
+                                    lang,
+                                    "${BanglaUtils.toBanglaNumber(selectedVolumePercent)}% (ডিফল্ট ৩০%)",
+                                    "$selectedVolumePercent% (Default 30%)",
+                                    "${BanglaUtils.toHindiNumber(selectedVolumePercent)}% (डिफ़ॉल्ट ३०%)"
+                                ),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("video_volume_selector_row"),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            ShareCardVideoGenerator.VOLUME_OPTIONS_PERCENT.forEach { vol ->
+                                FilterChip(
+                                    selected = selectedVolumePercent == vol,
+                                    onClick = { selectedVolumePercent = vol },
+                                    enabled = !isEncodingVideo,
+                                    label = {
+                                        Text(
+                                            text = "${BanglaUtils.formatNumber(vol, lang)}%",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            maxLines = 1
+                                        )
+                                    },
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .testTag("video_volume_${vol}")
+                                )
+                            }
+                        }
+                    }
+
+                    // Full-Screen Video + Music Preview Popup Button
                     FilledTonalButton(
-                        onClick = { isPreviewingVideo = !isPreviewingVideo },
+                        onClick = { showFullScreenPreview = true },
                         enabled = !isEncodingVideo,
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(48.dp)
+                            .heightIn(min = 52.dp)
                             .testTag("video_preview_toggle_button"),
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Icon(
-                            imageVector = if (isPreviewingVideo) Icons.Default.Stop else Icons.Default.PlayArrow,
+                            imageVector = Icons.Default.PlayArrow,
                             contentDescription = null,
                             modifier = Modifier.size(20.dp)
                         )
-                        Spacer(modifier = Modifier.width(6.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = if (isPreviewingVideo) {
-                                tr(isEnglish, "প্রিভিউ বন্ধ করুন", "Stop Preview")
-                            } else {
-                                tr(isEnglish, "প্রিভিউ দেখুন (জুম + মিউজিক)", "Preview Video & Music")
-                            },
-                            fontWeight = FontWeight.SemiBold
+                            text = tr(lang, "প্রিভিউ দেখুন", "Preview Video"),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 2,
+                            textAlign = TextAlign.Center
                         )
                     }
 
@@ -952,11 +1098,13 @@ fun DailyShareSheet(
                                     .height(7.dp)
                                     .clip(RoundedCornerShape(4.dp))
                             )
+                            val pct = (videoProgress * 100).toInt()
                             Text(
                                 text = tr(
-                                    isEnglish,
-                                    "MP4 ভিডিও তৈরি হচ্ছে... ${BanglaUtils.toBanglaNumber((videoProgress * 100).toInt())}%",
-                                    "Encoding MP4 video... ${(videoProgress * 100).toInt()}%"
+                                    lang,
+                                    "MP4 ভিডিও তৈরি হচ্ছে... ${BanglaUtils.toBanglaNumber(pct)}%",
+                                    "Encoding MP4 video... $pct%",
+                                    "MP4 वीडियो बन रहा है... ${BanglaUtils.toHindiNumber(pct)}%"
                                 ),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.primary,
@@ -983,7 +1131,7 @@ fun DailyShareSheet(
                                             .testTag("share_video_${dest.name.lowercase()}")
                                     ) {
                                         Text(
-                                            text = dest.label(isEnglish),
+                                            text = dest.label(lang),
                                             style = MaterialTheme.typography.labelMedium,
                                             fontWeight = FontWeight.SemiBold,
                                             maxLines = 2,
@@ -1008,7 +1156,7 @@ fun DailyShareSheet(
                                         )
                                         Spacer(modifier = Modifier.width(4.dp))
                                         Text(
-                                            text = tr(isEnglish, "ভিডিও সেভ করুন", "Save Video"),
+                                            text = tr(lang, "ভিডিও সেভ করুন", "Save Video"),
                                             style = MaterialTheme.typography.labelMedium,
                                             fontWeight = FontWeight.SemiBold,
                                             maxLines = 1,
@@ -1022,7 +1170,7 @@ fun DailyShareSheet(
                 }
             }
 
-            // 8. HONEST FACEBOOK ACCOUNT SWITCH HELPER (Android OS / Facebook app limitation)
+            // HONEST FACEBOOK ACCOUNT SWITCH HELPER
             Surface(
                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
                 shape = RoundedCornerShape(16.dp),
@@ -1045,14 +1193,14 @@ fun DailyShareSheet(
                             tint = MaterialTheme.colorScheme.primary
                         )
                         Text(
-                            text = tr(isEnglish, "ফেসবুক অ্যাকাউন্ট বদলান", "Switch Facebook Account"),
+                            text = tr(lang, "ফেসবুক অ্যাকাউন্ট বদলান", "Switch Facebook Account"),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold
                         )
                     }
                     Text(
                         text = tr(
-                            isEnglish,
+                            lang,
                             "Android ও Facebook অ্যাপের নিয়ম অনুযায়ী Nur Bangla থেকে অন্য Facebook অ্যাকাউন্ট বেছে নেওয়া যায় না — শেয়ার সবসময় Facebook অ্যাপে বর্তমানে লগ-ইন থাকা অ্যাকাউন্ট থেকে যায়।\n\nঅন্য অ্যাকাউন্টে শেয়ার করতে: Facebook অ্যাপ > Menu > আপনার নাম > অন্য অ্যাকাউন্টে Switch করুন > Nur Bangla-তে ফিরে আবার Share চাপুন — এবার নতুন অ্যাকাউন্ট থেকে যাবে।",
                             "By Facebook & Android security rules, third-party apps cannot switch your Facebook account directly — shares always open in the currently active Facebook account.\n\nTo post from another account: Open Facebook app > Menu > Your Name > Switch account > return to Nur Bangla and tap Share again."
                         ),
@@ -1064,7 +1212,7 @@ fun DailyShareSheet(
                             val opened = DailyShareCardGenerator.openFacebookAppToSwitchAccount(context)
                             if (!opened) {
                                 onStatusMessage(
-                                    tr(isEnglish, "Facebook অ্যাপ বা ব্রাউজার খোলা যায়নি", "Could not open Facebook")
+                                    tr(lang, "Facebook অ্যাপ বা ব্রাউজার খোলা যায়নি", "Could not open Facebook")
                                 )
                             }
                         },
@@ -1078,7 +1226,7 @@ fun DailyShareSheet(
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = tr(
-                                isEnglish,
+                                lang,
                                 "Facebook অ্যাপে অ্যাকাউন্ট বদলান",
                                 "Open Facebook App to Switch Account"
                             ),
@@ -1094,16 +1242,17 @@ fun DailyShareSheet(
                                     val bmp = previewBitmap ?: DailyShareCardGenerator.renderDailyCard(
                                         context = context,
                                         entry = entry,
-                                        isEnglish = isEnglish,
+                                        languageCode = lang,
                                         format = selectedFormat,
                                         theme = selectedTheme,
-                                        fontSize = selectedFontSize
+                                        fontSize = selectedFontSize,
+                                        design = selectedDesign
                                     ).bitmap
                                     DailyShareCardGenerator.saveCardAndCopyCaption(
                                         context = context,
                                         bitmap = bmp,
                                         entry = entry,
-                                        isEnglish = isEnglish,
+                                        languageCode = lang,
                                         format = selectedFormat
                                     )
                                 }
@@ -1111,7 +1260,7 @@ fun DailyShareSheet(
                                 if (res.isSuccess) {
                                     onStatusMessage(
                                         tr(
-                                            isEnglish,
+                                            lang,
                                             "ছবি গ্যালারিতে সেভ ও সম্পূর্ণ লেখা কপি হয়েছে — যেকোনো অ্যাকাউন্ট বা পেজ থেকে পোস্ট করুন",
                                             "Image saved to Gallery & full caption copied — paste in any Facebook account or page"
                                         )
@@ -1119,7 +1268,7 @@ fun DailyShareSheet(
                                 } else {
                                     onStatusMessage(
                                         tr(
-                                            isEnglish,
+                                            lang,
                                             "ছবি সেভ করা যায়নি, তবে লেখা কপি হয়েছে",
                                             "Could not save image, but caption was copied"
                                         )
@@ -1137,14 +1286,14 @@ fun DailyShareSheet(
                         Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = tr(isEnglish, "ছবি সেভ + লেখা কপি", "Save Image + Copy Caption"),
+                            text = tr(lang, "ছবি সেভ + লেখা কপি", "Save Image + Copy Caption"),
                             fontWeight = FontWeight.SemiBold
                         )
                     }
                 }
             }
 
-            // 9. APP DOWNLOAD LINK ROW (Tap opens in browser, Long-Press copies — NO QR code)
+            // APP DOWNLOAD LINK ROW (Tap opens in browser, Long-Press copies — NO QR code)
             Surface(
                 shape = RoundedCornerShape(14.dp),
                 color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
@@ -1157,12 +1306,12 @@ fun DailyShareSheet(
                             val opened = AppLinks.openDownloadPage(context)
                             if (!opened) {
                                 onStatusMessage(
-                                    tr(isEnglish, "ব্রাউজার খোলা যায়নি", "Could not open browser")
+                                    tr(lang, "ব্রাউজার খোলা যায়নি", "Could not open browser")
                                 )
                             }
                         },
                         onLongClick = {
-                            AppLinks.copyDownloadLink(context)
+                            AppLinks.copyDownloadLink(context, showToast = true, lang = lang)
                         }
                     )
                     .testTag("share_app_download_link_row")
@@ -1176,13 +1325,13 @@ fun DailyShareSheet(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Link,
-                        contentDescription = tr(isEnglish, "অ্যাপ ডাউনলোড লিংক", "App download link"),
+                        contentDescription = tr(lang, "অ্যাপ ডাউনলোড লিংক", "App download link"),
                         tint = MaterialTheme.colorScheme.primary
                     )
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
                             text = tr(
-                                isEnglish,
+                                lang,
                                 "অ্যাপ লিংক — একবার চাপলে খুলবে, চেপে ধরে রাখলে কপি হবে",
                                 "App link — tap to open, long-press to copy"
                             ),
@@ -1208,12 +1357,289 @@ fun DailyShareSheet(
             }
         }
     }
+
+    if (showFullScreenPreview) {
+        FullScreenVideoPreviewDialog(
+            bitmap = fullScreenStoryBitmap ?: previewBitmap,
+            duration = selectedVideoDuration,
+            music = selectedVideoMusic,
+            volumePercent = selectedVolumePercent,
+            languageCode = lang,
+            onClose = { showFullScreenPreview = false }
+        )
+    }
+}
+
+@Composable
+private fun DesignThumbnailTile(
+    design: ShareCardDesign,
+    thumbnail: Bitmap?,
+    label: String,
+    isSelected: Boolean,
+    onClick: () -> Unit
+) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(14.dp),
+        color = if (isSelected) {
+            MaterialTheme.colorScheme.primaryContainer
+        } else {
+            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+        },
+        border = BorderStroke(
+            width = if (isSelected) 2.5.dp else 1.dp,
+            color = if (isSelected) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.outlineVariant
+            }
+        ),
+        modifier = Modifier
+            .width(104.dp)
+            .testTag("share_design_${design.name.lowercase()}")
+    ) {
+        Column(
+            modifier = Modifier.padding(6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(112.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                contentAlignment = Alignment.Center
+            ) {
+                if (thumbnail != null) {
+                    Image(
+                        bitmap = thumbnail.asImageBitmap(),
+                        contentDescription = label,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                } else {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        strokeWidth = 2.dp
+                    )
+                }
+                if (isSelected) {
+                    Icon(
+                        imageVector = Icons.Default.CheckCircle,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(4.dp)
+                            .size(18.dp)
+                            .background(Color.White, CircleShape)
+                    )
+                }
+            }
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                color = if (isSelected) {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                },
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.height(30.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun FullScreenVideoPreviewDialog(
+    bitmap: Bitmap?,
+    duration: ShareVideoDuration,
+    music: ShareVideoMusic,
+    volumePercent: Int,
+    languageCode: String,
+    onClose: () -> Unit
+) {
+    val context = LocalContext.current
+
+    Dialog(
+        onDismissRequest = onClose,
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = false,
+            dismissOnBackPress = true,
+            dismissOnClickOutside = false
+        )
+    ) {
+        BackHandler(onBack = onClose)
+
+        DisposableEffect(music, volumePercent) {
+            var player: MediaPlayer? = null
+            val resId = music.rawResId
+            if (resId != null) {
+                val gain = ShareCardVideoGenerator.volumePercentToGain(volumePercent)
+                player = runCatching {
+                    MediaPlayer.create(context, resId)?.apply {
+                        isLooping = true
+                        setVolume(gain, gain)
+                        start()
+                    }
+                }.getOrNull()
+            }
+            onDispose {
+                runCatching {
+                    if (player?.isPlaying == true) {
+                        player.stop()
+                    }
+                    player?.release()
+                }
+            }
+        }
+
+        val transition = rememberInfiniteTransition(label = "fullscreen_ken_burns")
+        val kenBurnsZoom by transition.animateFloat(
+            initialValue = 1.0f,
+            targetValue = 1.06f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 6500, easing = LinearEasing),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "fullscreen_zoom"
+        )
+
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black)
+                .testTag("fullscreen_video_preview_dialog")
+        ) {
+            if (bitmap != null) {
+                Image(
+                    bitmap = bitmap.asImageBitmap(),
+                    contentDescription = tr(languageCode, "ভিডিও প্রিভিউ", "Full-screen video preview"),
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(vertical = 72.dp, horizontal = 8.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .graphicsLayer {
+                            scaleX = kenBurnsZoom
+                            scaleY = kenBurnsZoom
+                        }
+                )
+            } else {
+                CircularProgressIndicator(
+                    color = Color.White,
+                    modifier = Modifier.align(Alignment.Center)
+                )
+            }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .align(Alignment.TopCenter)
+                    .statusBarsPadding()
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Surface(
+                    color = Color.Black.copy(alpha = 0.72f),
+                    shape = RoundedCornerShape(20.dp),
+                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.25f)),
+                    modifier = Modifier.weight(1f, fill = false)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.MusicNote,
+                            contentDescription = null,
+                            tint = Color(0xFFFFD875),
+                            modifier = Modifier.size(16.dp)
+                        )
+                        val volSuffix = if (music.rawResId != null) {
+                            " • ${BanglaUtils.formatNumber(volumePercent, languageCode)}%"
+                        } else {
+                            ""
+                        }
+                        Text(
+                            text = "${duration.label(languageCode)} • ${music.label(languageCode)}$volSuffix",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Color.White,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.width(10.dp))
+
+                IconButton(
+                    onClick = onClose,
+                    modifier = Modifier
+                        .size(48.dp)
+                        .minimumInteractiveComponentSize()
+                        .background(Color.Black.copy(alpha = 0.75f), CircleShape)
+                        .border(1.dp, Color.White.copy(alpha = 0.4f), CircleShape)
+                        .testTag("fullscreen_preview_close_x")
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Close,
+                        contentDescription = tr(languageCode, "প্রিভিউ বন্ধ করুন", "Close preview"),
+                        tint = Color.White
+                    )
+                }
+            }
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .align(Alignment.BottomCenter)
+                    .navigationBarsPadding()
+                    .padding(horizontal = 24.dp, vertical = 16.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Button(
+                    onClick = onClose,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color.White,
+                        contentColor = Color.Black
+                    ),
+                    shape = RoundedCornerShape(24.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(50.dp)
+                        .testTag("fullscreen_preview_close_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Close,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = tr(languageCode, "বন্ধ করুন", "Close"),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+        }
+    }
 }
 
 @Composable
 private fun DirectShareTargetChip(
     target: DirectShareTarget,
-    isEnglish: Boolean,
+    languageCode: String,
     enabled: Boolean,
     onClick: () -> Unit
 ) {
@@ -1243,7 +1669,7 @@ private fun DirectShareTargetChip(
                 modifier = Modifier.size(15.dp)
             )
             Text(
-                text = target.label(isEnglish),
+                text = target.label(languageCode),
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface

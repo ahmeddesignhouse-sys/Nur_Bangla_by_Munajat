@@ -14,7 +14,7 @@ import com.example.data.model.AdhanVoice
 import com.example.data.model.BangladeshiDistricts
 import com.example.data.model.WaqtType
 import com.example.util.PrayerTimeCalculator
-import com.example.util.isEnglishLang
+import com.example.util.normalizeLanguageCode
 import java.util.Calendar
 
 data class ScheduledPrayerAlarm(
@@ -67,10 +67,10 @@ object AdhanAlarmScheduler {
         val lat = if (!isManual) gpsLat else district.latitude
         val lon = if (!isManual) gpsLon else district.longitude
 
-        val isEnglish = isEnglishLang(settings.languageCode)
+        val lang = normalizeLanguageCode(settings.languageCode)
         val targetTz = PrayerTimeCalculator.resolveTimeZone(lat, lon, isManualDistrict = isManual, atMillis = nowEpoch)
         val tzHours = targetTz.getOffset(nowEpoch) / 3_600_000.0
-        val tzLabel = PrayerTimeCalculator.formatTimeZoneLabel(targetTz, nowEpoch, isEnglish)
+        val tzLabel = PrayerTimeCalculator.formatTimeZoneLabel(targetTz, nowEpoch, lang)
 
         val now = Calendar.getInstance(targetTz).apply { timeInMillis = nowEpoch }
         val todaySchedule = PrayerTimeCalculator.calculateForDate(

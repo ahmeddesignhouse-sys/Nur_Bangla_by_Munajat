@@ -104,10 +104,13 @@ import com.example.ui.NoorUiState
 import com.example.ui.components.DailyShareSheet
 import com.example.ui.components.DistrictPickerSheet
 import com.example.util.BanglaUtils
+import com.example.util.DailyInspirationCatalog
 import com.example.util.DailyInspirationEntry
 import com.example.util.LocalAppLanguage
 import com.example.util.LocationHelper
-import com.example.util.isEnglishLang
+import com.example.util.ShareCardDesign
+import com.example.util.isBanglaLang
+import com.example.util.isHindiLang
 import com.example.util.tr
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -127,12 +130,13 @@ fun HomeDashboardScreen(
     onOpenDailyInspiration: () -> Unit,
     onOpenQuranTab: () -> Unit,
     onRamadanModeChanged: (Boolean) -> Unit,
+    onShareCardDesignChanged: (ShareCardDesign) -> Unit = {},
     onStatusMessage: (String) -> Unit
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val lifecycleOwner = LocalLifecycleOwner.current
-    val isEn = isEnglishLang(LocalAppLanguage.current)
+    val lang = LocalAppLanguage.current
 
     var showDistrictSheet by remember { mutableStateOf(false) }
     var showMethodSheet by remember { mutableStateOf(false) }
@@ -145,7 +149,7 @@ fun HomeDashboardScreen(
         LocationHelper.fetchCurrentGpsLocation(
             context = context,
             scope = scope,
-            isEnglish = isEn,
+            languageCode = lang,
             showToast = showToast,
             onResolved = onGpsResolved,
             onError = onStatusMessage
@@ -164,7 +168,7 @@ fun HomeDashboardScreen(
     }
 
     // Refresh GPS on resume (when GPS is ON) and react immediately to device timezone changes
-    DisposableEffect(lifecycleOwner, uiState.settings.useGps, isEn) {
+    DisposableEffect(lifecycleOwner, uiState.settings.useGps, lang) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME && uiState.settings.useGps) {
                 val hasPerm = ContextCompat.checkSelfPermission(
@@ -210,7 +214,7 @@ fun HomeDashboardScreen(
         } else {
             onStatusMessage(
                 tr(
-                    isEn,
+                    lang,
                     "লোকেশন অনুমতি দেওয়া হয়নি; ৬৪ জেলার তালিকা থেকে জেলা নির্বাচন করুন।",
                     "Location permission denied; choose a district from the 64-district list."
                 )
@@ -249,7 +253,7 @@ fun HomeDashboardScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.LocationOn,
-                            contentDescription = tr(isEn, "লোকেশন নির্বাচন", "Select location"),
+                            contentDescription = tr(lang, "লোকেশন নির্বাচন", "Select location"),
                             tint = MaterialTheme.colorScheme.primary
                         )
                         Column {
@@ -259,7 +263,7 @@ fun HomeDashboardScreen(
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "${uiState.locationSubtitle} • ${tr(isEn, "পরিবর্তন", "Change")}",
+                                text = "${uiState.locationSubtitle} • ${tr(lang, "পরিবর্তন", "Change")}",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -278,7 +282,7 @@ fun HomeDashboardScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Palette,
-                        contentDescription = tr(isEn, "থিম পরিবর্তন", "Change theme"),
+                        contentDescription = tr(lang, "থিম পরিবর্তন", "Change theme"),
                         tint = MaterialTheme.colorScheme.onSecondaryContainer
                     )
                 }
@@ -304,7 +308,7 @@ fun HomeDashboardScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Default.GpsFixed,
-                        contentDescription = tr(isEn, "অটো জিপিএস লোকেশন", "Auto GPS location"),
+                        contentDescription = tr(lang, "অটো জিপিএস লোকেশন", "Auto GPS location"),
                         tint = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                 }
@@ -322,7 +326,7 @@ fun HomeDashboardScreen(
             ) {
                 Image(
                     painter = painterResource(id = R.drawable.img_islamic_hero),
-                    contentDescription = tr(isEn, "নূর বাংলা", "Nur Bangla"),
+                    contentDescription = tr(lang, "নূর বাংলা", "Nur Bangla", "नूर बांग्ला"),
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop
                 )
@@ -345,14 +349,14 @@ fun HomeDashboardScreen(
                     verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     Text(
-                        text = "নূর বাংলা",
+                        text = tr(lang, "নূর বাংলা", "Nur Bangla", "नूर बांग्ला"),
                         fontSize = 28.sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = Color.White
                     )
-                    if (isEn) {
+                    if (!isBanglaLang(lang)) {
                         Text(
-                            text = "Nur Bangla",
+                            text = "নূর বাংলা",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
                             color = Color(0xFFFFE28A)
@@ -405,9 +409,9 @@ fun HomeDashboardScreen(
                         ) {
                             Text(
                                 text = if (currentWaqt != null) {
-                                    tr(isEn, "চলমান ওয়াক্ত", "Current Prayer")
+                                    tr(lang, "চলমান ওয়াক্ত", "Current Prayer")
                                 } else {
-                                    tr(isEn, "নিষিদ্ধ / বিরতি সময়", "Forbidden / Interval")
+                                    tr(lang, "নিষিদ্ধ / বিরতি সময়", "Forbidden / Interval")
                                 },
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
@@ -435,8 +439,8 @@ fun HomeDashboardScreen(
                                     modifier = Modifier.size(14.dp)
                                 )
                                 Text(
-                                    text = schedule?.appliedMethodTitle(isEn)
-                                        ?: CalculationMethod.BANGLADESH_KARACHI.title(isEn),
+                                    text = schedule?.appliedMethodTitle(lang)
+                                        ?: CalculationMethod.BANGLADESH_KARACHI.title(lang),
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.SemiBold,
                                     color = titleInk,
@@ -454,15 +458,15 @@ fun HomeDashboardScreen(
                     ) {
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(
-                                text = currentWaqt?.title(isEn)
-                                    ?: tr(isEn, "বিরতি সময়", "Interval Time"),
+                                text = currentWaqt?.title(lang)
+                                    ?: tr(lang, "বিরতি সময়", "Interval Time"),
                                 fontSize = 28.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = titleInk
                             )
                             if (currentWaqt != null && schedule != null) {
-                                val startStr = BanglaUtils.formatTime12h(schedule.minuteFor(currentWaqt), isEn)
-                                val endStr = BanglaUtils.formatTime12h(schedule.endMinuteFor(currentWaqt), isEn)
+                                val startStr = BanglaUtils.formatTime12h(schedule.minuteFor(currentWaqt), lang)
+                                val endStr = BanglaUtils.formatTime12h(schedule.endMinuteFor(currentWaqt), lang)
                                 Text(
                                     text = "$startStr — $endStr",
                                     style = MaterialTheme.typography.titleMedium,
@@ -492,9 +496,9 @@ fun HomeDashboardScreen(
                                 ) {
                                     Text(
                                         text = if (next != null) {
-                                            "${tr(isEn, "পরবর্তী", "Next")}: ${next.waqt.title(isEn)}"
+                                            "${tr(lang, "পরবর্তী", "Next")}: ${next.waqt.title(lang)}"
                                         } else {
-                                            tr(isEn, "পরবর্তী ওয়াক্ত", "Next Prayer")
+                                            tr(lang, "পরবর্তী ওয়াক্ত", "Next Prayer")
                                         },
                                         style = MaterialTheme.typography.labelLarge,
                                         fontWeight = FontWeight.Bold,
@@ -502,7 +506,7 @@ fun HomeDashboardScreen(
                                     )
                                     if (next != null) {
                                         Text(
-                                            text = BanglaUtils.formatTime12h(next.targetMinuteOfDay, isEn),
+                                            text = BanglaUtils.formatTime12h(next.targetMinuteOfDay, lang),
                                             style = MaterialTheme.typography.labelMedium,
                                             fontWeight = FontWeight.Medium,
                                             color = subInk
@@ -511,9 +515,9 @@ fun HomeDashboardScreen(
                                 }
                                 Text(
                                     text = if (next != null) {
-                                        BanglaUtils.formatCountdown(next.remainingSeconds, isEn)
+                                        BanglaUtils.formatCountdown(next.remainingSeconds, lang)
                                     } else {
-                                        if (isEn) "00:00:00" else "০০:০০:০০"
+                                        BanglaUtils.formatDigits("00:00:00", lang)
                                     },
                                     fontSize = 24.sp,
                                     fontWeight = FontWeight.ExtraBold,
@@ -540,13 +544,13 @@ fun HomeDashboardScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(
-                                text = tr(isEn, "ওয়াক্তের অগ্রগতি", "Waqt Progress"),
+                                text = tr(lang, "ওয়াক্তের অগ্রগতি", "Waqt Progress"),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = subInk
                             )
                             val pct = (elapsedProgress * 100f).toInt()
                             Text(
-                                text = "${BanglaUtils.formatNumber(pct, isEn)}%",
+                                text = "${BanglaUtils.formatNumber(pct, lang)}%",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = accentInk
@@ -594,7 +598,7 @@ fun HomeDashboardScreen(
                                     tint = MaterialTheme.colorScheme.primary
                                 )
                                 Text(
-                                    text = tr(isEn, "রমজান সাহরি ও ইফতার", "Ramadan Sehri & Iftar"),
+                                    text = tr(lang, "রমজান সাহরি ও ইফতার", "Ramadan Sehri & Iftar"),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.primary
@@ -609,7 +613,7 @@ fun HomeDashboardScreen(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        text = tr(isEn, "৩০ দিন", "30 Days"),
+                                        text = tr(lang, "৩০ দিন", "30 Days"),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onPrimary,
                                         fontWeight = FontWeight.Bold
@@ -626,7 +630,7 @@ fun HomeDashboardScreen(
 
                         if (cd != null) {
                             Text(
-                                text = cd.label(isEn),
+                                text = cd.label(lang),
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -645,13 +649,13 @@ fun HomeDashboardScreen(
                             ) {
                                 Column(modifier = Modifier.padding(10.dp)) {
                                     Text(
-                                        text = tr(isEn, "সাহরি শেষ", "Sehri Ends"),
+                                        text = tr(lang, "সাহরি শেষ", "Sehri Ends"),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.primary,
                                         fontWeight = FontWeight.SemiBold
                                     )
                                     Text(
-                                        text = BanglaUtils.formatTime12h(schedule.sehriEndMinute, isEn),
+                                        text = BanglaUtils.formatTime12h(schedule.sehriEndMinute, lang),
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold
                                     )
@@ -664,13 +668,13 @@ fun HomeDashboardScreen(
                             ) {
                                 Column(modifier = Modifier.padding(10.dp)) {
                                     Text(
-                                        text = tr(isEn, "ইফতার", "Iftar"),
+                                        text = tr(lang, "ইফতার", "Iftar"),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.secondary,
                                         fontWeight = FontWeight.SemiBold
                                     )
                                     Text(
-                                        text = BanglaUtils.formatTime12h(schedule.iftarMinute, isEn),
+                                        text = BanglaUtils.formatTime12h(schedule.iftarMinute, lang),
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold
                                     )
@@ -729,14 +733,14 @@ fun HomeDashboardScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = tr(isEn, "ক্যালেন্ডার", "Calendar"),
+                                    text = tr(lang, "ক্যালেন্ডার", "Calendar"),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                    contentDescription = tr(isEn, "হিজরি ক্যালেন্ডার খুলুন", "Open Hijri Calendar"),
+                                    contentDescription = tr(lang, "হিজরি ক্যালেন্ডার খুলুন", "Open Hijri Calendar"),
                                     tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                     modifier = Modifier.size(16.dp)
                                 )
@@ -744,12 +748,12 @@ fun HomeDashboardScreen(
                         }
                     }
                     Text(
-                        text = "${tr(isEn, "বাংলা", "Bangla")}: ${uiState.banglaDate}",
+                        text = "${tr(lang, "বাংলা", "Bangla")}: ${uiState.banglaDate}",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "${tr(isEn, "ইংরেজি", "Date")}: ${uiState.englishDate}",
+                        text = "${tr(lang, "ইংরেজি", "Date")}: ${uiState.englishDate}",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -792,7 +796,7 @@ fun HomeDashboardScreen(
                                 modifier = Modifier.size(18.dp)
                             )
                             Text(
-                                text = tr(isEn, "দৈনিক কুরআন তিলাওয়াত লক্ষ্য", "Daily Quran Goal"),
+                                text = tr(lang, "দৈনিক কুরআন তিলাওয়াত লক্ষ্য", "Daily Quran Goal"),
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.weight(1f)
@@ -804,9 +808,10 @@ fun HomeDashboardScreen(
                         ) {
                             Text(
                                 text = tr(
-                                    isEn,
+                                    lang,
                                     "আজ: ${BanglaUtils.toBanglaNumber(readCount)} / ${BanglaUtils.toBanglaNumber(goal)} আয়াত",
-                                    "Today: $readCount / $goal Ayahs"
+                                    "Today: $readCount / $goal Ayahs",
+                                    "आज: ${BanglaUtils.toHindiNumber(readCount)} / ${BanglaUtils.toHindiNumber(goal)} आयत"
                                 ),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
@@ -862,7 +867,7 @@ fun HomeDashboardScreen(
                                     modifier = Modifier.size(20.dp)
                                 )
                                 Text(
-                                    text = tr(isEn, "আজকের হাদিস ও আয়াত", "Hadith of the Day & Daily Ayah"),
+                                    text = tr(lang, "আজকের হাদিস ও আয়াত", "Hadith of the Day & Daily Ayah"),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.primary
@@ -876,7 +881,7 @@ fun HomeDashboardScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Share,
-                                    contentDescription = tr(isEn, "হাদিস ও আয়াত শেয়ার করুন", "Share Daily Hadith & Ayah"),
+                                    contentDescription = tr(lang, "হাদিস ও আয়াত শেয়ার করুন", "Share Daily Hadith & Ayah"),
                                     tint = MaterialTheme.colorScheme.primary
                                 )
                             }
@@ -887,7 +892,7 @@ fun HomeDashboardScreen(
                             modifier = Modifier.fillMaxWidth(),
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            dailyInspiration.specialDayLabel(isEn)?.let { specialLabel ->
+                            dailyInspiration.specialDayLabel(lang)?.let { specialLabel ->
                                 Surface(
                                     color = MaterialTheme.colorScheme.primary,
                                     shape = RoundedCornerShape(10.dp),
@@ -914,7 +919,7 @@ fun HomeDashboardScreen(
                                     verticalArrangement = Arrangement.spacedBy(2.dp)
                                 ) {
                                     Text(
-                                        text = "${tr(isEn, "বর্তমান স্লট", "Current Slot")}: ${dailyInspiration.slotLabel(isEn)}",
+                                        text = "${tr(lang, "বর্তমান স্লট", "Current Slot")}: ${dailyInspiration.slotLabel(lang)}",
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.SemiBold,
                                         color = MaterialTheme.colorScheme.primary
@@ -933,20 +938,27 @@ fun HomeDashboardScreen(
                         // Hadith preview
                         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text(
-                                text = tr(isEn, "হাদিস", "HADITH"),
+                                text = tr(lang, "হাদিস", "HADITH"),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary
                             )
                             Text(
-                                text = dailyInspiration.hadith.meaning(isEn),
+                                text = dailyInspiration.hadith.meaning(lang),
                                 style = MaterialTheme.typography.bodyMedium,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
+                            if (isHindiLang(lang) && !dailyInspiration.hadith.hasHindiTranslation) {
+                                Text(
+                                    text = DailyInspirationCatalog.HINDI_FALLBACK_NOTE,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
                             Text(
-                                text = dailyInspiration.hadith.source(isEn),
+                                text = dailyInspiration.hadith.source(lang),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -957,13 +969,13 @@ fun HomeDashboardScreen(
                         // Ayah preview
                         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text(
-                                text = tr(isEn, "আয়াত", "DAILY AYAH"),
+                                text = tr(lang, "আয়াত", "DAILY AYAH"),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.secondary
                             )
                             Text(
-                                text = dailyInspiration.ayah.meaning(isEn),
+                                text = dailyInspiration.ayah.meaning(lang),
                                 style = MaterialTheme.typography.bodyMedium,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
@@ -974,13 +986,13 @@ fun HomeDashboardScreen(
                                 verticalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
                                 Text(
-                                    text = dailyInspiration.ayah.source(isEn),
+                                    text = dailyInspiration.ayah.source(lang),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
-                                        text = tr(isEn, "পূর্ণ বিবরণ ও বিগত ৭ দিন", "Full View & Last 7 Days"),
+                                        text = tr(lang, "পূর্ণ বিবরণ ও বিগত ৭ দিন", "Full View & Last 7 Days"),
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.primary
@@ -1007,7 +1019,7 @@ fun HomeDashboardScreen(
             ) {
                 item {
                     Text(
-                        text = tr(isEn, "আসর:", "Asr:"),
+                        text = tr(lang, "আসর:", "Asr:"),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1016,7 +1028,7 @@ fun HomeDashboardScreen(
                     FilterChip(
                         selected = uiState.settings.asrMethod == method,
                         onClick = { onAsrMethodChanged(method) },
-                        label = { Text(method.shortTitle(isEn)) }
+                        label = { Text(method.shortTitle(lang)) }
                     )
                 }
                 item {
@@ -1026,7 +1038,7 @@ fun HomeDashboardScreen(
                         leadingIcon = { Icon(Icons.Default.Tune, contentDescription = null, modifier = Modifier.size(16.dp)) },
                         label = {
                             Text(
-                                "${tr(isEn, "পদ্ধতি", "Method")}: ${uiState.settings.calculationMethod.title(isEn)}"
+                                "${tr(lang, "পদ্ধতি", "Method")}: ${uiState.settings.calculationMethod.title(lang)}"
                             )
                         }
                     )
@@ -1036,7 +1048,7 @@ fun HomeDashboardScreen(
                         selected = uiState.settings.ramadanMode,
                         onClick = { onRamadanModeChanged(!uiState.settings.ramadanMode) },
                         leadingIcon = { Icon(Icons.Default.NightsStay, contentDescription = null, modifier = Modifier.size(16.dp)) },
-                        label = { Text(tr(isEn, "রমজান মোড", "Ramadan Mode")) },
+                        label = { Text(tr(lang, "রমজান মোড", "Ramadan Mode")) },
                         modifier = Modifier.testTag("home_ramadan_mode_chip")
                     )
                 }
@@ -1053,14 +1065,14 @@ fun HomeDashboardScreen(
                     MiniSolarCard(
                         modifier = Modifier.weight(1f),
                         icon = Icons.Default.Restaurant,
-                        label = tr(isEn, "সাহরি শেষ", "Sahri Ends"),
-                        timeText = BanglaUtils.formatTime12h(schedule.sehriEndMinute, isEn)
+                        label = tr(lang, "সাহরি শেষ", "Sahri Ends"),
+                        timeText = BanglaUtils.formatTime12h(schedule.sehriEndMinute, lang)
                     )
                     MiniSolarCard(
                         modifier = Modifier.weight(1f),
                         icon = Icons.Default.Restaurant,
-                        label = tr(isEn, "ইফতার", "Iftar"),
-                        timeText = BanglaUtils.formatTime12h(schedule.iftarMinute, isEn)
+                        label = tr(lang, "ইফতার", "Iftar"),
+                        timeText = BanglaUtils.formatTime12h(schedule.iftarMinute, lang)
                     )
                 }
             }
@@ -1072,14 +1084,14 @@ fun HomeDashboardScreen(
                     MiniSolarCard(
                         modifier = Modifier.weight(1f),
                         icon = Icons.Default.WbSunny,
-                        label = tr(isEn, "সূর্যোদয়", "Sunrise"),
-                        timeText = BanglaUtils.formatTime12h(schedule.sunriseMinute, isEn)
+                        label = tr(lang, "সূর্যোদয়", "Sunrise"),
+                        timeText = BanglaUtils.formatTime12h(schedule.sunriseMinute, lang)
                     )
                     MiniSolarCard(
                         modifier = Modifier.weight(1f),
                         icon = Icons.Default.WbTwilight,
-                        label = tr(isEn, "সূর্যাস্ত", "Sunset"),
-                        timeText = BanglaUtils.formatTime12h(schedule.sunsetMinute, isEn)
+                        label = tr(lang, "সূর্যাস্ত", "Sunset"),
+                        timeText = BanglaUtils.formatTime12h(schedule.sunsetMinute, lang)
                     )
                 }
             }
@@ -1088,7 +1100,7 @@ fun HomeDashboardScreen(
             item {
                 Text(
                     text = tr(
-                        isEn,
+                        lang,
                         "পাঁচ ওয়াক্ত নামাজের শুরু ও শেষ সময়",
                         "5 Daily Prayers — Start & End Times"
                     ),
@@ -1102,8 +1114,8 @@ fun HomeDashboardScreen(
                 val isCurrent = uiState.currentWaqt == waqt
                 val isNext = uiState.nextWaqtInfo?.waqt == waqt && !uiState.nextWaqtInfo.isTomorrow
                 val alertMode = uiState.settings.alertConfig.modeFor(waqt)
-                val startTimeStr = BanglaUtils.formatTime12h(schedule.minuteFor(waqt), isEn)
-                val endTimeStr = BanglaUtils.formatTime12h(schedule.endMinuteFor(waqt), isEn)
+                val startTimeStr = BanglaUtils.formatTime12h(schedule.minuteFor(waqt), lang)
+                val endTimeStr = BanglaUtils.formatTime12h(schedule.endMinuteFor(waqt), lang)
 
                 Card(
                     modifier = Modifier
@@ -1137,7 +1149,7 @@ fun HomeDashboardScreen(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     Text(
-                                        text = waqt.title(isEn),
+                                        text = waqt.title(lang),
                                         style = MaterialTheme.typography.titleLarge,
                                         fontWeight = FontWeight.Bold,
                                         color = if (isCurrent) {
@@ -1152,7 +1164,7 @@ fun HomeDashboardScreen(
                                             shape = RoundedCornerShape(6.dp)
                                         ) {
                                             Text(
-                                                text = tr(isEn, "চলমান", "Now"),
+                                                text = tr(lang, "চলমান", "Now"),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = MaterialTheme.colorScheme.onPrimary,
                                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
@@ -1164,7 +1176,7 @@ fun HomeDashboardScreen(
                                             shape = RoundedCornerShape(6.dp)
                                         ) {
                                             Text(
-                                                text = tr(isEn, "পরবর্তী", "Next"),
+                                                text = tr(lang, "পরবর্তী", "Next"),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
@@ -1173,7 +1185,7 @@ fun HomeDashboardScreen(
                                     }
                                 }
                                 Text(
-                                    text = waqt.rakatInfo(isEn),
+                                    text = waqt.rakatInfo(lang),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = if (isCurrent) {
                                         MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
@@ -1190,9 +1202,10 @@ fun HomeDashboardScreen(
                                 Icon(
                                     imageVector = alertIconFor(alertMode),
                                     contentDescription = tr(
-                                        isEn,
+                                        lang,
                                         "${waqt.titleBn} আযান সেটিংস",
-                                        "${waqt.titleEn} Adhan settings"
+                                        "${waqt.titleEn} Adhan settings",
+                                        "${waqt.title(lang)} अज़ान सेटिंग्स"
                                     ),
                                     tint = if (alertMode == AdhanAlertMode.SILENT) {
                                         MaterialTheme.colorScheme.onSurfaceVariant
@@ -1221,7 +1234,7 @@ fun HomeDashboardScreen(
                             ) {
                                 Column {
                                     Text(
-                                        text = tr(isEn, "ওয়াক্ত শুরু", "Starts"),
+                                        text = tr(lang, "ওয়াক্ত শুরু", "Starts"),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.primary,
                                         fontWeight = FontWeight.SemiBold
@@ -1235,7 +1248,7 @@ fun HomeDashboardScreen(
                                 }
                                 Column(horizontalAlignment = Alignment.End) {
                                     Text(
-                                        text = tr(isEn, "ওয়াক্ত শেষ", "Ends"),
+                                        text = tr(lang, "ওয়াক্ত শেষ", "Ends"),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.secondary,
                                         fontWeight = FontWeight.SemiBold
@@ -1280,13 +1293,13 @@ fun HomeDashboardScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.WarningAmber,
-                                contentDescription = tr(isEn, "সতর্কতা", "Warning"),
+                                contentDescription = tr(lang, "সতর্কতা", "Warning"),
                                 tint = makruhIconTint,
                                 modifier = Modifier.size(26.dp)
                             )
                             Text(
                                 text = tr(
-                                    isEn,
+                                    lang,
                                     "নামাজের নিষিদ্ধ (মাকরুহ) সময়সমূহ",
                                     "Forbidden (Makruh) Prayer Times"
                                 ),
@@ -1310,7 +1323,7 @@ fun HomeDashboardScreen(
                                     verticalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
                                     Text(
-                                        text = window.label(isEn),
+                                        text = window.label(lang),
                                         fontSize = 16.sp,
                                         lineHeight = 22.sp,
                                         fontWeight = FontWeight.Bold,
@@ -1318,7 +1331,7 @@ fun HomeDashboardScreen(
                                         modifier = Modifier.fillMaxWidth()
                                     )
                                     Text(
-                                        text = "${BanglaUtils.formatTime12h(window.startMinute, isEn)} — ${BanglaUtils.formatTime12h(window.endMinute, isEn)}",
+                                        text = "${BanglaUtils.formatTime12h(window.startMinute, lang)} — ${BanglaUtils.formatTime12h(window.endMinute, lang)}",
                                         fontSize = 17.sp,
                                         lineHeight = 23.sp,
                                         fontWeight = FontWeight.ExtraBold,
@@ -1355,7 +1368,7 @@ fun HomeDashboardScreen(
             ) {
                 Text(
                     text = tr(
-                        isEn,
+                        lang,
                         "নামাজ গণনা পদ্ধতি নির্বাচন করুন",
                         "Select Prayer Calculation Method"
                     ),
@@ -1383,11 +1396,11 @@ fun HomeDashboardScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(method.title(isEn), style = MaterialTheme.typography.titleMedium)
+                            Text(method.title(lang), style = MaterialTheme.typography.titleMedium)
                             if (selected) {
                                 Icon(
                                     Icons.Default.CheckCircle,
-                                    contentDescription = tr(isEn, "নির্বাচিত", "Selected"),
+                                    contentDescription = tr(lang, "নির্বাচিত", "Selected"),
                                     tint = MaterialTheme.colorScheme.primary
                                 )
                             }
@@ -1410,9 +1423,10 @@ fun HomeDashboardScreen(
             ) {
                 Text(
                     text = tr(
-                        isEn,
+                        lang,
                         "${waqt.titleBn} ওয়াক্তের অ্যালার্ট মোড",
-                        "${waqt.titleEn} Alert Mode"
+                        "${waqt.titleEn} Alert Mode",
+                        "${waqt.title(lang)} अलर्ट मोड"
                     ),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
@@ -1448,14 +1462,14 @@ fun HomeDashboardScreen(
                             ) {
                                 Icon(alertIconFor(mode), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                                 Column {
-                                    Text(mode.title(isEn), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                                    Text(mode.description(isEn), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(mode.title(lang), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                                    Text(mode.description(lang), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                             if (selected) {
                                 Icon(
                                     Icons.Default.CheckCircle,
-                                    contentDescription = tr(isEn, "নির্বাচিত", "Selected"),
+                                    contentDescription = tr(lang, "নির্বাচিত", "Selected"),
                                     tint = MaterialTheme.colorScheme.primary
                                 )
                             }
@@ -1476,7 +1490,7 @@ fun HomeDashboardScreen(
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 Text(
-                    text = tr(isEn, "অ্যাপের থিম নির্বাচন করুন", "Choose App Theme"),
+                    text = tr(lang, "অ্যাপের থিম নির্বাচন করুন", "Choose App Theme"),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
@@ -1488,13 +1502,13 @@ fun HomeDashboardScreen(
                         FilterChip(
                             selected = uiState.settings.themeMode == mode,
                             onClick = { onThemeModeChanged(mode) },
-                            label = { Text(mode.title(isEn), style = MaterialTheme.typography.labelSmall) },
+                            label = { Text(mode.title(lang), style = MaterialTheme.typography.labelSmall) },
                             modifier = Modifier.weight(1f)
                         )
                     }
                 }
                 Text(
-                    text = tr(isEn, "রঙের থিম (৬টি):", "Color Themes (6):"),
+                    text = tr(lang, "রঙের থিম (৬টি):", "Color Themes (6):"),
                     style = MaterialTheme.typography.labelLarge
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -1539,7 +1553,7 @@ fun HomeDashboardScreen(
                                             )
                                         }
                                         Text(
-                                            text = accent.title(isEn),
+                                            text = accent.title(lang),
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                                             maxLines = 1
@@ -1558,7 +1572,9 @@ fun HomeDashboardScreen(
     shareEntry?.let { entry ->
         DailyShareSheet(
             entry = entry,
-            isEnglish = isEn,
+            languageCode = lang,
+            initialDesignId = uiState.settings.shareCardDesignId,
+            onDesignSelected = onShareCardDesignChanged,
             onStatusMessage = onStatusMessage,
             onDismiss = { shareEntry = null }
         )

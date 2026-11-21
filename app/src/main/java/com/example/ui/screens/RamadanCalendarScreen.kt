@@ -53,7 +53,6 @@ import com.example.util.HijriCalendarEngine
 import com.example.util.LocalAppLanguage
 import com.example.util.RamadanDayEntry
 import com.example.util.RamadanEngine
-import com.example.util.isEnglishLang
 import com.example.util.tr
 import java.util.Calendar
 import java.util.TimeZone
@@ -64,7 +63,7 @@ fun RamadanCalendarScreen(
     onRamadanModeChanged: (Boolean) -> Unit,
     onBack: () -> Unit
 ) {
-    val isEn = isEnglishLang(LocalAppLanguage.current)
+    val lang = LocalAppLanguage.current
     val targetTz = remember(uiState.activeTimeZoneId) { TimeZone.getTimeZone(uiState.activeTimeZoneId) }
     val todayCal = remember(targetTz) { Calendar.getInstance(targetTz) }
     val defaultYear = remember(todayCal, uiState.settings.hijriDayOffset) {
@@ -125,12 +124,12 @@ fun RamadanCalendarScreen(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = tr(isEn, "পিছনে যান", "Back")
+                        contentDescription = tr(lang, "পিছনে যান", "Back")
                     )
                 }
                 Column {
                     Text(
-                        text = tr(isEn, "রমজান ৩০ দিন ক্যালেন্ডার", "Ramadan 30-Day Calendar"),
+                        text = tr(lang, "রমজান ৩০ দিন ক্যালেন্ডার", "Ramadan 30-Day Calendar"),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
@@ -178,8 +177,8 @@ fun RamadanCalendarScreen(
                                     tint = MaterialTheme.colorScheme.primary
                                 )
                                 Text(
-                                    text = countdown?.shortEventTitle(isEn)
-                                        ?: tr(isEn, "সাহরি ও ইফতার", "Sehri & Iftar"),
+                                    text = countdown?.shortEventTitle(lang)
+                                        ?: tr(lang, "সাহরি ও ইফতার", "Sehri & Iftar"),
                                     style = MaterialTheme.typography.labelLarge,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.primary
@@ -190,7 +189,7 @@ fun RamadanCalendarScreen(
                                 shape = RoundedCornerShape(8.dp)
                             ) {
                                 Text(
-                                    text = tr(isEn, "অফলাইন সময়সূচী", "Offline Timetable"),
+                                    text = tr(lang, "অফলাইন সময়সূচী", "Offline Timetable"),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onPrimary,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
@@ -199,8 +198,8 @@ fun RamadanCalendarScreen(
                         }
 
                         Text(
-                            text = countdown?.label(isEn)
-                                ?: tr(isEn, "সময় গণনা হচ্ছে...", "Calculating countdown..."),
+                            text = countdown?.label(lang)
+                                ?: tr(lang, "সময় গণনা হচ্ছে...", "Calculating countdown..."),
                             style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -219,17 +218,17 @@ fun RamadanCalendarScreen(
                                 ) {
                                     Column(modifier = Modifier.padding(12.dp)) {
                                         Text(
-                                            text = tr(isEn, "আজকের সাহরি শেষ", "Today's Sehri Ends"),
+                                            text = tr(lang, "আজকের সাহরি শেষ", "Today's Sehri Ends"),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.primary
                                         )
                                         Text(
-                                            text = BanglaUtils.formatTime12h(schedule.sehriEndMinute, isEn),
+                                            text = BanglaUtils.formatTime12h(schedule.sehriEndMinute, lang),
                                             style = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.Bold
                                         )
                                         Text(
-                                            text = "${tr(isEn, "ফজর", "Fajr")}: ${BanglaUtils.formatTime12h(schedule.fajrMinute, isEn)}",
+                                            text = "${tr(lang, "ফজর", "Fajr")}: ${BanglaUtils.formatTime12h(schedule.fajrMinute, lang)}",
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -242,17 +241,17 @@ fun RamadanCalendarScreen(
                                 ) {
                                     Column(modifier = Modifier.padding(12.dp)) {
                                         Text(
-                                            text = tr(isEn, "আজকের ইফতার", "Today's Iftar"),
+                                            text = tr(lang, "আজকের ইফতার", "Today's Iftar"),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.secondary
                                         )
                                         Text(
-                                            text = BanglaUtils.formatTime12h(schedule.iftarMinute, isEn),
+                                            text = BanglaUtils.formatTime12h(schedule.iftarMinute, lang),
                                             style = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.Bold
                                         )
                                         Text(
-                                            text = "${tr(isEn, "মাগরিব", "Maghrib")}: ${BanglaUtils.formatTime12h(schedule.maghribMinute, isEn)}",
+                                            text = "${tr(lang, "মাগরিব", "Maghrib")}: ${BanglaUtils.formatTime12h(schedule.maghribMinute, lang)}",
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -298,13 +297,13 @@ fun RamadanCalendarScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = tr(isEn, "রমজান মোড", "Ramadan Mode"),
+                                text = tr(lang, "রমজান মোড", "Ramadan Mode"),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
                                 text = tr(
-                                    isEn,
+                                    lang,
                                     "চালু থাকলে হোম স্ক্রিনে সাহরি ও ইফতারের লাইভ কাউন্টডাউন প্রধানভাবে দেখাবে",
                                     "When ON, Home displays Sehri & Iftar countdown prominently"
                                 ),
@@ -345,15 +344,16 @@ fun RamadanCalendarScreen(
                             ) {
                                 Icon(
                                     Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                                    contentDescription = tr(isEn, "আগের বছর", "Previous Ramadan year")
+                                    contentDescription = tr(lang, "আগের বছর", "Previous Ramadan year")
                                 )
                             }
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(
                                     text = tr(
-                                        isEn,
+                                        lang,
                                         "রমজান ${BanglaUtils.toBanglaNumber(ramadanYear)} হিজরি",
-                                        "Ramadan $ramadanYear AH"
+                                        "Ramadan $ramadanYear AH",
+                                        "रमज़ान ${BanglaUtils.toHindiNumber(ramadanYear)} हिजरी"
                                     ),
                                     style = MaterialTheme.typography.titleLarge,
                                     fontWeight = FontWeight.Bold,
@@ -363,7 +363,7 @@ fun RamadanCalendarScreen(
                                 val lastG = fullTimetable.lastOrNull()?.gregorianDate
                                 if (firstG != null && lastG != null) {
                                     Text(
-                                        text = "${HijriCalendarEngine.formatGregorianFull(firstG, isEn)} – ${HijriCalendarEngine.formatGregorianFull(lastG, isEn)}",
+                                        text = "${HijriCalendarEngine.formatGregorianFull(firstG, lang)} – ${HijriCalendarEngine.formatGregorianFull(lastG, lang)}",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -375,17 +375,17 @@ fun RamadanCalendarScreen(
                             ) {
                                 Icon(
                                     Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                    contentDescription = tr(isEn, "পরের বছর", "Next Ramadan year")
+                                    contentDescription = tr(lang, "পরের বছর", "Next Ramadan year")
                                 )
                             }
                         }
 
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             val tabs = listOf(
-                                0 to tr(isEn, "সব ৩০ দিন", "All 30 Days"),
-                                1 to tr(isEn, "রহমত (১-১০)", "Rahmah (1–10)"),
-                                2 to tr(isEn, "মাগফিরাত (১১-২০)", "Maghfirah (11–20)"),
-                                3 to tr(isEn, "নাজাত (২১-৩০)", "Najah (21–30)")
+                                0 to tr(lang, "সব ৩০ দিন", "All 30 Days"),
+                                1 to tr(lang, "রহমত (১-১০)", "Rahmah (1–10)"),
+                                2 to tr(lang, "মাগফিরাত (১১-২০)", "Maghfirah (11–20)"),
+                                3 to tr(lang, "নাজাত (২১-৩০)", "Najah (21–30)")
                             )
                             items(tabs) { (idx, label) ->
                                 FilterChip(
@@ -401,7 +401,7 @@ fun RamadanCalendarScreen(
 
             // 30-Day Ramadan Timetable Cards
             items(displayedDays, key = { it.ramadanDay }) { entry ->
-                RamadanDayRowCard(entry = entry, isEnglish = isEn)
+                RamadanDayRowCard(entry = entry, languageCode = lang)
             }
 
             item { Spacer(modifier = Modifier.height(16.dp)) }
@@ -412,7 +412,7 @@ fun RamadanCalendarScreen(
 @Composable
 private fun RamadanDayRowCard(
     entry: RamadanDayEntry,
-    isEnglish: Boolean
+    languageCode: String
 ) {
     val bgColor = if (entry.isToday) {
         MaterialTheme.colorScheme.primaryContainer
@@ -461,7 +461,7 @@ private fun RamadanDayRowCard(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = BanglaUtils.formatNumber(entry.ramadanDay, isEnglish),
+                            text = BanglaUtils.formatNumber(entry.ramadanDay, languageCode),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             color = if (entry.isToday) MaterialTheme.colorScheme.onPrimary
@@ -470,12 +470,12 @@ private fun RamadanDayRowCard(
                     }
                     Column {
                         Text(
-                            text = HijriCalendarEngine.formatHijriDate(entry.hijriDate, isEnglish),
+                            text = HijriCalendarEngine.formatHijriDate(entry.hijriDate, languageCode),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = HijriCalendarEngine.formatGregorianFull(entry.gregorianDate, isEnglish),
+                            text = HijriCalendarEngine.formatGregorianFull(entry.gregorianDate, languageCode),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -488,7 +488,7 @@ private fun RamadanDayRowCard(
                         shape = RoundedCornerShape(8.dp)
                     ) {
                         Text(
-                            text = tr(isEnglish, "আজ", "Today"),
+                            text = tr(languageCode, "আজ", "Today"),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onPrimary,
                             fontWeight = FontWeight.Bold,
@@ -510,14 +510,14 @@ private fun RamadanDayRowCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     RamadanTimeColumn(
-                        label = tr(isEnglish, "সাহরি শেষ", "Sehri End"),
-                        value = BanglaUtils.formatTime12h(entry.sehriEndMinute, isEnglish),
+                        label = tr(languageCode, "সাহরি শেষ", "Sehri End"),
+                        value = BanglaUtils.formatTime12h(entry.sehriEndMinute, languageCode),
                         highlight = true,
                         modifier = Modifier.weight(1f)
                     )
                     RamadanTimeColumn(
-                        label = tr(isEnglish, "ফজর", "Fajr"),
-                        value = BanglaUtils.formatTime12h(entry.fajrMinute, isEnglish),
+                        label = tr(languageCode, "ফজর", "Fajr"),
+                        value = BanglaUtils.formatTime12h(entry.fajrMinute, languageCode),
                         highlight = false,
                         modifier = Modifier.weight(1f)
                     )
@@ -527,14 +527,14 @@ private fun RamadanDayRowCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     RamadanTimeColumn(
-                        label = tr(isEnglish, "মাগরিব", "Maghrib"),
-                        value = BanglaUtils.formatTime12h(entry.maghribMinute, isEnglish),
+                        label = tr(languageCode, "মাগরিব", "Maghrib"),
+                        value = BanglaUtils.formatTime12h(entry.maghribMinute, languageCode),
                         highlight = false,
                         modifier = Modifier.weight(1f)
                     )
                     RamadanTimeColumn(
-                        label = tr(isEnglish, "ইফতার", "Iftar"),
-                        value = BanglaUtils.formatTime12h(entry.iftarMinute, isEnglish),
+                        label = tr(languageCode, "ইফতার", "Iftar"),
+                        value = BanglaUtils.formatTime12h(entry.iftarMinute, languageCode),
                         highlight = true,
                         modifier = Modifier.weight(1f)
                     )

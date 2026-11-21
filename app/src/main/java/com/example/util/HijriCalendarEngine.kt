@@ -21,12 +21,16 @@ data class IslamicEvent(
     val hijriDay: Int,   // 1..30
     val titleBn: String,
     val titleEn: String,
+    val titleHi: String,
     val descriptionBn: String,
     val descriptionEn: String,
+    val descriptionHi: String,
     val isMajorEid: Boolean = false
 ) {
     fun title(isEnglish: Boolean): String = if (isEnglish) titleEn else titleBn
+    fun title(lang: String): String = tr(lang, titleBn, titleEn, titleHi)
     fun description(isEnglish: Boolean): String = if (isEnglish) descriptionEn else descriptionBn
+    fun description(lang: String): String = tr(lang, descriptionBn, descriptionEn, descriptionHi)
 }
 
 data class HijriMonthDayCell(
@@ -58,6 +62,11 @@ object HijriCalendarEngine {
         "Rajab", "Sha'ban", "Ramadan", "Shawwal", "Dhu al-Qi'dah", "Dhu al-Hijjah"
     )
 
+    val hijriMonthsHi = listOf(
+        "मुहर्रम", "सफ़र", "रबीउल अव्वल", "रबीउस सानी", "जमादिउल अव्वल", "जमादिउस सानी",
+        "रजब", "शाबान", "रमज़ान", "शव्वाल", "ज़िलक़ादा", "ज़िलहिज्जा"
+    )
+
     val shortGregorianMonthsBn = listOf(
         "জানু", "ফেব্রু", "মার্চ", "এপ্রি", "মে", "জুন",
         "জুলা", "আগ", "সেপ্টে", "অক্টো", "নভে", "ডিসে"
@@ -66,6 +75,11 @@ object HijriCalendarEngine {
     val shortGregorianMonthsEn = listOf(
         "Jan", "Feb", "Mar", "Apr", "May", "Jun",
         "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+    )
+
+    val shortGregorianMonthsHi = listOf(
+        "जन", "फ़र", "मार्च", "अप्रै", "मई", "जून",
+        "जुला", "अग", "सितं", "अक्टू", "नवं", "दिसं"
     )
 
     val fullGregorianMonthsBn = listOf(
@@ -78,8 +92,20 @@ object HijriCalendarEngine {
         "July", "August", "September", "October", "November", "December"
     )
 
+    val fullGregorianMonthsHi = listOf(
+        "जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून",
+        "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"
+    )
+
     val shortWeekdaysBn = listOf("রবি", "সোম", "মঙ্গল", "বুধ", "বৃহঃ", "শুক্র", "শনি")
     val shortWeekdaysEn = listOf("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")
+    val shortWeekdaysHi = listOf("रवि", "सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि")
+
+    fun shortWeekdays(lang: String): List<String> = when (normalizeLanguageCode(lang)) {
+        LANG_BN -> shortWeekdaysBn
+        LANG_HI -> shortWeekdaysHi
+        else -> shortWeekdaysEn
+    }
 
     val ISLAMIC_EVENTS: List<IslamicEvent> = listOf(
         IslamicEvent(
@@ -88,8 +114,10 @@ object HijriCalendarEngine {
             hijriDay = 1,
             titleBn = "হিজরি নববর্ষ",
             titleEn = "Islamic New Year",
+            titleHi = "हिजरी नव वर्ष",
             descriptionBn = "মুহররম মাসের প্রথম দিন — ইসলামী হিজরি সনের সূচনা।",
-            descriptionEn = "First day of Muharram marking the start of the new Islamic Hijri year."
+            descriptionEn = "First day of Muharram marking the start of the new Islamic Hijri year.",
+            descriptionHi = "मुहर्रम महीने का पहला दिन — नए इस्लामी हिजरी वर्ष की शुरुआत।"
         ),
         IslamicEvent(
             id = "ashura",
@@ -97,8 +125,10 @@ object HijriCalendarEngine {
             hijriDay = 10,
             titleBn = "পবিত্র আশুরা",
             titleEn = "Day of Ashura",
+            titleHi = "यौम-ए-आशूरा",
             descriptionBn = "১০ই মুহররম — নফল রোজা ও ইবাদতের অত্যন্ত ফজিলতপূর্ণ দিন।",
-            descriptionEn = "10th of Muharram — a blessed day of fasting and remembrance."
+            descriptionEn = "10th of Muharram — a blessed day of fasting and remembrance.",
+            descriptionHi = "१० मुहर्रम — नफ़्ल रोज़े और इबादत का अत्यंत फ़ज़ीलत वाला दिन।"
         ),
         IslamicEvent(
             id = "miladunnabi",
@@ -106,8 +136,10 @@ object HijriCalendarEngine {
             hijriDay = 12,
             titleBn = "ঈদে মিলাদুন্নবী (ﷺ)",
             titleEn = "Prophet's Birthday (Eid-e-Miladunnabi)",
+            titleHi = "ईद-ए-मिलादुन्नबी (ﷺ)",
             descriptionBn = "১২ই রবিউল আউয়াল — মহানবী হযরত মুহাম্মদ (ﷺ)-এর জন্ম ও সীরাত স্মরণের দিন।",
-            descriptionEn = "12th of Rabi al-Awwal — commemorating the birth and life of Prophet Muhammad (PBUH)."
+            descriptionEn = "12th of Rabi al-Awwal — commemorating the birth and life of Prophet Muhammad (PBUH).",
+            descriptionHi = "१२ रबीउल अव्वल — पैग़म्बर मुहम्मद (ﷺ) के जन्म और सीरत को याद करने का दिन।"
         ),
         IslamicEvent(
             id = "shab_e_meraj",
@@ -115,8 +147,10 @@ object HijriCalendarEngine {
             hijriDay = 27,
             titleBn = "শবে মেরাজ",
             titleEn = "Shab-e-Meraj (Isra & Mi'raj)",
+            titleHi = "शब-ए-मेराज (इस्रा व मेराज)",
             descriptionBn = "২৭শে রজব — মহানবী (ﷺ)-এর পবিত্র ইসরা ও মেরাজ এবং পাঁচ ওয়াক্ত নামাজ ফরজ হওয়ার স্মরণীয় রজনী।",
-            descriptionEn = "27th of Rajab — Night Journey and Ascension of the Prophet (PBUH) when five daily prayers were prescribed."
+            descriptionEn = "27th of Rajab — Night Journey and Ascension of the Prophet (PBUH) when five daily prayers were prescribed.",
+            descriptionHi = "२७ रजब — पैग़म्बर (ﷺ) की इस्रा व मेराज और पाँच वक़्त की नमाज़ फ़र्ज़ होने की मुबारक रात।"
         ),
         IslamicEvent(
             id = "shab_e_barat",
@@ -124,8 +158,10 @@ object HijriCalendarEngine {
             hijriDay = 15,
             titleBn = "শবে বরাত",
             titleEn = "Shab-e-Barat (Mid-Sha'ban)",
+            titleHi = "शब-ए-बरात (१५ शाबान)",
             descriptionBn = "১৫ই শাবান — ক্ষমা প্রার্থনা, তওবা ও নফল ইবাদতের বরকতময় রজনী।",
-            descriptionEn = "15th of Sha'ban — Night of Forgiveness, repentance, and prayer."
+            descriptionEn = "15th of Sha'ban — Night of Forgiveness, repentance, and prayer.",
+            descriptionHi = "१५ शाबान — मग़फ़िरत, तौबा और नफ़्ल इबादत की बरकत भरी रात।"
         ),
         IslamicEvent(
             id = "ramadan_start",
@@ -133,8 +169,10 @@ object HijriCalendarEngine {
             hijriDay = 1,
             titleBn = "পবিত্র রমজান শুরু",
             titleEn = "Ramadan Begins",
+            titleHi = "पवित्र रमज़ान शुरू",
             descriptionBn = "১লা রমজান — রহমত, মাগফিরাত ও নাজাতের পবিত্র সিয়াম সাধনার মাস শুরু।",
             descriptionEn = "1st of Ramadan — start of the sacred month of fasting, Quran, and mercy.",
+            descriptionHi = "१ रमज़ान — रहमत, मग़फ़िरत और रोज़ों के मुबारक महीने की शुरुआत।",
             isMajorEid = true
         ),
         IslamicEvent(
@@ -143,8 +181,10 @@ object HijriCalendarEngine {
             hijriDay = 27,
             titleBn = "সম্ভাব্য শবে কদর",
             titleEn = "Laylatul Qadr (27th Night)",
+            titleHi = "शब-ए-क़द्र (२७वीं रात)",
             descriptionBn = "২৭শে রমজান — হাজার মাসের চেয়েও উত্তম মহিমান্বিত রজনী।",
-            descriptionEn = "27th of Ramadan — the Night of Decree, better than a thousand months."
+            descriptionEn = "27th of Ramadan — the Night of Decree, better than a thousand months.",
+            descriptionHi = "२७ रमज़ान — हज़ार महीनों से बेहतर बरकत वाली रात।"
         ),
         IslamicEvent(
             id = "eid_ul_fitr",
@@ -152,8 +192,10 @@ object HijriCalendarEngine {
             hijriDay = 1,
             titleBn = "ঈদুল ফিতর",
             titleEn = "Eid-ul-Fitr",
+            titleHi = "ईद-उल-फ़ित्र",
             descriptionBn = "১লা শাওয়াল — রমজানের সিয়াম সাধনা শেষে মুসলিম উম্মাহর আনন্দ উৎসব।",
             descriptionEn = "1st of Shawwal — Festival of Breaking the Fast celebrating the completion of Ramadan.",
+            descriptionHi = "१ शव्वाल — रमज़ान के रोज़ों के बाद मुस्लिम उम्मत की ख़ुशी का त्योहार।",
             isMajorEid = true
         ),
         IslamicEvent(
@@ -162,8 +204,10 @@ object HijriCalendarEngine {
             hijriDay = 8,
             titleBn = "হজের প্রথম দিন (তারবিয়াহ)",
             titleEn = "Hajj Begins (Day of Tarwiyah)",
+            titleHi = "हज का पहला दिन (तरविया)",
             descriptionBn = "৮ই জিলহজ — হাজীগণ মিনায় অবস্থানের মাধ্যমে পবিত্র হজের আনুষ্ঠানিকতা শুরু করেন।",
-            descriptionEn = "8th of Dhu al-Hijjah — Pilgrims depart for Mina as the rituals of Hajj begin."
+            descriptionEn = "8th of Dhu al-Hijjah — Pilgrims depart for Mina as the rituals of Hajj begin.",
+            descriptionHi = "८ ज़िलहिज्जा — हाजी मीना में ठहरकर हज के अरकान शुरू करते हैं।"
         ),
         IslamicEvent(
             id = "hajj_arafah",
@@ -171,8 +215,10 @@ object HijriCalendarEngine {
             hijriDay = 9,
             titleBn = "পবিত্র আরাফাহ দিবস (হজ)",
             titleEn = "Day of Arafah (Hajj)",
+            titleHi = "यौम-ए-अराफ़ा (हज)",
             descriptionBn = "৯ই জিলহজ — হজের প্রধান রুকন আরাফাতের ময়দানে অবস্থান এবং গাইরে হাজীদের জন্য ফজিলতপূর্ণ রোজা।",
-            descriptionEn = "9th of Dhu al-Hijjah — Standing at Arafah, the pinnacle of Hajj; fasting is highly recommended for non-pilgrims."
+            descriptionEn = "9th of Dhu al-Hijjah — Standing at Arafah, the pinnacle of Hajj; fasting is highly recommended for non-pilgrims.",
+            descriptionHi = "९ ज़िलहिज्जा — अराफ़ात में वुक़ूफ़ (हज का मुख्य रुकन) और ग़ैर-हाजियों के लिए फ़ज़ीलत वाला रोज़ा।"
         ),
         IslamicEvent(
             id = "eid_ul_adha",
@@ -180,8 +226,10 @@ object HijriCalendarEngine {
             hijriDay = 10,
             titleBn = "ঈদুল আযহা (কোরবানির ঈদ)",
             titleEn = "Eid-ul-Adha",
+            titleHi = "ईद-उल-अज़हा (बकरीद)",
             descriptionBn = "১০ই জিলহজ — মহান ত্যাগ ও কোরবানির মহিমান্বিত ঈদ এবং হজের গুরুত্বপূর্ণ দিন।",
             descriptionEn = "10th of Dhu al-Hijjah — Festival of Sacrifice commemorating Prophet Ibrahim's devotion.",
+            descriptionHi = "१० ज़िलहिज्जा — हज़रत इब्राहीम (अ.स.) की क़ुर्बानी की याद में ईद-उल-अज़हा।",
             isMajorEid = true
         ),
         IslamicEvent(
@@ -190,8 +238,10 @@ object HijriCalendarEngine {
             hijriDay = 11,
             titleBn = "আইয়ামে তাশরিক (হজের দিন)",
             titleEn = "Days of Tashriq (Hajj Day 4)",
+            titleHi = "अय्याम-ए-तशरीक़ (हज दिन ४)",
             descriptionBn = "১১ই জিলহজ — মিনায় অবস্থান, কঙ্কর নিক্ষেপ ও তাকবীরে তাশরিকের দিন।",
-            descriptionEn = "11th of Dhu al-Hijjah — Days of Tashriq in Mina and ongoing Hajj rituals."
+            descriptionEn = "11th of Dhu al-Hijjah — Days of Tashriq in Mina and ongoing Hajj rituals.",
+            descriptionHi = "११ ज़िलहिज्जा — मीना में क़ियाम, रमी और तकबीर-ए-तशरीक़ का दिन।"
         ),
         IslamicEvent(
             id = "hajj_tashriq_2",
@@ -199,8 +249,10 @@ object HijriCalendarEngine {
             hijriDay = 12,
             titleBn = "আইয়ামে তাশরিক (হজের দিন)",
             titleEn = "Days of Tashriq (Hajj Day 5)",
+            titleHi = "अय्याम-ए-तशरीक़ (हज दिन ५)",
             descriptionBn = "১২ই জিলহজ — কোরবানি ও হজের তাশরিক দিবস।",
-            descriptionEn = "12th of Dhu al-Hijjah — Second day of Tashriq during Hajj."
+            descriptionEn = "12th of Dhu al-Hijjah — Second day of Tashriq during Hajj.",
+            descriptionHi = "१२ ज़िलहिज्जा — क़ुर्बानी और हज का दूसरा तशरीक़ दिन।"
         ),
         IslamicEvent(
             id = "hajj_tashriq_3",
@@ -208,8 +260,10 @@ object HijriCalendarEngine {
             hijriDay = 13,
             titleBn = "আইয়ামে তাশরিক শেষ দিন (হজ)",
             titleEn = "Final Day of Tashriq (Hajj)",
+            titleHi = "अय्याम-ए-तशरीक़ का अंतिम दिन (हज)",
             descriptionBn = "১৩ই জিলহজ — আইয়ামে তাশরিক ও হজের আনুষ্ঠানিক সমাপ্তি দিন।",
-            descriptionEn = "13th of Dhu al-Hijjah — Final day of Tashriq concluding the days of Hajj."
+            descriptionEn = "13th of Dhu al-Hijjah — Final day of Tashriq concluding the days of Hajj.",
+            descriptionHi = "१३ ज़िलहिज्जा — अय्याम-ए-तशरीक़ और हज का समापन दिन।"
         )
     )
 
@@ -252,9 +306,6 @@ object HijriCalendarEngine {
         return HijriDate(year = year, month = month, day = day)
     }
 
-    /**
-     * Converts a Gregorian Calendar date to HijriDate, applying the user's moon-sighting day offset (-1..+1).
-     */
     fun fromGregorian(calendar: Calendar, dayOffset: Int = 0): HijriDate {
         val clampedOffset = dayOffset.coerceIn(-1, 1)
         val gJdn = gregorianToJdn(
@@ -265,20 +316,13 @@ object HijriCalendarEngine {
         return jdnToHijri(gJdn + clampedOffset)
     }
 
-    /**
-     * Converts a Hijri date back to its corresponding Gregorian date under the active moon-sighting offset.
-     */
     fun toGregorian(hijriDate: HijriDate, dayOffset: Int = 0): GregorianDate {
         val clampedOffset = dayOffset.coerceIn(-1, 1)
         val hJdn = hijriToJdn(hijriDate.year, hijriDate.month, hijriDate.day)
         return jdnToGregorian(hJdn - clampedOffset)
     }
 
-    /**
-     * Exact day-of-week for a JDN: 0 = Sunday, 1 = Monday, ..., 6 = Saturday.
-     */
     fun dayOfWeekForJdn(jdn: Long): Int {
-        // JDN 0 was Monday; (jdn + 1) % 7 yields 0 = Sunday .. 6 = Saturday
         return (((jdn + 1L) % 7L + 7L) % 7L).toInt()
     }
 
@@ -338,46 +382,70 @@ object HijriCalendarEngine {
         }
     }
 
-    fun monthName(hijriMonth: Int, isEnglish: Boolean): String {
+    fun monthName(hijriMonth: Int, isEnglish: Boolean): String =
+        monthName(hijriMonth, if (isEnglish) LANG_EN else LANG_BN)
+
+    fun monthName(hijriMonth: Int, lang: String): String {
         val idx = (hijriMonth - 1).coerceIn(0, 11)
-        return if (isEnglish) hijriMonthsEn[idx] else hijriMonthsBn[idx]
-    }
-
-    fun formatHijriDate(date: HijriDate, isEnglish: Boolean): String {
-        val monthStr = monthName(date.month, isEnglish)
-        return if (isEnglish) {
-            "${date.day} $monthStr ${date.year} AH"
-        } else {
-            "${BanglaUtils.toBanglaNumber(date.day)} $monthStr ${BanglaUtils.toBanglaNumber(date.year)} হিজরি"
+        return when (normalizeLanguageCode(lang)) {
+            LANG_BN -> hijriMonthsBn[idx]
+            LANG_HI -> hijriMonthsHi[idx]
+            else -> hijriMonthsEn[idx]
         }
     }
 
-    fun formatGregorianShort(date: GregorianDate, isEnglish: Boolean): String {
+    fun formatHijriDate(date: HijriDate, isEnglish: Boolean): String =
+        formatHijriDate(date, if (isEnglish) LANG_EN else LANG_BN)
+
+    fun formatHijriDate(date: HijriDate, lang: String): String {
+        val monthStr = monthName(date.month, lang)
+        return when (normalizeLanguageCode(lang)) {
+            LANG_BN -> "${BanglaUtils.toBanglaNumber(date.day)} $monthStr ${BanglaUtils.toBanglaNumber(date.year)} হিজরি"
+            LANG_HI -> "${BanglaUtils.toHindiNumber(date.day)} $monthStr ${BanglaUtils.toHindiNumber(date.year)} हिजरी"
+            else -> "${date.day} $monthStr ${date.year} AH"
+        }
+    }
+
+    fun formatGregorianShort(date: GregorianDate, isEnglish: Boolean): String =
+        formatGregorianShort(date, if (isEnglish) LANG_EN else LANG_BN)
+
+    fun formatGregorianShort(date: GregorianDate, lang: String): String {
         val mIdx = (date.month - 1).coerceIn(0, 11)
-        return if (isEnglish) {
-            "${date.day} ${shortGregorianMonthsEn[mIdx]}"
-        } else {
-            "${BanglaUtils.toBanglaNumber(date.day)} ${shortGregorianMonthsBn[mIdx]}"
+        return when (normalizeLanguageCode(lang)) {
+            LANG_BN -> "${BanglaUtils.toBanglaNumber(date.day)} ${shortGregorianMonthsBn[mIdx]}"
+            LANG_HI -> "${BanglaUtils.toHindiNumber(date.day)} ${shortGregorianMonthsHi[mIdx]}"
+            else -> "${date.day} ${shortGregorianMonthsEn[mIdx]}"
         }
     }
 
-    fun formatGregorianFull(date: GregorianDate, isEnglish: Boolean): String {
+    fun formatGregorianFull(date: GregorianDate, isEnglish: Boolean): String =
+        formatGregorianFull(date, if (isEnglish) LANG_EN else LANG_BN)
+
+    fun formatGregorianFull(date: GregorianDate, lang: String): String {
         val mIdx = (date.month - 1).coerceIn(0, 11)
-        return if (isEnglish) {
-            "${date.day} ${fullGregorianMonthsEn[mIdx]} ${date.year}"
-        } else {
-            "${BanglaUtils.toBanglaNumber(date.day)} ${fullGregorianMonthsBn[mIdx]} ${BanglaUtils.toBanglaNumber(date.year)}"
+        return when (normalizeLanguageCode(lang)) {
+            LANG_BN -> "${BanglaUtils.toBanglaNumber(date.day)} ${fullGregorianMonthsBn[mIdx]} ${BanglaUtils.toBanglaNumber(date.year)}"
+            LANG_HI -> "${BanglaUtils.toHindiNumber(date.day)} ${fullGregorianMonthsHi[mIdx]} ${BanglaUtils.toHindiNumber(date.year)}"
+            else -> "${date.day} ${fullGregorianMonthsEn[mIdx]} ${date.year}"
         }
     }
 
-    fun formatGregorianMonthSpan(cells: List<HijriMonthDayCell>, isEnglish: Boolean): String {
+    fun formatGregorianMonthSpan(cells: List<HijriMonthDayCell>, isEnglish: Boolean): String =
+        formatGregorianMonthSpan(cells, if (isEnglish) LANG_EN else LANG_BN)
+
+    fun formatGregorianMonthSpan(cells: List<HijriMonthDayCell>, lang: String): String {
         if (cells.isEmpty()) return ""
         val first = cells.first().gregorianDate
         val last = cells.last().gregorianDate
-        val firstM = if (isEnglish) shortGregorianMonthsEn[(first.month - 1).coerceIn(0, 11)] else shortGregorianMonthsBn[(first.month - 1).coerceIn(0, 11)]
-        val lastM = if (isEnglish) shortGregorianMonthsEn[(last.month - 1).coerceIn(0, 11)] else shortGregorianMonthsBn[(last.month - 1).coerceIn(0, 11)]
-        val firstY = BanglaUtils.formatNumber(first.year, isEnglish)
-        val lastY = BanglaUtils.formatNumber(last.year, isEnglish)
+        val months = when (normalizeLanguageCode(lang)) {
+            LANG_BN -> shortGregorianMonthsBn
+            LANG_HI -> shortGregorianMonthsHi
+            else -> shortGregorianMonthsEn
+        }
+        val firstM = months[(first.month - 1).coerceIn(0, 11)]
+        val lastM = months[(last.month - 1).coerceIn(0, 11)]
+        val firstY = BanglaUtils.formatNumber(first.year, lang)
+        val lastY = BanglaUtils.formatNumber(last.year, lang)
         return when {
             first.year == last.year && first.month == last.month -> "$firstM $firstY"
             first.year == last.year -> "$firstM – $lastM $firstY"

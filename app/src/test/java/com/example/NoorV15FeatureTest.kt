@@ -216,7 +216,7 @@ class NoorV15FeatureTest {
         assertTrue(parsed[0].distanceKm < parsed[1].distanceKm)
         assertEquals("100% Halal", parsed[1].halalBadgeEn)
         assertEquals("4.6", parsed[1].rating)
-        assertEquals("Halal Verified", parsed[0].halalBadgeEn)
+        assertEquals("Halal", parsed[0].halalBadgeEn)
 
         // Filter by cuisine, area, and Bangla name
         assertEquals(1, HalalRestaurantRepository.filterRestaurants(parsed, "biryani").size)

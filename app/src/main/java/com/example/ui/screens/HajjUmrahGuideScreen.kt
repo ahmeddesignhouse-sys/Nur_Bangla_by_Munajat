@@ -80,7 +80,7 @@ import com.example.util.HajjPracticalSection
 import com.example.util.HajjStepCategory
 import com.example.util.HajjUmrahCatalog
 import com.example.util.LocalAppLanguage
-import com.example.util.isEnglishLang
+import com.example.util.isBanglaLang
 import com.example.util.tr
 
 @Composable
@@ -94,7 +94,7 @@ fun HajjUmrahGuideScreen(
     BackHandler(onBack = onBack)
 
     val context = LocalContext.current
-    val isEn = isEnglishLang(LocalAppLanguage.current)
+    val lang = LocalAppLanguage.current
     var selectedTab by remember { mutableIntStateOf(0) } // 0 = Steps, 1 = Practical Info
     var selectedCategory by remember { mutableStateOf(HajjStepCategory.ALL) }
     var expandedStepId by remember { mutableStateOf<String?>(HajjUmrahCatalog.STEPS.first().id) }
@@ -131,18 +131,18 @@ fun HajjUmrahGuideScreen(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = tr(isEn, "পিছনে যান", "Back")
+                        contentDescription = tr(lang, "পিছনে যান", "Back")
                     )
                 }
                 Column {
                     Text(
-                        text = tr(isEn, "হজ্জ ও উমরাহ গাইড", "Hajj & Umrah Guide"),
+                        text = tr(lang, "হজ্জ ও উমরাহ গাইড", "Hajj & Umrah Guide"),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
                         text = tr(
-                            isEn,
+                            lang,
                             "ধাপে ধাপে অফলাইন গাইড, দোয়া ও চেকলিস্ট",
                             "Offline step-by-step guide, Duas & checklist"
                         ),
@@ -160,7 +160,7 @@ fun HajjUmrahGuideScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Default.RestartAlt,
-                        contentDescription = tr(isEn, "চেকলিস্ট রিসেট", "Reset Checklist")
+                        contentDescription = tr(lang, "চেকলিস্ট রিসেট", "Reset Checklist")
                     )
                 }
             }
@@ -194,9 +194,10 @@ fun HajjUmrahGuideScreen(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = tr(
-                                        isEn,
+                                        lang,
                                         "${BanglaUtils.toBanglaNumber(totalSteps)}টির মধ্যে ${BanglaUtils.toBanglaNumber(completedCount)}টি ধাপ সম্পন্ন",
-                                        "$completedCount of $totalSteps steps done"
+                                        "$completedCount of $totalSteps steps done",
+                                        "${BanglaUtils.toHindiNumber(totalSteps)} में से ${BanglaUtils.toHindiNumber(completedCount)} चरण पूरे"
                                     ),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
@@ -205,7 +206,7 @@ fun HajjUmrahGuideScreen(
                                 )
                                 Text(
                                     text = tr(
-                                        isEn,
+                                        lang,
                                         "অফলাইনে সংরক্ষিত • যেকোনো সময় টিক দিয়ে ট্র্যাক করুন",
                                         "Saved offline • Tick steps as you complete them"
                                     ),
@@ -218,7 +219,7 @@ fun HajjUmrahGuideScreen(
                                 shape = RoundedCornerShape(12.dp)
                             ) {
                                 Text(
-                                    text = "${BanglaUtils.formatNumber((progressFraction * 100).toInt(), isEn)}%",
+                                    text = "${BanglaUtils.formatNumber((progressFraction * 100).toInt(), lang)}%",
                                     style = MaterialTheme.typography.labelLarge,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onPrimary,
@@ -250,7 +251,7 @@ fun HajjUmrahGuideScreen(
                         icon = { Icon(Icons.AutoMirrored.Filled.FactCheck, contentDescription = null) },
                         modifier = Modifier.testTag("hajj_tab_steps")
                     ) {
-                        Text(tr(isEn, "ধাপ ও চেকলিস্ট", "Steps & Checklist"))
+                        Text(tr(lang, "ধাপ ও চেকলিস্ট", "Steps & Checklist"))
                     }
                     SegmentedButton(
                         selected = selectedTab == 1,
@@ -259,7 +260,7 @@ fun HajjUmrahGuideScreen(
                         icon = { Icon(Icons.Default.Info, contentDescription = null) },
                         modifier = Modifier.testTag("hajj_tab_practical")
                     ) {
-                        Text(tr(isEn, "জরুরি তথ্য", "Practical Info"))
+                        Text(tr(lang, "জরুরি তথ্য", "Practical Info"))
                     }
                 }
             }
@@ -275,7 +276,7 @@ fun HajjUmrahGuideScreen(
                             FilterChip(
                                 selected = selectedCategory == cat,
                                 onClick = { selectedCategory = cat },
-                                label = { Text(cat.title(isEn)) },
+                                label = { Text(cat.title(lang)) },
                                 modifier = Modifier
                                     .weight(1f)
                                     .testTag("hajj_filter_${cat.name.lowercase()}")
@@ -291,23 +292,23 @@ fun HajjUmrahGuideScreen(
                         step = step,
                         isDone = isDone,
                         isExpanded = isExpanded,
-                        isEnglish = isEn,
+                        languageCode = lang,
                         onToggleExpand = {
                             expandedStepId = if (isExpanded) null else step.id
                         },
                         onToggleCompleted = { onToggleStepCompleted(step.id) },
                         onCopyDua = {
-                            copyStepDua(context, step, isEn)
-                            onStatusMessage(tr(isEn, "দোয়া কপি করা হয়েছে", "Dua copied to clipboard"))
+                            copyStepDua(context, step, lang)
+                            onStatusMessage(tr(lang, "দোয়া কপি করা হয়েছে", "Dua copied to clipboard"))
                         },
                         onShareDua = {
-                            shareStepDua(context, step, isEn)
+                            shareStepDua(context, step, lang)
                         }
                     )
                 }
             } else {
                 items(HajjUmrahCatalog.PRACTICAL_SECTIONS, key = { it.id }) { section ->
-                    HajjPracticalSectionCard(section = section, isEnglish = isEn)
+                    HajjPracticalSectionCard(section = section, languageCode = lang)
                 }
             }
 
@@ -318,11 +319,11 @@ fun HajjUmrahGuideScreen(
     if (showResetDialog) {
         AlertDialog(
             onDismissRequest = { showResetDialog = false },
-            title = { Text(tr(isEn, "চেকলিস্ট রিসেট করবেন?", "Reset Checklist?")) },
+            title = { Text(tr(lang, "চেকলিস্ট রিসেট করবেন?", "Reset Checklist?")) },
             text = {
                 Text(
                     tr(
-                        isEn,
+                        lang,
                         "আপনার সম্পন্ন করা সকল হজ্জ ও উমরাহ ধাপের টিক চিহ্ন মুছে যাবে।",
                         "All ticked Hajj & Umrah steps will be unchecked."
                     )
@@ -335,12 +336,12 @@ fun HajjUmrahGuideScreen(
                         showResetDialog = false
                     }
                 ) {
-                    Text(tr(isEn, "রিসেট করুন", "Reset"))
+                    Text(tr(lang, "রিসেট করুন", "Reset"))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showResetDialog = false }) {
-                    Text(tr(isEn, "বাতিল", "Cancel"))
+                    Text(tr(lang, "বাতিল", "Cancel"))
                 }
             }
         )
@@ -352,7 +353,7 @@ private fun HajjStepCard(
     step: HajjGuideStep,
     isDone: Boolean,
     isExpanded: Boolean,
-    isEnglish: Boolean,
+    languageCode: String,
     onToggleExpand: () -> Unit,
     onToggleCompleted: () -> Unit,
     onCopyDua: () -> Unit,
@@ -395,7 +396,7 @@ private fun HajjStepCard(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = BanglaUtils.formatNumber(step.stepNumber, isEnglish),
+                        text = BanglaUtils.formatNumber(step.stepNumber, languageCode),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         color = if (isDone) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary
@@ -412,25 +413,25 @@ private fun HajjStepCard(
                     ) {
                         if (step.isUmrah) {
                             StepRitualBadge(
-                                label = tr(isEnglish, "উমরাহ", "Umrah"),
+                                label = tr(languageCode, "উমরাহ", "Umrah"),
                                 isPrimary = true
                             )
                         }
                         if (step.isHajj) {
                             StepRitualBadge(
-                                label = tr(isEnglish, "হজ্জ", "Hajj"),
+                                label = tr(languageCode, "হজ্জ", "Hajj"),
                                 isPrimary = false
                             )
                         }
                     }
                     Text(
-                        text = step.title(isEnglish),
+                        text = step.title(languageCode),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         textDecoration = if (isDone) TextDecoration.LineThrough else TextDecoration.None
                     )
                     Text(
-                        text = step.subtitle(isEnglish),
+                        text = step.subtitle(languageCode),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -438,7 +439,7 @@ private fun HajjStepCard(
 
                 Icon(
                     imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                    contentDescription = tr(isEnglish, "বিস্তারিত", "Toggle Details"),
+                    contentDescription = tr(languageCode, "বিস্তারিত", "Toggle Details"),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -454,7 +455,7 @@ private fun HajjStepCard(
 
                     // Step Description
                     Text(
-                        text = step.description(isEnglish),
+                        text = step.description(languageCode),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -472,7 +473,7 @@ private fun HajjStepCard(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
-                                text = step.duaTitle(isEnglish),
+                                text = step.duaTitle(languageCode),
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary
@@ -489,15 +490,16 @@ private fun HajjStepCard(
                             HorizontalDivider(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f))
 
                             // Primary language meaning
+                            val isBn = isBanglaLang(languageCode)
                             Text(
-                                text = if (isEnglish) "English: ${step.duaEnglish}" else "বাংলা অর্থ: ${step.duaBangla}",
+                                text = if (isBn) "বাংলা অর্থ: ${step.duaBangla}" else "English: ${step.duaEnglish}",
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.Medium,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             // Secondary language meaning (so both Bangla & English are always accessible)
                             Text(
-                                text = if (isEnglish) "বাংলা: ${step.duaBangla}" else "English: ${step.duaEnglish}",
+                                text = if (isBn) "English: ${step.duaEnglish}" else "বাংলা: ${step.duaBangla}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -513,7 +515,7 @@ private fun HajjStepCard(
                                 ) {
                                     Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text(tr(isEnglish, "দোয়া কপি", "Copy Dua"))
+                                    Text(tr(languageCode, "দোয়া কপি", "Copy Dua"))
                                 }
                                 OutlinedButton(
                                     onClick = onShareDua,
@@ -522,7 +524,7 @@ private fun HajjStepCard(
                                 ) {
                                     Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text(tr(isEnglish, "শেয়ার", "Share"))
+                                    Text(tr(languageCode, "শেয়ার", "Share"))
                                 }
                             }
                         }
@@ -552,7 +554,7 @@ private fun HajjStepCard(
                                 modifier = Modifier.size(20.dp)
                             )
                             Text(
-                                text = step.checklistPrompt(isEnglish),
+                                text = step.checklistPrompt(languageCode),
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = if (isDone) FontWeight.Bold else FontWeight.Medium,
                                 color = if (isDone) StatusOnTimeColor else MaterialTheme.colorScheme.onSurface,
@@ -587,7 +589,7 @@ private fun StepRitualBadge(label: String, isPrimary: Boolean) {
 @Composable
 private fun HajjPracticalSectionCard(
     section: HajjPracticalSection,
-    isEnglish: Boolean
+    languageCode: String
 ) {
     val icon = when (section.id) {
         "packing" -> Icons.Default.Luggage
@@ -624,7 +626,7 @@ private fun HajjPracticalSectionCard(
                     Icon(imageVector = icon, contentDescription = null, tint = tint)
                 }
                 Text(
-                    text = section.title(isEnglish),
+                    text = section.title(languageCode),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f)
@@ -633,14 +635,14 @@ private fun HajjPracticalSectionCard(
 
             HorizontalDivider()
 
-            section.items(isEnglish).forEachIndexed { index, itemText ->
+            section.items(languageCode).forEachIndexed { index, itemText ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.Top
                 ) {
                     Text(
-                        text = "${BanglaUtils.formatNumber(index + 1, isEnglish)}.",
+                        text = "${BanglaUtils.formatNumber(index + 1, languageCode)}.",
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
                         color = tint
@@ -657,10 +659,10 @@ private fun HajjPracticalSectionCard(
     }
 }
 
-private fun buildShareableStepDua(step: HajjGuideStep, isEnglish: Boolean): String {
+private fun buildShareableStepDua(step: HajjGuideStep, languageCode: String): String {
     return buildString {
-        appendLine("${step.stepNumber}. ${step.title(isEnglish)}")
-        appendLine(step.duaTitle(isEnglish))
+        appendLine("${step.stepNumber}. ${step.title(languageCode)}")
+        appendLine(step.duaTitle(languageCode))
         appendLine()
         appendLine(step.duaArabic)
         appendLine()
@@ -671,18 +673,18 @@ private fun buildShareableStepDua(step: HajjGuideStep, isEnglish: Boolean): Stri
     }
 }
 
-private fun copyStepDua(context: Context, step: HajjGuideStep, isEnglish: Boolean) {
+private fun copyStepDua(context: Context, step: HajjGuideStep, languageCode: String) {
     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-    cm.setPrimaryClip(ClipData.newPlainText(step.duaTitle(isEnglish), buildShareableStepDua(step, isEnglish)))
+    cm.setPrimaryClip(ClipData.newPlainText(step.duaTitle(languageCode), buildShareableStepDua(step, languageCode)))
 }
 
-private fun shareStepDua(context: Context, step: HajjGuideStep, isEnglish: Boolean) {
+private fun shareStepDua(context: Context, step: HajjGuideStep, languageCode: String) {
     val sendIntent = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"
-        putExtra(Intent.EXTRA_SUBJECT, step.title(isEnglish))
-        putExtra(Intent.EXTRA_TEXT, buildShareableStepDua(step, isEnglish))
+        putExtra(Intent.EXTRA_SUBJECT, step.title(languageCode))
+        putExtra(Intent.EXTRA_TEXT, buildShareableStepDua(step, languageCode))
     }
     context.startActivity(
-        Intent.createChooser(sendIntent, tr(isEnglish, "দোয়া শেয়ার করুন", "Share Dua"))
+        Intent.createChooser(sendIntent, tr(languageCode, "দোয়া শেয়ার করুন", "Share Dua"))
     )
 }

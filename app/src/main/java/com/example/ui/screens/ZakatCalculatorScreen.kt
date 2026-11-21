@@ -56,7 +56,6 @@ import com.example.util.WeightUnit
 import com.example.util.ZakatCalculator
 import com.example.util.ZakatHistoryRecord
 import com.example.util.ZakatInput
-import com.example.util.isEnglishLang
 import com.example.util.tr
 import java.util.Calendar
 import java.util.TimeZone
@@ -70,7 +69,7 @@ fun ZakatCalculatorScreen(
     onDeleteHistory: (String) -> Unit,
     onBack: () -> Unit
 ) {
-    val isEn = isEnglishLang(LocalAppLanguage.current)
+    val lang = LocalAppLanguage.current
 
     var cashText by remember { mutableStateOf("") }
     var bankText by remember { mutableStateOf("") }
@@ -137,17 +136,17 @@ fun ZakatCalculatorScreen(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = tr(isEn, "পিছনে যান", "Back")
+                        contentDescription = tr(lang, "পিছনে যান", "Back")
                     )
                 }
                 Column {
                     Text(
-                        text = tr(isEn, "যাকাত ক্যালকুলেটর", "Zakat Calculator"),
+                        text = tr(lang, "যাকাত ক্যালকুলেটর", "Zakat Calculator"),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = tr(isEn, "টাকা (BDT) ও নিসাব হিসাব", "BDT Wealth & Nisab Calculation"),
+                        text = tr(lang, "টাকা (BDT) ও নিসাব হিসাব", "BDT Wealth & Nisab Calculation"),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -167,7 +166,7 @@ fun ZakatCalculatorScreen(
             ) {
                 Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(modifier = Modifier.width(4.dp))
-                Text(tr(isEn, "রিসেট", "Reset"))
+                Text(tr(lang, "রিসেট", "Reset"))
             }
         }
 
@@ -207,7 +206,7 @@ fun ZakatCalculatorScreen(
                                 tint = MaterialTheme.colorScheme.primary
                             )
                             Text(
-                                text = tr(isEn, "যাকাত হিসাবের ফলাফল", "Zakat Summary"),
+                                text = tr(lang, "যাকাত হিসাবের ফলাফল", "Zakat Summary"),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
@@ -218,12 +217,12 @@ fun ZakatCalculatorScreen(
                             verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
                             Text(
-                                text = tr(isEn, "মোট যাকাতযোগ্য সম্পদ:", "Total Zakatable Wealth:"),
+                                text = tr(lang, "মোট যাকাতযোগ্য সম্পদ:", "Total Zakatable Wealth:"),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
-                                text = ZakatCalculator.formatBdt(result.netZakatableWealthBdt, isEn),
+                                text = ZakatCalculator.formatBdt(result.netZakatableWealthBdt, lang),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
@@ -234,12 +233,12 @@ fun ZakatCalculatorScreen(
                             verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
                             Text(
-                                text = tr(isEn, "নিসাব সীমা:", "Nisab Threshold:"),
+                                text = tr(lang, "নিসাব সীমা:", "Nisab Threshold:"),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
-                                text = ZakatCalculator.formatBdt(result.activeNisabBdt, isEn),
+                                text = ZakatCalculator.formatBdt(result.activeNisabBdt, lang),
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.secondary
@@ -250,15 +249,15 @@ fun ZakatCalculatorScreen(
 
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(
-                                text = tr(isEn, "প্রদেয় যাকাত (২.৫%):", "Zakat Due (2.5%):"),
+                                text = tr(lang, "প্রদেয় যাকাত (২.৫%):", "Zakat Due (2.5%):"),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.primary
                             )
                             Text(
                                 text = if (result.isZakatDue) {
-                                    ZakatCalculator.formatBdt(result.zakatDueBdt, isEn)
+                                    ZakatCalculator.formatBdt(result.zakatDueBdt, lang)
                                 } else {
-                                    tr(isEn, "যাকাত ফরজ নয় (নিসাবের নিচে)", "No Zakat due (Below Nisab)")
+                                    tr(lang, "যাকাত ফরজ নয় (নিসাবের নিচে)", "No Zakat due (Below Nisab)")
                                 },
                                 style = MaterialTheme.typography.headlineSmall,
                                 fontWeight = FontWeight.Bold,
@@ -288,7 +287,7 @@ fun ZakatCalculatorScreen(
                         ) {
                             Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text(tr(isEn, "হিসাব সংরক্ষণ করুন", "Save Calculation to History"))
+                            Text(tr(lang, "হিসাব সংরক্ষণ করুন", "Save Calculation to History"))
                         }
                     }
                 }
@@ -309,7 +308,7 @@ fun ZakatCalculatorScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
-                            text = tr(isEn, "নিসাব ও বাজারদর (প্রতি গ্রাম টাকা)", "Nisab & Gold/Silver Price (BDT/gram)"),
+                            text = tr(lang, "নিসাব ও বাজারদর (প্রতি গ্রাম টাকা)", "Nisab & Gold/Silver Price (BDT/gram)"),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
@@ -322,7 +321,7 @@ fun ZakatCalculatorScreen(
                                 FilterChip(
                                     selected = nisabBasis == basis,
                                     onClick = { nisabBasis = basis },
-                                    label = { Text(basis.label(isEn), style = MaterialTheme.typography.labelSmall) },
+                                    label = { Text(basis.label(lang), style = MaterialTheme.typography.labelSmall) },
                                     modifier = Modifier
                                         .weight(1f)
                                         .testTag("nisab_basis_${basis.name}")
@@ -337,7 +336,7 @@ fun ZakatCalculatorScreen(
                             OutlinedTextField(
                                 value = goldPriceText,
                                 onValueChange = { goldPriceText = sanitizeDecimalInput(it) },
-                                label = { Text(tr(isEn, "স্বর্ণ / গ্রাম (৳)", "Gold / g (BDT)")) },
+                                label = { Text(tr(lang, "স্বর্ণ / গ্রাম (৳)", "Gold / g (BDT)")) },
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                 singleLine = true,
                                 modifier = Modifier
@@ -347,7 +346,7 @@ fun ZakatCalculatorScreen(
                             OutlinedTextField(
                                 value = silverPriceText,
                                 onValueChange = { silverPriceText = sanitizeDecimalInput(it) },
-                                label = { Text(tr(isEn, "রূপা / গ্রাম (৳)", "Silver / g (BDT)")) },
+                                label = { Text(tr(lang, "রূপা / গ্রাম (৳)", "Silver / g (BDT)")) },
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                 singleLine = true,
                                 modifier = Modifier
@@ -366,11 +365,11 @@ fun ZakatCalculatorScreen(
                                 verticalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
                                 Text(
-                                    text = "${tr(isEn, "রূপা নিসাব (৬১২.৩৬ গ্রাম)", "Silver Nisab (612.36g)")}: ${ZakatCalculator.formatBdt(result.silverNisabBdt, isEn)}",
+                                    text = "${tr(lang, "রূপা নিসাব (৬১২.৩৬ গ্রাম)", "Silver Nisab (612.36g)")}: ${ZakatCalculator.formatBdt(result.silverNisabBdt, lang)}",
                                     style = MaterialTheme.typography.labelMedium
                                 )
                                 Text(
-                                    text = "${tr(isEn, "স্বর্ণ নিসাব (৮৭.৪৮ গ্রাম)", "Gold Nisab (87.48g)")}: ${ZakatCalculator.formatBdt(result.goldNisabBdt, isEn)}",
+                                    text = "${tr(lang, "স্বর্ণ নিসাব (৮৭.৪৮ গ্রাম)", "Gold Nisab (87.48g)")}: ${ZakatCalculator.formatBdt(result.goldNisabBdt, lang)}",
                                     style = MaterialTheme.typography.labelMedium
                                 )
                             }
@@ -388,7 +387,7 @@ fun ZakatCalculatorScreen(
                                     .weight(1f)
                                     .testTag("zakat_save_rates_button")
                             ) {
-                                Text(tr(isEn, "বাজারদর সেভ করুন", "Save Rates"))
+                                Text(tr(lang, "বাজারদর সেভ করুন", "Save Rates"))
                             }
                             TextButton(
                                 onClick = {
@@ -400,7 +399,7 @@ fun ZakatCalculatorScreen(
                                     )
                                 }
                             ) {
-                                Text(tr(isEn, "ডিফল্ট দর", "Defaults"))
+                                Text(tr(lang, "ডিফল্ট দর", "Defaults"))
                             }
                         }
                     }
@@ -422,7 +421,7 @@ fun ZakatCalculatorScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Text(
-                            text = tr(isEn, "আপনার সম্পদ ও দায় (টাকায়)", "Your Assets & Liabilities (BDT)"),
+                            text = tr(lang, "আপনার সম্পদ ও দায় (টাকায়)", "Your Assets & Liabilities (BDT)"),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
@@ -430,21 +429,21 @@ fun ZakatCalculatorScreen(
                         NumericBdtField(
                             value = cashText,
                             onValueChange = { cashText = sanitizeDecimalInput(it) },
-                            label = tr(isEn, "হাতে থাকা নগদ টাকা (৳)", "Cash in Hand (BDT)"),
+                            label = tr(lang, "হাতে থাকা নগদ টাকা (৳)", "Cash in Hand (BDT)"),
                             tag = "zakat_cash_input"
                         )
 
                         NumericBdtField(
                             value = bankText,
                             onValueChange = { bankText = sanitizeDecimalInput(it) },
-                            label = tr(isEn, "ব্যাংক ব্যালেন্স ও সঞ্চয় (৳)", "Bank Balance & Savings (BDT)"),
+                            label = tr(lang, "ব্যাংক ব্যালেন্স ও সঞ্চয় (৳)", "Bank Balance & Savings (BDT)"),
                             tag = "zakat_bank_input"
                         )
 
                         // Gold input + Gram/Tola selector (stacked so labels never squeeze)
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(
-                                text = tr(isEn, "স্বর্ণের পরিমাণ:", "Gold Weight:"),
+                                text = tr(lang, "স্বর্ণের পরিমাণ:", "Gold Weight:"),
                                 style = MaterialTheme.typography.labelLarge
                             )
                             Row(
@@ -455,7 +454,7 @@ fun ZakatCalculatorScreen(
                                     FilterChip(
                                         selected = goldUnit == unit,
                                         onClick = { goldUnit = unit },
-                                        label = { Text(unit.label(isEn), style = MaterialTheme.typography.labelSmall) },
+                                        label = { Text(unit.label(lang), style = MaterialTheme.typography.labelSmall) },
                                         modifier = Modifier.weight(1f)
                                     )
                                 }
@@ -463,9 +462,9 @@ fun ZakatCalculatorScreen(
                             NumericBdtField(
                                 value = goldWeightText,
                                 onValueChange = { goldWeightText = sanitizeDecimalInput(it) },
-                                label = "${tr(isEn, "স্বর্ণ", "Gold")} (${goldUnit.label(isEn)})",
+                                label = "${tr(lang, "স্বর্ণ", "Gold")} (${goldUnit.label(lang)})",
                                 supporting = if (result.goldValueBdt > 0.0) {
-                                    "${tr(isEn, "মূল্য", "Value")}: ${ZakatCalculator.formatBdt(result.goldValueBdt, isEn)}"
+                                    "${tr(lang, "মূল্য", "Value")}: ${ZakatCalculator.formatBdt(result.goldValueBdt, lang)}"
                                 } else null,
                                 tag = "zakat_gold_weight_input"
                             )
@@ -474,7 +473,7 @@ fun ZakatCalculatorScreen(
                         // Silver input + Gram/Tola selector (stacked so labels never squeeze)
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(
-                                text = tr(isEn, "রূপার পরিমাণ:", "Silver Weight:"),
+                                text = tr(lang, "রূপার পরিমাণ:", "Silver Weight:"),
                                 style = MaterialTheme.typography.labelLarge
                             )
                             Row(
@@ -485,7 +484,7 @@ fun ZakatCalculatorScreen(
                                     FilterChip(
                                         selected = silverUnit == unit,
                                         onClick = { silverUnit = unit },
-                                        label = { Text(unit.label(isEn), style = MaterialTheme.typography.labelSmall) },
+                                        label = { Text(unit.label(lang), style = MaterialTheme.typography.labelSmall) },
                                         modifier = Modifier.weight(1f)
                                     )
                                 }
@@ -493,9 +492,9 @@ fun ZakatCalculatorScreen(
                             NumericBdtField(
                                 value = silverWeightText,
                                 onValueChange = { silverWeightText = sanitizeDecimalInput(it) },
-                                label = "${tr(isEn, "রূপা", "Silver")} (${silverUnit.label(isEn)})",
+                                label = "${tr(lang, "রূপা", "Silver")} (${silverUnit.label(lang)})",
                                 supporting = if (result.silverValueBdt > 0.0) {
-                                    "${tr(isEn, "মূল্য", "Value")}: ${ZakatCalculator.formatBdt(result.silverValueBdt, isEn)}"
+                                    "${tr(lang, "মূল্য", "Value")}: ${ZakatCalculator.formatBdt(result.silverValueBdt, lang)}"
                                 } else null,
                                 tag = "zakat_silver_weight_input"
                             )
@@ -504,14 +503,14 @@ fun ZakatCalculatorScreen(
                         NumericBdtField(
                             value = businessText,
                             onValueChange = { businessText = sanitizeDecimalInput(it) },
-                            label = tr(isEn, "ব্যবসায়িক পণ্য ও বিনিয়োগ (৳)", "Business Goods & Inventory (BDT)"),
+                            label = tr(lang, "ব্যবসায়িক পণ্য ও বিনিয়োগ (৳)", "Business Goods & Inventory (BDT)"),
                             tag = "zakat_business_input"
                         )
 
                         NumericBdtField(
                             value = debtsText,
                             onValueChange = { debtsText = sanitizeDecimalInput(it) },
-                            label = tr(isEn, "ঋণ / দেনা — বাদ যাবে (৳)", "Debts / Loans to Subtract (BDT)"),
+                            label = tr(lang, "ঋণ / দেনা — বাদ যাবে (৳)", "Debts / Loans to Subtract (BDT)"),
                             tag = "zakat_debts_input"
                         )
                     }
@@ -526,7 +525,7 @@ fun ZakatCalculatorScreen(
                 ) {
                     Icon(Icons.Default.History, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     Text(
-                        text = tr(isEn, "সংরক্ষিত যাকাত ইতিহাস", "Saved Zakat History"),
+                        text = tr(lang, "সংরক্ষিত যাকাত ইতিহাস", "Saved Zakat History"),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
@@ -542,7 +541,7 @@ fun ZakatCalculatorScreen(
                     ) {
                         Text(
                             text = tr(
-                                isEn,
+                                lang,
                                 "এখনো কোনো যাকাত হিসাব সংরক্ষণ করা হয়নি। উপরে সম্পদের তথ্য দিয়ে 'হিসাব সংরক্ষণ করুন' বাটনে ট্যাপ করুন।",
                                 "No saved Zakat calculations yet. Enter your wealth above and tap 'Save Calculation to History'."
                             ),
@@ -579,22 +578,22 @@ fun ZakatCalculatorScreen(
                                 verticalArrangement = Arrangement.spacedBy(3.dp)
                             ) {
                                 Text(
-                                    text = BanglaUtils.getGregorianDate(recCal, isEn),
+                                    text = BanglaUtils.getGregorianDate(recCal, lang),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Text(
                                     text = if (rec.zakatDueBdt > 0.0) {
-                                        "${tr(isEn, "যাকাত", "Zakat")}: ${ZakatCalculator.formatBdt(rec.zakatDueBdt, isEn)}"
+                                        "${tr(lang, "যাকাত", "Zakat")}: ${ZakatCalculator.formatBdt(rec.zakatDueBdt, lang)}"
                                     } else {
-                                        tr(isEn, "যাকাত ফরজ নয়", "No Zakat due")
+                                        tr(lang, "যাকাত ফরজ নয়", "No Zakat due")
                                     },
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.primary
                                 )
                                 Text(
-                                    text = "${tr(isEn, "মোট সম্পদ", "Net Wealth")}: ${ZakatCalculator.formatBdt(rec.netWealthBdt, isEn)}",
+                                    text = "${tr(lang, "মোট সম্পদ", "Net Wealth")}: ${ZakatCalculator.formatBdt(rec.netWealthBdt, lang)}",
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -607,7 +606,7 @@ fun ZakatCalculatorScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Delete,
-                                    contentDescription = tr(isEn, "মুছুন", "Delete"),
+                                    contentDescription = tr(lang, "মুছুন", "Delete"),
                                     tint = MaterialTheme.colorScheme.error
                                 )
                             }
@@ -644,12 +643,13 @@ private fun NumericBdtField(
 }
 
 private fun sanitizeDecimalInput(raw: String): String {
-    // Allow both Bangla and ASCII digits plus single decimal point
+    // Allow ASCII, Bangla, and Hindi (Devanagari) digits plus single decimal point
     val ascii = buildString {
         for (ch in raw) {
             when (ch) {
                 in '0'..'9', '.' -> append(ch)
                 in '০'..'৯' -> append(('0'.code + (ch.code - '০'.code)).toChar())
+                in '०'..'९' -> append(('0'.code + (ch.code - '०'.code)).toChar())
             }
         }
     }

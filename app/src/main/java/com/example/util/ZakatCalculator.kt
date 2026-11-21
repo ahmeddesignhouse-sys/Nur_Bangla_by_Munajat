@@ -6,18 +6,30 @@ import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.util.Locale
 
-enum class WeightUnit(val labelBn: String, val labelEn: String) {
-    GRAM("গ্রাম", "Grams"),
-    TOLA("তোলা / ভরি", "Tola");
+enum class WeightUnit(val labelBn: String, val labelEn: String, val labelHi: String) {
+    GRAM("গ্রাম", "Grams", "ग्राम"),
+    TOLA("তোলা / ভরি", "Tola", "तोला");
 
     fun label(isEnglish: Boolean): String = if (isEnglish) labelEn else labelBn
+
+    fun label(lang: String): String = when (normalizeLanguageCode(lang)) {
+        LANG_BN -> labelBn
+        LANG_HI -> labelHi
+        else -> labelEn
+    }
 }
 
-enum class NisabBasis(val labelBn: String, val labelEn: String) {
-    SILVER("রূপা নিসাব (৬১২.৩৬ গ্রাম)", "Silver Nisab (612.36g)"),
-    GOLD("স্বর্ণ নিসাব (৮৭.৪৮ গ্রাম)", "Gold Nisab (87.48g)");
+enum class NisabBasis(val labelBn: String, val labelEn: String, val labelHi: String) {
+    SILVER("রূপা নিসাব (৬১২.৩৬ গ্রাম)", "Silver Nisab (612.36g)", "चाँदी निसाब (६१२.३६ ग्राम)"),
+    GOLD("স্বর্ণ নিসাব (৮৭.৪৮ গ্রাম)", "Gold Nisab (87.48g)", "सोना निसाब (८७.४८ ग्राम)");
 
     fun label(isEnglish: Boolean): String = if (isEnglish) labelEn else labelBn
+
+    fun label(lang: String): String = when (normalizeLanguageCode(lang)) {
+        LANG_BN -> labelBn
+        LANG_HI -> labelHi
+        else -> labelEn
+    }
 
     companion object {
         fun safeValueOf(raw: String): NisabBasis =
@@ -119,13 +131,16 @@ object ZakatCalculator {
         )
     }
 
-    fun formatBdt(amount: Double, isEnglish: Boolean): String {
+    fun formatBdt(amount: Double, isEnglish: Boolean): String =
+        formatBdt(amount, if (isEnglish) LANG_EN else LANG_BN)
+
+    fun formatBdt(amount: Double, lang: String): String {
         val formatter = DecimalFormat("#,##0.##", DecimalFormatSymbols(Locale.US))
         val formatted = formatter.format(amount.coerceAtLeast(0.0))
-        return if (isEnglish) {
-            "BDT $formatted"
-        } else {
-            "৳ ${BanglaUtils.toBanglaDigits(formatted)}"
+        return when (normalizeLanguageCode(lang)) {
+            LANG_BN -> "৳ ${BanglaUtils.toBanglaDigits(formatted)}"
+            LANG_HI -> "৳ ${BanglaUtils.toHindiDigits(formatted)}"
+            else -> "BDT $formatted"
         }
     }
 

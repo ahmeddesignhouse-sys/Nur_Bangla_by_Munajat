@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">नूर बांग्ला</string>
+    <string name="app_tagline">दैनिक नमाज़ के समय और क़ुरआन का इस्लामी साथी</string>
+    <string name="nav_home">नमाज़</string>
+    <string name="nav_quran">क़ुरआन</string>
+    <string name="nav_tools">टूल्स</string>
+    <string name="nav_profile">सेटिंग्स</string>
+    <string name="sign_in_google">गूगल से साइन इन करें</string>
+    <string name="sign_out">साइन आउट</string>
+    <string name="adhan_channel_name">अज़ान और नमाज़ अलर्ट</string>
+    <string name="adhan_channel_desc">दैनिक नमाज़ के समय और पूर्व-रिमाइंडर की सूचनाएं</string>
+    <string name="widget_name">नूर बांग्ला नमाज़ समय</string>
+    <string name="widget_description">अगली नमाज़, लाइव काउंटडाउन, सहरी, इफ़्तार और हिजरी तारीख़</string>
+</resources>

@@ -5,8 +5,13 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.util.Log
 import com.example.data.local.BundledPlacesCatalog
+import com.example.util.BanglaUtils
+import com.example.util.LANG_BN
+import com.example.util.LANG_EN
 import com.example.util.LocationHelper
 import com.example.util.PrayerTimeCalculator
+import com.example.util.isBanglaLang
+import com.example.util.tr
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -17,6 +22,7 @@ import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.atan2
 import kotlin.math.cos
+import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt
 
@@ -31,8 +37,11 @@ data class NearbyMosque(
     val bearingFromUserDeg: Float,
     val qiblaBearingDeg: Float
 ) {
+    fun displayName(lang: String): String =
+        if (isBanglaLang(lang)) nameBn.ifBlank { nameEn } else nameEn.ifBlank { nameBn }
+
     fun displayName(isEnglish: Boolean): String =
-        if (isEnglish) nameEn.ifBlank { nameBn } else nameBn.ifBlank { nameEn }
+        displayName(if (isEnglish) LANG_EN else LANG_BN)
 }
 
 sealed class MosqueSearchResult {
@@ -43,16 +52,17 @@ sealed class MosqueSearchResult {
         val requestedRadiusMeters: Int = 5000,
         val effectiveRadiusMeters: Int = requestedRadiusMeters,
         val answeredMirror: String = "",
-        val fromCache: Boolean = false
+        val fromCache: Boolean = false,
+        val cachedAtMs: Long? = null,
+        val diagnostics: List<SourceAttemptDiagnostic> = emptyList()
     ) : MosqueSearchResult() {
         val wasExpanded: Boolean
             get() = effectiveRadiusMeters > requestedRadiusMeters
     }
 
     /**
-     * Returned when every online Overpass mirror + Nominatim failed within the 15s hard cap.
-     * Always provides the curated local Dhaka/Narayanganj mosque list sorted by distance
-     * PLUS the exact diagnostic log so the user is never left with an empty screen.
+     * Returned ONLY when user is near Dhaka / Narayanganj AND every online Overpass mirror +
+     * Nominatim failed. Abroad, [Error] is returned instead — never Dhaka mosques!
      */
     data class FallbackBundled(
         val mosques: List<NearbyMosque>,
@@ -68,8 +78,17 @@ sealed class MosqueSearchResult {
 }
 
 /**
- * 100% FREE nearby mosque discovery using OpenStreetMap Overpass API (5 mirrors) + Nominatim fallback
- * + curated offline Dhaka/Narayanganj fallback. Zero API keys, zero billing, hard 15s cap.
+ * 100% FREE worldwide nearby mosque discovery using OpenStreetMap Overpass API (5 mirrors)
+ * + Nominatim fallback + Dhaka/Narayanganj offline fallback (ONLY near Dhaka/Narayanganj).
+ *
+ * v1.10 Nearest-First Guarantees:
+ * - Never truncates Overpass responses with `out center 50;` (which dropped nearby 25 m mosques).
+ * - Queries `amenity=place_of_worship + religion=muslim` (node/way/relation) AND `building=mosque`.
+ * - Searches 500 m first, expanding 500 m -> 1 km -> 2 km -> 5 km -> 10 km -> 20 km; merges any
+ *   500 m immediate hits with the requested radius so the closest mosque (~25 m) is ALWAYS #1.
+ * - Sorts strictly by Haversine straight-line distance ASCENDING from the phone's current GPS,
+ *   keeping up to 100 nearest mosques (dropping only the farthest).
+ * - Always tries live servers first; only uses cache on live failure and reports exact cache age.
  */
 class MosqueRepository(private val context: Context) {
 
@@ -97,26 +116,30 @@ class MosqueRepository(private val context: Context) {
             )
         }
 
+        val cacheKey = buildCacheKey(userLat, userLon, radiusMeters)
+
         if (!isOnline()) {
+            if (!forceRefresh) {
+                getCachedEntry(cacheKey)?.let { cached ->
+                    return@withContext cached.result.copy(
+                        fromCache = true,
+                        cachedAtMs = cached.savedAtMs
+                    )
+                }
+            }
             return@withContext MosqueSearchResult.Offline
         }
 
-        val cacheKey = buildCacheKey(userLat, userLon, radiusMeters)
-        if (!forceRefresh) {
-            getCachedResult(cacheKey)?.let { cached ->
-                runCatching {
-                    Log.i(TAG, "Cache hit: ${cached.mosques.size} mosques (mirror=${cached.answeredMirror})")
-                }
-                return@withContext cached.copy(fromCache = true)
-            }
-        }
-
-        val radiusLadder = buildRadiusLadder(radiusMeters)
+        // Always fetch LIVE first so freshly added/nearby mosques are never hidden by stale cache.
+        // Start with 500 m first so a mosque 25-30 m away is found immediately and never truncated!
+        val radiusLadder = buildSearchSteps(radiusMeters)
         val startedAllMs = System.currentTimeMillis()
         var anyOnlineAnswered = false
         var lastAnsweredMirror = ""
         var lastDiagnostics: List<SourceAttemptDiagnostic> = emptyList()
         var timedOutOverall = false
+        val accumulated = ArrayList<NearbyMosque>()
+        var effectiveFoundRadius = radiusMeters
 
         for (stepRadius in radiusLadder) {
             currentCoroutineContext().ensureActive()
@@ -147,17 +170,23 @@ class MosqueRepository(private val context: Context) {
                         Log.i(TAG, "Mosque Overpass [${outcome.mirrorHost}] radius=${stepRadius}m -> ${mosques.size} results")
                     }
                     if (mosques.isNotEmpty()) {
-                        val success = MosqueSearchResult.Success(
-                            mosques = mosques,
-                            requestedRadiusMeters = radiusMeters,
-                            effectiveRadiusMeters = stepRadius,
-                            answeredMirror = outcome.mirrorHost,
-                            fromCache = false
-                        )
-                        putCachedResult(cacheKey, success)
-                        return@withContext success
+                        accumulated.addAll(mosques)
+                        effectiveFoundRadius = stepRadius
+                        val merged = deduplicateAndSort(accumulated)
+                        // If we already reached requested radius OR found >= 8 mosques right nearby, return immediately
+                        if (stepRadius >= radiusMeters || merged.size >= 8) {
+                            val success = MosqueSearchResult.Success(
+                                mosques = merged,
+                                requestedRadiusMeters = radiusMeters,
+                                effectiveRadiusMeters = effectiveFoundRadius,
+                                answeredMirror = outcome.mirrorHost,
+                                fromCache = false,
+                                cachedAtMs = null
+                            )
+                            putCachedResult(cacheKey, success)
+                            return@withContext success
+                        }
                     }
-                    // Truly 0 mosques in this radius -> auto-expand to next radius step
                 }
 
                 is FreePlacesFetchOutcome.NominatimSuccess -> {
@@ -166,25 +195,59 @@ class MosqueRepository(private val context: Context) {
                     val maxKm = stepRadius / 1000.0
                     val mosques = parseNominatimResponse(outcome.body, userLat, userLon, maxDistanceKm = maxKm + 0.5)
                     if (mosques.isNotEmpty()) {
-                        val success = MosqueSearchResult.Success(
-                            mosques = mosques,
-                            requestedRadiusMeters = radiusMeters,
-                            effectiveRadiusMeters = stepRadius,
-                            answeredMirror = lastAnsweredMirror,
-                            fromCache = false
-                        )
-                        putCachedResult(cacheKey, success)
-                        return@withContext success
+                        accumulated.addAll(mosques)
+                        effectiveFoundRadius = stepRadius
+                        val merged = deduplicateAndSort(accumulated)
+                        if (stepRadius >= radiusMeters || merged.size >= 8) {
+                            val success = MosqueSearchResult.Success(
+                                mosques = merged,
+                                requestedRadiusMeters = radiusMeters,
+                                effectiveRadiusMeters = effectiveFoundRadius,
+                                answeredMirror = lastAnsweredMirror,
+                                fromCache = false,
+                                cachedAtMs = null
+                            )
+                            putCachedResult(cacheKey, success)
+                            return@withContext success
+                        }
                     }
                 }
 
                 is FreePlacesFetchOutcome.AllFailed -> {
                     lastDiagnostics = outcome.diagnostics
                     timedOutOverall = outcome.timedOutOverall
-                    // All online sources failed -> stop looping radii and serve bundled list
+                    // If we already collected nearby 500 m results before a larger radius failed, return them!
+                    if (accumulated.isNotEmpty()) {
+                        val merged = deduplicateAndSort(accumulated)
+                        val success = MosqueSearchResult.Success(
+                            mosques = merged,
+                            requestedRadiusMeters = radiusMeters,
+                            effectiveRadiusMeters = effectiveFoundRadius,
+                            answeredMirror = lastAnsweredMirror,
+                            fromCache = false,
+                            cachedAtMs = null,
+                            diagnostics = lastDiagnostics
+                        )
+                        putCachedResult(cacheKey, success)
+                        return@withContext success
+                    }
                     break
                 }
             }
+        }
+
+        if (accumulated.isNotEmpty()) {
+            val merged = deduplicateAndSort(accumulated)
+            val success = MosqueSearchResult.Success(
+                mosques = merged,
+                requestedRadiusMeters = radiusMeters,
+                effectiveRadiusMeters = effectiveFoundRadius,
+                answeredMirror = lastAnsweredMirror,
+                fromCache = false,
+                cachedAtMs = null
+            )
+            putCachedResult(cacheKey, success)
+            return@withContext success
         }
 
         if (anyOnlineAnswered) {
@@ -192,7 +255,17 @@ class MosqueRepository(private val context: Context) {
                 mosques = emptyList(),
                 requestedRadiusMeters = radiusMeters,
                 effectiveRadiusMeters = radiusLadder.last(),
-                answeredMirror = lastAnsweredMirror
+                answeredMirror = lastAnsweredMirror,
+                diagnostics = lastDiagnostics
+            )
+        }
+
+        // Live fetch failed — fall back to valid recent cache WITH explicit cache age timestamp
+        getCachedEntry(cacheKey)?.let { cached ->
+            return@withContext cached.result.copy(
+                fromCache = true,
+                cachedAtMs = cached.savedAtMs,
+                diagnostics = lastDiagnostics
             )
         }
 
@@ -200,11 +273,19 @@ class MosqueRepository(private val context: Context) {
             return@withContext MosqueSearchResult.Offline
         }
 
-        // Every online source failed -> NEVER show an empty screen; return bundled Dhaka+Narayanganj mosques + real diagnostics
-        MosqueSearchResult.FallbackBundled(
-            mosques = BundledPlacesCatalog.mosquesSortedByDistance(userLat, userLon),
-            diagnostics = lastDiagnostics,
-            timedOutOverall = timedOutOverall
+        // Worldwide accuracy rule: ONLY serve bundled Dhaka/Narayanganj list if user is actually near Dhaka/Narayanganj
+        if (LocationHelper.isNearDhakaNarayanganj(userLat, userLon)) {
+            return@withContext MosqueSearchResult.FallbackBundled(
+                mosques = BundledPlacesCatalog.mosquesSortedByDistance(userLat, userLon),
+                diagnostics = lastDiagnostics,
+                timedOutOverall = timedOutOverall
+            )
+        }
+
+        MosqueSearchResult.Error(
+            messageBn = "ওপেনস্ট্রিটম্যাপ সার্ভার ব্যস্ত থাকায় এই মুহূর্তে লাইভ মসজিদ তালিকা আনা যায়নি। আবার চেষ্টা করুন অথবা Google Maps খুলুন।",
+            messageEn = "OpenStreetMap servers did not respond in time for your area. Please retry or open Google Maps.",
+            diagnostics = lastDiagnostics
         )
     }
 
@@ -248,7 +329,7 @@ class MosqueRepository(private val context: Context) {
         }
     }
 
-    private data class CacheEntry(
+    internal data class CacheEntry(
         val savedAtMs: Long,
         val result: MosqueSearchResult.Success
     )
@@ -256,8 +337,10 @@ class MosqueRepository(private val context: Context) {
     companion object {
         private const val TAG = "MosqueRepository"
         const val CACHE_TTL_MS = 10 * 60 * 1000L
+        const val MAX_RESULTS_RETURNED = 100
 
-        val RADIUS_STEPS_METERS = listOf(2000, 5000, 10000, 20000)
+        // Expanding radius ladder starting small (500 m) so the closest mosque (~25 m) is never missed
+        val RADIUS_STEPS_METERS = listOf(500, 1000, 2000, 5000, 10000, 20000)
 
         // Five FREE Overpass mirrors tried in priority order
         val OVERPASS_MIRRORS: List<String> = FreePlacesNetworkEngine.OVERPASS_MIRRORS
@@ -268,18 +351,22 @@ class MosqueRepository(private val context: Context) {
             FreePlacesNetworkEngine.validateOverpassJsonBody(body)
 
         internal fun buildCacheKey(lat: Double, lon: Double, radiusMeters: Int): String {
-            val latGrid = (lat * 500).toInt()
-            val lonGrid = (lon * 500).toInt()
+            val latGrid = (lat * 1000).toInt() // ~110 m grid so walking down the street refreshes nearby mosques
+            val lonGrid = (lon * 1000).toInt()
             return "m_${latGrid}_${lonGrid}_$radiusMeters"
         }
 
-        internal fun getCachedResult(key: String, nowMs: Long = System.currentTimeMillis()): MosqueSearchResult.Success? {
+        internal fun getCachedEntry(key: String, nowMs: Long = System.currentTimeMillis()): CacheEntry? {
             val entry = resultCache[key] ?: return null
             if (nowMs - entry.savedAtMs > CACHE_TTL_MS) {
                 resultCache.remove(key)
                 return null
             }
-            return entry.result
+            return entry
+        }
+
+        internal fun getCachedResult(key: String, nowMs: Long = System.currentTimeMillis()): MosqueSearchResult.Success? {
+            return getCachedEntry(key, nowMs)?.result
         }
 
         internal fun putCachedResult(key: String, result: MosqueSearchResult.Success, nowMs: Long = System.currentTimeMillis()) {
@@ -290,16 +377,45 @@ class MosqueRepository(private val context: Context) {
             resultCache.clear()
         }
 
+        /**
+         * Standard radius expansion ladder starting at [requestedRadiusMeters] and stepping up to 20 km.
+         */
         fun buildRadiusLadder(requestedRadiusMeters: Int): List<Int> {
             val sanitized = requestedRadiusMeters.coerceIn(500, 20000)
             return (listOf(sanitized) + RADIUS_STEPS_METERS.filter { it > sanitized }).distinct()
         }
 
+        /**
+         * Small-first search plan: always probes 500 m first when the user selects a larger radius
+         * (e.g. 5 km) so a mosque 25 m away is guaranteed to be captured before merging the wider area.
+         */
+        internal fun buildSearchSteps(requestedRadiusMeters: Int): List<Int> {
+            val ladder = buildRadiusLadder(requestedRadiusMeters)
+            return if (requestedRadiusMeters > 500) {
+                (listOf(500) + ladder).distinct()
+            } else {
+                ladder
+            }
+        }
+
+        /**
+         * Builds an Overpass query that:
+         * - Includes `amenity=place_of_worship` + `religion=muslim` on nodes, ways, AND relations
+         * - Also includes `building=mosque` on nodes and ways (many local Bangladesh/worldwide mosques use this tag)
+         * - NEVER uses `out center 50;` (which arbitrarily truncated by OSM ID and dropped nearest mosques!)
+         */
         fun buildOverpassQuery(lat: Double, lon: Double, radiusMeters: Int): String {
             val latStr = String.format(Locale.US, "%.5f", lat)
             val lonStr = String.format(Locale.US, "%.5f", lon)
             val safeRadius = radiusMeters.coerceIn(500, 20000)
-            return "[out:json][timeout:25]; (node[\"amenity\"=\"place_of_worship\"][\"religion\"=\"muslim\"](around:$safeRadius,$latStr,$lonStr); way[\"amenity\"=\"place_of_worship\"][\"religion\"=\"muslim\"](around:$safeRadius,$latStr,$lonStr);); out center 50;"
+            val outClause = if (safeRadius <= 5000) "out center;" else "out center 400;"
+            return "[out:json][timeout:25]; (" +
+                "node[\"amenity\"=\"place_of_worship\"][\"religion\"=\"muslim\"](around:$safeRadius,$latStr,$lonStr);" +
+                "way[\"amenity\"=\"place_of_worship\"][\"religion\"=\"muslim\"](around:$safeRadius,$latStr,$lonStr);" +
+                "relation[\"amenity\"=\"place_of_worship\"][\"religion\"=\"muslim\"](around:$safeRadius,$latStr,$lonStr);" +
+                "node[\"building\"=\"mosque\"](around:$safeRadius,$latStr,$lonStr);" +
+                "way[\"building\"=\"mosque\"](around:$safeRadius,$latStr,$lonStr);" +
+                "); $outClause"
         }
 
         fun parseOverpassResponse(
@@ -427,13 +543,21 @@ class MosqueRepository(private val context: Context) {
                 .joinToString(", ")
         }
 
-        private fun deduplicateAndSort(mosques: List<NearbyMosque>): List<NearbyMosque> {
-            val seen = HashSet<String>()
-            val unique = ArrayList<NearbyMosque>(mosques.size)
+        /**
+         * Sorts strictly nearest-first by Haversine straight-line distance ASCENDING,
+         * deduplicates overlapping OSM node+way entries for the same mosque, and caps at
+         * [MAX_RESULTS_RETURNED] by dropping ONLY the farthest results.
+         */
+        fun deduplicateAndSort(mosques: List<NearbyMosque>): List<NearbyMosque> {
+            val seenIds = HashSet<String>()
+            val seenCoords = HashSet<String>()
+            val unique = ArrayList<NearbyMosque>(mosques.size.coerceAtMost(MAX_RESULTS_RETURNED))
             for (m in mosques.sortedBy { it.distanceKm }) {
-                val key = "${m.nameEn.lowercase()}_${(m.latitude * 500).toInt()}_${(m.longitude * 500).toInt()}"
-                if (seen.add(key)) {
+                if (!seenIds.add(m.id)) continue
+                val coordKey = "${m.nameEn.lowercase()}_${(m.latitude * 1000).toInt()}_${(m.longitude * 1000).toInt()}"
+                if (seenCoords.add(coordKey)) {
                     unique.add(m)
+                    if (unique.size >= MAX_RESULTS_RETURNED) break
                 }
             }
             return unique
@@ -451,6 +575,39 @@ class MosqueRepository(private val context: Context) {
                     m.address.lowercase().contains(q)
             }
         }
+
+        /**
+         * Formats distance in metres when < 1 km (e.g. "৩০ মি" / "30 m" / "३० मी") and in km when >= 1 km
+         * (e.g. "২.৪ কিমি" / "2.4 km" / "२.४ किमी").
+         */
+        fun formatDistanceMetersOrKm(distanceKm: Double, lang: String): String {
+            return if (distanceKm < 1.0) {
+                val meters = (distanceKm * 1000.0).roundToInt().coerceAtLeast(1)
+                val num = BanglaUtils.formatNumber(meters, lang)
+                tr(lang, "$num মি", "$num m", "$num मी")
+            } else {
+                val raw = String.format(Locale.US, "%.1f", distanceKm)
+                val num = BanglaUtils.formatDigits(raw, lang)
+                tr(lang, "$num কিমি", "$num km", "$num किमी")
+            }
+        }
+
+        fun formatDistanceMetersOrKm(distanceKm: Double, isEnglish: Boolean): String =
+            formatDistanceMetersOrKm(distanceKm, if (isEnglish) LANG_EN else LANG_BN)
+
+        fun formatRadiusLabel(radiusMeters: Int, lang: String): String {
+            return if (radiusMeters < 1000) {
+                val num = BanglaUtils.formatNumber(radiusMeters, lang)
+                tr(lang, "$num মি", "$num m", "$num मी")
+            } else {
+                val km = radiusMeters / 1000
+                val num = BanglaUtils.formatNumber(km, lang)
+                tr(lang, "$num কিমি", "$num km", "$num किमी")
+            }
+        }
+
+        fun formatRadiusLabel(radiusMeters: Int, isEnglish: Boolean): String =
+            formatRadiusLabel(radiusMeters, if (isEnglish) LANG_EN else LANG_BN)
 
         fun haversineKm(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
             val r = 6371.0
@@ -472,18 +629,21 @@ class MosqueRepository(private val context: Context) {
             return ((Math.toDegrees(atan2(y, x)) + 360.0) % 360.0).toFloat()
         }
 
-        fun cardinalLabel(bearingDeg: Float, isEnglish: Boolean): String {
+        fun cardinalLabel(bearingDeg: Float, lang: String): String {
             val norm = ((bearingDeg % 360f) + 360f) % 360f
             return when {
-                norm < 22.5f || norm >= 337.5f -> if (isEnglish) "North" else "উত্তর"
-                norm < 67.5f -> if (isEnglish) "North-East" else "উত্তর-পূর্ব"
-                norm < 112.5f -> if (isEnglish) "East" else "পূর্ব"
-                norm < 157.5f -> if (isEnglish) "South-East" else "দক্ষিণ-পূর্ব"
-                norm < 202.5f -> if (isEnglish) "South" else "দক্ষিণ"
-                norm < 247.5f -> if (isEnglish) "South-West" else "দক্ষিণ-পশ্চিম"
-                norm < 292.5f -> if (isEnglish) "West" else "পশ্চিম"
-                else -> if (isEnglish) "North-West" else "উত্তর-পশ্চিম"
+                norm < 22.5f || norm >= 337.5f -> tr(lang, "উত্তর", "North", "उत्तर")
+                norm < 67.5f -> tr(lang, "উত্তর-পূর্ব", "North-East", "उत्तर-पूर्व")
+                norm < 112.5f -> tr(lang, "পূর্ব", "East", "पूर्व")
+                norm < 157.5f -> tr(lang, "দক্ষিণ-পূর্ব", "South-East", "दक्षिण-पूर्व")
+                norm < 202.5f -> tr(lang, "দক্ষিণ", "South", "दक्षिण")
+                norm < 247.5f -> tr(lang, "দক্ষিণ-পশ্চিম", "South-West", "दक्षिण-पश्चिम")
+                norm < 292.5f -> tr(lang, "পশ্চিম", "West", "पश्चिम")
+                else -> tr(lang, "উত্তর-পশ্চিম", "North-West", "उत्तर-पश्चिम")
             }
         }
+
+        fun cardinalLabel(bearingDeg: Float, isEnglish: Boolean): String =
+            cardinalLabel(bearingDeg, if (isEnglish) LANG_EN else LANG_BN)
     }
 }

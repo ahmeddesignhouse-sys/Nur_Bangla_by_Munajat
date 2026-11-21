@@ -9,11 +9,9 @@ import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
-import android.graphics.Shader
 import android.graphics.Typeface
 import android.net.Uri
 import android.os.Build
@@ -32,20 +30,29 @@ enum class ShareCardFormat(
     val widthPx: Int,
     val heightPx: Int,
     val labelBn: String,
-    val labelEn: String
+    val labelEn: String,
+    val labelHi: String
 ) {
     STORY(
         widthPx = 1080,
         heightPx = 1920,
         labelBn = "স্টোরি (৯:১৬)",
-        labelEn = "Story (9:16)"
+        labelEn = "Story (9:16)",
+        labelHi = "स्टोरी (९:१६)"
     ),
     FEED(
         widthPx = 1080,
         heightPx = 1080,
         labelBn = "পোস্ট (১:১)",
-        labelEn = "Post (1:1)"
+        labelEn = "Post (1:1)",
+        labelHi = "पोस्ट (१:१)"
     );
+
+    fun label(lang: String): String = when (normalizeLanguageCode(lang)) {
+        LANG_BN -> labelBn
+        LANG_HI -> labelHi
+        else -> labelEn
+    }
 
     fun label(isEnglish: Boolean): String = if (isEnglish) labelEn else labelBn
 }
@@ -58,14 +65,12 @@ enum class MosqueSilhouetteStyle {
 }
 
 /**
- * 12 curated Islamic Share Card themes:
- * - Existing 4 unchanged: DARK_MOSQUE (Dark Gold), LIGHT_IVORY, EMERALD_MOSQUE, MIDNIGHT_BLUE
- * - New 8 in v1.9: SUNSET_ROSE_GOLD, TEAL_DAWN, ROYAL_PURPLE, DESERT_SAND, DEEP_FOREST,
- *   CRIMSON_DAWN, OCEAN_BLUE, AMBER_HERITAGE
+ * 12 curated Islamic Share Card color themes.
  */
 enum class ShareCardTheme(
     val labelBn: String,
     val labelEn: String,
+    val labelHi: String,
     val previewBgArgb: Long,
     val previewAccentArgb: Long,
     val silhouetteStyle: MosqueSilhouetteStyle
@@ -73,6 +78,7 @@ enum class ShareCardTheme(
     DARK_MOSQUE(
         labelBn = "ডার্ক গোল্ড",
         labelEn = "Dark Gold",
+        labelHi = "डार्क गोल्ड",
         previewBgArgb = 0xFF0A2A1E,
         previewAccentArgb = 0xFFE8C468,
         silhouetteStyle = MosqueSilhouetteStyle.CLASSIC_GRAND
@@ -80,6 +86,7 @@ enum class ShareCardTheme(
     LIGHT_IVORY(
         labelBn = "লাইট আইভরি",
         labelEn = "Light Ivory",
+        labelHi = "लाइट आइवरी",
         previewBgArgb = 0xFFFAF4E6,
         previewAccentArgb = 0xFF5A3B1E,
         silhouetteStyle = MosqueSilhouetteStyle.CRESCENT_ARCH
@@ -87,6 +94,7 @@ enum class ShareCardTheme(
     EMERALD_MOSQUE(
         labelBn = "এমেরাল্ড মসজিদ",
         labelEn = "Emerald Mosque",
+        labelHi = "एमरल्ड मस्जिद",
         previewBgArgb = 0xFF05383B,
         previewAccentArgb = 0xFFF2CF72,
         silhouetteStyle = MosqueSilhouetteStyle.NABAWI_LANTERN
@@ -94,6 +102,7 @@ enum class ShareCardTheme(
     MIDNIGHT_BLUE(
         labelBn = "মিডনাইট ব্লু",
         labelEn = "Midnight Blue",
+        labelHi = "मिडनाइट ब्लू",
         previewBgArgb = 0xFF091833,
         previewAccentArgb = 0xFFEBC86E,
         silhouetteStyle = MosqueSilhouetteStyle.OTTOMAN_TRIPLE
@@ -101,6 +110,7 @@ enum class ShareCardTheme(
     SUNSET_ROSE_GOLD(
         labelBn = "সানসেট রোজ গোল্ড",
         labelEn = "Sunset Rose Gold",
+        labelHi = "सनसेट रोज़ गोल्ड",
         previewBgArgb = 0xFF3E182A,
         previewAccentArgb = 0xFFF3B7A2,
         silhouetteStyle = MosqueSilhouetteStyle.CRESCENT_ARCH
@@ -108,6 +118,7 @@ enum class ShareCardTheme(
     TEAL_DAWN(
         labelBn = "টিল ডন",
         labelEn = "Teal Dawn",
+        labelHi = "टील डॉन",
         previewBgArgb = 0xFF0B3F4A,
         previewAccentArgb = 0xFF9BE7DC,
         silhouetteStyle = MosqueSilhouetteStyle.OTTOMAN_TRIPLE
@@ -115,6 +126,7 @@ enum class ShareCardTheme(
     ROYAL_PURPLE(
         labelBn = "রয়্যাল পার্পল",
         labelEn = "Royal Purple",
+        labelHi = "रॉयल पर्पल",
         previewBgArgb = 0xFF251242,
         previewAccentArgb = 0xFFE8C77B,
         silhouetteStyle = MosqueSilhouetteStyle.CLASSIC_GRAND
@@ -122,6 +134,7 @@ enum class ShareCardTheme(
     DESERT_SAND(
         labelBn = "ডেজার্ট স্যান্ড",
         labelEn = "Desert Sand",
+        labelHi = "डेज़र्ट सैंड",
         previewBgArgb = 0xFFF3E2C6,
         previewAccentArgb = 0xFF7D4E1D,
         silhouetteStyle = MosqueSilhouetteStyle.CRESCENT_ARCH
@@ -129,6 +142,7 @@ enum class ShareCardTheme(
     DEEP_FOREST(
         labelBn = "ডিপ ফরেস্ট",
         labelEn = "Deep Forest",
+        labelHi = "डीप फ़ॉरेस्ट",
         previewBgArgb = 0xFF0B2415,
         previewAccentArgb = 0xFFD9C074,
         silhouetteStyle = MosqueSilhouetteStyle.NABAWI_LANTERN
@@ -136,6 +150,7 @@ enum class ShareCardTheme(
     CRIMSON_DAWN(
         labelBn = "ক্রিমসন ডন",
         labelEn = "Crimson Dawn",
+        labelHi = "क्रिमसन डॉन",
         previewBgArgb = 0xFF42101A,
         previewAccentArgb = 0xFFF4CE7B,
         silhouetteStyle = MosqueSilhouetteStyle.OTTOMAN_TRIPLE
@@ -143,6 +158,7 @@ enum class ShareCardTheme(
     OCEAN_BLUE(
         labelBn = "ওশান ব্লু",
         labelEn = "Ocean Blue",
+        labelHi = "ओशन ब्लू",
         previewBgArgb = 0xFF082747,
         previewAccentArgb = 0xFF8CD5F7,
         silhouetteStyle = MosqueSilhouetteStyle.CLASSIC_GRAND
@@ -150,10 +166,17 @@ enum class ShareCardTheme(
     AMBER_HERITAGE(
         labelBn = "অ্যাম্বার হেরিটেজ",
         labelEn = "Amber Heritage",
+        labelHi = "अंबर हेरिटेज",
         previewBgArgb = 0xFF3A230D,
         previewAccentArgb = 0xFFF7C96B,
         silhouetteStyle = MosqueSilhouetteStyle.NABAWI_LANTERN
     );
+
+    fun label(lang: String): String = when (normalizeLanguageCode(lang)) {
+        LANG_BN -> labelBn
+        LANG_HI -> labelHi
+        else -> labelEn
+    }
 
     fun label(isEnglish: Boolean): String = if (isEnglish) labelEn else labelBn
 }
@@ -161,13 +184,20 @@ enum class ShareCardTheme(
 enum class ShareCardFontSize(
     val scaleMultiplier: Float,
     val labelBn: String,
-    val labelEn: String
+    val labelEn: String,
+    val labelHi: String
 ) {
-    SMALL(0.90f, "ছোট", "Small"),
-    MEDIUM(1.00f, "মাঝারি", "Medium"),
-    LARGE(1.12f, "বড়", "Large"),
-    EXTRA_LARGE(1.28f, "আরও বড়", "Extra Large"),
-    XXL(1.45f, "অতি বড় (XXL)", "XXL");
+    SMALL(0.90f, "ছোট", "Small", "छोटा"),
+    MEDIUM(1.00f, "মাঝারি", "Medium", "मध्यम"),
+    LARGE(1.12f, "বড়", "Large", "बड़ा"),
+    EXTRA_LARGE(1.28f, "আরও বড়", "Extra Large", "अति बड़ा"),
+    XXL(1.45f, "অতি বড় (XXL)", "XXL", "सबसे बड़ा (XXL)");
+
+    fun label(lang: String): String = when (normalizeLanguageCode(lang)) {
+        LANG_BN -> labelBn
+        LANG_HI -> labelHi
+        else -> labelEn
+    }
 
     fun label(isEnglish: Boolean): String = if (isEnglish) labelEn else labelBn
 }
@@ -176,6 +206,7 @@ enum class DirectShareTarget(
     val candidatePackages: List<String>,
     val labelBn: String,
     val labelEn: String,
+    val labelHi: String,
     val badgeColorArgb: Long,
     val storyAction: String? = null
 ) {
@@ -183,6 +214,7 @@ enum class DirectShareTarget(
         candidatePackages = listOf("com.facebook.katana"),
         labelBn = "ফেসবুক স্টোরি",
         labelEn = "FB Story",
+        labelHi = "FB स्टोरी",
         badgeColorArgb = 0xFF1877F2,
         storyAction = "com.facebook.stories.ADD_TO_STORY"
     ),
@@ -190,30 +222,35 @@ enum class DirectShareTarget(
         candidatePackages = listOf("com.facebook.katana"),
         labelBn = "ফেসবুক পোস্ট",
         labelEn = "FB Post",
+        labelHi = "FB पोस्ट",
         badgeColorArgb = 0xFF1877F2
     ),
     WHATSAPP_STATUS(
         candidatePackages = listOf("com.whatsapp", "com.whatsapp.w4b"),
         labelBn = "হোয়াটসঅ্যাপ স্ট্যাটাস",
         labelEn = "WA Status",
+        labelHi = "WA स्टेटस",
         badgeColorArgb = 0xFF25D366
     ),
     WHATSAPP_CHAT(
         candidatePackages = listOf("com.whatsapp", "com.whatsapp.w4b"),
         labelBn = "হোয়াটসঅ্যাপ চ্যাট",
         labelEn = "WA Chat",
+        labelHi = "WA चैट",
         badgeColorArgb = 0xFF128C7E
     ),
     TELEGRAM(
         candidatePackages = listOf("org.telegram.messenger", "org.telegram.messenger.web"),
         labelBn = "টেলিগ্রাম",
         labelEn = "Telegram",
+        labelHi = "टेलीग्राम",
         badgeColorArgb = 0xFF0088CC
     ),
     INSTAGRAM_STORY(
         candidatePackages = listOf("com.instagram.android"),
         labelBn = "ইনস্টাগ্রাম স্টোরি",
         labelEn = "IG Story",
+        labelHi = "IG स्टोरी",
         badgeColorArgb = 0xFFE1306C,
         storyAction = "com.instagram.share.ADD_TO_STORY"
     ),
@@ -221,20 +258,29 @@ enum class DirectShareTarget(
         candidatePackages = listOf("com.instagram.android"),
         labelBn = "ইনস্টাগ্রাম পোস্ট",
         labelEn = "IG Post",
+        labelHi = "IG पोस्ट",
         badgeColorArgb = 0xFFC13584
     ),
     MESSENGER(
         candidatePackages = listOf("com.facebook.orca"),
         labelBn = "মেসেঞ্জার",
         labelEn = "Messenger",
+        labelHi = "मैसेंजर",
         badgeColorArgb = 0xFF00B2FF
     ),
     X_TWITTER(
         candidatePackages = listOf("com.twitter.android"),
         labelBn = "এক্স (X)",
         labelEn = "X (Twitter)",
+        labelHi = "एक्स (X)",
         badgeColorArgb = 0xFF14171A
     );
+
+    fun label(lang: String): String = when (normalizeLanguageCode(lang)) {
+        LANG_BN -> labelBn
+        LANG_HI -> labelHi
+        else -> labelEn
+    }
 
     fun label(isEnglish: Boolean): String = if (isEnglish) labelEn else labelBn
 }
@@ -250,9 +296,8 @@ data class RenderedShareCard(
 
 /**
  * Generates high-resolution, zero-clipping PNG share cards (1080x1920 Story/Status and
- * 1080x1080 Feed/Post) with 12 rich Islamic themes, 5 font sizes (Small to XXL),
- * ornate gold border, 4 vector mosque silhouette variants, special-day badge,
- * direct app share targets, Facebook account-switch helper, and zero-permission Gallery save.
+ * 1080x1080 Feed/Post) across:
+ *   30 Distinct Islamic Card Designs × 12 Themes × 5 Font Sizes × 2 Formats × 3 Languages (EN/BN/HI).
  *
  * NOTE: Zero QR codes anywhere per user request.
  */
@@ -457,6 +502,26 @@ object DailyShareCardGenerator {
         )
     }
 
+    internal fun resolvePaletteFor(theme: ShareCardTheme, design: ShareCardDesign): ResolvedCardPalette {
+        val base = paletteFor(theme)
+        return ShareCardDesignRenderer.resolvePalette(
+            baseBgTop = base.bgTop,
+            baseBgBottom = base.bgBottom,
+            basePanelFill = base.panelFill,
+            basePanelStroke = base.panelStroke,
+            baseOrnateGold = base.ornateGold,
+            baseSilhouetteFill = base.silhouetteFill,
+            baseBadgeBg = base.badgeBg,
+            baseBadgeText = base.badgeText,
+            baseTitleText = base.titleText,
+            baseArabicText = base.arabicText,
+            baseBodyText = base.bodyText,
+            baseSourceText = base.sourceText,
+            baseDividerColor = base.dividerColor,
+            design = design
+        )
+    }
+
     private fun loadTypefaceSafely(context: Context, fontRes: Int, fallback: Typeface): Typeface {
         return try {
             ResourcesCompat.getFont(context, fontRes) ?: fallback
@@ -465,24 +530,56 @@ object DailyShareCardGenerator {
         }
     }
 
+    /**
+     * Backward-compatible overload accepting [isEnglish].
+     */
     fun renderDailyCard(
         context: Context,
         entry: DailyInspirationEntry,
         isEnglish: Boolean,
         format: ShareCardFormat,
         theme: ShareCardTheme,
-        fontSize: ShareCardFontSize = ShareCardFontSize.MEDIUM
+        fontSize: ShareCardFontSize = ShareCardFontSize.MEDIUM,
+        design: ShareCardDesign = ShareCardDesign.CLASSIC_MOSQUE_ARCH
+    ): RenderedShareCard = renderDailyCard(
+        context = context,
+        entry = entry,
+        languageCode = if (isEnglish) LANG_EN else LANG_BN,
+        format = format,
+        theme = theme,
+        fontSize = fontSize,
+        design = design
+    )
+
+    /**
+     * Primary v1.11 card renderer supporting all 3 languages (EN/BN/HI), all 30 [ShareCardDesign]s,
+     * all 12 [ShareCardTheme]s, both [ShareCardFormat]s (Story 9:16 & Post 1:1), and all 5 [ShareCardFontSize]s.
+     */
+    fun renderDailyCard(
+        context: Context,
+        entry: DailyInspirationEntry,
+        languageCode: String,
+        format: ShareCardFormat,
+        theme: ShareCardTheme,
+        fontSize: ShareCardFontSize = ShareCardFontSize.MEDIUM,
+        design: ShareCardDesign = ShareCardDesign.CLASSIC_MOSQUE_ARCH
     ): RenderedShareCard {
+        val lang = normalizeLanguageCode(languageCode)
         val width = format.widthPx
         val height = format.heightPx
-        val palette = paletteFor(theme)
+        val palette = resolvePaletteFor(theme, design)
 
-        val banglaTypeface = loadTypefaceSafely(context, R.font.hind_siliguri, Typeface.SANS_SERIF)
-        val banglaBold = Typeface.create(banglaTypeface, Typeface.BOLD)
+        // Use system Devanagari-capable sans-serif for Hindi; bundled Hind Siliguri for Bangla/English
+        val bodyTypeface = if (lang == LANG_HI) {
+            Typeface.SANS_SERIF
+        } else {
+            loadTypefaceSafely(context, R.font.hind_siliguri, Typeface.SANS_SERIF)
+        }
+        val bodyBold = Typeface.create(bodyTypeface, Typeface.BOLD)
         val arabicTypeface = loadTypefaceSafely(context, R.font.amiri, Typeface.SERIF)
 
         val isStory = format == ShareCardFormat.STORY
-        val specialLabel = entry.specialDayLabel(isEnglish)
+        val specialLabel = entry.specialDayLabel(lang)
         val outerPad = if (isStory) 58f else 44f
         val innerPad = if (isStory) 38f else 28f
         val specialExtra = if (specialLabel != null) (if (isStory) 48f else 34f) else 0f
@@ -491,12 +588,25 @@ object DailyShareCardGenerator {
         val availableBodyHeight = (height - outerPad * 2f - headerHeight - footerHeight).coerceAtLeast(280f)
         val contentWidth = (width - outerPad * 2f - innerPad * 2f).toInt().coerceAtLeast(300)
 
-        val hadithHeader = if (isEnglish) "HADITH OF THE DAY" else "আজকের হাদিস"
-        val ayahHeader = if (isEnglish) "DAILY AYAH" else "আজকের আয়াত"
-        val hadithBody = entry.hadith.meaning(isEnglish)
-        val hadithSource = "— ${entry.hadith.source(isEnglish)}"
-        val ayahBody = entry.ayah.meaning(isEnglish)
-        val ayahSource = "— ${entry.ayah.source(isEnglish)}"
+        val hadithHeader = when (lang) {
+            LANG_BN -> "আজকের হাদিস"
+            LANG_HI -> "आज की हदीस"
+            else -> "HADITH OF THE DAY"
+        }
+        val ayahHeader = when (lang) {
+            LANG_BN -> "আজকের আয়াত"
+            LANG_HI -> "आज की आयत"
+            else -> "DAILY AYAH"
+        }
+        val hadithBody = entry.hadith.meaning(lang)
+        val hadithFallbackNote = if (entry.hadith.isHindiFallbackToEnglish(lang)) {
+            "  •  ${DailyInspirationCatalog.HINDI_FALLBACK_NOTE}"
+        } else {
+            ""
+        }
+        val hadithSource = "— ${entry.hadith.source(lang)}$hadithFallbackNote"
+        val ayahBody = entry.ayah.meaning(lang)
+        val ayahSource = "— ${entry.ayah.source(lang)}"
 
         val userMul = fontSize.scaleMultiplier
         val baseHadithArabicSize = (if (isStory) 44f else 30f) * userMul
@@ -506,13 +616,12 @@ object DailyShareCardGenerator {
         val baseSourceSize = (if (isStory) 26f else 18f) * userMul
         val baseBadgeSize = (if (isStory) 25f else 18f) * userMul
 
-        // Auto-shrink ONLY enough to fit so EVERY theme x font size x format NEVER clips
         var chosenScale = 1.0f
         var chosenLayouts: MeasuredBodyLayouts? = null
         val candidateScales = floatArrayOf(
             1.00f, 0.95f, 0.90f, 0.85f, 0.80f, 0.75f,
             0.70f, 0.65f, 0.60f, 0.56f, 0.52f, 0.48f,
-            0.44f, 0.40f, 0.36f, 0.32f, 0.28f
+            0.44f, 0.40f, 0.36f, 0.32f, 0.28f, 0.24f
         )
         for (scale in candidateScales) {
             val measured = measureBodyLayouts(
@@ -533,8 +642,8 @@ object DailyShareCardGenerator {
                 ayahArabic = entry.ayah.arabic,
                 ayahBody = ayahBody,
                 ayahSource = ayahSource,
-                banglaTypeface = banglaTypeface,
-                banglaBold = banglaBold,
+                bodyTypeface = bodyTypeface,
+                bodyBold = bodyBold,
                 arabicTypeface = arabicTypeface,
                 palette = palette
             )
@@ -551,54 +660,53 @@ object DailyShareCardGenerator {
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
 
-        // 1. Background rich vertical gradient
-        val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            shader = LinearGradient(
-                0f, 0f, 0f, height.toFloat(),
-                palette.bgTop, palette.bgBottom,
-                Shader.TileMode.CLAMP
-            )
-        }
-        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), bgPaint)
-
-        // 2. Ornate double decorative border + corner flourishes
-        drawOrnateGoldBorder(canvas, width.toFloat(), height.toFloat(), palette.ornateGold)
-
-        // 3. Vector Mosque Silhouette variant at top header
-        val mosqueBaseY = outerPad + (if (isStory) 114f else 70f)
-        drawMosqueSilhouette(
+        // 1. Design backdrop + border frame
+        ShareCardDesignRenderer.drawDesignBackdropAndFrame(
             canvas = canvas,
-            silhouetteStyle = theme.silhouetteStyle,
-            centerX = width / 2f,
-            baseY = mosqueBaseY,
-            scale = if (isStory) 1.0f else 0.64f,
-            fillColor = palette.silhouetteFill,
-            strokeColor = palette.ornateGold
+            width = width.toFloat(),
+            height = height.toFloat(),
+            design = design,
+            palette = palette
         )
 
-        // 4. Header: Brand name + Gregorian & Hijri date + optional Special Day pill
+        // 2. Design-specific top centerpiece motif
+        val motifBaseY = outerPad + (if (isStory) 114f else 70f)
+        ShareCardDesignRenderer.drawDesignHeaderMotif(
+            canvas = canvas,
+            design = design,
+            centerX = width / 2f,
+            baseY = motifBaseY,
+            scale = if (isStory) 1.0f else 0.64f,
+            palette = palette
+        )
+
+        // 3. Header: Brand name + Gregorian & Hijri date + optional Special Day pill
         val brandPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = palette.ornateGold
-            typeface = banglaBold
+            typeface = bodyBold
             textSize = if (isStory) 48f else 35f
             textAlign = Paint.Align.CENTER
         }
         val subBrandPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = palette.sourceText
-            typeface = banglaTypeface
+            typeface = bodyTypeface
             textSize = if (isStory) 26f else 19f
             textAlign = Paint.Align.CENTER
         }
-        val brandTitle = if (isEnglish) "নূর বাংলা  •  Nur Bangla" else "নূর বাংলা"
-        val dateLine = "${entry.gregorianDate(isEnglish)}  •  ${entry.hijriDate(isEnglish)}"
-        val titleY = mosqueBaseY + (if (isStory) 50f else 34f)
+        val brandTitle = when (lang) {
+            LANG_BN -> "নূর বাংলা"
+            LANG_HI -> "नूर बांग्ला"
+            else -> "Nur Bangla"
+        }
+        val dateLine = "${entry.gregorianDate(lang)}  •  ${entry.hijriDate(lang)}"
+        val titleY = motifBaseY + (if (isStory) 50f else 34f)
         canvas.drawText(brandTitle, width / 2f, titleY, brandPaint)
         canvas.drawText(dateLine, width / 2f, titleY + (if (isStory) 40f else 28f), subBrandPaint)
 
         if (specialLabel != null) {
             val spPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = palette.badgeText
-                typeface = banglaBold
+                typeface = bodyBold
                 textSize = if (isStory) 24f else 18f
                 textAlign = Paint.Align.CENTER
             }
@@ -625,38 +733,28 @@ object DailyShareCardGenerator {
             canvas.drawText(specialLabel, width / 2f, pillTop + pillH * 0.72f, spPaint)
         }
 
-        // Ornamental header divider with central diamond
+        // Ornamental header divider
         val headerDividerY = outerPad + headerHeight - 14f
         drawOrnamentalDivider(canvas, outerPad + 12f, width - outerPad - 12f, headerDividerY, palette.ornateGold)
 
-        // 5. Vertically center Hadith & Ayah panels inside available region
+        // 4. Vertically center Hadith & Ayah panels inside available region
         val bodyTopBase = outerPad + headerHeight
         val extraSpace = (availableBodyHeight - layouts.totalHeight).coerceAtLeast(0f)
         var cursorY = bodyTopBase + (extraSpace * 0.44f)
 
-        val cardFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = palette.panelFill
-            style = Paint.Style.FILL
-        }
-        val cardStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = palette.panelStroke
-            style = Paint.Style.STROKE
-            strokeWidth = 3f
-        }
         val badgeFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = palette.badgeBg
             style = Paint.Style.FILL
         }
 
-        // Draw Hadith Panel
+        // Hadith Panel
         val hadithCardRect = RectF(
             outerPad,
             cursorY,
             width - outerPad,
             cursorY + layouts.hadithCardHeight
         )
-        canvas.drawRoundRect(hadithCardRect, 28f, 28f, cardFillPaint)
-        canvas.drawRoundRect(hadithCardRect, 28f, 28f, cardStrokePaint)
+        ShareCardDesignRenderer.drawDesignPanel(canvas, hadithCardRect, design, palette)
 
         var y = cursorY + layouts.cardVerticalPad
         drawBadgePill(canvas, outerPad + innerPad, y, layouts.hadithBadgeLayout, badgeFillPaint, palette.ornateGold)
@@ -667,21 +765,20 @@ object DailyShareCardGenerator {
         y += layouts.hadithBodyLayout.height + layouts.bodyToSourceGap
         drawLayoutAt(canvas, layouts.hadithSourceLayout, outerPad + innerPad, y)
 
-        // Decorative separator diamond between Hadith and Ayah cards
+        // Decorative separator between Hadith & Ayah
         val midGapY = cursorY + layouts.hadithCardHeight + (layouts.betweenCardsGap / 2f)
         drawOrnamentalDivider(canvas, outerPad + 90f, width - outerPad - 90f, midGapY, palette.ornateGold)
 
         cursorY += layouts.hadithCardHeight + layouts.betweenCardsGap
 
-        // Draw Ayah Panel
+        // Ayah Panel
         val ayahCardRect = RectF(
             outerPad,
             cursorY,
             width - outerPad,
             cursorY + layouts.ayahCardHeight
         )
-        canvas.drawRoundRect(ayahCardRect, 28f, 28f, cardFillPaint)
-        canvas.drawRoundRect(ayahCardRect, 28f, 28f, cardStrokePaint)
+        ShareCardDesignRenderer.drawDesignPanel(canvas, ayahCardRect, design, palette)
 
         y = cursorY + layouts.cardVerticalPad
         drawBadgePill(canvas, outerPad + innerPad, y, layouts.ayahBadgeLayout, badgeFillPaint, palette.ornateGold)
@@ -692,18 +789,18 @@ object DailyShareCardGenerator {
         y += layouts.ayahBodyLayout.height + layouts.bodyToSourceGap
         drawLayoutAt(canvas, layouts.ayahSourceLayout, outerPad + innerPad, y)
 
-        // 6. Footer branding bar (text only — NO QR code)
+        // 5. Footer branding bar (text only — NO QR code)
         val footerY = height - outerPad - (if (isStory) 16f else 10f)
         val footerPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = palette.ornateGold
-            typeface = banglaBold
+            typeface = bodyBold
             textSize = if (isStory) 28f else 21f
             textAlign = Paint.Align.CENTER
         }
-        val footerLabel = if (isEnglish) {
-            "নূর বাংলা • ডাউনলোড করুন  (Nur Bangla)"
-        } else {
-            "নূর বাংলা • ডাউনলোড করুন"
+        val footerLabel = when (lang) {
+            LANG_BN -> "নূর বাংলা • ডাউনলোড করুন"
+            LANG_HI -> "नूर बांग्ला • डाउनलोड करें"
+            else -> "Nur Bangla • Download"
         }
         canvas.drawText(footerLabel, width / 2f, footerY, footerPaint)
 
@@ -715,205 +812,6 @@ object DailyShareCardGenerator {
             ayahArabicPx = layouts.ayahArabicSizePx,
             ayahTranslationPx = layouts.ayahBodySizePx
         )
-    }
-
-    private fun drawOrnateGoldBorder(canvas: Canvas, width: Float, height: Float, goldColor: Int) {
-        val outerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
-            strokeWidth = 4.5f
-            color = goldColor
-        }
-        val innerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
-            strokeWidth = 2f
-            color = goldColor
-            alpha = 180
-        }
-        val cornerFill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.FILL
-            color = goldColor
-        }
-
-        val outerRect = RectF(24f, 24f, width - 24f, height - 24f)
-        val innerRect = RectF(36f, 36f, width - 36f, height - 36f)
-        canvas.drawRoundRect(outerRect, 34f, 34f, outerPaint)
-        canvas.drawRoundRect(innerRect, 26f, 26f, innerPaint)
-
-        val corners = listOf(
-            Pair(50f, 50f),
-            Pair(width - 50f, 50f),
-            Pair(50f, height - 50f),
-            Pair(width - 50f, height - 50f)
-        )
-        for ((cx, cy) in corners) {
-            val diamond = Path().apply {
-                moveTo(cx, cy - 11f)
-                lineTo(cx + 11f, cy)
-                lineTo(cx, cy + 11f)
-                lineTo(cx - 11f, cy)
-                close()
-            }
-            canvas.drawPath(diamond, cornerFill)
-        }
-    }
-
-    private fun drawMosqueSilhouette(
-        canvas: Canvas,
-        silhouetteStyle: MosqueSilhouetteStyle,
-        centerX: Float,
-        baseY: Float,
-        scale: Float,
-        fillColor: Int,
-        strokeColor: Int
-    ) {
-        val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            this.style = Paint.Style.FILL
-            this.color = fillColor
-        }
-        val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            this.style = Paint.Style.STROKE
-            this.strokeWidth = 2.6f
-            this.color = strokeColor
-            this.strokeCap = Paint.Cap.ROUND
-            this.strokeJoin = Paint.Join.ROUND
-        }
-        val s = scale
-
-        when (silhouetteStyle) {
-            MosqueSilhouetteStyle.CLASSIC_GRAND -> {
-                val path = Path().apply {
-                    moveTo(centerX - 180f * s, baseY)
-                    lineTo(centerX - 180f * s, baseY - 22f * s)
-                    lineTo(centerX - 160f * s, baseY - 22f * s)
-                    lineTo(centerX - 160f * s, baseY - 82f * s)
-                    lineTo(centerX - 152f * s, baseY - 102f * s)
-                    lineTo(centerX - 144f * s, baseY - 82f * s)
-                    lineTo(centerX - 144f * s, baseY - 26f * s)
-                    lineTo(centerX - 118f * s, baseY - 26f * s)
-                    quadTo(centerX - 92f * s, baseY - 68f * s, centerX - 66f * s, baseY - 26f * s)
-                    cubicTo(centerX - 58f * s, baseY - 78f * s, centerX - 20f * s, baseY - 94f * s, centerX, baseY - 114f * s)
-                    cubicTo(centerX + 20f * s, baseY - 94f * s, centerX + 58f * s, baseY - 78f * s, centerX + 66f * s, baseY - 26f * s)
-                    quadTo(centerX + 92f * s, baseY - 68f * s, centerX + 118f * s, baseY - 26f * s)
-                    lineTo(centerX + 144f * s, baseY - 26f * s)
-                    lineTo(centerX + 144f * s, baseY - 82f * s)
-                    lineTo(centerX + 152f * s, baseY - 102f * s)
-                    lineTo(centerX + 160f * s, baseY - 82f * s)
-                    lineTo(centerX + 160f * s, baseY - 22f * s)
-                    lineTo(centerX + 180f * s, baseY - 22f * s)
-                    lineTo(centerX + 180f * s, baseY)
-                    close()
-                }
-                canvas.drawPath(path, fillPaint)
-                canvas.drawPath(path, strokePaint)
-                drawCrescentFinial(canvas, centerX, baseY - 114f * s, s, strokePaint)
-            }
-
-            MosqueSilhouetteStyle.OTTOMAN_TRIPLE -> {
-                val path = Path().apply {
-                    moveTo(centerX - 196f * s, baseY)
-                    lineTo(centerX - 196f * s, baseY - 18f * s)
-                    // Tall pencil left minaret
-                    lineTo(centerX - 178f * s, baseY - 18f * s)
-                    lineTo(centerX - 178f * s, baseY - 94f * s)
-                    lineTo(centerX - 172f * s, baseY - 122f * s)
-                    lineTo(centerX - 166f * s, baseY - 94f * s)
-                    lineTo(centerX - 166f * s, baseY - 28f * s)
-                    // Stepped left semi-dome
-                    quadTo(centerX - 115f * s, baseY - 76f * s, centerX - 68f * s, baseY - 46f * s)
-                    // Broad Ottoman central dome
-                    cubicTo(centerX - 52f * s, baseY - 104f * s, centerX + 52f * s, baseY - 104f * s, centerX + 68f * s, baseY - 46f * s)
-                    // Stepped right semi-dome
-                    quadTo(centerX + 115f * s, baseY - 76f * s, centerX + 166f * s, baseY - 28f * s)
-                    // Tall pencil right minaret
-                    lineTo(centerX + 166f * s, baseY - 94f * s)
-                    lineTo(centerX + 172f * s, baseY - 122f * s)
-                    lineTo(centerX + 178f * s, baseY - 94f * s)
-                    lineTo(centerX + 178f * s, baseY - 18f * s)
-                    lineTo(centerX + 196f * s, baseY - 18f * s)
-                    lineTo(centerX + 196f * s, baseY)
-                    close()
-                }
-                canvas.drawPath(path, fillPaint)
-                canvas.drawPath(path, strokePaint)
-                drawCrescentFinial(canvas, centerX, baseY - 96f * s, s, strokePaint)
-            }
-
-            MosqueSilhouetteStyle.CRESCENT_ARCH -> {
-                val path = Path().apply {
-                    moveTo(centerX - 170f * s, baseY)
-                    lineTo(centerX - 170f * s, baseY - 36f * s)
-                    // Left arch pavilion
-                    quadTo(centerX - 128f * s, baseY - 64f * s, centerX - 86f * s, baseY - 36f * s)
-                    // Pointed Moroccan/Andalusian central dome
-                    lineTo(centerX - 58f * s, baseY - 36f * s)
-                    quadTo(centerX - 42f * s, baseY - 96f * s, centerX, baseY - 110f * s)
-                    quadTo(centerX + 42f * s, baseY - 96f * s, centerX + 58f * s, baseY - 36f * s)
-                    lineTo(centerX + 86f * s, baseY - 36f * s)
-                    // Right arch pavilion
-                    quadTo(centerX + 128f * s, baseY - 64f * s, centerX + 170f * s, baseY - 36f * s)
-                    lineTo(centerX + 170f * s, baseY)
-                    close()
-                }
-                canvas.drawPath(path, fillPaint)
-                canvas.drawPath(path, strokePaint)
-                drawCrescentFinial(canvas, centerX, baseY - 110f * s, s, strokePaint)
-            }
-
-            MosqueSilhouetteStyle.NABAWI_LANTERN -> {
-                val path = Path().apply {
-                    moveTo(centerX - 188f * s, baseY)
-                    lineTo(centerX - 188f * s, baseY - 26f * s)
-                    // Left twin slender towers
-                    lineTo(centerX - 166f * s, baseY - 26f * s)
-                    lineTo(centerX - 166f * s, baseY - 88f * s)
-                    lineTo(centerX - 158f * s, baseY - 108f * s)
-                    lineTo(centerX - 150f * s, baseY - 88f * s)
-                    lineTo(centerX - 150f * s, baseY - 32f * s)
-                    // Colonnade roofline
-                    lineTo(centerX - 72f * s, baseY - 32f * s)
-                    // Iconic tall Green Dome silhouette
-                    cubicTo(centerX - 66f * s, baseY - 82f * s, centerX - 24f * s, baseY - 106f * s, centerX, baseY - 118f * s)
-                    cubicTo(centerX + 24f * s, baseY - 106f * s, centerX + 66f * s, baseY - 82f * s, centerX + 72f * s, baseY - 32f * s)
-                    lineTo(centerX + 150f * s, baseY - 32f * s)
-                    lineTo(centerX + 150f * s, baseY - 88f * s)
-                    lineTo(centerX + 158f * s, baseY - 108f * s)
-                    lineTo(centerX + 166f * s, baseY - 88f * s)
-                    lineTo(centerX + 166f * s, baseY - 26f * s)
-                    lineTo(centerX + 188f * s, baseY - 26f * s)
-                    lineTo(centerX + 188f * s, baseY)
-                    close()
-                }
-                canvas.drawPath(path, fillPaint)
-                canvas.drawPath(path, strokePaint)
-                drawCrescentFinial(canvas, centerX, baseY - 118f * s, s, strokePaint)
-            }
-        }
-
-        // Subtle arched central doorway
-        val archPath = Path().apply {
-            moveTo(centerX - 20f * s, baseY)
-            lineTo(centerX - 20f * s, baseY - 22f * s)
-            quadTo(centerX, baseY - 44f * s, centerX + 20f * s, baseY - 22f * s)
-            lineTo(centerX + 20f * s, baseY)
-        }
-        canvas.drawPath(archPath, strokePaint)
-    }
-
-    private fun drawCrescentFinial(
-        canvas: Canvas,
-        centerX: Float,
-        apexY: Float,
-        s: Float,
-        strokePaint: Paint
-    ) {
-        canvas.drawLine(centerX, apexY, centerX, apexY - 11f * s, strokePaint)
-        val crescentRect = RectF(
-            centerX - 9f * s,
-            apexY - 25f * s,
-            centerX + 9f * s,
-            apexY - 7f * s
-        )
-        canvas.drawArc(crescentRect, 35f, 250f, false, strokePaint)
     }
 
     private fun drawOrnamentalDivider(
@@ -985,21 +883,21 @@ object DailyShareCardGenerator {
         ayahArabic: String,
         ayahBody: String,
         ayahSource: String,
-        banglaTypeface: Typeface,
-        banglaBold: Typeface,
+        bodyTypeface: Typeface,
+        bodyBold: Typeface,
         arabicTypeface: Typeface,
-        palette: CardPalette
+        palette: ResolvedCardPalette
     ): MeasuredBodyLayouts {
         val badgeSize = (baseBadgeSize * scale).coerceAtLeast(12f)
-        val hadithArabicSize = (baseHadithArabicSize * scale).coerceAtLeast(14f)
-        val hadithBodySize = (baseHadithBodySize * scale).coerceAtLeast(13f)
-        val ayahArabicSize = (baseAyahArabicSize * scale).coerceAtLeast(15f)
-        val ayahBodySize = (baseAyahBodySize * scale).coerceAtLeast(13f)
+        val hadithArabicSize = (baseHadithArabicSize * scale).coerceAtLeast(13f)
+        val hadithBodySize = (baseHadithBodySize * scale).coerceAtLeast(12f)
+        val ayahArabicSize = (baseAyahArabicSize * scale).coerceAtLeast(14f)
+        val ayahBodySize = (baseAyahBodySize * scale).coerceAtLeast(12f)
         val sourceSize = (baseSourceSize * scale).coerceAtLeast(11f)
 
         val badgePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = palette.badgeText
-            typeface = banglaBold
+            typeface = bodyBold
             textSize = badgeSize
         }
         val hadithArabicPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -1009,7 +907,7 @@ object DailyShareCardGenerator {
         }
         val hadithBodyPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = palette.bodyText
-            typeface = banglaTypeface
+            typeface = bodyTypeface
             textSize = hadithBodySize
         }
         val ayahArabicPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -1019,17 +917,17 @@ object DailyShareCardGenerator {
         }
         val ayahBodyPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = palette.bodyText
-            typeface = banglaTypeface
+            typeface = bodyTypeface
             textSize = ayahBodySize
         }
         val sourcePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = palette.sourceText
-            typeface = banglaBold
+            typeface = bodyBold
             textSize = sourceSize
         }
 
-        val lineMultAr = if (scale < 0.60f) 1.15f else 1.25f
-        val lineMultBody = if (scale < 0.60f) 1.14f else 1.22f
+        val lineMultAr = if (scale < 0.60f) 1.14f else 1.24f
+        val lineMultBody = if (scale < 0.60f) 1.13f else 1.21f
 
         val hadithBadgeLayout = buildStaticLayout(hadithHeader, badgePaint, contentWidth, Layout.Alignment.ALIGN_NORMAL, 1.0f)
         val hadithArabicLayout = buildStaticLayout(hadithArabic, hadithArabicPaint, contentWidth, Layout.Alignment.ALIGN_CENTER, lineMultAr)
@@ -1179,10 +1077,6 @@ object DailyShareCardGenerator {
         )
     }
 
-    /**
-     * Saves the rendered PNG card directly to the device Gallery (Pictures/NurBangla)
-     * via MediaStore without requiring any storage permissions on Android 10+ (API 29+).
-     */
     fun saveCardPngToGallery(
         context: Context,
         bitmap: Bitmap,
@@ -1221,29 +1115,35 @@ object DailyShareCardGenerator {
         }
     }
 
-    /**
-     * Saves PNG card to Gallery AND copies the full bilingual caption (including APP_DOWNLOAD_URL)
-     * to clipboard so the user can post manually from any Facebook account, page, or group.
-     */
+    fun saveCardAndCopyCaption(
+        context: Context,
+        bitmap: Bitmap,
+        entry: DailyInspirationEntry,
+        languageCode: String,
+        format: ShareCardFormat
+    ): Result<Uri> {
+        val saveRes = saveCardPngToGallery(context, bitmap, entry.dateKey, format)
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+        clipboard?.setPrimaryClip(
+            ClipData.newPlainText("Nur Bangla Share Caption", entry.formatShareText(languageCode))
+        )
+        return saveRes
+    }
+
     fun saveCardAndCopyCaption(
         context: Context,
         bitmap: Bitmap,
         entry: DailyInspirationEntry,
         isEnglish: Boolean,
         format: ShareCardFormat
-    ): Result<Uri> {
-        val saveRes = saveCardPngToGallery(context, bitmap, entry.dateKey, format)
-        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-        clipboard?.setPrimaryClip(
-            ClipData.newPlainText("Nur Bangla Share Caption", entry.formatShareText(isEnglish))
-        )
-        return saveRes
-    }
+    ): Result<Uri> = saveCardAndCopyCaption(
+        context = context,
+        bitmap = bitmap,
+        entry = entry,
+        languageCode = if (isEnglish) LANG_EN else LANG_BN,
+        format = format
+    )
 
-    /**
-     * Opens the Facebook app (com.facebook.katana) so the user can switch accounts inside Facebook,
-     * falling back to https://www.facebook.com in the browser if the Facebook app is not installed.
-     */
     fun openFacebookAppToSwitchAccount(context: Context): Boolean {
         val pm = context.packageManager
         val launchIntent = pm.getLaunchIntentForPackage("com.facebook.katana")?.apply {
@@ -1267,24 +1167,30 @@ object DailyShareCardGenerator {
     fun shareCardImage(
         context: Context,
         entry: DailyInspirationEntry,
-        isEnglish: Boolean,
+        languageCode: String,
         format: ShareCardFormat,
         theme: ShareCardTheme,
-        fontSize: ShareCardFontSize = ShareCardFontSize.MEDIUM
+        fontSize: ShareCardFontSize = ShareCardFontSize.MEDIUM,
+        design: ShareCardDesign = ShareCardDesign.CLASSIC_MOSQUE_ARCH
     ): Result<Unit> {
         return runCatching {
-            val rendered = renderDailyCard(context, entry, isEnglish, format, theme, fontSize)
+            val rendered = renderDailyCard(context, entry, languageCode, format, theme, fontSize, design)
             val uri = saveCardToCacheAndGetUri(context, rendered.bitmap, entry.dateKey, format)
             val shareIntent = Intent(Intent.ACTION_SEND).apply {
                 type = "image/png"
                 putExtra(Intent.EXTRA_STREAM, uri)
-                putExtra(Intent.EXTRA_TEXT, entry.formatShareText(isEnglish))
+                putExtra(Intent.EXTRA_TEXT, entry.formatShareText(languageCode))
                 clipData = ClipData.newUri(context.contentResolver, "Nur Bangla Share Card", uri)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
             val chooser = Intent.createChooser(
                 shareIntent,
-                if (isEnglish) "Share Daily Hadith & Ayah Card" else "দৈনিক হাদিস ও আয়াত কার্ড শেয়ার করুন"
+                tr(
+                    languageCode,
+                    "দৈনিক হাদিস ও আয়াত কার্ড শেয়ার করুন",
+                    "Share Daily Hadith & Ayah Card",
+                    "दैनिक हदीस व आयत कार्ड शेयर करें"
+                )
             ).apply {
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
@@ -1292,20 +1198,39 @@ object DailyShareCardGenerator {
         }
     }
 
-    fun shareCardToDirectTarget(
+    fun shareCardImage(
         context: Context,
-        target: DirectShareTarget,
         entry: DailyInspirationEntry,
         isEnglish: Boolean,
         format: ShareCardFormat,
         theme: ShareCardTheme,
-        fontSize: ShareCardFontSize = ShareCardFontSize.MEDIUM
+        fontSize: ShareCardFontSize = ShareCardFontSize.MEDIUM,
+        design: ShareCardDesign = ShareCardDesign.CLASSIC_MOSQUE_ARCH
+    ): Result<Unit> = shareCardImage(
+        context = context,
+        entry = entry,
+        languageCode = if (isEnglish) LANG_EN else LANG_BN,
+        format = format,
+        theme = theme,
+        fontSize = fontSize,
+        design = design
+    )
+
+    fun shareCardToDirectTarget(
+        context: Context,
+        target: DirectShareTarget,
+        entry: DailyInspirationEntry,
+        languageCode: String,
+        format: ShareCardFormat,
+        theme: ShareCardTheme,
+        fontSize: ShareCardFontSize = ShareCardFontSize.MEDIUM,
+        design: ShareCardDesign = ShareCardDesign.CLASSIC_MOSQUE_ARCH
     ): Result<Unit> {
         return runCatching {
             val targetPackage = resolveInstalledPackage(context, target)
                 ?: error("${target.labelEn} is not installed")
             val effectiveFormat = if (target.storyAction != null) ShareCardFormat.STORY else format
-            val rendered = renderDailyCard(context, entry, isEnglish, effectiveFormat, theme, fontSize)
+            val rendered = renderDailyCard(context, entry, languageCode, effectiveFormat, theme, fontSize, design)
             val uri = saveCardToCacheAndGetUri(context, rendered.bitmap, entry.dateKey, effectiveFormat)
 
             val pm = context.packageManager
@@ -1330,7 +1255,7 @@ object DailyShareCardGenerator {
                 type = "image/png"
                 setPackage(targetPackage)
                 putExtra(Intent.EXTRA_STREAM, uri)
-                putExtra(Intent.EXTRA_TEXT, entry.formatShareText(isEnglish))
+                putExtra(Intent.EXTRA_TEXT, entry.formatShareText(languageCode))
                 clipData = ClipData.newUri(context.contentResolver, "Nur Bangla Share Card", uri)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -1338,8 +1263,51 @@ object DailyShareCardGenerator {
             if (sendIntent.resolveActivity(pm) != null) {
                 context.startActivity(sendIntent)
             } else {
-                shareCardImage(context, entry, isEnglish, effectiveFormat, theme, fontSize).getOrThrow()
+                shareCardImage(context, entry, languageCode, effectiveFormat, theme, fontSize, design).getOrThrow()
             }
+        }
+    }
+
+    fun shareCardToDirectTarget(
+        context: Context,
+        target: DirectShareTarget,
+        entry: DailyInspirationEntry,
+        isEnglish: Boolean,
+        format: ShareCardFormat,
+        theme: ShareCardTheme,
+        fontSize: ShareCardFontSize = ShareCardFontSize.MEDIUM,
+        design: ShareCardDesign = ShareCardDesign.CLASSIC_MOSQUE_ARCH
+    ): Result<Unit> = shareCardToDirectTarget(
+        context = context,
+        target = target,
+        entry = entry,
+        languageCode = if (isEnglish) LANG_EN else LANG_BN,
+        format = format,
+        theme = theme,
+        fontSize = fontSize,
+        design = design
+    )
+
+    fun sharePlainText(
+        context: Context,
+        entry: DailyInspirationEntry,
+        languageCode: String
+    ): Result<Unit> {
+        return runCatching {
+            val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_TEXT, entry.formatShareText(languageCode))
+            }
+            val chooser = Intent.createChooser(
+                sendIntent,
+                tr(
+                    languageCode,
+                    "হাদিস ও আয়াত টেক্সট শেয়ার করুন",
+                    "Share Daily Hadith & Ayah Text",
+                    "दैनिक हदीस व आयत पाठ शेयर करें"
+                )
+            )
+            context.startActivity(chooser)
         }
     }
 
@@ -1347,17 +1315,9 @@ object DailyShareCardGenerator {
         context: Context,
         entry: DailyInspirationEntry,
         isEnglish: Boolean
-    ): Result<Unit> {
-        return runCatching {
-            val sendIntent = Intent(Intent.ACTION_SEND).apply {
-                type = "text/plain"
-                putExtra(Intent.EXTRA_TEXT, entry.formatShareText(isEnglish))
-            }
-            val chooser = Intent.createChooser(
-                sendIntent,
-                if (isEnglish) "Share Daily Hadith & Ayah Text" else "হাদিস ও আয়াত টেক্সট শেয়ার করুন"
-            )
-            context.startActivity(chooser)
-        }
-    }
+    ): Result<Unit> = sharePlainText(
+        context = context,
+        entry = entry,
+        languageCode = if (isEnglish) LANG_EN else LANG_BN
+    )
 }

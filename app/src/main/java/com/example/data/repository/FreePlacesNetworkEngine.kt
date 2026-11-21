@@ -41,15 +41,18 @@ data class SourceAttemptDiagnostic(
     val errorKind: String,
     val detail: String = ""
 ) {
-    fun formatLine(isEnglish: Boolean): String {
+    fun formatLine(lang: String): String {
         val sec = String.format(Locale.US, "%.1fs", elapsedMs / 1000.0)
         val statusPart = when {
             httpStatus != null && httpStatus !in 200..299 -> "HTTP $httpStatus"
             errorKind.isNotBlank() -> errorKind
-            else -> if (isEnglish) "failed" else "ব্যর্থ"
+            else -> com.example.util.tr(lang, "ব্যর্থ", "failed", "विफल")
         }
         return "• $sourceName — $statusPart ($sec)"
     }
+
+    fun formatLine(isEnglish: Boolean): String =
+        formatLine(if (isEnglish) com.example.util.LANG_EN else com.example.util.LANG_BN)
 }
 
 sealed class FreePlacesFetchOutcome {

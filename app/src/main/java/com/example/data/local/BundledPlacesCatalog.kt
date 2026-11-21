@@ -410,10 +410,10 @@ object BundledPlacesCatalog {
 
     fun halalRestaurantsSorted(userLat: Double, userLon: Double): List<NearbyHalalRestaurant> {
         return seedHalalRestaurants.map { seed ->
-            val (badgeBn, badgeEn) = when {
-                seed.is100PercentHalal -> "১০০% হালাল" to "100% Halal"
-                seed.isExplicitHalal -> "হালাল খাবার" to "Halal Verified"
-                else -> "হালাল-বান্ধব" to "Halal-Friendly"
+            val (badgeBn, badgeEn) = if (seed.is100PercentHalal) {
+                "১০০% হালাল" to "100% Halal"
+            } else {
+                "হালাল" to "Halal"
             }
             NearbyHalalRestaurant(
                 id = seed.id,
@@ -429,11 +429,8 @@ object BundledPlacesCatalog {
                 longitude = seed.longitude,
                 distanceKm = MosqueRepository.haversineKm(userLat, userLon, seed.latitude, seed.longitude),
                 bearingFromUserDeg = MosqueRepository.bearingDegrees(userLat, userLon, seed.latitude, seed.longitude),
-                isExplicitHalal = seed.isExplicitHalal
+                isExplicitHalal = true
             )
-        }.sortedWith(
-            compareByDescending<NearbyHalalRestaurant> { it.isExplicitHalal }
-                .thenBy { it.distanceKm }
-        )
+        }.sortedBy { it.distanceKm }
     }
 }

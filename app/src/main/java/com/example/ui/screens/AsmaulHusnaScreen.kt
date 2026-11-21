@@ -65,7 +65,7 @@ import com.example.data.repository.AsmaulHusnaRepository
 import com.example.ui.theme.AmiriFontFamily
 import com.example.util.BanglaUtils
 import com.example.util.LocalAppLanguage
-import com.example.util.isEnglishLang
+import com.example.util.isBanglaLang
 import com.example.util.tr
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -75,7 +75,7 @@ fun AsmaulHusnaScreen(
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
-    val isEn = isEnglishLang(LocalAppLanguage.current)
+    val lang = LocalAppLanguage.current
     val repository = remember(context) { AsmaulHusnaRepository(context) }
 
     var allNames by remember { mutableStateOf<List<AllahName>>(emptyList()) }
@@ -113,17 +113,17 @@ fun AsmaulHusnaScreen(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = tr(isEn, "পিছনে যান", "Back")
+                        contentDescription = tr(lang, "পিছনে যান", "Back")
                     )
                 }
                 Column {
                     Text(
-                        text = tr(isEn, "আল্লাহর ৯৯ নাম", "99 Names of Allah"),
+                        text = tr(lang, "আল্লাহর ৯৯ নাম", "99 Names of Allah"),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = tr(isEn, "আসমাউল হুসনা — অর্থ ও তাৎপর্য", "Asmaul Husna — Meanings & Reflections"),
+                        text = tr(lang, "আসমাউল হুসনা — অর্থ ও তাৎপর্য", "Asmaul Husna — Meanings & Reflections"),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -135,7 +135,7 @@ fun AsmaulHusnaScreen(
                 modifier = Modifier.padding(end = 10.dp)
             ) {
                 Text(
-                    text = "${BanglaUtils.formatNumber(filteredNames.size, isEn)} / ${BanglaUtils.formatNumber(allNames.size.coerceAtLeast(99), isEn)}",
+                    text = "${BanglaUtils.formatNumber(filteredNames.size, lang)} / ${BanglaUtils.formatNumber(allNames.size.coerceAtLeast(99), lang)}",
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -151,7 +151,7 @@ fun AsmaulHusnaScreen(
             placeholder = {
                 Text(
                     tr(
-                        isEn,
+                        lang,
                         "নাম বা অর্থ খুঁজুন (যেমন: রাহমান, শান্তি, ৯৯)...",
                         "Search by name or meaning (e.g., Rahman, Peace, 99)..."
                     )
@@ -161,7 +161,7 @@ fun AsmaulHusnaScreen(
             trailingIcon = {
                 if (searchQuery.isNotEmpty()) {
                     IconButton(onClick = { searchQuery = "" }) {
-                        Icon(Icons.Default.Clear, contentDescription = tr(isEn, "মুছুন", "Clear"))
+                        Icon(Icons.Default.Clear, contentDescription = tr(lang, "মুছুন", "Clear"))
                     }
                 }
             },
@@ -184,7 +184,7 @@ fun AsmaulHusnaScreen(
             ) {
                 Text(
                     text = tr(
-                        isEn,
+                        lang,
                         "আপনার অনুসন্ধানের সাথে মিলে এমন কোনো নাম পাওয়া যায়নি।",
                         "No names matched your search."
                     ),
@@ -204,7 +204,7 @@ fun AsmaulHusnaScreen(
                 items(filteredNames, key = { it.number }) { item ->
                     AllahNameGridCard(
                         item = item,
-                        isEnglish = isEn,
+                        languageCode = lang,
                         onClick = { selectedName = item }
                     )
                 }
@@ -227,7 +227,7 @@ fun AsmaulHusnaScreen(
                     shape = RoundedCornerShape(20.dp)
                 ) {
                     Text(
-                        text = "${tr(isEn, "নাম নং", "Name")} ${BanglaUtils.formatNumber(current.number, isEn)} / ${BanglaUtils.formatNumber(99, isEn)}",
+                        text = "${tr(lang, "নাম নং", "Name")} ${BanglaUtils.formatNumber(current.number, lang)} / ${BanglaUtils.formatNumber(99, lang)}",
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -245,12 +245,12 @@ fun AsmaulHusnaScreen(
 
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        text = current.displayTransliteration(isEn),
+                        text = current.displayTransliteration(lang),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center
                     )
-                    if (!isEn) {
+                    if (isBanglaLang(lang)) {
                         Text(
                             text = current.transliteration,
                             style = MaterialTheme.typography.labelLarge,
@@ -269,13 +269,13 @@ fun AsmaulHusnaScreen(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
-                            text = "${tr(isEn, "অর্থ", "Meaning")}: ${current.meaning(isEn)}",
+                            text = "${tr(lang, "অর্থ", "Meaning")}: ${current.meaning(lang)}",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary
                         )
                         Text(
-                            text = current.detail(isEn),
+                            text = current.detail(lang),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -288,33 +288,33 @@ fun AsmaulHusnaScreen(
                 ) {
                     OutlinedButton(
                         onClick = {
-                            val text = "${current.number}. ${current.arabic} (${current.displayTransliteration(isEn)})\n${current.meaning(isEn)}\n${current.detail(isEn)}"
+                            val text = "${current.number}. ${current.arabic} (${current.displayTransliteration(lang)})\n${current.meaning(lang)}\n${current.detail(lang)}"
                             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                             clipboard.setPrimaryClip(ClipData.newPlainText(current.transliteration, text))
-                            onStatusMessage(tr(isEn, "কপি করা হয়েছে", "Copied to clipboard"))
+                            onStatusMessage(tr(lang, "কপি করা হয়েছে", "Copied to clipboard"))
                         },
                         modifier = Modifier.weight(1f)
                     ) {
                         Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text(tr(isEn, "কপি", "Copy"))
+                        Text(tr(lang, "কপি", "Copy"))
                     }
                     OutlinedButton(
                         onClick = {
-                            val text = "${current.number}. ${current.arabic} — ${current.displayTransliteration(isEn)}\n${current.meaning(isEn)}\n${current.detail(isEn)}"
+                            val text = "${current.number}. ${current.arabic} — ${current.displayTransliteration(lang)}\n${current.meaning(lang)}\n${current.detail(lang)}"
                             val intent = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/plain"
                                 putExtra(Intent.EXTRA_TEXT, text)
                             }
                             context.startActivity(
-                                Intent.createChooser(intent, tr(isEn, "শেয়ার করুন", "Share"))
+                                Intent.createChooser(intent, tr(lang, "শেয়ার করুন", "Share"))
                             )
                         },
                         modifier = Modifier.weight(1f)
                     ) {
                         Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text(tr(isEn, "শেয়ার", "Share"))
+                        Text(tr(lang, "শেয়ার", "Share"))
                     }
                 }
 
@@ -333,7 +333,7 @@ fun AsmaulHusnaScreen(
                         modifier = Modifier.testTag("asmaul_husna_prev")
                     ) {
                         Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = null)
-                        Text(tr(isEn, "পূর্ববর্তী", "Previous"))
+                        Text(tr(lang, "পূর্ববর্তী", "Previous"))
                     }
                     OutlinedButton(
                         onClick = {
@@ -342,7 +342,7 @@ fun AsmaulHusnaScreen(
                         },
                         modifier = Modifier.testTag("asmaul_husna_next")
                     ) {
-                        Text(tr(isEn, "পরবর্তী", "Next"))
+                        Text(tr(lang, "পরবর্তী", "Next"))
                         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
                     }
                 }
@@ -356,7 +356,7 @@ fun AsmaulHusnaScreen(
 @Composable
 private fun AllahNameGridCard(
     item: AllahName,
-    isEnglish: Boolean,
+    languageCode: String,
     onClick: () -> Unit
 ) {
     Card(
@@ -387,7 +387,7 @@ private fun AllahNameGridCard(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = BanglaUtils.formatNumber(item.number, isEnglish),
+                        text = BanglaUtils.formatNumber(item.number, languageCode),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -405,7 +405,7 @@ private fun AllahNameGridCard(
             )
 
             Text(
-                text = item.displayTransliteration(isEnglish),
+                text = item.displayTransliteration(languageCode),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
@@ -414,7 +414,7 @@ private fun AllahNameGridCard(
             )
 
             Text(
-                text = item.meaning(isEnglish),
+                text = item.meaning(languageCode),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,

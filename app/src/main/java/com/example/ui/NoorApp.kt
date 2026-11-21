@@ -70,6 +70,7 @@ import com.example.data.repository.NoorRepository
 import com.example.ui.screens.AsmaulHusnaScreen
 import com.example.ui.screens.DailyInspirationScreen
 import com.example.ui.screens.DuaAzkarScreen
+import com.example.ui.screens.FirstRunLanguagePickerScreen
 import com.example.ui.screens.HajjUmrahGuideScreen
 import com.example.ui.screens.HalalFinderScreen
 import com.example.ui.screens.HijriCalendarScreen
@@ -81,8 +82,11 @@ import com.example.ui.screens.QuranSearchScreen
 import com.example.ui.screens.RamadanCalendarScreen
 import com.example.ui.screens.ZakatCalculatorScreen
 import com.example.ui.theme.NoorBanglaTheme
+import com.example.util.AppLanguage
+import com.example.util.LANG_BN
+import com.example.util.LANG_HI
 import com.example.util.LocalAppLanguage
-import com.example.util.isEnglishLang
+import com.example.util.normalizeLanguageCode
 import com.example.util.tr
 import com.example.widget.PrayerTimesWidgetProvider
 import com.google.firebase.Firebase
@@ -109,15 +113,20 @@ private enum class NoorRoute(
     val route: String,
     val labelBn: String,
     val labelEn: String,
+    val labelHi: String,
     val selectedIcon: ImageVector,
     val unselectedIcon: ImageVector
 ) {
-    HOME("home", "সময়সূচী", "Prayer", Icons.Filled.AccessTimeFilled, Icons.Outlined.AccessTime),
-    QURAN("quran", "কুরআন", "Quran", Icons.AutoMirrored.Filled.MenuBook, Icons.AutoMirrored.Outlined.MenuBook),
-    TOOLS("tools", "টুলস", "Tools", Icons.Filled.Explore, Icons.Outlined.Explore),
-    PROFILE("profile", "সেটিংস", "Settings", Icons.Filled.Settings, Icons.Outlined.Settings);
+    HOME("home", "সময়সূচী", "Prayer", "नमाज़", Icons.Filled.AccessTimeFilled, Icons.Outlined.AccessTime),
+    QURAN("quran", "কুরআন", "Quran", "क़ुरआन", Icons.AutoMirrored.Filled.MenuBook, Icons.AutoMirrored.Outlined.MenuBook),
+    TOOLS("tools", "টুলস", "Tools", "टूल्स", Icons.Filled.Explore, Icons.Outlined.Explore),
+    PROFILE("profile", "সেটিংস", "Settings", "सेटिंग्स", Icons.Filled.Settings, Icons.Outlined.Settings);
 
-    fun label(isEnglish: Boolean): String = if (isEnglish) labelEn else labelBn
+    fun label(lang: String): String = when (normalizeLanguageCode(lang)) {
+        LANG_BN -> labelBn
+        LANG_HI -> labelHi
+        else -> labelEn
+    }
 }
 
 sealed class AppSessionState {
@@ -173,8 +182,7 @@ fun NoorApp() {
     val appSettings = loadedSettings ?: LocalAppSettings()
 
     LaunchedEffect(appSettings.languageCode) {
-        val locale = if (appSettings.languageCode == "en") Locale.ENGLISH else Locale.forLanguageTag("bn-BD")
-        Locale.setDefault(locale)
+        Locale.setDefault(AppLanguage.fromCode(appSettings.languageCode).toLocale())
     }
 
     val auth = remember { Firebase.auth }
@@ -202,7 +210,7 @@ fun NoorApp() {
                         .background(MaterialTheme.colorScheme.background)
                 )
             } else {
-                val isEn = isEnglishLang(appSettings.languageCode)
+                val lang = appSettings.languageCode
                 val session = resolveAppSession(
                     firebaseUid = currentUser?.uid,
                     isGuestMode = appSettings.isGuestMode,
@@ -228,31 +236,51 @@ fun NoorApp() {
                     }
 
                     is AppSessionState.Guest -> {
-                        key(session.guestUserId) {
-                            MainNoorContent(
-                                currentUserId = session.guestUserId,
-                                isGuest = true,
-                                initialBannerMessage = transitionMessage,
-                                onConsumeInitialBannerMessage = { transitionMessage = null },
-                                onGuestGoogleSignInSuccess = {
-                                    // AuthStateListener detects firebaseUid while isGuestMode == true
-                                    // and transitions deterministically to GuestPendingMigration.
-                                },
-                                onSignOutToGuest = {}
+                        if (!appSettings.languagePickerCompleted) {
+                            FirstRunLanguagePickerScreen(
+                                onConfirmLanguage = { code ->
+                                    scope.launch {
+                                        prefsStore.completeFirstRunLanguageSelection(code)
+                                    }
+                                }
                             )
+                        } else {
+                            key(session.guestUserId) {
+                                MainNoorContent(
+                                    currentUserId = session.guestUserId,
+                                    isGuest = true,
+                                    initialBannerMessage = transitionMessage,
+                                    onConsumeInitialBannerMessage = { transitionMessage = null },
+                                    onGuestGoogleSignInSuccess = {
+                                        // AuthStateListener detects firebaseUid while isGuestMode == true
+                                        // and transitions deterministically to GuestPendingMigration.
+                                    },
+                                    onSignOutToGuest = {}
+                                )
+                            }
                         }
                     }
 
                     is AppSessionState.GuestPendingMigration -> {
-                        key(session.guestUserId) {
-                            MainNoorContent(
-                                currentUserId = session.guestUserId,
-                                isGuest = true,
-                                initialBannerMessage = transitionMessage,
-                                onConsumeInitialBannerMessage = { transitionMessage = null },
-                                onGuestGoogleSignInSuccess = {},
-                                onSignOutToGuest = {}
+                        if (!appSettings.languagePickerCompleted) {
+                            FirstRunLanguagePickerScreen(
+                                onConfirmLanguage = { code ->
+                                    scope.launch {
+                                        prefsStore.completeFirstRunLanguageSelection(code)
+                                    }
+                                }
                             )
+                        } else {
+                            key(session.guestUserId) {
+                                MainNoorContent(
+                                    currentUserId = session.guestUserId,
+                                    isGuest = true,
+                                    initialBannerMessage = transitionMessage,
+                                    onConsumeInitialBannerMessage = { transitionMessage = null },
+                                    onGuestGoogleSignInSuccess = {},
+                                    onSignOutToGuest = {}
+                                )
+                            }
                         }
 
                         AlertDialog(
@@ -275,7 +303,7 @@ fun NoorApp() {
                             title = {
                                 Text(
                                     text = tr(
-                                        isEn,
+                                        lang,
                                         "লোকাল ডেটা ক্লাউডে ব্যাকআপ করবেন?",
                                         "Upload Local Data to Cloud?"
                                     ),
@@ -285,7 +313,7 @@ fun NoorApp() {
                             text = {
                                 Text(
                                     text = tr(
-                                        isEn,
+                                        lang,
                                         "অতিথি মোডে সংরক্ষিত আপনার কুরআন বুকমার্ক ও সেটিংস গুগল অ্যাকাউন্টে যুক্ত (মার্জ) করে ক্লাউডে আপলোড করতে চান? আপনার লোকাল কোনো ডেটা মুছে যাবে না।",
                                         "Would you like to merge and upload your local Guest Mode bookmarks and settings to your Google account? Your local data will not be deleted."
                                     )
@@ -306,13 +334,13 @@ fun NoorApp() {
                                             prefsStore.setGuestModeEnabled(false)
                                             transitionMessage = if (res.isSuccess) {
                                                 tr(
-                                                    isEn,
+                                                    lang,
                                                     "গুগল অ্যাকাউন্ট যুক্ত হয়েছে এবং লোকাল ডেটা ক্লাউডে ব্যাকআপ করা হয়েছে",
                                                     "Signed in with Google & local data backed up to cloud"
                                                 )
                                             } else {
                                                 tr(
-                                                    isEn,
+                                                    lang,
                                                     "গুগল অ্যাকাউন্ট যুক্ত হয়েছে (লোকাল ডেটা সুরক্ষিত আছে)",
                                                     "Signed in with Google (local data preserved)"
                                                 )
@@ -330,7 +358,7 @@ fun NoorApp() {
                                         )
                                         Spacer(modifier = Modifier.size(6.dp))
                                     }
-                                    Text(tr(isEn, "আপলোড ও মার্জ করুন", "Upload & Merge"))
+                                    Text(tr(lang, "আপলোড ও মার্জ করুন", "Upload & Merge"))
                                 }
                             },
                             dismissButton = {
@@ -342,7 +370,7 @@ fun NoorApp() {
                                             repo.migrateLocalBookmarksToUser(session.guestUserId, session.signedInUserId)
                                             prefsStore.setGuestModeEnabled(false)
                                             transitionMessage = tr(
-                                                isEn,
+                                                lang,
                                                 "গুগল অ্যাকাউন্টে সাইন ইন সম্পন্ন হয়েছে (লোকাল ডেটা সংরক্ষিত)",
                                                 "Signed in with Google (local data kept)"
                                             )
@@ -350,7 +378,7 @@ fun NoorApp() {
                                     },
                                     modifier = Modifier.testTag("guest_migrate_skip_button")
                                 ) {
-                                    Text(tr(isEn, "আপলোড ছাড়াই চালু করুন", "Keep Local & Switch"))
+                                    Text(tr(lang, "আপলোড ছাড়াই চালু করুন", "Keep Local & Switch"))
                                 }
                             },
                             modifier = Modifier.testTag("guest_migration_dialog")
@@ -358,28 +386,38 @@ fun NoorApp() {
                     }
 
                     is AppSessionState.SignedIn -> {
-                        key(session.userId) {
-                            MainNoorContent(
-                                currentUserId = session.userId,
-                                isGuest = false,
-                                initialBannerMessage = transitionMessage,
-                                onConsumeInitialBannerMessage = { transitionMessage = null },
-                                onGuestGoogleSignInSuccess = {},
-                                onSignOutToGuest = { credentialManager ->
-                                    isSigningOut = true
+                        if (!appSettings.languagePickerCompleted) {
+                            FirstRunLanguagePickerScreen(
+                                onConfirmLanguage = { code ->
                                     scope.launch {
-                                        val repo = NoorRepository(context)
-                                        val guestId = prefsStore.enableGuestMode()
-                                        repo.migrateLocalBookmarksToUser(session.userId, guestId)
-                                        transitionMessage = tr(
-                                            isEn,
-                                            "সাইন আউট সম্পন্ন — অতিথি মোডে চালু আছে (লোকাল ডেটা সুরক্ষিত)",
-                                            "Signed out — continuing in Guest Mode (local data kept)"
-                                        )
-                                        performSignOut(credentialManager, scope)
+                                        prefsStore.completeFirstRunLanguageSelection(code)
                                     }
                                 }
                             )
+                        } else {
+                            key(session.userId) {
+                                MainNoorContent(
+                                    currentUserId = session.userId,
+                                    isGuest = false,
+                                    initialBannerMessage = transitionMessage,
+                                    onConsumeInitialBannerMessage = { transitionMessage = null },
+                                    onGuestGoogleSignInSuccess = {},
+                                    onSignOutToGuest = { credentialManager ->
+                                        isSigningOut = true
+                                        scope.launch {
+                                            val repo = NoorRepository(context)
+                                            val guestId = prefsStore.enableGuestMode()
+                                            repo.migrateLocalBookmarksToUser(session.userId, guestId)
+                                            transitionMessage = tr(
+                                                lang,
+                                                "সাইন আউট সম্পন্ন — অতিথি মোডে চালু আছে (লোকাল ডেটা সুরক্ষিত)",
+                                                "Signed out — continuing in Guest Mode (local data kept)"
+                                            )
+                                            performSignOut(credentialManager, scope)
+                                        }
+                                    }
+                                )
+                            }
                         }
                     }
                 }
@@ -398,7 +436,7 @@ private fun MainNoorContent(
     onSignOutToGuest: (CredentialManager) -> Unit
 ) {
     val context = LocalContext.current
-    val isEn = isEnglishLang(LocalAppLanguage.current)
+    val lang = LocalAppLanguage.current
     val credentialManager = remember(context) { CredentialManager.create(context) }
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -481,7 +519,7 @@ private fun MainNoorContent(
                     NavigationBar(windowInsets = WindowInsets.navigationBars) {
                         NoorRoute.entries.forEach { tab ->
                             val selected = activeTabRoute == tab.route
-                            val label = tab.label(isEn)
+                            val label = tab.label(lang)
                             NavigationBarItem(
                                 selected = selected,
                                 onClick = { navigateToTab(tab.route) },
@@ -508,7 +546,7 @@ private fun MainNoorContent(
                     NavigationRail {
                         NoorRoute.entries.forEach { tab ->
                             val selected = activeTabRoute == tab.route
-                            val label = tab.label(isEn)
+                            val label = tab.label(lang)
                             NavigationRailItem(
                                 selected = selected,
                                 onClick = { navigateToTab(tab.route) },
@@ -590,6 +628,7 @@ private fun MainNoorContent(
                                     navigateToTab(NoorRoute.QURAN.route)
                                 },
                                 onRamadanModeChanged = viewModel::setRamadanMode,
+                                onShareCardDesignChanged = viewModel::setShareCardDesign,
                                 onStatusMessage = viewModel::showMessage
                             )
                         }
@@ -598,6 +637,8 @@ private fun MainNoorContent(
                             DailyInspirationScreen(
                                 entries = uiState.recentInspirations,
                                 nextSlotCountdown = uiState.nextInspirationCountdown,
+                                initialShareCardDesignId = uiState.settings.shareCardDesignId,
+                                onShareCardDesignChanged = viewModel::setShareCardDesign,
                                 onStatusMessage = viewModel::showMessage,
                                 onBack = { navController.popBackStack() }
                             )

@@ -58,6 +58,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.util.BanglaUtils
+import com.example.util.LANG_BN
+import com.example.util.LANG_EN
+import com.example.util.LocalAppLanguage
 import com.example.util.tr
 import kotlinx.coroutines.delay
 import org.osmdroid.config.Configuration
@@ -105,6 +108,7 @@ fun NearbyPlacesMapView(
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
+    val lang = LocalAppLanguage.current
     val pinArgb = pinColor.toArgb()
 
     remember(context) {
@@ -240,7 +244,7 @@ fun NearbyPlacesMapView(
         ) {
             Icon(
                 imageVector = Icons.Default.MyLocation,
-                contentDescription = tr(isEnglish, "আমার অবস্থানে ফিরে যান", "Recenter on my location")
+                contentDescription = tr(lang, "আমার অবস্থানে ফিরে যান", "Recenter on my location")
             )
         }
 
@@ -265,7 +269,7 @@ fun NearbyPlacesMapView(
                         strokeWidth = 2.dp
                     )
                     Text(
-                        text = tr(isEnglish, "ম্যাপ লোড হচ্ছে...", "Loading map..."),
+                        text = tr(lang, "ম্যাপ লোড হচ্ছে...", "Loading map..."),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -285,9 +289,10 @@ fun NearbyPlacesMapView(
                 val mirrorSuffix = if (mirrorSourceLabel.isNotBlank()) " • $mirrorSourceLabel" else ""
                 Text(
                     text = tr(
-                        isEnglish,
+                        lang,
                         "পিনে ট্যাপ করে বিস্তারিত ও দিকনির্দেশনা দেখুন • © OpenStreetMap$mirrorSuffix",
-                        "Tap any pin for details & directions • © OpenStreetMap$mirrorSuffix"
+                        "Tap any pin for details & directions • © OpenStreetMap$mirrorSuffix",
+                        "विवरण और दिशा-निर्देश के लिए पिन पर टैप करें • © OpenStreetMap$mirrorSuffix"
                     ),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -376,7 +381,7 @@ fun NearbyPlacesMapView(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Close,
-                                contentDescription = tr(isEnglish, "বন্ধ করুন", "Close")
+                                contentDescription = tr(lang, "বন্ধ করুন", "Close")
                             )
                         }
                     }
@@ -398,7 +403,7 @@ fun NearbyPlacesMapView(
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = tr(
-                                isEnglish,
+                                lang,
                                 "দিকনির্দেশনা (Directions)",
                                 "Directions"
                             ),
@@ -535,21 +540,35 @@ fun formatRadiusExpansionBanner(
     requestedRadiusMeters: Int,
     effectiveRadiusMeters: Int,
     isMosque: Boolean,
-    isEnglish: Boolean
+    languageCode: String
 ): String {
-    val reqKm = BanglaUtils.formatNumber(requestedRadiusMeters / 1000, isEnglish)
-    val effKm = BanglaUtils.formatNumber(effectiveRadiusMeters / 1000, isEnglish)
+    val reqLabel = com.example.data.repository.MosqueRepository.formatRadiusLabel(requestedRadiusMeters, languageCode)
+    val effLabel = com.example.data.repository.MosqueRepository.formatRadiusLabel(effectiveRadiusMeters, languageCode)
     return if (isMosque) {
         tr(
-            isEnglish,
-            "$reqKm কিমি-এর মধ্যে মসজিদ পাওয়া যায়নি, $effKm কিমি-এর মধ্যে দেখানো হচ্ছে",
-            "No mosque within $reqKm km, showing within $effKm km"
+            languageCode,
+            "$reqLabel-এর মধ্যে মসজিদ পাওয়া যায়নি, $effLabel-এর মধ্যে দেখানো হচ্ছে",
+            "No mosque within $reqLabel, showing within $effLabel",
+            "$reqLabel के भीतर कोई मस्जिद नहीं मिली, $effLabel के भीतर दिखाया जा रहा है"
         )
     } else {
         tr(
-            isEnglish,
-            "$reqKm কিমি-এর মধ্যে রেস্টুরেন্ট পাওয়া যায়নি, $effKm কিমি-এর মধ্যে দেখানো হচ্ছে",
-            "No restaurant within $reqKm km, showing within $effKm km"
+            languageCode,
+            "$reqLabel-এর মধ্যে রেস্টুরেন্ট পাওয়া যায়নি, $effLabel-এর মধ্যে দেখানো হচ্ছে",
+            "No restaurant within $reqLabel, showing within $effLabel",
+            "$reqLabel के भीतर कोई रेस्तरां नहीं मिला, $effLabel के भीतर दिखाया जा रहा है"
         )
     }
 }
+
+fun formatRadiusExpansionBanner(
+    requestedRadiusMeters: Int,
+    effectiveRadiusMeters: Int,
+    isMosque: Boolean,
+    isEnglish: Boolean
+): String = formatRadiusExpansionBanner(
+    requestedRadiusMeters = requestedRadiusMeters,
+    effectiveRadiusMeters = effectiveRadiusMeters,
+    isMosque = isMosque,
+    languageCode = if (isEnglish) LANG_EN else LANG_BN
+)

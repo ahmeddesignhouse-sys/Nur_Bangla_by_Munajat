@@ -19,9 +19,14 @@ import com.example.data.model.PerPrayerAlertSetting
 import com.example.data.model.ThemeMode
 import com.example.data.model.WaqtAlertConfig
 import com.example.data.model.WaqtType
+import com.example.util.DEFAULT_LANGUAGE_CODE
+import com.example.util.LANG_BN
+import com.example.util.LANG_EN
+import com.example.util.LANG_HI
 import com.example.util.QuranReciter
 import com.example.util.ZakatCalculator
 import com.example.util.ZakatHistoryRecord
+import com.example.util.normalizeLanguageCode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import java.util.UUID
@@ -29,7 +34,9 @@ import java.util.UUID
 private val Context.noorDataStore: DataStore<Preferences> by preferencesDataStore(name = "noor_bangla_prefs")
 
 data class LocalAppSettings(
-    val languageCode: String = "bn",
+    val languageCode: String = DEFAULT_LANGUAGE_CODE,
+    val languagePickerCompleted: Boolean = false,
+    val shareCardDesignId: String = "CLASSIC_MOSQUE_ARCH",
     val districtId: String = "dhaka",
     val useGps: Boolean = false,
     val gpsLatitude: Double? = null,
@@ -79,6 +86,8 @@ class PreferencesDataStore(context: Context) {
 
     private object Keys {
         val LANGUAGE_CODE = stringPreferencesKey("language_code")
+        val LANGUAGE_PICKER_COMPLETED = booleanPreferencesKey("language_picker_completed")
+        val SHARE_CARD_DESIGN = stringPreferencesKey("share_card_design")
         val DISTRICT_ID = stringPreferencesKey("district_id")
         val USE_GPS = booleanPreferencesKey("use_gps")
         val GPS_LAT = doublePreferencesKey("gps_lat")
@@ -120,8 +129,10 @@ class PreferencesDataStore(context: Context) {
     }
 
     val settingsFlow: Flow<LocalAppSettings> = dataStore.data.map { prefs ->
-        val rawLang = prefs[Keys.LANGUAGE_CODE] ?: "bn"
-        val normalizedLang = if (rawLang == "en") "en" else "bn"
+        val rawLang = prefs[Keys.LANGUAGE_CODE]
+        val normalizedLang = normalizeLanguageCode(rawLang ?: DEFAULT_LANGUAGE_CODE)
+        val pickerCompleted = prefs[Keys.LANGUAGE_PICKER_COMPLETED] ?: false
+        val savedDesignId = prefs[Keys.SHARE_CARD_DESIGN] ?: "CLASSIC_MOSQUE_ARCH"
         val legacyPreMin = (prefs[Keys.PRE_PRAYER_MIN] ?: 15).coerceIn(0, 45)
         fun readWaqtSetting(waqt: WaqtType, legacyKey: Preferences.Key<String>, defaultVoice: AdhanVoice, defaultLegacy: AdhanAlertMode): PerPrayerAlertSetting {
             val legacyMode = AdhanAlertMode.safeValueOf(prefs[legacyKey] ?: defaultLegacy.name)
@@ -139,6 +150,8 @@ class PreferencesDataStore(context: Context) {
 
         LocalAppSettings(
             languageCode = normalizedLang,
+            languagePickerCompleted = pickerCompleted,
+            shareCardDesignId = savedDesignId,
             districtId = prefs[Keys.DISTRICT_ID] ?: "dhaka",
             useGps = prefs[Keys.USE_GPS] ?: false,
             gpsLatitude = prefs[Keys.GPS_LAT],
@@ -209,8 +222,24 @@ class PreferencesDataStore(context: Context) {
     }
 
     suspend fun setLanguageCode(code: String) {
-        val normalized = if (code == "en") "en" else "bn"
-        dataStore.edit { it[Keys.LANGUAGE_CODE] = normalized }
+        val normalized = normalizeLanguageCode(code)
+        dataStore.edit {
+            it[Keys.LANGUAGE_CODE] = normalized
+        }
+    }
+
+    suspend fun completeFirstRunLanguageSelection(code: String) {
+        val normalized = normalizeLanguageCode(code)
+        dataStore.edit {
+            it[Keys.LANGUAGE_CODE] = normalized
+            it[Keys.LANGUAGE_PICKER_COMPLETED] = true
+        }
+    }
+
+    suspend fun setShareCardDesign(designId: String) {
+        dataStore.edit {
+            it[Keys.SHARE_CARD_DESIGN] = designId
+        }
     }
 
     suspend fun setDistrict(districtId: String) {
@@ -446,7 +475,7 @@ class PreferencesDataStore(context: Context) {
             it[Keys.QURAN_DARK_MODE] = quranDarkMode
             it[Keys.QURAN_FONT_SIZE] = quranFontSize.coerceIn(14, 32)
             it[Keys.PRE_PRAYER_MIN] = prePrayerMinutes.coerceIn(0, 45)
-            if (languageCode == "bn" || languageCode == "en") {
+            if (languageCode == LANG_BN || languageCode == LANG_EN || languageCode == LANG_HI) {
                 it[Keys.LANGUAGE_CODE] = languageCode
             }
         }

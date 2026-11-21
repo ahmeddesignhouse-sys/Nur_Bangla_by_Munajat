@@ -56,20 +56,29 @@ import com.example.ui.components.DailyShareSheet
 import com.example.ui.theme.AmiriFontFamily
 import com.example.util.AppLinks
 import com.example.util.BanglaUtils
+import com.example.util.DailyInspirationCatalog
 import com.example.util.DailyInspirationEntry
+import com.example.util.LANG_BN
+import com.example.util.LANG_HI
 import com.example.util.LocalAppLanguage
+import com.example.util.ShareCardDesign
+import com.example.util.isBanglaLang
 import com.example.util.isEnglishLang
+import com.example.util.isHindiLang
+import com.example.util.normalizeLanguageCode
 import com.example.util.tr
 
 @Composable
 fun DailyInspirationScreen(
     entries: List<DailyInspirationEntry>,
     nextSlotCountdown: String = "",
+    initialShareCardDesignId: String = ShareCardDesign.DEFAULT.name,
+    onShareCardDesignChanged: (ShareCardDesign) -> Unit = {},
     onStatusMessage: (String) -> Unit,
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
-    val isEn = isEnglishLang(LocalAppLanguage.current)
+    val lang = LocalAppLanguage.current
     BackHandler(onBack = onBack)
 
     var selectedDateKey by remember(entries) {
@@ -82,7 +91,7 @@ fun DailyInspirationScreen(
     val copyText: (String) -> Unit = { text ->
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
         clipboard?.setPrimaryClip(ClipData.newPlainText("Nur Bangla Daily", text))
-        onStatusMessage(tr(isEn, "ক্লিপবোর্ডে কপি করা হয়েছে", "Copied to clipboard"))
+        onStatusMessage(tr(lang, "ক্লিপবোর্ডে কপি করা হয়েছে", "Copied to clipboard"))
     }
 
     val shareText: (String) -> Unit = { text ->
@@ -92,12 +101,12 @@ fun DailyInspirationScreen(
         }
         val chooser = Intent.createChooser(
             sendIntent,
-            tr(isEn, "দৈনিক হাদিস ও আয়াত শেয়ার করুন", "Share Daily Hadith & Ayah")
+            tr(lang, "দৈনিক হাদিস ও আয়াত শেয়ার করুন", "Share Daily Hadith & Ayah")
         )
         try {
             context.startActivity(chooser)
         } catch (_: Exception) {
-            onStatusMessage(tr(isEn, "শেয়ার অ্যাপ পাওয়া যায়নি", "No share app available"))
+            onStatusMessage(tr(lang, "শেয়ার অ্যাপ পাওয়া যায়নি", "No share app available"))
         }
     }
 
@@ -122,18 +131,18 @@ fun DailyInspirationScreen(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = tr(isEn, "ফিরে যান", "Back")
+                        contentDescription = tr(lang, "ফিরে যান", "Back")
                     )
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = tr(isEn, "দৈনিক হাদিস ও আয়াত", "Hadith of the Day & Daily Ayah"),
+                        text = tr(lang, "দৈনিক হাদিস ও আয়াত", "Hadith of the Day & Daily Ayah"),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
                     if (activeEntry != null) {
                         Text(
-                            text = "${activeEntry.gregorianDate(isEn)} • ${activeEntry.hijriDate(isEn)}",
+                            text = "${activeEntry.gregorianDate(lang)} • ${activeEntry.hijriDate(lang)}",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -143,7 +152,7 @@ fun DailyInspirationScreen(
         }
 
         if (activeEntry == null) {
-            BoxEmptyDaily(isEn)
+            BoxEmptyDaily(lang)
             return
         }
 
@@ -164,7 +173,7 @@ fun DailyInspirationScreen(
                         shape = RoundedCornerShape(10.dp)
                     ) {
                         Text(
-                            text = dayLabel(activeEntry.daysAgo, isEn),
+                            text = dayLabel(activeEntry.daysAgo, lang),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -174,12 +183,12 @@ fun DailyInspirationScreen(
 
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(
-                            onClick = { copyText(activeEntry.formatShareText(isEn)) },
+                            onClick = { copyText(activeEntry.formatShareText(lang)) },
                             modifier = Modifier.testTag("daily_copy_all_button")
                         ) {
                             Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.size(6.dp))
-                            Text(tr(isEn, "কপি", "Copy"))
+                            Text(tr(lang, "কপি", "Copy"))
                         }
                         FilledTonalButton(
                             onClick = { shareSheetEntry = activeEntry },
@@ -187,7 +196,7 @@ fun DailyInspirationScreen(
                         ) {
                             Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.size(6.dp))
-                            Text(tr(isEn, "কার্ড শেয়ার", "Share Card"))
+                            Text(tr(lang, "কার্ড শেয়ার", "Share Card"))
                         }
                     }
                 }
@@ -199,7 +208,7 @@ fun DailyInspirationScreen(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    activeEntry.specialDayLabel(isEn)?.let { specialLabel ->
+                    activeEntry.specialDayLabel(lang)?.let { specialLabel ->
                         Surface(
                             color = MaterialTheme.colorScheme.primary,
                             shape = RoundedCornerShape(10.dp),
@@ -226,7 +235,7 @@ fun DailyInspirationScreen(
                             verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
                             Text(
-                                text = "${tr(isEn, "স্লট", "Slot")}: ${activeEntry.slotLabel(isEn)}",
+                                text = "${tr(lang, "স্লট", "Slot")}: ${activeEntry.slotLabel(lang)}",
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.primary
@@ -275,44 +284,48 @@ fun DailyInspirationScreen(
                                 )
                                 Column {
                                     Text(
-                                        text = tr(isEn, "আজকের হাদিস", "Hadith of the Day"),
+                                        text = tr(lang, "আজকের হাদিস", "Hadith of the Day"),
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.primary
                                     )
                                     Text(
-                                        text = hadith.narrator(isEn),
+                                        text = hadith.narrator(lang),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }
                             Row {
+                                val hadithSharePayload = buildString {
+                                    appendLine(hadith.arabic)
+                                    appendLine()
+                                    if (isHindiLang(lang) && hadith.hasHindiTranslation) {
+                                        appendLine("हिन्दी: ${hadith.hindi}")
+                                    }
+                                    appendLine("English: ${hadith.english}")
+                                    appendLine("বাংলা: ${hadith.bangla}")
+                                    appendLine("— ${hadith.source(lang)}")
+                                    appendLine()
+                                    append(AppLinks.shareCaptionFooter(lang))
+                                }
                                 IconButton(
-                                    onClick = {
-                                        copyText(
-                                            "${hadith.arabic}\n\nবাংলা: ${hadith.bangla}\nEnglish: ${hadith.english}\n— ${hadith.source(isEn)}\n\n${AppLinks.shareCaptionFooter(isEn)}"
-                                        )
-                                    },
+                                    onClick = { copyText(hadithSharePayload) },
                                     modifier = Modifier.minimumInteractiveComponentSize()
                                 ) {
                                     Icon(
                                         Icons.Default.ContentCopy,
-                                        contentDescription = tr(isEn, "হাদিস কপি করুন", "Copy Hadith"),
+                                        contentDescription = tr(lang, "হাদিস কপি করুন", "Copy Hadith"),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                                 IconButton(
-                                    onClick = {
-                                        shareText(
-                                            "${hadith.arabic}\n\nবাংলা: ${hadith.bangla}\nEnglish: ${hadith.english}\n— ${hadith.source(isEn)}\n\n${AppLinks.shareCaptionFooter(isEn)}"
-                                        )
-                                    },
+                                    onClick = { shareText(hadithSharePayload) },
                                     modifier = Modifier.minimumInteractiveComponentSize()
                                 ) {
                                     Icon(
                                         Icons.Default.Share,
-                                        contentDescription = tr(isEn, "হাদিস শেয়ার করুন", "Share Hadith"),
+                                        contentDescription = tr(lang, "হাদিস শেয়ার করুন", "Share Hadith"),
                                         tint = MaterialTheme.colorScheme.primary
                                     )
                                 }
@@ -338,25 +351,53 @@ fun DailyInspirationScreen(
                             )
                         }
 
-                        // Both Bangla & English meanings shown clearly in full view
-                        MeaningBlock(
-                            label = tr(isEn, "বাংলা অর্থ", "Bangla Meaning"),
-                            text = hadith.bangla,
-                            emphasized = !isEn
-                        )
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                        MeaningBlock(
-                            label = tr(isEn, "ইংরেজি অর্থ", "English Meaning"),
-                            text = hadith.english,
-                            emphasized = isEn
-                        )
+                        if (isHindiLang(lang)) {
+                            if (hadith.hasHindiTranslation) {
+                                MeaningBlock(
+                                    label = "हिन्दी अर्थ",
+                                    text = hadith.hindi,
+                                    emphasized = true
+                                )
+                            } else {
+                                Surface(
+                                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f),
+                                    shape = RoundedCornerShape(10.dp),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text(
+                                        text = DailyInspirationCatalog.HINDI_FALLBACK_NOTE,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                                    )
+                                }
+                            }
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                            MeaningBlock(
+                                label = tr(lang, "ইংরেজি অর্থ", "English Meaning"),
+                                text = hadith.english,
+                                emphasized = !hadith.hasHindiTranslation
+                            )
+                        } else {
+                            MeaningBlock(
+                                label = tr(lang, "ইংরেজি অর্থ", "English Meaning"),
+                                text = hadith.english,
+                                emphasized = isEnglishLang(lang)
+                            )
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                            MeaningBlock(
+                                label = tr(lang, "বাংলা অর্থ", "Bangla Meaning"),
+                                text = hadith.bangla,
+                                emphasized = isBanglaLang(lang)
+                            )
+                        }
 
                         Surface(
                             color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f),
                             shape = RoundedCornerShape(10.dp)
                         ) {
                             Text(
-                                text = "${tr(isEn, "সূত্র", "Source")}: ${hadith.source(isEn)}",
+                                text = "${tr(lang, "সূত্র", "Source")}: ${hadith.source(lang)}",
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -367,7 +408,7 @@ fun DailyInspirationScreen(
                 }
             }
 
-            // Full Daily Ayah Card (Arabic + Bangla Meaning + English Meaning)
+            // Full Daily Ayah Card (Arabic + Active Language + English/Bangla)
             item {
                 val ayah = activeEntry.ayah
                 Card(
@@ -398,38 +439,42 @@ fun DailyInspirationScreen(
                                     tint = MaterialTheme.colorScheme.secondary
                                 )
                                 Text(
-                                    text = tr(isEn, "আজকের আয়াত", "Daily Ayah"),
+                                    text = tr(lang, "আজকের আয়াত", "Daily Ayah"),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.secondary
                                 )
                             }
                             Row {
+                                val ayahSharePayload = buildString {
+                                    appendLine(ayah.arabic)
+                                    appendLine()
+                                    if (isHindiLang(lang) && ayah.hasHindiTranslation) {
+                                        appendLine("हिन्दी: ${ayah.hindi}")
+                                    }
+                                    appendLine("English: ${ayah.english}")
+                                    appendLine("বাংলা: ${ayah.bangla}")
+                                    appendLine("— ${ayah.source(lang)}")
+                                    appendLine()
+                                    append(AppLinks.shareCaptionFooter(lang))
+                                }
                                 IconButton(
-                                    onClick = {
-                                        copyText(
-                                            "${ayah.arabic}\n\nবাংলা: ${ayah.bangla}\nEnglish: ${ayah.english}\n— ${ayah.source(isEn)}\n\n${AppLinks.shareCaptionFooter(isEn)}"
-                                        )
-                                    },
+                                    onClick = { copyText(ayahSharePayload) },
                                     modifier = Modifier.minimumInteractiveComponentSize()
                                 ) {
                                     Icon(
                                         Icons.Default.ContentCopy,
-                                        contentDescription = tr(isEn, "আয়াত কপি করুন", "Copy Ayah"),
+                                        contentDescription = tr(lang, "আয়াত কপি করুন", "Copy Ayah"),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                                 IconButton(
-                                    onClick = {
-                                        shareText(
-                                            "${ayah.arabic}\n\nবাংলা: ${ayah.bangla}\nEnglish: ${ayah.english}\n— ${ayah.source(isEn)}\n\n${AppLinks.shareCaptionFooter(isEn)}"
-                                        )
-                                    },
+                                    onClick = { shareText(ayahSharePayload) },
                                     modifier = Modifier.minimumInteractiveComponentSize()
                                 ) {
                                     Icon(
                                         Icons.Default.Share,
-                                        contentDescription = tr(isEn, "আয়াত শেয়ার করুন", "Share Ayah"),
+                                        contentDescription = tr(lang, "আয়াত শেয়ার করুন", "Share Ayah"),
                                         tint = MaterialTheme.colorScheme.secondary
                                     )
                                 }
@@ -454,24 +499,38 @@ fun DailyInspirationScreen(
                             )
                         }
 
-                        MeaningBlock(
-                            label = tr(isEn, "বাংলা অনুবাদ", "Bangla Translation"),
-                            text = ayah.bangla,
-                            emphasized = !isEn
-                        )
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                        MeaningBlock(
-                            label = tr(isEn, "ইংরেজি অনুবাদ", "English Translation"),
-                            text = ayah.english,
-                            emphasized = isEn
-                        )
+                        if (isHindiLang(lang) && ayah.hasHindiTranslation) {
+                            MeaningBlock(
+                                label = "हिन्दी अनुवाद",
+                                text = ayah.hindi,
+                                emphasized = true
+                            )
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                            MeaningBlock(
+                                label = tr(lang, "ইংরেজি অনুবাদ", "English Translation"),
+                                text = ayah.english,
+                                emphasized = false
+                            )
+                        } else {
+                            MeaningBlock(
+                                label = tr(lang, "ইংরেজি অনুবাদ", "English Translation"),
+                                text = ayah.english,
+                                emphasized = isEnglishLang(lang)
+                            )
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                            MeaningBlock(
+                                label = tr(lang, "বাংলা অনুবাদ", "Bangla Translation"),
+                                text = ayah.bangla,
+                                emphasized = isBanglaLang(lang)
+                            )
+                        }
 
                         Surface(
                             color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
                             shape = RoundedCornerShape(10.dp)
                         ) {
                             Text(
-                                text = "${tr(isEn, "সূত্র", "Source")}: ${ayah.source(isEn)}",
+                                text = "${tr(lang, "সূত্র", "Source")}: ${ayah.source(lang)}",
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -495,7 +554,7 @@ fun DailyInspirationScreen(
                         tint = MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        text = tr(isEn, "বিগত ৭ দিনের হাদিস ও আয়াত", "Previous Days (Last 7 Days)"),
+                        text = tr(lang, "বিগত ৭ দিনের হাদিস ও আয়াত", "Previous Days (Last 7 Days)"),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
@@ -509,7 +568,7 @@ fun DailyInspirationScreen(
                     PreviousDayRowCard(
                         entry = todayItem,
                         selected = false,
-                        isEnglish = isEn,
+                        languageCode = lang,
                         onClick = { selectedDateKey = todayItem.dateKey }
                     )
                 }
@@ -519,7 +578,7 @@ fun DailyInspirationScreen(
                 PreviousDayRowCard(
                     entry = pastEntry,
                     selected = pastEntry.dateKey == activeEntry.dateKey,
-                    isEnglish = isEn,
+                    languageCode = lang,
                     onClick = { selectedDateKey = pastEntry.dateKey }
                 )
             }
@@ -531,7 +590,9 @@ fun DailyInspirationScreen(
     shareSheetEntry?.let { entry ->
         DailyShareSheet(
             entry = entry,
-            isEnglish = isEn,
+            languageCode = lang,
+            initialDesignId = initialShareCardDesignId,
+            onDesignSelected = onShareCardDesignChanged,
             onStatusMessage = onStatusMessage,
             onDismiss = { shareSheetEntry = null }
         )
@@ -564,7 +625,7 @@ private fun MeaningBlock(
 private fun PreviousDayRowCard(
     entry: DailyInspirationEntry,
     selected: Boolean,
-    isEnglish: Boolean,
+    languageCode: String,
     onClick: () -> Unit
 ) {
     Card(
@@ -592,26 +653,26 @@ private fun PreviousDayRowCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = dayLabel(entry.daysAgo, isEnglish),
+                    text = dayLabel(entry.daysAgo, languageCode),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
                 )
                 Text(
-                    text = entry.gregorianDate(isEnglish),
+                    text = entry.gregorianDate(languageCode),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             Text(
-                text = "• ${entry.hadith.meaning(isEnglish)}",
+                text = "• ${entry.hadith.meaning(languageCode)}",
                 style = MaterialTheme.typography.bodyMedium,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Text(
-                text = "${entry.hadith.source(isEnglish)}  •  ${entry.ayah.source(isEnglish)}",
+                text = "${entry.hadith.source(languageCode)}  •  ${entry.ayah.source(languageCode)}",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -620,7 +681,7 @@ private fun PreviousDayRowCard(
 }
 
 @Composable
-private fun BoxEmptyDaily(isEn: Boolean) {
+private fun BoxEmptyDaily(lang: String) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -629,17 +690,21 @@ private fun BoxEmptyDaily(isEn: Boolean) {
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = tr(isEn, "দৈনিক হাদিস ও আয়াত লোড হচ্ছে...", "Loading Daily Hadith & Ayah..."),
+            text = tr(lang, "দৈনিক হাদিস ও আয়াত লোড হচ্ছে...", "Loading Daily Hadith & Ayah..."),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
 
-private fun dayLabel(daysAgo: Int, isEnglish: Boolean): String {
+private fun dayLabel(daysAgo: Int, lang: String): String {
     return when (daysAgo) {
-        0 -> if (isEnglish) "Today" else "আজ"
-        1 -> if (isEnglish) "Yesterday" else "গতকাল"
-        else -> if (isEnglish) "$daysAgo days ago" else "${BanglaUtils.toBanglaNumber(daysAgo)} দিন আগে"
+        0 -> tr(lang, "আজ", "Today", "आज")
+        1 -> tr(lang, "গতকাল", "Yesterday", "कल")
+        else -> when (normalizeLanguageCode(lang)) {
+            LANG_BN -> "${BanglaUtils.toBanglaNumber(daysAgo)} দিন আগে"
+            LANG_HI -> "${BanglaUtils.toHindiNumber(daysAgo)} दिन पहले"
+            else -> "$daysAgo days ago"
+        }
     }
 }
