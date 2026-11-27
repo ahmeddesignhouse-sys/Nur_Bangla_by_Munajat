@@ -90,11 +90,13 @@ class NoorV14FeatureTest {
         assertTrue(entry1.ayah.english.isNotBlank())
         assertTrue(entry1.ayah.sourceEn.contains("Quran"))
 
-        // Share text contains Arabic + both languages
-        val shareEn = entry1.formatShareText(isEnglish = true)
-        assertTrue(shareEn.contains(entry1.hadith.arabic))
-        assertTrue(shareEn.contains(entry1.hadith.english))
-        assertTrue(shareEn.contains(entry1.ayah.english))
+        // Single-item share text carries ONLY the selected item (Hadith OR Ayah, never both)
+        val shareHadithEn = entry1.formatShareText(com.example.util.ShareCardItemType.HADITH, isEnglish = true)
+        assertTrue(shareHadithEn.contains(entry1.hadith.arabic))
+        assertTrue(shareHadithEn.contains(entry1.hadith.english))
+        val shareAyahEn = entry1.formatShareText(com.example.util.ShareCardItemType.AYAH, isEnglish = true)
+        assertTrue(shareAyahEn.contains(entry1.ayah.arabic))
+        assertTrue(shareAyahEn.contains(entry1.ayah.english))
 
         // Today + last 7 previous days = 8 total entries
         val history = DailyInspirationCatalog.todayAndPreviousSevenDays(day1)

@@ -441,11 +441,17 @@ object HindiUiStrings {
         "App Version & About" to "ऐप संस्करण और परिचय",
         "Developed by Bulbul Ahmed © 2026" to "निर्माता: बुलबुल अहमद • Developed by Bulbul Ahmed © 2026",
         "• Melodic Arabian Oud Melody & Calm Nasheed Tone with 10%/20%/30%/40% volume (default 30%).\n• Full-screen video preview popup with zoom, live audio & instant close controls.\n• Nearest mosque guaranteed #1 (starts at 500 m, metres display & GPS accuracy indicator).\n• Worldwide accuracy for prayer times, Qibla, mosques, and Halal restaurants (all Bangladesh eateries marked Halal)." to "• नई डिफ़ॉल्ट अंग्रेज़ी भाषा, पहली बार भाषा चयन स्क्रीन और पूर्ण हिन्दी समर्थन (देवनागरी अंक, तारीख़, दुआ, हदीस व आयत)।\n• शेयर कार्ड के लिए ३० नए इस्लामिक कार्ड डिज़ाइन (थंबनेल ग्रिड पिकर सहित, डेटास्टोर में सहेजे जाते हैं) + १२ थीम + ५ फ़ॉन्ट आकार + संगीत के साथ MP4 वीडियो।",
-        // Extra v1.11 UI strings
+        // Extra v1.11 / v1.12 UI strings
         "Choose Card Design (30 Designs)" to "कार्ड डिज़ाइन चुनें (३० डिज़ाइन)",
         "Card Design (30)" to "कार्ड डिज़ाइन (३०)",
         "Halal" to "हलाल",
         "No Halal tag — please verify" to "हलाल टैग नहीं — कृपया सत्यापित करें",
-        "हिंदी अनुवाद जल्द आ रहा है / Hindi translation coming soon" to "हिंदी अनुवाद जल्द आ रहा है / Hindi translation coming soon"
+        "हिंदी अनुवाद जल्द आ रहा है / Hindi translation coming soon" to "हिंदी अनुवाद जल्द आ रहा है / Hindi translation coming soon",
+        "What to Share (One Item per Post)" to "क्या शेयर करें (एक पोस्ट में एक)",
+        "Share Hadith Card" to "हदीस कार्ड शेयर करें",
+        "Share Ayah Card" to "आयत कार्ड शेयर करें",
+        "Share Hadith Text" to "हदीस पाठ शेयर करें",
+        "Share Ayah Text" to "आयत पाठ शेयर करें",
+        "One item per post (Hadith or Ayah) — large readable text, 30 designs, 12 themes, PNG or MP4 video with music" to "एक पोस्ट में केवल एक (हदीस या आयत) — बड़ा व स्पष्ट पाठ, ३० डिज़ाइन, १२ थीम, PNG या संगीत सहित MP4 वीडियो"
     )
 }

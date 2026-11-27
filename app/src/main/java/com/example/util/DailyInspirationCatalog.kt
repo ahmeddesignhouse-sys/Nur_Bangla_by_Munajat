@@ -66,6 +66,50 @@ enum class SpecialIslamicDay(
     fun label(isEnglish: Boolean): String = if (isEnglish) labelEn else labelBn
 }
 
+/**
+ * Single-item share selector (v1.12): every shared PNG card, text post, clipboard copy,
+ * or MP4 video carries EXACTLY ONE item — either the day's Hadith OR the day's Ayah, never both.
+ */
+enum class ShareCardItemType(
+    val labelBn: String,
+    val labelEn: String,
+    val labelHi: String,
+    val shareActionBn: String,
+    val shareActionEn: String,
+    val shareActionHi: String
+) {
+    HADITH(
+        labelBn = "হাদিস",
+        labelEn = "Hadith",
+        labelHi = "हदीस",
+        shareActionBn = "হাদিস শেয়ার",
+        shareActionEn = "Share Hadith",
+        shareActionHi = "हदीस शेयर करें"
+    ),
+    AYAH(
+        labelBn = "আয়াত",
+        labelEn = "Ayah",
+        labelHi = "आयत",
+        shareActionBn = "আয়াত শেয়ার",
+        shareActionEn = "Share Ayah",
+        shareActionHi = "आयत शेयर करें"
+    );
+
+    fun label(lang: String): String = when (normalizeLanguageCode(lang)) {
+        LANG_BN -> labelBn
+        LANG_HI -> labelHi
+        else -> labelEn
+    }
+
+    fun label(isEnglish: Boolean): String = if (isEnglish) labelEn else labelBn
+
+    fun shareActionLabel(lang: String): String = when (normalizeLanguageCode(lang)) {
+        LANG_BN -> shareActionBn
+        LANG_HI -> shareActionHi
+        else -> shareActionEn
+    }
+}
+
 data class DailyHadithItem(
     val id: String,
     val arabic: String,
@@ -181,67 +225,101 @@ data class DailyInspirationEntry(
     fun specialDayLabel(lang: String): String? = specialDay?.label(lang)
     fun specialDayLabel(isEnglish: Boolean): String? = specialDay?.label(isEnglish)
 
-    fun formatShareText(lang: String): String = when (normalizeLanguageCode(lang)) {
+    /**
+     * Single-item share text (v1.12): carries ONLY [itemType] (either Hadith OR Ayah, never both)
+     * plus the Nur Bangla download link footer.
+     */
+    fun formatShareText(itemType: ShareCardItemType, lang: String): String = when (normalizeLanguageCode(lang)) {
         LANG_HI -> buildString {
-            appendLine("नूर बांग्ला — दैनिक हदीस व आयत ($gregorianDateHi | $hijriDateHi)")
-            specialDay?.let { appendLine("विशेष दिन: ${it.labelHi}") }
-            appendLine()
-            appendLine("हदीस (${hadith.source(LANG_HI)}):")
-            appendLine(hadith.arabic)
-            if (hadith.hasHindiTranslation) {
-                appendLine("हिन्दी: ${hadith.hindi}")
-            } else {
-                appendLine("हिन्दी अनुवाद शीघ्र जोड़ा जाएगा — अभी अंग्रेज़ी में:")
+            when (itemType) {
+                ShareCardItemType.HADITH -> {
+                    appendLine("नूर बांग्ला — आज की हदीस ($gregorianDateHi | $hijriDateHi)")
+                    specialDay?.let { appendLine("विशेष दिन: ${it.labelHi}") }
+                    appendLine()
+                    appendLine("हदीस (${hadith.source(LANG_HI)}):")
+                    appendLine(hadith.arabic)
+                    if (hadith.hasHindiTranslation) {
+                        appendLine("हिन्दी: ${hadith.hindi}")
+                    } else {
+                        appendLine(DailyInspirationCatalog.HINDI_FALLBACK_NOTE)
+                    }
+                    appendLine("English: ${hadith.english}")
+                }
+                ShareCardItemType.AYAH -> {
+                    appendLine("नूर बांग्ला — आज की आयत ($gregorianDateHi | $hijriDateHi)")
+                    specialDay?.let { appendLine("विशेष दिन: ${it.labelHi}") }
+                    appendLine()
+                    appendLine("आयत (${ayah.source(LANG_HI)}):")
+                    appendLine(ayah.arabic)
+                    if (ayah.hasHindiTranslation) {
+                        appendLine("हिन्दी: ${ayah.hindi}")
+                    } else {
+                        appendLine(DailyInspirationCatalog.HINDI_FALLBACK_NOTE)
+                    }
+                    appendLine("English: ${ayah.english}")
+                }
             }
-            appendLine("English: ${hadith.english}")
-            appendLine()
-            appendLine("आयत (${ayah.source(LANG_HI)}):")
-            appendLine(ayah.arabic)
-            if (ayah.hasHindiTranslation) {
-                appendLine("हिन्दी: ${ayah.hindi}")
-            }
-            appendLine("English: ${ayah.english}")
             appendLine()
             append(AppLinks.shareCaptionFooter(LANG_HI))
         }.trim()
 
-        LANG_BN -> formatShareText(isEnglish = false)
-        else -> formatShareText(isEnglish = true)
+        LANG_BN -> formatShareText(itemType = itemType, isEnglish = false)
+        else -> formatShareText(itemType = itemType, isEnglish = true)
     }
 
-    fun formatShareText(isEnglish: Boolean): String = buildString {
+    fun formatShareText(itemType: ShareCardItemType, isEnglish: Boolean): String = buildString {
         if (isEnglish) {
-            appendLine("Nur Bangla — Daily Hadith & Ayah ($gregorianDateEn | $hijriDateEn)")
-            specialDay?.let { appendLine("Special Day: ${it.labelEn}") }
-            appendLine()
-            appendLine("Hadith (${hadith.sourceEn}):")
-            appendLine(hadith.arabic)
-            appendLine("English: ${hadith.english}")
-            appendLine("Bangla: ${hadith.bangla}")
-            appendLine()
-            appendLine("Ayah (${ayah.sourceEn}):")
-            appendLine(ayah.arabic)
-            appendLine("English: ${ayah.english}")
-            appendLine("Bangla: ${ayah.bangla}")
+            when (itemType) {
+                ShareCardItemType.HADITH -> {
+                    appendLine("Nur Bangla — Hadith of the Day ($gregorianDateEn | $hijriDateEn)")
+                    specialDay?.let { appendLine("Special Day: ${it.labelEn}") }
+                    appendLine()
+                    appendLine("Hadith (${hadith.sourceEn}):")
+                    appendLine(hadith.arabic)
+                    appendLine("English: ${hadith.english}")
+                    appendLine("Bangla: ${hadith.bangla}")
+                }
+                ShareCardItemType.AYAH -> {
+                    appendLine("Nur Bangla — Daily Ayah ($gregorianDateEn | $hijriDateEn)")
+                    specialDay?.let { appendLine("Special Day: ${it.labelEn}") }
+                    appendLine()
+                    appendLine("Ayah (${ayah.sourceEn}):")
+                    appendLine(ayah.arabic)
+                    appendLine("English: ${ayah.english}")
+                    appendLine("Bangla: ${ayah.bangla}")
+                }
+            }
             appendLine()
             append(AppLinks.shareCaptionFooter(isEnglish = true))
         } else {
-            appendLine("নূর বাংলা — দৈনিক হাদিস ও আয়াত ($gregorianDateBn | $hijriDateBn)")
-            specialDay?.let { appendLine("বিশেষ দিন: ${it.labelBn}") }
-            appendLine()
-            appendLine("হাদিস (${hadith.sourceBn}):")
-            appendLine(hadith.arabic)
-            appendLine("বাংলা: ${hadith.bangla}")
-            appendLine("English: ${hadith.english}")
-            appendLine()
-            appendLine("আয়াত (${ayah.sourceBn}):")
-            appendLine(ayah.arabic)
-            appendLine("বাংলা: ${ayah.bangla}")
-            appendLine("English: ${ayah.english}")
+            when (itemType) {
+                ShareCardItemType.HADITH -> {
+                    appendLine("নূর বাংলা — আজকের হাদিস ($gregorianDateBn | $hijriDateBn)")
+                    specialDay?.let { appendLine("বিশেষ দিন: ${it.labelBn}") }
+                    appendLine()
+                    appendLine("হাদিস (${hadith.sourceBn}):")
+                    appendLine(hadith.arabic)
+                    appendLine("বাংলা: ${hadith.bangla}")
+                    appendLine("English: ${hadith.english}")
+                }
+                ShareCardItemType.AYAH -> {
+                    appendLine("নূর বাংলা — আজকের আয়াত ($gregorianDateBn | $hijriDateBn)")
+                    specialDay?.let { appendLine("বিশেষ দিন: ${it.labelBn}") }
+                    appendLine()
+                    appendLine("আয়াত (${ayah.sourceBn}):")
+                    appendLine(ayah.arabic)
+                    appendLine("বাংলা: ${ayah.bangla}")
+                    appendLine("English: ${ayah.english}")
+                }
+            }
             appendLine()
             append(AppLinks.shareCaptionFooter(isEnglish = false))
         }
     }.trim()
+
+    fun formatShareText(lang: String): String = formatShareText(ShareCardItemType.HADITH, lang)
+
+    fun formatShareText(isEnglish: Boolean): String = formatShareText(ShareCardItemType.HADITH, isEnglish)
 }
 
 /**
@@ -260,7 +338,7 @@ object DailyInspirationCatalog {
 
     const val HADITHS_ASSET_FILE = "hadiths_catalog.json"
     const val AYAHS_ASSET_FILE = "ayahs_catalog.json"
-    const val HINDI_FALLBACK_NOTE = "हिंदी अनुवाद जल्द जोड़ा जाएगा (अभी अंग्रेज़ी)"
+    const val HINDI_FALLBACK_NOTE = "हिंदी अनुवाद जल्द आ रहा है / Hindi translation coming soon"
     val DHAKA_TIMEZONE: TimeZone = TimeZone.getTimeZone("Asia/Dhaka")
 
     @Volatile

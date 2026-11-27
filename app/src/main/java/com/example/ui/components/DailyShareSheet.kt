@@ -109,6 +109,7 @@ import com.example.util.ShareCardDesign
 import com.example.util.ShareCardDesignRenderer
 import com.example.util.ShareCardFontSize
 import com.example.util.ShareCardFormat
+import com.example.util.ShareCardItemType
 import com.example.util.ShareCardTheme
 import com.example.util.ShareCardVideoGenerator
 import com.example.util.ShareVideoDuration
@@ -136,6 +137,7 @@ import kotlinx.coroutines.withContext
 fun DailyShareSheet(
     entry: DailyInspirationEntry,
     languageCode: String = LocalAppLanguage.current,
+    initialItemType: ShareCardItemType = ShareCardItemType.HADITH,
     initialDesignId: String = ShareCardDesign.CLASSIC_MOSQUE_ARCH.name,
     onDesignSelected: (ShareCardDesign) -> Unit = {},
     onStatusMessage: (String) -> Unit,
@@ -146,12 +148,13 @@ fun DailyShareSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val lang = languageCode
 
+    var selectedItemType by remember(initialItemType) { mutableStateOf(initialItemType) }
     var selectedDesign by remember(initialDesignId) {
         mutableStateOf(ShareCardDesign.fromId(initialDesignId))
     }
     var selectedFormat by remember { mutableStateOf(ShareCardFormat.STORY) }
     var selectedTheme by remember { mutableStateOf(ShareCardTheme.DARK_MOSQUE) }
-    var selectedFontSize by remember { mutableStateOf(ShareCardFontSize.MEDIUM) }
+    var selectedFontSize by remember { mutableStateOf(ShareCardFontSize.DEFAULT) }
     var selectedVideoDuration by remember { mutableStateOf(ShareVideoDuration.SEC_30) }
     var selectedVideoMusic by remember { mutableStateOf(ShareVideoMusic.ARABIAN_OUD) }
     var selectedVolumePercent by remember { mutableIntStateOf(ShareCardVideoGenerator.DEFAULT_VOLUME_PERCENT) }
@@ -177,11 +180,12 @@ fun DailyShareSheet(
         }
     }
 
-    // Re-render live card preview whenever entry, language, design, format, theme, or font size changes
+    // Re-render live single-item card preview whenever item, entry, language, design, format, theme, or font size changes
     LaunchedEffect(
         entry.dateKey,
         entry.slot,
         lang,
+        selectedItemType,
         selectedDesign,
         selectedFormat,
         selectedTheme,
@@ -195,24 +199,33 @@ fun DailyShareSheet(
                 format = selectedFormat,
                 theme = selectedTheme,
                 fontSize = selectedFontSize,
-                design = selectedDesign
+                design = selectedDesign,
+                itemType = selectedItemType,
+                allowTallerCard = true
             ).bitmap
         }
     }
 
-    // Render crisp 1080x1920 vertical story bitmap when Full-Screen Preview opens (with selected Design)
+    // Render crisp 1080x1920 vertical story bitmap when Full-Screen Video Preview opens (fixed 9:16 for video)
     LaunchedEffect(
         showFullScreenPreview,
         entry.dateKey,
         entry.slot,
         lang,
+        selectedItemType,
         selectedDesign,
         selectedTheme,
         selectedFontSize
     ) {
         if (showFullScreenPreview) {
-            fullScreenStoryBitmap = if (selectedFormat == ShareCardFormat.STORY && previewBitmap != null) {
-                previewBitmap
+            val currentBmp = previewBitmap
+            fullScreenStoryBitmap = if (
+                selectedFormat == ShareCardFormat.STORY &&
+                currentBmp != null &&
+                currentBmp.width == ShareCardVideoGenerator.VIDEO_WIDTH &&
+                currentBmp.height == ShareCardVideoGenerator.VIDEO_HEIGHT
+            ) {
+                currentBmp
             } else {
                 withContext(Dispatchers.Default) {
                     DailyShareCardGenerator.renderDailyCard(
@@ -222,7 +235,9 @@ fun DailyShareSheet(
                         format = ShareCardFormat.STORY,
                         theme = selectedTheme,
                         fontSize = selectedFontSize,
-                        design = selectedDesign
+                        design = selectedDesign,
+                        itemType = selectedItemType,
+                        allowTallerCard = false
                     ).bitmap
                 }
             }
@@ -237,6 +252,7 @@ fun DailyShareSheet(
         showFullScreenPreview = false
         isEncodingVideo = true
         videoProgress = 0.05f
+        val itemTypeSnapshot = selectedItemType
         scope.launch {
             val result = withContext(Dispatchers.Default) {
                 val storyBitmap = DailyShareCardGenerator.renderDailyCard(
@@ -246,7 +262,9 @@ fun DailyShareSheet(
                     format = ShareCardFormat.STORY,
                     theme = selectedTheme,
                     fontSize = selectedFontSize,
-                    design = selectedDesign
+                    design = selectedDesign,
+                    itemType = itemTypeSnapshot,
+                    allowTallerCard = false
                 ).bitmap
                 ShareCardVideoGenerator.generateVideoMp4(
                     context = context,
@@ -255,6 +273,7 @@ fun DailyShareSheet(
                     duration = selectedVideoDuration,
                     music = selectedVideoMusic,
                     volumePercent = selectedVolumePercent,
+                    itemType = itemTypeSnapshot,
                     onProgress = { p -> videoProgress = p.coerceIn(0.05f, 1f) }
                 )
             }
@@ -277,7 +296,8 @@ fun DailyShareSheet(
                         context = context,
                         videoFile = videoFile,
                         dateKey = entry.dateKey,
-                        durationSeconds = selectedVideoDuration.seconds
+                        durationSeconds = selectedVideoDuration.seconds,
+                        itemType = itemTypeSnapshot
                     )
                 }
                 isEncodingVideo = false
@@ -305,7 +325,8 @@ fun DailyShareSheet(
                     destination = destination,
                     videoFile = videoFile,
                     entry = entry,
-                    languageCode = lang
+                    languageCode = lang,
+                    itemType = itemTypeSnapshot
                 )
                 isEncodingVideo = false
                 videoProgress = 0f
@@ -340,22 +361,64 @@ fun DailyShareSheet(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
-                text = tr(lang, "হাদিস ও আয়াত কার্ড শেয়ার করুন", "Customize & Share Daily Card"),
+                text = when (selectedItemType) {
+                    ShareCardItemType.HADITH -> tr(lang, "হাদিস কার্ড শেয়ার করুন", "Share Hadith Card", "हदीस कार्ड शेयर करें")
+                    ShareCardItemType.AYAH -> tr(lang, "আয়াত কার্ড শেয়ার করুন", "Share Ayah Card", "आयत कार्ड शेयर करें")
+                },
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
             Text(
                 text = tr(
                     lang,
-                    "৩০টি কার্ড ডিজাইন, ১২টি থিম, ৫টি ফন্ট সাইজ ও ছবি বা মিউজিকসহ ভিডিও বেছে নিন",
-                    "Pick from 30 card designs, 12 themes, 5 text sizes, and share as PNG image or MP4 video with music",
-                    "३० कार्ड डिज़ाइन, १२ थीम, ५ फ़ॉन्ट आकार चुनें और PNG चित्र या संगीत के साथ MP4 वीडियो शेयर करें"
+                    "এক পোস্টে শুধু একটি (হাদিস বা আয়াত) — বড় ও স্পষ্ট লেখা, ৩০টি ডিজাইন, ১২টি থিম, ছবি বা মিউজিকসহ ভিডিও",
+                    "One item per post (Hadith or Ayah) — large readable text, 30 designs, 12 themes, PNG or MP4 video with music",
+                    "एक पोस्ट में केवल एक (हदीस या आयत) — बड़ा व स्पष्ट पाठ, ३० डिज़ाइन, १२ थीम, PNG या संगीत सहित MP4 वीडियो"
                 ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            // Live Rendered PNG Preview
+            // Single-Item Selector: Share Hadith OR Share Ayah (never both in one card/post)
+            Text(
+                text = tr(
+                    lang,
+                    "কী শেয়ার করবেন (এক পোস্টে একটি)",
+                    "What to Share (One Item per Post)",
+                    "क्या शेयर करें (एक पोस्ट में एक)"
+                ),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("share_item_type_selector"),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                ShareCardItemType.entries.forEach { itemType ->
+                    FilterChip(
+                        selected = selectedItemType == itemType,
+                        onClick = { selectedItemType = itemType },
+                        enabled = !isWorking && !isEncodingVideo,
+                        label = {
+                            Text(
+                                text = itemType.shareActionLabel(lang),
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = if (selectedItemType == itemType) FontWeight.Bold else FontWeight.Medium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("share_item_${itemType.name.lowercase()}")
+                    )
+                }
+            }
+
+            // Live Rendered PNG Preview (dynamically adapts to taller cards for long texts)
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -367,7 +430,7 @@ fun DailyShareSheet(
             ) {
                 val bmp = previewBitmap
                 if (bmp != null) {
-                    val ratio = selectedFormat.widthPx.toFloat() / selectedFormat.heightPx.toFloat()
+                    val ratio = (bmp.width.toFloat() / bmp.height.toFloat()).coerceIn(0.42f, 1.25f)
                     Box(
                         modifier = Modifier
                             .heightIn(max = 358.dp)
@@ -379,7 +442,7 @@ fun DailyShareSheet(
                             bitmap = bmp.asImageBitmap(),
                             contentDescription = tr(lang, "শেয়ার কার্ড প্রিভিউ", "Share card preview"),
                             contentScale = ContentScale.Fit,
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxSize()
                         )
                     }
                 } else {
@@ -627,7 +690,8 @@ fun DailyShareSheet(
                                 format = selectedFormat,
                                 theme = selectedTheme,
                                 fontSize = selectedFontSize,
-                                design = selectedDesign
+                                design = selectedDesign,
+                                itemType = selectedItemType
                             )
                         }
                         isWorking = false
@@ -733,7 +797,8 @@ fun DailyShareSheet(
                                             format = selectedFormat,
                                             theme = selectedTheme,
                                             fontSize = selectedFontSize,
-                                            design = selectedDesign
+                                            design = selectedDesign,
+                                            itemType = selectedItemType
                                         )
                                     }
                                     isWorking = false
@@ -770,13 +835,16 @@ fun DailyShareSheet(
                                 format = selectedFormat,
                                 theme = selectedTheme,
                                 fontSize = selectedFontSize,
-                                design = selectedDesign
+                                design = selectedDesign,
+                                itemType = selectedItemType,
+                                allowTallerCard = true
                             ).bitmap
                             DailyShareCardGenerator.saveCardPngToGallery(
                                 context = context,
                                 bitmap = bmp,
                                 dateKey = entry.dateKey,
-                                format = selectedFormat
+                                format = selectedFormat,
+                                itemType = selectedItemType
                             )
                         }
                         isWorking = false
@@ -820,7 +888,12 @@ fun DailyShareSheet(
             ) {
                 OutlinedButton(
                     onClick = {
-                        val result = DailyShareCardGenerator.sharePlainText(context, entry, lang)
+                        val result = DailyShareCardGenerator.sharePlainText(
+                            context = context,
+                            entry = entry,
+                            languageCode = lang,
+                            itemType = selectedItemType
+                        )
                         if (result.isFailure) {
                             onStatusMessage(
                                 tr(lang, "শেয়ার অ্যাপ পাওয়া যায়নি", "No share app available")
@@ -844,7 +917,10 @@ fun DailyShareSheet(
                     onClick = {
                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                         clipboard?.setPrimaryClip(
-                            ClipData.newPlainText("Nur Bangla Daily", entry.formatShareText(lang))
+                            ClipData.newPlainText(
+                                "Nur Bangla ${selectedItemType.labelEn}",
+                                entry.formatShareText(selectedItemType, lang)
+                            )
                         )
                         onStatusMessage(tr(lang, "সম্পূর্ণ লেখা কপি করা হয়েছে", "Full text copied"))
                     },
@@ -1246,14 +1322,17 @@ fun DailyShareSheet(
                                         format = selectedFormat,
                                         theme = selectedTheme,
                                         fontSize = selectedFontSize,
-                                        design = selectedDesign
+                                        design = selectedDesign,
+                                        itemType = selectedItemType,
+                                        allowTallerCard = true
                                     ).bitmap
                                     DailyShareCardGenerator.saveCardAndCopyCaption(
                                         context = context,
                                         bitmap = bmp,
                                         entry = entry,
                                         languageCode = lang,
-                                        format = selectedFormat
+                                        format = selectedFormat,
+                                        itemType = selectedItemType
                                     )
                                 }
                                 isWorking = false

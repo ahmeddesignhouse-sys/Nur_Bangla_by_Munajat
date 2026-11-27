@@ -3,7 +3,6 @@ package com.example.ui.screens
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -54,7 +53,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ui.components.DailyShareSheet
 import com.example.ui.theme.AmiriFontFamily
-import com.example.util.AppLinks
 import com.example.util.BanglaUtils
 import com.example.util.DailyInspirationCatalog
 import com.example.util.DailyInspirationEntry
@@ -62,6 +60,7 @@ import com.example.util.LANG_BN
 import com.example.util.LANG_HI
 import com.example.util.LocalAppLanguage
 import com.example.util.ShareCardDesign
+import com.example.util.ShareCardItemType
 import com.example.util.isBanglaLang
 import com.example.util.isEnglishLang
 import com.example.util.isHindiLang
@@ -87,27 +86,12 @@ fun DailyInspirationScreen(
     val activeEntry = entries.find { it.dateKey == selectedDateKey } ?: entries.firstOrNull()
     val previousDays = remember(entries) { entries.drop(1) }
     var shareSheetEntry by remember { mutableStateOf<DailyInspirationEntry?>(null) }
+    var shareSheetItemType by remember { mutableStateOf(ShareCardItemType.HADITH) }
 
     val copyText: (String) -> Unit = { text ->
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
         clipboard?.setPrimaryClip(ClipData.newPlainText("Nur Bangla Daily", text))
         onStatusMessage(tr(lang, "ক্লিপবোর্ডে কপি করা হয়েছে", "Copied to clipboard"))
-    }
-
-    val shareText: (String) -> Unit = { text ->
-        val sendIntent = Intent(Intent.ACTION_SEND).apply {
-            type = "text/plain"
-            putExtra(Intent.EXTRA_TEXT, text)
-        }
-        val chooser = Intent.createChooser(
-            sendIntent,
-            tr(lang, "দৈনিক হাদিস ও আয়াত শেয়ার করুন", "Share Daily Hadith & Ayah")
-        )
-        try {
-            context.startActivity(chooser)
-        } catch (_: Exception) {
-            onStatusMessage(tr(lang, "শেয়ার অ্যাপ পাওয়া যায়নি", "No share app available"))
-        }
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -161,12 +145,11 @@ fun DailyInspirationScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // Day indicator + Full Copy & Share bar
+            // Day indicator + Separate single-item Share Hadith & Share Ayah buttons
             item {
-                Row(
+                Column(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Surface(
                         color = MaterialTheme.colorScheme.primaryContainer,
@@ -181,22 +164,43 @@ fun DailyInspirationScreen(
                         )
                     }
 
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(
-                            onClick = { copyText(activeEntry.formatShareText(lang)) },
-                            modifier = Modifier.testTag("daily_copy_all_button")
-                        ) {
-                            Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.size(6.dp))
-                            Text(tr(lang, "কপি", "Copy"))
-                        }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
                         FilledTonalButton(
-                            onClick = { shareSheetEntry = activeEntry },
-                            modifier = Modifier.testTag("daily_share_all_button")
+                            onClick = {
+                                shareSheetItemType = ShareCardItemType.HADITH
+                                shareSheetEntry = activeEntry
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("daily_share_hadith_button")
                         ) {
                             Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.size(6.dp))
-                            Text(tr(lang, "কার্ড শেয়ার", "Share Card"))
+                            Text(
+                                text = ShareCardItemType.HADITH.shareActionLabel(lang),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                shareSheetItemType = ShareCardItemType.AYAH
+                                shareSheetEntry = activeEntry
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("daily_share_ayah_button")
+                        ) {
+                            Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.size(6.dp))
+                            Text(
+                                text = ShareCardItemType.AYAH.shareActionLabel(lang),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
                         }
                     }
                 }
@@ -297,21 +301,11 @@ fun DailyInspirationScreen(
                                 }
                             }
                             Row {
-                                val hadithSharePayload = buildString {
-                                    appendLine(hadith.arabic)
-                                    appendLine()
-                                    if (isHindiLang(lang) && hadith.hasHindiTranslation) {
-                                        appendLine("हिन्दी: ${hadith.hindi}")
-                                    }
-                                    appendLine("English: ${hadith.english}")
-                                    appendLine("বাংলা: ${hadith.bangla}")
-                                    appendLine("— ${hadith.source(lang)}")
-                                    appendLine()
-                                    append(AppLinks.shareCaptionFooter(lang))
-                                }
                                 IconButton(
-                                    onClick = { copyText(hadithSharePayload) },
-                                    modifier = Modifier.minimumInteractiveComponentSize()
+                                    onClick = { copyText(activeEntry.formatShareText(ShareCardItemType.HADITH, lang)) },
+                                    modifier = Modifier
+                                        .minimumInteractiveComponentSize()
+                                        .testTag("daily_hadith_copy_button")
                                 ) {
                                     Icon(
                                         Icons.Default.ContentCopy,
@@ -320,8 +314,13 @@ fun DailyInspirationScreen(
                                     )
                                 }
                                 IconButton(
-                                    onClick = { shareText(hadithSharePayload) },
-                                    modifier = Modifier.minimumInteractiveComponentSize()
+                                    onClick = {
+                                        shareSheetItemType = ShareCardItemType.HADITH
+                                        shareSheetEntry = activeEntry
+                                    },
+                                    modifier = Modifier
+                                        .minimumInteractiveComponentSize()
+                                        .testTag("daily_hadith_card_share_button")
                                 ) {
                                     Icon(
                                         Icons.Default.Share,
@@ -446,21 +445,11 @@ fun DailyInspirationScreen(
                                 )
                             }
                             Row {
-                                val ayahSharePayload = buildString {
-                                    appendLine(ayah.arabic)
-                                    appendLine()
-                                    if (isHindiLang(lang) && ayah.hasHindiTranslation) {
-                                        appendLine("हिन्दी: ${ayah.hindi}")
-                                    }
-                                    appendLine("English: ${ayah.english}")
-                                    appendLine("বাংলা: ${ayah.bangla}")
-                                    appendLine("— ${ayah.source(lang)}")
-                                    appendLine()
-                                    append(AppLinks.shareCaptionFooter(lang))
-                                }
                                 IconButton(
-                                    onClick = { copyText(ayahSharePayload) },
-                                    modifier = Modifier.minimumInteractiveComponentSize()
+                                    onClick = { copyText(activeEntry.formatShareText(ShareCardItemType.AYAH, lang)) },
+                                    modifier = Modifier
+                                        .minimumInteractiveComponentSize()
+                                        .testTag("daily_ayah_copy_button")
                                 ) {
                                     Icon(
                                         Icons.Default.ContentCopy,
@@ -469,8 +458,13 @@ fun DailyInspirationScreen(
                                     )
                                 }
                                 IconButton(
-                                    onClick = { shareText(ayahSharePayload) },
-                                    modifier = Modifier.minimumInteractiveComponentSize()
+                                    onClick = {
+                                        shareSheetItemType = ShareCardItemType.AYAH
+                                        shareSheetEntry = activeEntry
+                                    },
+                                    modifier = Modifier
+                                        .minimumInteractiveComponentSize()
+                                        .testTag("daily_ayah_card_share_button")
                                 ) {
                                     Icon(
                                         Icons.Default.Share,
@@ -591,6 +585,7 @@ fun DailyInspirationScreen(
         DailyShareSheet(
             entry = entry,
             languageCode = lang,
+            initialItemType = shareSheetItemType,
             initialDesignId = initialShareCardDesignId,
             onDesignSelected = onShareCardDesignChanged,
             onStatusMessage = onStatusMessage,

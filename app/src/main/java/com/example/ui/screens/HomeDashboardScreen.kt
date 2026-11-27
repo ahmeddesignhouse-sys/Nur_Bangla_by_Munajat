@@ -53,6 +53,7 @@ import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -60,6 +61,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -109,6 +111,7 @@ import com.example.util.DailyInspirationEntry
 import com.example.util.LocalAppLanguage
 import com.example.util.LocationHelper
 import com.example.util.ShareCardDesign
+import com.example.util.ShareCardItemType
 import com.example.util.isBanglaLang
 import com.example.util.isHindiLang
 import com.example.util.tr
@@ -143,6 +146,7 @@ fun HomeDashboardScreen(
     var showThemeSheet by remember { mutableStateOf(false) }
     var alertDialogWaqt by remember { mutableStateOf<WaqtType?>(null) }
     var shareEntry by remember { mutableStateOf<DailyInspirationEntry?>(null) }
+    var shareItemType by remember { mutableStateOf(ShareCardItemType.HADITH) }
     val isDarkSurface = MaterialTheme.colorScheme.background.luminance() < 0.5f
 
     val fetchGps: (Boolean) -> Unit = { showToast ->
@@ -873,18 +877,6 @@ fun HomeDashboardScreen(
                                     color = MaterialTheme.colorScheme.primary
                                 )
                             }
-                            IconButton(
-                                onClick = { shareEntry = dailyInspiration },
-                                modifier = Modifier
-                                    .minimumInteractiveComponentSize()
-                                    .testTag("home_daily_share_button")
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Share,
-                                    contentDescription = tr(lang, "হাদিস ও আয়াত শেয়ার করুন", "Share Daily Hadith & Ayah"),
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                            }
                         }
 
                         // Special-day badge (Friday / Ramadan / Eid / Arafah / Ashura / Shab-e-Barat) + Slot & Countdown
@@ -1004,6 +996,63 @@ fun HomeDashboardScreen(
                                         modifier = Modifier.size(16.dp)
                                     )
                                 }
+                            }
+                        }
+
+                        // Separate single-item Share Hadith & Share Ayah actions (one item per post)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            FilledTonalButton(
+                                onClick = {
+                                    shareItemType = ShareCardItemType.HADITH
+                                    shareEntry = dailyInspiration
+                                },
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("home_share_hadith_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Share,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = ShareCardItemType.HADITH.shareActionLabel(lang),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            OutlinedButton(
+                                onClick = {
+                                    shareItemType = ShareCardItemType.AYAH
+                                    shareEntry = dailyInspiration
+                                },
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("home_share_ayah_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Share,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = ShareCardItemType.AYAH.shareActionLabel(lang),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
                             }
                         }
                     }
@@ -1573,6 +1622,7 @@ fun HomeDashboardScreen(
         DailyShareSheet(
             entry = entry,
             languageCode = lang,
+            initialItemType = shareItemType,
             initialDesignId = uiState.settings.shareCardDesignId,
             onDesignSelected = onShareCardDesignChanged,
             onStatusMessage = onStatusMessage,

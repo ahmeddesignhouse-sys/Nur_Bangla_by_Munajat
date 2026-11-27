@@ -237,7 +237,7 @@ class NoorV19FeatureTest {
                         fontSize = fontSize
                     )
                     assertEquals(format.widthPx, rendered.bitmap.width)
-                    assertEquals(format.heightPx, rendered.bitmap.height)
+                    assertTrue(rendered.bitmap.height >= format.heightPx)
                     assertFalse(
                         "Longest entry clipped for theme=$theme size=$fontSize format=$format isEn=$isEn",
                         rendered.isClipped

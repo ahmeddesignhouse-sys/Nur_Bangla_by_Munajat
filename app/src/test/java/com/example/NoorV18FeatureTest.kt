@@ -252,7 +252,7 @@ class NoorV18FeatureTest {
                         fontSize = size
                     )
                     assertEquals(format.widthPx, rendered.bitmap.width)
-                    assertEquals(format.heightPx, rendered.bitmap.height)
+                    assertTrue(rendered.bitmap.height >= format.heightPx)
                     assertFalse("Clipped for $theme / $size / $format", rendered.isClipped)
                     rendered.bitmap.recycle()
                 }

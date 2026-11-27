@@ -201,6 +201,7 @@ object ShareCardVideoGenerator {
         duration: ShareVideoDuration,
         music: ShareVideoMusic,
         volumePercent: Int = DEFAULT_VOLUME_PERCENT,
+        itemType: ShareCardItemType = ShareCardItemType.HADITH,
         onProgress: (Float) -> Unit = {}
     ): Result<File> = runCatching {
         val outDir = File(context.cacheDir, "shared_videos").apply { mkdirs() }
@@ -212,7 +213,7 @@ object ShareCardVideoGenerator {
         val safeVol = volumePercent.coerceIn(10, 40)
         val outFile = File(
             outDir,
-            "nur_bangla_${dateKey}_${duration.seconds}s_${music.name.lowercase()}_v${safeVol}.mp4"
+            "nur_bangla_${dateKey}_${itemType.name.lowercase()}_${duration.seconds}s_${music.name.lowercase()}_v${safeVol}.mp4"
         )
         if (outFile.exists()) outFile.delete()
 
@@ -633,9 +634,10 @@ object ShareCardVideoGenerator {
         context: Context,
         videoFile: File,
         dateKey: String,
-        durationSeconds: Int
+        durationSeconds: Int,
+        itemType: ShareCardItemType = ShareCardItemType.HADITH
     ): Result<Uri> = runCatching {
-        val fileName = "NurBangla_${dateKey}_${durationSeconds}s_${System.currentTimeMillis() % 10000}.mp4"
+        val fileName = "NurBangla_${dateKey}_${itemType.name.lowercase()}_${durationSeconds}s_${System.currentTimeMillis() % 10000}.mp4"
         val values = ContentValues().apply {
             put(MediaStore.Video.Media.DISPLAY_NAME, fileName)
             put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
@@ -677,13 +679,15 @@ object ShareCardVideoGenerator {
         destination: VideoShareDestination?,
         videoFile: File,
         entry: DailyInspirationEntry,
-        isEnglish: Boolean
+        isEnglish: Boolean,
+        itemType: ShareCardItemType = ShareCardItemType.HADITH
     ): Result<Unit> = shareVideoToDestination(
         context = context,
         destination = destination,
         videoFile = videoFile,
         entry = entry,
-        languageCode = if (isEnglish) LANG_EN else LANG_BN
+        languageCode = if (isEnglish) LANG_EN else LANG_BN,
+        itemType = itemType
     )
 
     fun shareVideoToDestination(
@@ -691,10 +695,11 @@ object ShareCardVideoGenerator {
         destination: VideoShareDestination?,
         videoFile: File,
         entry: DailyInspirationEntry,
-        languageCode: String
+        languageCode: String,
+        itemType: ShareCardItemType = ShareCardItemType.HADITH
     ): Result<Unit> = runCatching {
         val uri = getVideoUri(context, videoFile)
-        val caption = entry.formatShareText(languageCode)
+        val caption = entry.formatShareText(itemType, languageCode)
         val pm = context.packageManager
 
         val targetPackage = destination?.candidatePackages?.firstOrNull {

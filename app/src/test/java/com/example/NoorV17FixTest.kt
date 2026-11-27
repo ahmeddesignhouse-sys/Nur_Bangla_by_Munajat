@@ -53,7 +53,7 @@ class NoorV17FixTest {
                 theme = ShareCardTheme.DARK_MOSQUE
             )
             assertEquals(1080, storyBn.bitmap.width)
-            assertEquals(1920, storyBn.bitmap.height)
+            assertTrue(storyBn.bitmap.height >= 1920)
             assertFalse("Story Bangla clipped for ${entry.hadith.id}/${entry.ayah.id}", storyBn.isClipped)
             storyBn.bitmap.recycle()
 
@@ -65,7 +65,7 @@ class NoorV17FixTest {
                 theme = ShareCardTheme.LIGHT_IVORY
             )
             assertEquals(1080, feedEn.bitmap.width)
-            assertEquals(1080, feedEn.bitmap.height)
+            assertTrue(feedEn.bitmap.height >= 1080)
             assertFalse("Feed English clipped for ${entry.hadith.id}/${entry.ayah.id}", feedEn.isClipped)
             feedEn.bitmap.recycle()
         }
