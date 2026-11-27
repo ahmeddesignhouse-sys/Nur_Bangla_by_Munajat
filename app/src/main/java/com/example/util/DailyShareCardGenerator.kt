@@ -542,7 +542,7 @@ object DailyShareCardGenerator {
         }
     }
 
-    private const val MAX_TALLER_CARD_HEIGHT_PX = 3200
+    private const val MAX_TALLER_CARD_HEIGHT_PX = 4400
 
     /**
      * Backward-compatible overload accepting [isEnglish].
@@ -556,7 +556,8 @@ object DailyShareCardGenerator {
         fontSize: ShareCardFontSize = ShareCardFontSize.DEFAULT,
         design: ShareCardDesign = ShareCardDesign.CLASSIC_MOSQUE_ARCH,
         itemType: ShareCardItemType = ShareCardItemType.HADITH,
-        allowTallerCard: Boolean = true
+        allowTallerCard: Boolean = true,
+        reciterCreditLine: String? = null
     ): RenderedShareCard = renderDailyCard(
         context = context,
         entry = entry,
@@ -566,18 +567,21 @@ object DailyShareCardGenerator {
         fontSize = fontSize,
         design = design,
         itemType = itemType,
-        allowTallerCard = allowTallerCard
+        allowTallerCard = allowTallerCard,
+        reciterCreditLine = reciterCreditLine
     )
 
     /**
-     * Primary v1.12 single-item card renderer supporting Hadith OR Ayah (never both together),
-     * all 3 languages (EN/BN/HI), all 30 [ShareCardDesign]s, all 12 [ShareCardTheme]s,
-     * both [ShareCardFormat]s (Story 9:16 & Post 1:1), and all 5 [ShareCardFontSize]s (default XXL).
+     * Primary v1.13 single-item card renderer supporting Hadith OR full contiguous Ayah passage
+     * (never both together), all 3 languages (EN/BN/HI), all 30 [ShareCardDesign]s, all 12
+     * [ShareCardTheme]s, both [ShareCardFormat]s (Story 9:16 & Post 1:1), and all 5
+     * [ShareCardFontSize]s (default XXL).
      *
      * Auto-fits smoothly so complete Arabic + translation + source is always 100% visible,
      * never truncated with "...", and stays large & easy to read. When [allowTallerCard] is true
-     * (PNG image exports/previews), extra-long texts expand the PNG height cleanly instead of
-     * shrinking text tiny.
+     * (PNG image exports/previews), longer passages expand PNG height cleanly instead of
+     * shrinking text tiny. When [reciterCreditLine] is provided (Ayah MP4 videos with EveryAyah
+     * recitation), a crisp reciter credit line is drawn right above the branding footer.
      */
     fun renderDailyCard(
         context: Context,
@@ -588,7 +592,8 @@ object DailyShareCardGenerator {
         fontSize: ShareCardFontSize = ShareCardFontSize.DEFAULT,
         design: ShareCardDesign = ShareCardDesign.CLASSIC_MOSQUE_ARCH,
         itemType: ShareCardItemType = ShareCardItemType.HADITH,
-        allowTallerCard: Boolean = true
+        allowTallerCard: Boolean = true,
+        reciterCreditLine: String? = null
     ): RenderedShareCard {
         val lang = normalizeLanguageCode(languageCode)
         val width = format.widthPx
@@ -606,15 +611,17 @@ object DailyShareCardGenerator {
 
         val isStory = format == ShareCardFormat.STORY
         val specialLabel = entry.specialDayLabel(lang)
+        val hasReciterCredit = !reciterCreditLine.isNullOrBlank()
         val outerPad = if (isStory) 56f else 44f
         val innerPad = if (isStory) 42f else 32f
         val specialExtra = if (specialLabel != null) (if (isStory) 48f else 34f) else 0f
         val headerHeight = (if (isStory) 240f else 148f) + specialExtra
-        val footerHeight = if (isStory) 92f else 64f
+        val reciterCreditExtra = if (hasReciterCredit) (if (isStory) 42f else 32f) else 0f
+        val footerHeight = (if (isStory) 92f else 64f) + reciterCreditExtra
         val baseAvailableBodyHeight = (baseHeight - outerPad * 2f - headerHeight - footerHeight).coerceAtLeast(320f)
         val contentWidth = (width - outerPad * 2f - innerPad * 2f).toInt().coerceAtLeast(300)
 
-        // Single-item content ONLY — Hadith OR Ayah, NEVER both in the same card
+        // Single-item content ONLY — Hadith OR full contiguous Ayah passage, NEVER both in the same card
         val itemHeader: String
         val itemArabic: String
         val itemBody: String
@@ -636,19 +643,20 @@ object DailyShareCardGenerator {
                 itemSource = "— ${entry.hadith.source(lang)}$fallbackNote"
             }
             ShareCardItemType.AYAH -> {
+                val passage = DailyInspirationCatalog.buildAyahPassage(entry.ayah)
                 itemHeader = when (lang) {
                     LANG_BN -> "আজকের আয়াত"
                     LANG_HI -> "आज की आयत"
                     else -> "DAILY AYAH"
                 }
-                itemArabic = entry.ayah.arabic
-                itemBody = entry.ayah.meaning(lang)
-                val fallbackNote = if (entry.ayah.isHindiFallbackToEnglish(lang)) {
+                itemArabic = passage.combinedArabic()
+                itemBody = passage.combinedMeaning(lang)
+                val fallbackNote = if (passage.isHindiFallbackToEnglish(lang)) {
                     "  •  ${DailyInspirationCatalog.HINDI_FALLBACK_NOTE}"
                 } else {
                     ""
                 }
-                itemSource = "— ${entry.ayah.source(lang)}$fallbackNote"
+                itemSource = "— ${passage.formattedSource(lang)}$fallbackNote"
             }
         }
 
@@ -660,7 +668,9 @@ object DailyShareCardGenerator {
         val baseBadgeSize = (if (isStory) 29f else 23f) * userMul
 
         val preferredScales = floatArrayOf(1.00f, 0.94f, 0.88f, 0.82f, 0.76f, 0.72f)
-        val compactFallbackScales = floatArrayOf(0.68f, 0.64f, 0.60f, 0.56f, 0.52f, 0.48f, 0.44f, 0.40f, 0.36f, 0.32f, 0.28f)
+        val compactFallbackScales = floatArrayOf(
+            0.68f, 0.64f, 0.60f, 0.56f, 0.52f, 0.48f, 0.44f, 0.40f, 0.36f, 0.32f, 0.28f, 0.25f, 0.22f
+        )
 
         var chosenScale = 1.0f
         var chosenLayouts: MeasuredSingleItemLayout? = null
@@ -876,8 +886,18 @@ object DailyShareCardGenerator {
 
         drawLayoutAt(canvas, layouts.sourceLayout, outerPad + innerPad, y)
 
-        // 5. Footer branding bar (text only — NO QR code)
+        // 5. Optional EveryAyah reciter credit (Ayah videos only) + Footer branding bar (NO QR code)
         val footerY = finalHeight - outerPad - (if (isStory) 16f else 10f)
+        if (!reciterCreditLine.isNullOrBlank()) {
+            val creditPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = palette.sourceText
+                typeface = bodyBold
+                textSize = if (isStory) 23f else 18f
+                textAlign = Paint.Align.CENTER
+            }
+            val creditY = footerY - (if (isStory) 40f else 28f)
+            canvas.drawText(reciterCreditLine, width / 2f, creditY, creditPaint)
+        }
         val footerPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = palette.ornateGold
             typeface = bodyBold

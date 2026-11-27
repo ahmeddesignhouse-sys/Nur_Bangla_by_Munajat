@@ -254,10 +254,10 @@ class NoorV19FeatureTest {
 
         // Video durations: 15 / 30 / 60s
         assertEquals(listOf(15, 30, 60), ShareVideoDuration.entries.map { it.seconds })
-        assertEquals(3, ShareVideoMusic.entries.size)
+        assertEquals(6, ShareVideoMusic.entries.size)
         assertEquals(5, VideoShareDestination.entries.size)
 
-        // Verify both royalty-free CC0 .m4a tracks exist in res/raw and total size is tiny (< 1 MB)
+        // Verify all 5 royalty-free VibeWave/Mixkit tracks exist in res/raw and total size is under 10 MB
         var totalAudioBytes = 0
         for (music in ShareVideoMusic.entries) {
             val rawId = music.rawResId
@@ -270,8 +270,8 @@ class NoorV19FeatureTest {
             }
         }
         assertTrue(
-            "Total bundled background music size must be well under 8 MB (got $totalAudioBytes bytes)",
-            totalAudioBytes < 1_000_000
+            "Total bundled background music size must be under 10 MB (got $totalAudioBytes bytes)",
+            totalAudioBytes < 10_000_000
         )
 
         // Ken Burns zoom smoothly increases 1.00x -> 1.06x

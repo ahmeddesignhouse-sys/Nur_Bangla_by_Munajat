@@ -63,23 +63,33 @@ class NoorV110FeatureTest {
     fun fix1MelodicCc0AudioTracksAndVolumeControlsWork() {
         val context = ApplicationProvider.getApplicationContext<Context>()
 
-        // Exact 3 options: Arabian Oud, Calm Nasheed, No Music
+        // Exact 6 options: 5 royalty-free tracks (VibeWave + Mixkit) + No Music
         assertEquals(
-            listOf(ShareVideoMusic.ARABIAN_OUD, ShareVideoMusic.CALM_NASHEED, ShareVideoMusic.NO_MUSIC),
+            listOf(
+                ShareVideoMusic.GARDEN_OASIS_ECHOES,
+                ShareVideoMusic.SHADOWS_OF_THE_CYPRESS,
+                ShareVideoMusic.WHISPERING_NIGHTINGALES,
+                ShareVideoMusic.PERSIAN_SANTUR_IN_RAIN,
+                ShareVideoMusic.SERENE_MOMENTS,
+                ShareVideoMusic.NO_MUSIC
+            ),
             ShareVideoMusic.entries
         )
-        assertEquals(R.raw.bg_arabian_oud, ShareVideoMusic.ARABIAN_OUD.rawResId)
-        assertEquals(R.raw.bg_nasheed_calm, ShareVideoMusic.CALM_NASHEED.rawResId)
+        assertEquals(R.raw.bg_garden_oasis_echoes, ShareVideoMusic.GARDEN_OASIS_ECHOES.rawResId)
+        assertEquals(R.raw.bg_shadows_of_the_cypress, ShareVideoMusic.SHADOWS_OF_THE_CYPRESS.rawResId)
+        assertEquals(R.raw.bg_whispering_nightingales, ShareVideoMusic.WHISPERING_NIGHTINGALES.rawResId)
+        assertEquals(R.raw.bg_persian_santur_in_rain, ShareVideoMusic.PERSIAN_SANTUR_IN_RAIN.rawResId)
+        assertEquals(R.raw.bg_serene_moments, ShareVideoMusic.SERENE_MOMENTS.rawResId)
         assertNull(ShareVideoMusic.NO_MUSIC.rawResId)
 
-        // Verify both M4A raw assets exist, are substantial melodic audio, and stay well under 10 MB total
+        // Verify all 5 MP3 raw assets exist and stay under 10 MB total
         var totalBytes = 0
-        for (track in listOf(ShareVideoMusic.ARABIAN_OUD, ShareVideoMusic.CALM_NASHEED)) {
+        for (track in ShareVideoMusic.entries.filter { it.rawResId != null }) {
             val resId = track.rawResId
             assertNotNull("Expected raw resource for ${track.name}", resId)
             context.resources.openRawResource(resId!!).use { stream ->
                 val bytes = stream.readBytes()
-                assertTrue("Expected ${track.name} > 100 KB (got ${bytes.size})", bytes.size > 100_000)
+                assertTrue("Expected ${track.name} > 1 MB (got ${bytes.size})", bytes.size > 1_000_000)
                 totalBytes += bytes.size
             }
         }

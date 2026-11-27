@@ -191,6 +191,38 @@ object BundledPlacesCatalog {
             longitude = 90.3687
         ),
         SeedMosque(
+            id = "bundled_m_dhk_baitul_atik",
+            nameBn = "বায়তুল আতিক জামে মসজিদ",
+            nameEn = "Baitul Atik Jam-E-Masjid",
+            address = "Dhaka 1215 • Q98V+M6 Dhaka",
+            latitude = 23.7666667,
+            longitude = 90.3930556
+        ),
+        SeedMosque(
+            id = "bundled_m_dhk_tejgaon_central",
+            nameBn = "তেজগাঁও কেন্দ্রীয় জামে মসজিদ",
+            nameEn = "Tejgaon Central Jame Mosque",
+            address = "Tejgaon, Dhaka 1215",
+            latitude = 23.7638,
+            longitude = 90.3948
+        ),
+        SeedMosque(
+            id = "bundled_m_dhk_farmgate_baitush_sharaf",
+            nameBn = "ফার্মগেট বায়তুশ শরফ জামে মসজিদ",
+            nameEn = "Farmgate Baitush Sharaf Jame Mosque",
+            address = "Farmgate, Dhaka 1215",
+            latitude = 23.7573,
+            longitude = 90.3905
+        ),
+        SeedMosque(
+            id = "bundled_m_dhk_mohakhali_central",
+            nameBn = "মহাখালী কেন্দ্রীয় জামে মসজিদ",
+            nameEn = "Mohakhali Central Jame Mosque",
+            address = "Mohakhali, Dhaka 1212",
+            latitude = 23.7782,
+            longitude = 90.4024
+        ),
+        SeedMosque(
             id = "bundled_m_dhk_uttara7",
             nameBn = "উত্তরা সেক্টর ৭ কেন্দ্রীয় জামে মসজিদ",
             nameEn = "Uttara Sector 7 Central Jame Mosque",

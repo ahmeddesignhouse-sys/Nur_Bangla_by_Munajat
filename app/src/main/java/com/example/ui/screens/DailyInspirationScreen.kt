@@ -59,6 +59,7 @@ import com.example.util.DailyInspirationEntry
 import com.example.util.LANG_BN
 import com.example.util.LANG_HI
 import com.example.util.LocalAppLanguage
+import com.example.util.QuranReciter
 import com.example.util.ShareCardDesign
 import com.example.util.ShareCardItemType
 import com.example.util.isBanglaLang
@@ -72,6 +73,7 @@ fun DailyInspirationScreen(
     entries: List<DailyInspirationEntry>,
     nextSlotCountdown: String = "",
     initialShareCardDesignId: String = ShareCardDesign.DEFAULT.name,
+    quranReciterId: String = QuranReciter.ALAFASY.id,
     onShareCardDesignChanged: (ShareCardDesign) -> Unit = {},
     onStatusMessage: (String) -> Unit,
     onBack: () -> Unit
@@ -587,6 +589,7 @@ fun DailyInspirationScreen(
             languageCode = lang,
             initialItemType = shareSheetItemType,
             initialDesignId = initialShareCardDesignId,
+            quranReciterId = quranReciterId,
             onDesignSelected = onShareCardDesignChanged,
             onStatusMessage = onStatusMessage,
             onDismiss = { shareSheetEntry = null }

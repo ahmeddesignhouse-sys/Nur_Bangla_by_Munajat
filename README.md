@@ -1,22 +1,26 @@
-# Nur Bangla (`com.noorbangla.islam`) — v1.10 (versionCode 11)
+# Nur Bangla (`com.noorbangla.islam`) — v1.13 (versionCode 14)
 
 Islamic Prayer Times, Quran, Qibla, Tasbih, Hijri Calendar, Dua, 99 Names, Ramadan, Zakat, Hajj & Umrah, Worldwide Mosque & Halal Finder, and Daily Hadith & Ayah Share Studio for Android.
 
 Developed by Bulbul Ahmed © 2026.
 
-## v1.10 Highlights
-- **Melodic Islamic / Arabian Video Background Music & Volume Control**: Replaced static v1.9 drone tracks with two original 30-second seamless-loop melodic CC0 compositions — **আরবিয়ান উদ মেলোডি / Arabian Oud Melody** (plucked Oud + breathy Ney flute in Maqam Hijaz) and **শান্ত নাশিদ টোন / Calm Nasheed Tone** (warm male vocal-formant nasheed melody + soft humming choir), plus selectable **10% / 20% / 30% / 40%** volume (default **30%**) mixed directly into the exported MP4 AAC track.
-- **Full-Screen Video Preview Popup**: Fixed clipped preview button label; tapping **"প্রিভিউ দেখুন / Preview Video"** opens a full-screen Dialog with Ken Burns zoom animation, live audio at the chosen volume, top-right **✕** and bottom **বন্ধ করুন / Close** controls, and immediate `MediaPlayer` cleanup on close.
-- **Nearest Mosque Guaranteed #1**: Removed Overpass `out center 50;` truncation (which dropped nearby 25 m mosques in dense areas), added `building=mosque` and `relation` queries, enabled high-accuracy GPS (`PRIORITY_HIGH_ACCURACY`) with accuracy strip & `> ±100 m` warning, started radius probing at **500 m → 1 km → 2 km → 5 km → 10 km → 20 km**, added metres formatting (`< 1 km`), highlighted **সবচেয়ে কাছের মসজিদ / Nearest Mosque** top card, cache-age banner, and live diagnostic header.
-- **Halal Restaurants (Bangladesh & Worldwide)**: Never drops any restaurant for missing `diet:halal` tags. Inside Bangladesh, every restaurant is labeled **হালাল / Halal** nearest-first with a clear banner (**বাংলাদেশে সব রেস্টুরেন্টই হালাল**); outside Bangladesh, halal-tagged places appear first and all other eateries appear below with **"Halal tag নেই — যাচাই করে নিন"**.
-- **Worldwide Accuracy**: Mosque & Halal finders, Qibla great-circle bearing + `GeomagneticField` declination, and Prayer Times (GPS timezone with DST + region-aware Auto calculation method shown on Home) work accurately in any country; Dhaka/Narayanganj offline fallback is strictly restricted to the Dhaka/Narayanganj region.
-- **App Link in BOTH Share Sheet AND Settings Tab**: Single constant `AppLinks.APP_DOWNLOAD_URL`, tap to open & long-press to copy (zero QR code), now also shown under **"GitHub repo and app link to download"** in Settings.
+## v1.13 Highlights
+- **Full Contiguous Ayah Passage Sharing**: Sharing the day's Ayah now automatically builds a complete contiguous passage from the same surah (starting with the day's ayat + consecutive following ayats from `ayahs_catalog.json`, never skipping ayats or jumping surahs), showing the Surah name + ayah number range, full Arabic, and full translation with zero clipping across all 30 designs, 12 themes, and 5 font sizes. Single-item share rule preserved (Hadith OR Ayah passage, never both).
+- **User-Approved Bundled Video Background Music (VibeWave & Mixkit — 5 Tracks + No Music)**: Five real royalty-free MP3 tracks (96 kbps 44.1 kHz Stereo, ~9.25 MB total) — **Garden Oasis Echoes** (default), **Shadows of the Cypress**, **Whispering Nightingales**, **Persian Santur in Rain**, and **Serene Moments** — plus **No Music**, with selectable 10% / 20% / 30% / 40% volume (default 30%), seamless looping for 15/30/60s, AAC audio muxed into MP4, and full-screen video preview.
+- **EveryAyah Quran Recitation Audio in Shared Ayah Videos**: Shared Ayah MP4 videos (and full-screen Ayah video preview) now play real reciter Tajweed MP3 audio from `everyayah.com/data` (default Mishary Rashid Alafasy or user's selected reciter in Settings) at full volume with soft (~10%) background music underneath, auto-extending video length up to 90s so recitation is never cut off mid-ayat, with reciter credit printed on the video and in the caption, and clean music-only fallback if offline.
+- **Accurate Nearest-First Mosque Discovery (Worldwide)**: Expanded Overpass query to also capture mosques tagged `amenity=place_of_worship` with masjid/mosque names missing `religion=muslim`, increased high-accuracy GPS fix window, merged nearby verified Dhaka/Narayanganj catalog mosques (including Baitul Atik Jam-E-Masjid, Dhaka 1215) strictly by Haversine straight-line distance ascending (never pinning any mosque), and surfaced live GPS coordinates + mirror + count + nearest distance in the diagnostic header.
 - **Google Play Store Compliant Release**: Zero self-update code, zero `REQUEST_INSTALL_PACKAGES` permission, 100% free APIs (no API keys, no billing).
 
 ## Bundled Background Music — Source & License
-The two bundled Story/Reels background audio tracks in `app/src/main/res/raw/` are 100% original, royalty-free melodic compositions created specifically for Nur Bangla and dedicated to the public domain under **CC0 1.0 Universal (Public Domain Dedication)** (zero copyrighted samples, zero drums, zero attribution required):
+The five bundled Story/Reels background music tracks in `app/src/main/res/raw/` are user-approved, 100% royalty-free MP3 tracks (commercial use permitted, no attribution required) compressed cleanly to 96 kbps 44.1 kHz Stereo MP3 (~9.25 MB combined):
 
-| Resource | Display Name (Bangla / English) | Size | Format | Composition & License |
+| Resource | Display Name | Size | Format | Source & License |
 |---|---|---|---|---|
-| `res/raw/bg_arabian_oud.m4a` | আরবিয়ান উদ মেলোডি / Arabian Oud Melody | ~359 KB | 44.1 kHz Mono AAC (96 kbps), 30s seamless loop, peak -4.5 dBFS | Original Karplus-Strong plucked Arabian Oud & breathy Ney flute multi-phrase melody in Maqam Hijaz (96 BPM, 48 beats, no drums) — **CC0 1.0 Universal**. |
-| `res/raw/bg_nasheed_calm.m4a` | শান্ত নাশিদ টোন / Calm Nasheed Tone | ~359 KB | 44.1 kHz Mono AAC (96 kbps), 30s seamless loop, peak -4.5 dBFS | Original vocal-formant peaceful male Nasheed melody with soft humming choir harmony in D Nahawand (80 BPM, 40 beats, no drums) — **CC0 1.0 Universal**. |
+| `res/raw/bg_garden_oasis_echoes.mp3` | Garden Oasis Echoes (Main / Default) | ~1.78 MB (1,864,560 B) | 44.1 kHz Stereo MP3 (96 kbps, 2m 35s) | VibeWave (`vibewave.net`), royalty-free |
+| `res/raw/bg_shadows_of_the_cypress.mp3` | Shadows of the Cypress | ~2.02 MB (2,118,471 B) | 44.1 kHz Stereo MP3 (96 kbps, 2m 56s) | VibeWave (`vibewave.net`), royalty-free |
+| `res/raw/bg_whispering_nightingales.mp3` | Whispering Nightingales | ~2.01 MB (2,104,678 B) | 44.1 kHz Stereo MP3 (96 kbps, 2m 55s) | VibeWave (`vibewave.net`), royalty-free |
+| `res/raw/bg_persian_santur_in_rain.mp3` | Persian Santur in Rain | ~2.08 MB (2,186,180 B) | 44.1 kHz Stereo MP3 (96 kbps, 3m 02s) | VibeWave (`vibewave.net`), royalty-free |
+| `res/raw/bg_serene_moments.mp3` | Serene Moments | ~1.36 MB (1,422,882 B) | 44.1 kHz Stereo MP3 (96 kbps, 1m 58s) | Mixkit (`mixkit.co`), royalty-free |
+
+## Ayah Video Recitation Audio — Source
+Real human Tajweed Quran recitation MP3s streamed/cached on demand from **EveryAyah.com** (`https://everyayah.com/data`), credited dynamically by reciter name on every Ayah video and share caption (never TTS or synthesized voice).

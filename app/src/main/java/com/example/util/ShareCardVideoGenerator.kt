@@ -22,9 +22,13 @@ import com.example.R
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileInputStream
+import java.io.FileOutputStream
+import java.net.HttpURLConnection
+import java.net.URL
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.PI
+import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.roundToInt
 
@@ -48,21 +52,28 @@ enum class ShareVideoDuration(
 }
 
 /**
- * Royalty-free bundled Islamic / Arabian background music tracks for Share Card Story/Reels videos.
+ * User-approved royalty-free bundled background music tracks for Share Card Story/Reels videos.
+ * All five tracks are full-length, 44.1 kHz Stereo MP3 encoded at 96 kbps (~9.25 MB total) so
+ * background music stays crisp while keeping APK size reasonable.
  *
- * Audio License & Provenance (v1.10):
- * - `R.raw.bg_arabian_oud` ("আরবিয়ান উদ মেলোডি" / "Arabian Oud Melody"):
- *   Original 30-second seamless-loop Arabian instrumental melody composed for Nur Bangla using
- *   Karplus-Strong plucked Oud synthesis and breathy Ney flute counter-melody in Maqam Hijaz
- *   (no drums, no beats, real changing melodic phrases). Released under CC0 1.0 Universal (Public Domain).
- * - `R.raw.bg_nasheed_calm` ("শান্ত নাশিদ টোন" / "Calm Nasheed Tone"):
- *   Original 30-second seamless-loop vocal-only Islamic Nasheed melody composed for Nur Bangla using
- *   warm male vocal-tract formant synthesis ("Oo/Ah/Mm") with soft humming choir harmony
- *   (no drums, slow contemplative phrasing). Released under CC0 1.0 Universal (Public Domain).
- * - `NO_MUSIC`: Silent video with no audio track.
- *
- * Both audio tracks are mastered cleanly at -4.5 dBFS peak so runtime volume selection
- * (10% / 20% / 30% / 40%, default 30%) is clearly audible, soft, and balanced on phone speakers.
+ * Audio License & Provenance (v1.13):
+ * 1. `res/raw/bg_garden_oasis_echoes.mp3` ("Garden Oasis Echoes" — MAIN / DEFAULT TRACK):
+ *    ~1.78 MB (1,864,560 bytes), 96 kbps 44.1 kHz Stereo MP3, 2m 35s.
+ *    Source: VibeWave (vibewave.net), royalty-free, commercial use permitted, no attribution needed.
+ * 2. `res/raw/bg_shadows_of_the_cypress.mp3` ("Shadows of the Cypress"):
+ *    ~2.02 MB (2,118,471 bytes), 96 kbps 44.1 kHz Stereo MP3, 2m 56s.
+ *    Source: VibeWave (vibewave.net), royalty-free, commercial use permitted, no attribution needed.
+ * 3. `res/raw/bg_whispering_nightingales.mp3` ("Whispering Nightingales"):
+ *    ~2.01 MB (2,104,678 bytes), 96 kbps 44.1 kHz Stereo MP3, 2m 55s (60 BPM, ney + santur, no vocals/drums).
+ *    Source: VibeWave (vibewave.net), royalty-free, commercial use permitted, no attribution needed.
+ * 4. `res/raw/bg_persian_santur_in_rain.mp3` ("Persian Santur in Rain"):
+ *    ~2.08 MB (2,186,180 bytes), 96 kbps 44.1 kHz Stereo MP3, 3m 02s (60 BPM, santur + rain, no vocals/drums).
+ *    Source: VibeWave (vibewave.net), royalty-free, commercial use permitted, no attribution needed.
+ * 5. `res/raw/bg_serene_moments.mp3` ("Serene Moments"):
+ *    ~1.36 MB (1,422,882 bytes), 96 kbps 44.1 kHz Stereo MP3, 1m 58s (slow ambient, no vocals/drums).
+ *    Source: Mixkit (mixkit.co), royalty-free, commercial use permitted, no attribution needed.
+ * 6. `NO_MUSIC`: No background music (silent for Hadith videos; recitation-only for Ayah videos
+ *    when EveryAyah audio downloads).
  */
 enum class ShareVideoMusic(
     @RawRes val rawResId: Int?,
@@ -70,17 +81,35 @@ enum class ShareVideoMusic(
     val labelEn: String,
     val labelHi: String
 ) {
-    ARABIAN_OUD(
-        rawResId = R.raw.bg_arabian_oud,
-        labelBn = "আরবিয়ান উদ মেলোডি",
-        labelEn = "Arabian Oud Melody",
-        labelHi = "अरबियन ऊद मेलोडी"
+    GARDEN_OASIS_ECHOES(
+        rawResId = R.raw.bg_garden_oasis_echoes,
+        labelBn = "Garden Oasis Echoes",
+        labelEn = "Garden Oasis Echoes",
+        labelHi = "Garden Oasis Echoes"
     ),
-    CALM_NASHEED(
-        rawResId = R.raw.bg_nasheed_calm,
-        labelBn = "শান্ত নাশিদ টোন",
-        labelEn = "Calm Nasheed Tone",
-        labelHi = "शांत नशीद धुन"
+    SHADOWS_OF_THE_CYPRESS(
+        rawResId = R.raw.bg_shadows_of_the_cypress,
+        labelBn = "Shadows of the Cypress",
+        labelEn = "Shadows of the Cypress",
+        labelHi = "Shadows of the Cypress"
+    ),
+    WHISPERING_NIGHTINGALES(
+        rawResId = R.raw.bg_whispering_nightingales,
+        labelBn = "Whispering Nightingales",
+        labelEn = "Whispering Nightingales",
+        labelHi = "Whispering Nightingales"
+    ),
+    PERSIAN_SANTUR_IN_RAIN(
+        rawResId = R.raw.bg_persian_santur_in_rain,
+        labelBn = "Persian Santur in Rain",
+        labelEn = "Persian Santur in Rain",
+        labelHi = "Persian Santur in Rain"
+    ),
+    SERENE_MOMENTS(
+        rawResId = R.raw.bg_serene_moments,
+        labelBn = "Serene Moments",
+        labelEn = "Serene Moments",
+        labelHi = "Serene Moments"
     ),
     NO_MUSIC(
         rawResId = null,
@@ -96,6 +125,10 @@ enum class ShareVideoMusic(
     }
 
     fun label(isEnglish: Boolean): String = if (isEnglish) labelEn else labelBn
+
+    companion object {
+        val DEFAULT: ShareVideoMusic = GARDEN_OASIS_ECHOES
+    }
 }
 
 enum class VideoShareDestination(
@@ -147,11 +180,26 @@ enum class VideoShareDestination(
     fun label(isEnglish: Boolean): String = if (isEnglish) labelEn else labelBn
 }
 
+sealed class RecitationFetchResult {
+    data class Success(
+        val files: List<File>,
+        val reciter: QuranReciter
+    ) : RecitationFetchResult()
+
+    data class Failure(
+        val reason: String
+    ) : RecitationFetchResult()
+}
+
 /**
  * Renders any Nur Bangla Share Card into a vertical 1080x1920 H.264 MP4 video with:
  * - Subtle Ken Burns slow zoom (1.00x -> 1.06x smooth ease-in-out so the frame is never frozen)
- * - Seamlessly looped royalty-free Islamic / Arabian AAC background music for 15 / 30 / 60s
- *   at the user's chosen volume (10% / 20% / 30% / 40%, default 30%)
+ * - User-approved VibeWave royalty-free background music (Garden Oasis Echoes / Shadows of the Cypress)
+ *   trimmed or looped seamlessly for 15 / 30 / 60s at user's chosen volume (10/20/30/40%, default 30%)
+ * - For Ayah videos (v1.13): downloads real human Tajweed MP3 recitation for every ayat in the
+ *   passage from EveryAyah.com (`https://everyayah.com/data`), plays recitation at FULL volume (100%)
+ *   with soft background music (~10% gain) underneath, auto-extends duration up to 90s so no ayat is
+ *   ever cut off, and cleanly falls back to music-only if offline (never partial recitation, never TTS).
  * - Direct video share to Facebook, Facebook Story, Instagram Story/Reels, WhatsApp Status,
  *   Telegram, plus zero-permission Gallery save (Movies/NurBangla).
  */
@@ -160,11 +208,22 @@ object ShareCardVideoGenerator {
     const val VIDEO_WIDTH = 1080
     const val VIDEO_HEIGHT = 1920
     const val VIDEO_FPS = 15
+    const val MAX_VIDEO_DURATION_SECONDS = 90
     private const val VIDEO_BITRATE = 3_500_000
     private const val MAX_ZOOM_DELTA = 0.06f
 
+    const val TARGET_SAMPLE_RATE = 44_100
+    const val TARGET_CHANNELS = 2
+    private const val AYAH_GAP_MS = 260
+
     val VOLUME_OPTIONS_PERCENT: List<Int> = listOf(10, 20, 30, 40)
     const val DEFAULT_VOLUME_PERCENT: Int = 30
+
+    /**
+     * Soft music gain (~10% perceived loudness) played underneath full-volume Quran recitation
+     * so Tajweed voice always remains crystal clear.
+     */
+    const val RECITATION_UNDERLAY_MUSIC_GAIN: Float = 0.14f
 
     /**
      * Maps user volume preset (10% / 20% / 30% / 40%) to a pleasant, clearly audible
@@ -189,6 +248,164 @@ object ShareCardVideoGenerator {
         return 1.0f + (MAX_ZOOM_DELTA * eased.toFloat())
     }
 
+    /**
+     * Auto-extends video duration if full EveryAyah passage recitation exceeds the user's chosen
+     * 15 / 30 / 60s length so recitation is NEVER cut off mid-ayat, capped at 90s (Reels limit).
+     */
+    fun computeEffectiveVideoDurationSeconds(
+        requestedSeconds: Int,
+        recitationDurationSeconds: Double?
+    ): Int {
+        val safeRequested = requestedSeconds.coerceIn(1, MAX_VIDEO_DURATION_SECONDS)
+        if (recitationDurationSeconds == null || recitationDurationSeconds <= 0.0) {
+            return safeRequested
+        }
+        val needed = ceil(recitationDurationSeconds + 0.8).toInt()
+        return maxOf(safeRequested, needed).coerceAtMost(MAX_VIDEO_DURATION_SECONDS)
+    }
+
+    /**
+     * Builds the ordered EveryAyah MP3 URLs for every ayat in [passage] using [reciter].
+     */
+    fun buildPassageRecitationUrls(
+        passage: DailyAyahPassage,
+        reciter: QuranReciter
+    ): List<String> {
+        if (passage.surahNumber <= 0 || passage.ayahNumbers.isEmpty()) return emptyList()
+        return passage.ayahNumbers.map { ayahNum ->
+            QuranReciter.buildAyahUrl(reciter, passage.surahNumber, ayahNum)
+        }
+    }
+
+    /**
+     * Clear localized message shown whenever EveryAyah recitation cannot be downloaded
+     * (offline or network error) and video falls back to music-only.
+     */
+    fun recitationDownloadFailedMessage(lang: String): String = when (normalizeLanguageCode(lang)) {
+        LANG_BN -> "তেলাওয়াত ডাউনলোড হয়নি — ইন্টারনেট চালু করে আবার চেষ্টা করুন"
+        LANG_HI -> "तिलावत डाउनलोड नहीं हो सकी — इंटरनेट चालू करके फिर से कोशिश करें"
+        else -> "Recitation could not be downloaded — check internet and try again"
+    }
+
+    /**
+     * Downloads (or reuses cached) real EveryAyah reciter MP3s for EVERY ayat in [passage] in exact
+     * order. Strict all-or-nothing: if ANY ayat fails to download, returns [RecitationFetchResult.Failure]
+     * so we NEVER ship partial recitation or synthesized voice.
+     */
+    fun fetchPassageRecitationFiles(
+        context: Context,
+        passage: DailyAyahPassage,
+        reciter: QuranReciter = QuranReciter.ALAFASY
+    ): RecitationFetchResult {
+        if (passage.surahNumber <= 0 || passage.ayahNumbers.isEmpty()) {
+            return RecitationFetchResult.Failure("Invalid Surah/Ayah reference")
+        }
+        val cacheDir = File(context.cacheDir, "everyayah_recitations/${reciter.id}").apply { mkdirs() }
+        val resultFiles = ArrayList<File>(passage.ayahNumbers.size)
+
+        for (ayahNum in passage.ayahNumbers) {
+            val targetFile = File(cacheDir, "${passage.surahNumber}_${ayahNum}.mp3")
+            if (targetFile.exists() && targetFile.length() > 1024L) {
+                resultFiles.add(targetFile)
+                continue
+            }
+
+            val urlStr = QuranReciter.buildAyahUrl(reciter, passage.surahNumber, ayahNum)
+            val tmpFile = File(cacheDir, "${passage.surahNumber}_${ayahNum}.mp3.tmp")
+            var conn: HttpURLConnection? = null
+            try {
+                conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
+                    requestMethod = "GET"
+                    connectTimeout = 8_000
+                    readTimeout = 12_000
+                    instanceFollowRedirects = true
+                    setRequestProperty("User-Agent", "NurBangla/1.13 (Android)")
+                }
+                val code = conn.responseCode
+                if (code != HttpURLConnection.HTTP_OK) {
+                    tmpFile.delete()
+                    return RecitationFetchResult.Failure("HTTP $code for $urlStr")
+                }
+                conn.inputStream.use { input ->
+                    FileOutputStream(tmpFile).use { output ->
+                        input.copyTo(output, bufferSize = 16 * 1024)
+                        output.flush()
+                    }
+                }
+                if (!tmpFile.exists() || tmpFile.length() <= 1024L) {
+                    tmpFile.delete()
+                    return RecitationFetchResult.Failure("Empty MP3 response for $urlStr")
+                }
+                if (targetFile.exists()) targetFile.delete()
+                if (!tmpFile.renameTo(targetFile)) {
+                    tmpFile.copyTo(targetFile, overwrite = true)
+                    tmpFile.delete()
+                }
+                resultFiles.add(targetFile)
+            } catch (e: Exception) {
+                tmpFile.delete()
+                return RecitationFetchResult.Failure(e.message ?: e.javaClass.simpleName)
+            } finally {
+                runCatching { conn?.disconnect() }
+            }
+        }
+
+        return RecitationFetchResult.Success(files = resultFiles, reciter = reciter)
+    }
+
+    /**
+     * Mixes full-volume Quran recitation PCM (when present) with soft background music PCM into
+     * 16-bit little-endian stereo PCM bytes of length `totalStereoFrames * 2 * 2`.
+     *
+     * Rules:
+     * - When [recitationPcm] is present: recitation plays at FULL volume (1.0f), never faded or cut;
+     *   background music (if [musicPcm] is present) plays softly underneath at ~10% gain
+     *   ([RECITATION_UNDERLAY_MUSIC_GAIN]) with a gentle 0.6s fade-out at the very end.
+     * - When [recitationPcm] is null/empty (Hadith video or Ayah offline fallback): background music
+     *   plays at user's chosen [musicVolumePercent] (10/20/30/40%, default 30%) with 0.5s end fade-out.
+     */
+    fun mixRecitationAndMusicPcm(
+        recitationPcm: ShortArray?,
+        musicPcm: ShortArray?,
+        totalStereoFrames: Int,
+        musicVolumePercent: Int = DEFAULT_VOLUME_PERCENT
+    ): ByteArray {
+        val totalShorts = (totalStereoFrames * TARGET_CHANNELS).coerceAtLeast(TARGET_CHANNELS)
+        val hasRecitation = recitationPcm != null && recitationPcm.isNotEmpty()
+        val hasMusic = musicPcm != null && musicPcm.isNotEmpty()
+
+        val musicGain = if (hasRecitation) {
+            RECITATION_UNDERLAY_MUSIC_GAIN
+        } else {
+            volumePercentToGain(musicVolumePercent)
+        }
+        val fadeOutShorts = ((if (hasRecitation) 0.6f else 0.5f) * TARGET_SAMPLE_RATE * TARGET_CHANNELS)
+            .toInt()
+            .coerceAtMost(totalShorts / 4)
+
+        val outBytes = ByteArray(totalShorts * 2)
+        val outBuf = ByteBuffer.wrap(outBytes).order(ByteOrder.LITTLE_ENDIAN)
+
+        for (i in 0 until totalShorts) {
+            var mixed = 0f
+            if (hasRecitation && i < recitationPcm!!.size) {
+                // Recitation at FULL 100% volume — never cut or faded out mid-ayat
+                mixed += recitationPcm[i].toFloat()
+            }
+            if (hasMusic) {
+                val fadeMul = if (i >= totalShorts - fadeOutShorts && fadeOutShorts > 0) {
+                    (totalShorts - i).toFloat() / fadeOutShorts.toFloat()
+                } else {
+                    1f
+                }
+                mixed += musicPcm!![i % musicPcm.size].toFloat() * musicGain * fadeMul
+            }
+            val clamped = mixed.roundToInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt())
+            outBuf.putShort(clamped.toShort())
+        }
+        return outBytes
+    }
+
     private data class EncodedAacTrack(
         val format: MediaFormat,
         val samples: List<Pair<ByteArray, Long>> // (encoded bytes, ptsUs)
@@ -202,6 +419,8 @@ object ShareCardVideoGenerator {
         music: ShareVideoMusic,
         volumePercent: Int = DEFAULT_VOLUME_PERCENT,
         itemType: ShareCardItemType = ShareCardItemType.HADITH,
+        recitationFiles: List<File> = emptyList(),
+        onDurationResolved: (Int) -> Unit = {},
         onProgress: (Float) -> Unit = {}
     ): Result<File> = runCatching {
         val outDir = File(context.cacheDir, "shared_videos").apply { mkdirs() }
@@ -211,9 +430,26 @@ object ShareCardVideoGenerator {
             }
         }
         val safeVol = volumePercent.coerceIn(10, 40)
+
+        // Step 1: Decode EveryAyah recitation MP3s (if provided for Ayah videos) to canonical 44.1kHz stereo PCM
+        val recitationPcm: ShortArray? = if (itemType == ShareCardItemType.AYAH && recitationFiles.isNotEmpty()) {
+            decodeRecitationSequenceToCanonicalPcm(recitationFiles)
+        } else {
+            null
+        }
+        val recitationDurationSec: Double? = recitationPcm?.let { pcm ->
+            (pcm.size.toDouble() / TARGET_CHANNELS) / TARGET_SAMPLE_RATE.toDouble()
+        }
+        val effectiveDurationSeconds = computeEffectiveVideoDurationSeconds(
+            requestedSeconds = duration.seconds,
+            recitationDurationSeconds = recitationDurationSec
+        )
+        onDurationResolved(effectiveDurationSeconds)
+
+        val recTag = if (recitationPcm != null) "_rec" else ""
         val outFile = File(
             outDir,
-            "nur_bangla_${dateKey}_${itemType.name.lowercase()}_${duration.seconds}s_${music.name.lowercase()}_v${safeVol}.mp4"
+            "nur_bangla_${dateKey}_${itemType.name.lowercase()}_${effectiveDurationSeconds}s_${music.name.lowercase()}_v${safeVol}${recTag}.mp4"
         )
         if (outFile.exists()) outFile.delete()
 
@@ -224,15 +460,20 @@ object ShareCardVideoGenerator {
             Bitmap.createScaledBitmap(cardBitmap, VIDEO_WIDTH, VIDEO_HEIGHT, true)
         }
 
-        val totalFrames = duration.seconds * VIDEO_FPS
+        val totalFrames = effectiveDurationSeconds * VIDEO_FPS
         val frameDurationUs = 1_000_000L / VIDEO_FPS
-        val targetDurationUs = duration.seconds * 1_000_000L
+        val targetDurationUs = effectiveDurationSeconds * 1_000_000L
 
-        // Pre-prepare volume-scaled AAC audio track (with safe fallback to raw AAC copy)
-        val gain = volumePercentToGain(safeVol)
-        val preScaledAudio: EncodedAacTrack? = if (music.rawResId != null) {
+        // Step 2: Decode only needed seconds of background music & mix with recitation (if any) into AAC
+        val preScaledAudio: EncodedAacTrack? = if (music.rawResId != null || recitationPcm != null) {
             runCatching {
-                buildVolumeScaledAacTrack(context, music.rawResId, duration.seconds, gain)
+                buildMixedAacTrack(
+                    context = context,
+                    musicRawResId = music.rawResId,
+                    recitationPcm = recitationPcm,
+                    durationSeconds = effectiveDurationSeconds,
+                    musicVolumePercent = safeVol
+                )
             }.getOrNull()
         } else {
             null
@@ -240,7 +481,6 @@ object ShareCardVideoGenerator {
 
         var encoder: MediaCodec? = null
         var muxer: MediaMuxer? = null
-        var fallbackExtractor: MediaExtractor? = null
         var inputSurface: android.view.Surface? = null
         var muxerStarted = false
 
@@ -263,26 +503,7 @@ object ShareCardVideoGenerator {
 
             muxer = MediaMuxer(outFile.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
 
-            // Prepare audio track format (volume-scaled AAC preferred, raw AAC fallback)
-            var audioFormat: MediaFormat? = preScaledAudio?.format
-            var audioSourceTrackIdx = -1
-            if (audioFormat == null && music.rawResId != null) {
-                val afd = context.resources.openRawResourceFd(music.rawResId)
-                fallbackExtractor = MediaExtractor().apply {
-                    setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
-                }
-                afd.close()
-                for (i in 0 until fallbackExtractor.trackCount) {
-                    val fmt = fallbackExtractor.getTrackFormat(i)
-                    val mime = fmt.getString(MediaFormat.KEY_MIME).orEmpty()
-                    if (mime.startsWith("audio/")) {
-                        audioFormat = fmt
-                        audioSourceTrackIdx = i
-                        fallbackExtractor.selectTrack(i)
-                        break
-                    }
-                }
-            }
+            val audioFormat: MediaFormat? = preScaledAudio?.format
 
             var videoTrackIndex = -1
             var audioTrackIndex = -1
@@ -359,65 +580,26 @@ object ShareCardVideoGenerator {
             }
             drainEncoder(endOfStream = true)
 
-            // Write volume-scaled AAC samples (or fallback raw loop) cleanly into MP4 muxer
-            if (muxerStarted && audioTrackIndex >= 0) {
-                if (preScaledAudio != null && preScaledAudio.samples.isNotEmpty()) {
-                    val audioInfo = MediaCodec.BufferInfo()
-                    var lastAudioPtsUs = -1L
-                    for ((bytes, ptsUs) in preScaledAudio.samples) {
-                        if (ptsUs >= targetDurationUs) break
-                        if (ptsUs > lastAudioPtsUs) {
-                            val buf = ByteBuffer.wrap(bytes)
-                            audioInfo.offset = 0
-                            audioInfo.size = bytes.size
-                            audioInfo.presentationTimeUs = ptsUs
-                            audioInfo.flags = 0
-                            muxer.writeSampleData(audioTrackIndex, buf, audioInfo)
-                            lastAudioPtsUs = ptsUs
-                        }
-                    }
-                } else if (fallbackExtractor != null && audioSourceTrackIdx >= 0) {
-                    val audioBuf = ByteBuffer.allocate(256 * 1024)
-                    val audioInfo = MediaCodec.BufferInfo()
-                    var loopOffsetUs = 0L
-                    var lastAudioPtsUs = -1L
-                    val loopFrameGapUs = 23_220L
-
-                    while (loopOffsetUs < targetDurationUs) {
-                        fallbackExtractor.seekTo(0L, MediaExtractor.SEEK_TO_CLOSEST_SYNC)
-                        var loopMaxSampleTimeUs = 0L
-                        while (true) {
-                            val sampleSize = fallbackExtractor.readSampleData(audioBuf, 0)
-                            if (sampleSize < 0) break
-                            val rawSampleUs = fallbackExtractor.sampleTime
-                            if (rawSampleUs < 0L) break
-                            val outPtsUs = loopOffsetUs + rawSampleUs
-                            if (outPtsUs >= targetDurationUs) {
-                                loopOffsetUs = targetDurationUs
-                                break
-                            }
-                            if (outPtsUs > lastAudioPtsUs) {
-                                audioInfo.offset = 0
-                                audioInfo.size = sampleSize
-                                audioInfo.presentationTimeUs = outPtsUs
-                                audioInfo.flags = fallbackExtractor.sampleFlags
-                                muxer.writeSampleData(audioTrackIndex, audioBuf, audioInfo)
-                                lastAudioPtsUs = outPtsUs
-                            }
-                            if (rawSampleUs > loopMaxSampleTimeUs) {
-                                loopMaxSampleTimeUs = rawSampleUs
-                            }
-                            fallbackExtractor.advance()
-                        }
-                        if (loopMaxSampleTimeUs <= 0L) break
-                        loopOffsetUs += loopMaxSampleTimeUs + loopFrameGapUs
+            // Write mixed AAC samples cleanly into MP4 muxer
+            if (muxerStarted && audioTrackIndex >= 0 && preScaledAudio != null && preScaledAudio.samples.isNotEmpty()) {
+                val audioInfo = MediaCodec.BufferInfo()
+                var lastAudioPtsUs = -1L
+                for ((bytes, ptsUs) in preScaledAudio.samples) {
+                    if (ptsUs >= targetDurationUs) break
+                    if (ptsUs > lastAudioPtsUs) {
+                        val buf = ByteBuffer.wrap(bytes)
+                        audioInfo.offset = 0
+                        audioInfo.size = bytes.size
+                        audioInfo.presentationTimeUs = ptsUs
+                        audioInfo.flags = 0
+                        muxer.writeSampleData(audioTrackIndex, buf, audioInfo)
+                        lastAudioPtsUs = ptsUs
                     }
                 }
             }
 
             onProgress(1.0f)
         } finally {
-            runCatching { fallbackExtractor?.release() }
             runCatching { encoder?.stop() }
             runCatching { encoder?.release() }
             runCatching { inputSurface?.release() }
@@ -435,24 +617,116 @@ object ShareCardVideoGenerator {
     }
 
     /**
-     * Decodes a bundled `.m4a` track to 16-bit PCM, scales by [gain] with smooth end fade-out,
-     * loops seamlessly to [durationSeconds], and re-encodes cleanly to AAC for MP4 muxing.
+     * Decodes every EveryAyah MP3 file in [recitationFiles] in exact passage order and concatenates
+     * them into a single canonical 44.1 kHz stereo 16-bit PCM array with a natural 260 ms pause
+     * between consecutive ayats. Returns null if ANY file fails to decode (never partial).
      */
-    private fun buildVolumeScaledAacTrack(
+    private fun decodeRecitationSequenceToCanonicalPcm(recitationFiles: List<File>): ShortArray? {
+        if (recitationFiles.isEmpty()) return null
+        val chunks = ArrayList<ShortArray>(recitationFiles.size)
+        val gapShorts = (TARGET_SAMPLE_RATE * TARGET_CHANNELS * AYAH_GAP_MS) / 1000
+        var totalShorts = 0
+        val maxTotalShorts = MAX_VIDEO_DURATION_SECONDS * TARGET_SAMPLE_RATE * TARGET_CHANNELS
+
+        for ((idx, file) in recitationFiles.withIndex()) {
+            if (!file.exists() || file.length() <= 1024L) return null
+            val decoded = decodeAudioFileToCanonicalPcm(file = file, maxDurationSec = MAX_VIDEO_DURATION_SECONDS)
+                ?: return null
+            if (decoded.isEmpty()) return null
+            chunks.add(decoded)
+            totalShorts += decoded.size
+            if (idx < recitationFiles.lastIndex) {
+                totalShorts += gapShorts
+            }
+        }
+
+        val cappedTotal = totalShorts.coerceAtMost(maxTotalShorts)
+        val combined = ShortArray(cappedTotal)
+        var offset = 0
+        for ((idx, chunk) in chunks.withIndex()) {
+            val copyLen = chunk.size.coerceAtMost(cappedTotal - offset)
+            if (copyLen <= 0) break
+            System.arraycopy(chunk, 0, combined, offset, copyLen)
+            offset += copyLen
+            if (idx < chunks.lastIndex) {
+                offset = (offset + gapShorts).coerceAtMost(cappedTotal)
+            }
+        }
+        return if (combined.isNotEmpty()) combined else null
+    }
+
+    private fun buildMixedAacTrack(
+        context: Context,
+        @RawRes musicRawResId: Int?,
+        recitationPcm: ShortArray?,
+        durationSeconds: Int,
+        musicVolumePercent: Int
+    ): EncodedAacTrack? {
+        val musicPcm: ShortArray? = if (musicRawResId != null) {
+            decodeRawResourceToCanonicalPcm(
+                context = context,
+                rawResId = musicRawResId,
+                maxDurationSec = durationSeconds + 1
+            )
+        } else {
+            null
+        }
+        if (musicPcm == null && recitationPcm == null) return null
+
+        val totalStereoFrames = durationSeconds * TARGET_SAMPLE_RATE
+        val mixedPcmBytes = mixRecitationAndMusicPcm(
+            recitationPcm = recitationPcm,
+            musicPcm = musicPcm,
+            totalStereoFrames = totalStereoFrames,
+            musicVolumePercent = musicVolumePercent
+        )
+        return encodeCanonicalPcmToAac(mixedPcmBytes, durationSeconds)
+    }
+
+    private fun decodeRawResourceToCanonicalPcm(
         context: Context,
         @RawRes rawResId: Int,
-        durationSeconds: Int,
-        gain: Float
-    ): EncodedAacTrack? {
+        maxDurationSec: Int
+    ): ShortArray? {
         val extractor = MediaExtractor()
-        var decoder: MediaCodec? = null
-        var aacEncoder: MediaCodec? = null
-
         return try {
             val afd = context.resources.openRawResourceFd(rawResId)
             extractor.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
             afd.close()
+            decodeExtractorToCanonicalPcm(extractor, maxDurationSec)
+        } catch (_: Exception) {
+            null
+        } finally {
+            runCatching { extractor.release() }
+        }
+    }
 
+    private fun decodeAudioFileToCanonicalPcm(
+        file: File,
+        maxDurationSec: Int
+    ): ShortArray? {
+        val extractor = MediaExtractor()
+        return try {
+            extractor.setDataSource(file.absolutePath)
+            decodeExtractorToCanonicalPcm(extractor, maxDurationSec)
+        } catch (_: Exception) {
+            null
+        } finally {
+            runCatching { extractor.release() }
+        }
+    }
+
+    /**
+     * Decodes an audio stream (MP3/M4A) via [MediaCodec] up to [maxDurationSec] seconds,
+     * converting channel layout (mono -> stereo) and sample rate (e.g. 48 kHz / 22.05 kHz -> 44.1 kHz)
+     * into canonical 44.1 kHz stereo 16-bit interleaved PCM shorts.
+     */
+    private fun decodeExtractorToCanonicalPcm(
+        extractor: MediaExtractor,
+        maxDurationSec: Int
+    ): ShortArray? {
+        var decoder: MediaCodec? = null
+        return try {
             var audioTrackIdx = -1
             var srcFormat: MediaFormat? = null
             for (i in 0 until extractor.trackCount) {
@@ -467,19 +741,20 @@ object ShareCardVideoGenerator {
             }
             if (audioTrackIdx < 0 || srcFormat == null) return null
 
-            val sampleRate = srcFormat.getInteger(MediaFormat.KEY_SAMPLE_RATE)
-            val channelCount = srcFormat.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
+            var srcSampleRate = srcFormat.getInteger(MediaFormat.KEY_SAMPLE_RATE)
+            var srcChannels = srcFormat.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
             val srcMime = srcFormat.getString(MediaFormat.KEY_MIME) ?: return null
 
-            // Step 1: Decode source .m4a to raw 16-bit PCM bytes
             decoder = MediaCodec.createDecoderByType(srcMime)
             decoder.configure(srcFormat, null, null, 0)
             decoder.start()
 
-            val pcmOut = ByteArrayOutputStream(sampleRate * channelCount * 2 * 32)
+            val maxInputBytes = (maxDurationSec.coerceAtLeast(1) + 1) * srcSampleRate * srcChannels * 2
+            val pcmOut = ByteArrayOutputStream((maxInputBytes / 4).coerceIn(64 * 1024, 4 * 1024 * 1024))
             val decInfo = MediaCodec.BufferInfo()
             var decInputDone = false
             var decOutputDone = false
+
             while (!decOutputDone) {
                 if (!decInputDone) {
                     val inIdx = decoder.dequeueInputBuffer(10_000L)
@@ -498,53 +773,118 @@ object ShareCardVideoGenerator {
                     }
                 }
                 val outIdx = decoder.dequeueOutputBuffer(decInfo, 10_000L)
-                if (outIdx >= 0) {
-                    if (decInfo.size > 0) {
-                        val outBuf = decoder.getOutputBuffer(outIdx)
-                        if (outBuf != null) {
-                            val chunk = ByteArray(decInfo.size)
-                            outBuf.position(decInfo.offset)
-                            outBuf.get(chunk)
-                            pcmOut.write(chunk)
+                when {
+                    outIdx == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> {
+                        val outFmt = decoder.outputFormat
+                        if (outFmt.containsKey(MediaFormat.KEY_SAMPLE_RATE)) {
+                            srcSampleRate = outFmt.getInteger(MediaFormat.KEY_SAMPLE_RATE)
+                        }
+                        if (outFmt.containsKey(MediaFormat.KEY_CHANNEL_COUNT)) {
+                            srcChannels = outFmt.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
                         }
                     }
-                    decoder.releaseOutputBuffer(outIdx, false)
-                    if ((decInfo.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) {
-                        decOutputDone = true
+                    outIdx >= 0 -> {
+                        if (decInfo.size > 0) {
+                            val outBuf = decoder.getOutputBuffer(outIdx)
+                            if (outBuf != null) {
+                                val chunk = ByteArray(decInfo.size)
+                                outBuf.position(decInfo.offset)
+                                outBuf.get(chunk)
+                                pcmOut.write(chunk)
+                            }
+                        }
+                        decoder.releaseOutputBuffer(outIdx, false)
+                        val dynamicLimitBytes = (maxDurationSec.coerceAtLeast(1) + 1) * srcSampleRate * srcChannels * 2
+                        if ((decInfo.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0 ||
+                            pcmOut.size() >= dynamicLimitBytes
+                        ) {
+                            decOutputDone = true
+                        }
                     }
                 }
             }
-            val loopPcmBytes = pcmOut.toByteArray()
-            val srcShortsCount = loopPcmBytes.size / 2
-            if (srcShortsCount < sampleRate) return null
 
-            val srcShorts = ShortArray(srcShortsCount)
-            ByteBuffer.wrap(loopPcmBytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(srcShorts)
+            val rawBytes = pcmOut.toByteArray()
+            if (rawBytes.size < 4 || srcSampleRate <= 0 || srcChannels <= 0) return null
+            val rawShorts = ShortArray(rawBytes.size / 2)
+            ByteBuffer.wrap(rawBytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(rawShorts)
 
-            // Step 2: Loop seamlessly & apply exact volume gain + smooth 0.5s fade-out at end
-            val totalShorts = durationSeconds * sampleRate * channelCount
-            val fadeOutShorts = (0.5f * sampleRate * channelCount).toInt().coerceAtMost(totalShorts / 4)
-            val scaledPcm = ByteArray(totalShorts * 2)
-            val scaledBuf = ByteBuffer.wrap(scaledPcm).order(ByteOrder.LITTLE_ENDIAN)
-            for (i in 0 until totalShorts) {
-                val base = srcShorts[i % srcShortsCount].toFloat() * gain
-                val fadeMul = if (i >= totalShorts - fadeOutShorts && fadeOutShorts > 0) {
-                    (totalShorts - i).toFloat() / fadeOutShorts.toFloat()
-                } else {
-                    1f
-                }
-                val sample = (base * fadeMul).roundToInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt())
-                scaledBuf.putShort(sample.toShort())
+            normalizePcmToStereo44100(rawShorts, srcSampleRate, srcChannels)
+        } catch (_: Exception) {
+            null
+        } finally {
+            runCatching { decoder?.stop() }
+            runCatching { decoder?.release() }
+        }
+    }
+
+    /**
+     * Converts arbitrary mono/stereo PCM at [srcSampleRate] to canonical 44.1 kHz stereo PCM
+     * via clean linear interpolation.
+     */
+    internal fun normalizePcmToStereo44100(
+        srcShorts: ShortArray,
+        srcSampleRate: Int,
+        srcChannels: Int
+    ): ShortArray {
+        val safeChannels = srcChannels.coerceAtLeast(1)
+        val srcFrames = srcShorts.size / safeChannels
+        if (srcFrames <= 0) return ShortArray(0)
+
+        if (srcSampleRate == TARGET_SAMPLE_RATE && safeChannels == TARGET_CHANNELS) {
+            return srcShorts
+        }
+
+        val dstFrames = ((srcFrames.toLong() * TARGET_SAMPLE_RATE.toLong()) / srcSampleRate.toLong())
+            .toInt()
+            .coerceAtLeast(1)
+        val dst = ShortArray(dstFrames * TARGET_CHANNELS)
+        val ratio = srcSampleRate.toDouble() / TARGET_SAMPLE_RATE.toDouble()
+
+        for (outFrame in 0 until dstFrames) {
+            val srcPos = outFrame * ratio
+            val idx0 = srcPos.toInt().coerceIn(0, srcFrames - 1)
+            val idx1 = (idx0 + 1).coerceAtMost(srcFrames - 1)
+            val frac = (srcPos - idx0).toFloat()
+
+            val base0 = idx0 * safeChannels
+            val base1 = idx1 * safeChannels
+
+            val left0 = srcShorts[base0].toFloat()
+            val left1 = srcShorts[base1].toFloat()
+            val left = (left0 + (left1 - left0) * frac)
+                .roundToInt()
+                .coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt())
+
+            val right = if (safeChannels >= 2) {
+                val r0 = srcShorts[base0 + 1].toFloat()
+                val r1 = srcShorts[base1 + 1].toFloat()
+                (r0 + (r1 - r0) * frac)
+                    .roundToInt()
+                    .coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt())
+            } else {
+                left
             }
 
-            // Step 3: Encode volume-scaled PCM to AAC
+            dst[outFrame * 2] = left.toShort()
+            dst[outFrame * 2 + 1] = right.toShort()
+        }
+        return dst
+    }
+
+    private fun encodeCanonicalPcmToAac(
+        pcmBytes: ByteArray,
+        durationSeconds: Int
+    ): EncodedAacTrack? {
+        var aacEncoder: MediaCodec? = null
+        return try {
             val encFormat = MediaFormat.createAudioFormat(
                 MediaFormat.MIMETYPE_AUDIO_AAC,
-                sampleRate,
-                channelCount
+                TARGET_SAMPLE_RATE,
+                TARGET_CHANNELS
             ).apply {
                 setInteger(MediaFormat.KEY_AAC_PROFILE, MediaCodecInfo.CodecProfileLevel.AACObjectLC)
-                setInteger(MediaFormat.KEY_BIT_RATE, 96_000)
+                setInteger(MediaFormat.KEY_BIT_RATE, 128_000)
                 setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, 16 * 1024)
             }
             aacEncoder = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_AUDIO_AAC)
@@ -555,7 +895,7 @@ object ShareCardVideoGenerator {
             var outMediaFormat: MediaFormat? = null
             val encInfo = MediaCodec.BufferInfo()
             var offsetBytes = 0
-            val bytesPerSampleFrame = 2 * channelCount
+            val bytesPerSampleFrame = 2 * TARGET_CHANNELS
             var encInputDone = false
             var encOutputDone = false
 
@@ -566,14 +906,14 @@ object ShareCardVideoGenerator {
                         val inBuf = aacEncoder.getInputBuffer(inIdx)
                         if (inBuf != null) {
                             inBuf.clear()
-                            val remaining = scaledPcm.size - offsetBytes
+                            val remaining = pcmBytes.size - offsetBytes
                             if (remaining <= 0) {
                                 aacEncoder.queueInputBuffer(inIdx, 0, 0, 0L, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
                                 encInputDone = true
                             } else {
                                 val toWrite = remaining.coerceAtMost(inBuf.capacity())
-                                inBuf.put(scaledPcm, offsetBytes, toWrite)
-                                val ptsUs = ((offsetBytes / bytesPerSampleFrame).toLong() * 1_000_000L) / sampleRate
+                                inBuf.put(pcmBytes, offsetBytes, toWrite)
+                                val ptsUs = ((offsetBytes / bytesPerSampleFrame).toLong() * 1_000_000L) / TARGET_SAMPLE_RATE
                                 aacEncoder.queueInputBuffer(inIdx, 0, toWrite, ptsUs, 0)
                                 offsetBytes += toWrite
                             }
@@ -611,11 +951,8 @@ object ShareCardVideoGenerator {
         } catch (_: Exception) {
             null
         } finally {
-            runCatching { decoder?.stop() }
-            runCatching { decoder?.release() }
             runCatching { aacEncoder?.stop() }
             runCatching { aacEncoder?.release() }
-            runCatching { extractor.release() }
         }
     }
 
@@ -680,14 +1017,16 @@ object ShareCardVideoGenerator {
         videoFile: File,
         entry: DailyInspirationEntry,
         isEnglish: Boolean,
-        itemType: ShareCardItemType = ShareCardItemType.HADITH
+        itemType: ShareCardItemType = ShareCardItemType.HADITH,
+        reciterCreditLine: String? = null
     ): Result<Unit> = shareVideoToDestination(
         context = context,
         destination = destination,
         videoFile = videoFile,
         entry = entry,
         languageCode = if (isEnglish) LANG_EN else LANG_BN,
-        itemType = itemType
+        itemType = itemType,
+        reciterCreditLine = reciterCreditLine
     )
 
     fun shareVideoToDestination(
@@ -696,10 +1035,15 @@ object ShareCardVideoGenerator {
         videoFile: File,
         entry: DailyInspirationEntry,
         languageCode: String,
-        itemType: ShareCardItemType = ShareCardItemType.HADITH
+        itemType: ShareCardItemType = ShareCardItemType.HADITH,
+        reciterCreditLine: String? = null
     ): Result<Unit> = runCatching {
         val uri = getVideoUri(context, videoFile)
-        val caption = entry.formatShareText(itemType, languageCode)
+        val caption = entry.formatShareText(
+            itemType = itemType,
+            lang = languageCode,
+            reciterCreditLine = if (itemType == ShareCardItemType.AYAH) reciterCreditLine else null
+        )
         val pm = context.packageManager
 
         val targetPackage = destination?.candidatePackages?.firstOrNull {

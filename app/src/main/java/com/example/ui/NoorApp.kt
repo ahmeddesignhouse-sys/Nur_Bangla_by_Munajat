@@ -638,6 +638,7 @@ private fun MainNoorContent(
                                 entries = uiState.recentInspirations,
                                 nextSlotCountdown = uiState.nextInspirationCountdown,
                                 initialShareCardDesignId = uiState.settings.shareCardDesignId,
+                                quranReciterId = uiState.settings.quranReciterId,
                                 onShareCardDesignChanged = viewModel::setShareCardDesign,
                                 onStatusMessage = viewModel::showMessage,
                                 onBack = { navController.popBackStack() }

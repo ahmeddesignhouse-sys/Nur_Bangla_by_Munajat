@@ -718,7 +718,10 @@ fun MosqueFinderScreen(
             }
 
             is MosqueScreenState.Error -> {
-                val diagSummary = if (state.diagnostics.isNotEmpty()) {
+                val gpsLine = userCoords?.let { (lat, lon) ->
+                    "GPS: ${String.format(Locale.US, "%.5f, %.5f", lat, lon)}"
+                }
+                val baseDiag = if (state.diagnostics.isNotEmpty()) {
                     state.diagnostics.joinToString("\n") { it.formatLine(lang) }
                 } else {
                     tr(
@@ -727,6 +730,7 @@ fun MosqueFinderScreen(
                         "Please verify location and retry, or open directly in Google Maps."
                     )
                 }
+                val diagSummary = if (gpsLine != null) "$gpsLine\n$baseDiag" else baseDiag
                 MosqueStatusCard(
                     icon = Icons.Default.Mosque,
                     title = state.message,
@@ -912,13 +916,16 @@ fun MosqueFinderScreen(
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        // Visible Diagnostic Summary Header (Mirror, Count, Radius, Nearest Distance)
+                        // Visible Diagnostic Summary Header (Mirror, Count, Radius, Nearest Distance, GPS Coords)
                         item {
                             val mirrorLabel = state.answeredMirror.ifBlank {
                                 if (state.isBundledFallback) tr(lang, "অফলাইন তালিকা", "Offline saved list") else "OSM"
                             }
                             val radiusLabel = MosqueRepository.formatRadiusLabel(state.effectiveRadiusMeters, lang)
                             val nearestDist = formatDistanceKm(nearest.distanceKm, lang)
+                            val gpsDiag = userCoords?.let { (lat, lon) ->
+                                " • GPS: ${String.format(Locale.US, "%.5f, %.5f", lat, lon)}"
+                            }.orEmpty()
                             Surface(
                                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
                                 shape = RoundedCornerShape(10.dp),
@@ -929,9 +936,9 @@ fun MosqueFinderScreen(
                                 Text(
                                     text = tr(
                                         lang,
-                                        "${BanglaUtils.formatNumber(filtered.size, "bn")}টি মসজিদ • কাছে: $nearestDist • রেডিয়াস: $radiusLabel • সোর্স: $mirrorLabel",
-                                        "${filtered.size} mosques • Nearest: $nearestDist • Radius: $radiusLabel • Source: $mirrorLabel",
-                                        "${BanglaUtils.toHindiNumber(filtered.size)} मस्जिदें • सबसे पास: $nearestDist • दायरा: $radiusLabel • स्रोत: $mirrorLabel"
+                                        "${BanglaUtils.formatNumber(filtered.size, "bn")}টি মসজিদ • কাছে: $nearestDist • রেডিয়াস: $radiusLabel • সোর্স: $mirrorLabel$gpsDiag",
+                                        "${filtered.size} mosques • Nearest: $nearestDist • Radius: $radiusLabel • Source: $mirrorLabel$gpsDiag",
+                                        "${BanglaUtils.toHindiNumber(filtered.size)} मस्जिदें • सबसे पास: $nearestDist • दायरा: $radiusLabel • स्रोत: $mirrorLabel$gpsDiag"
                                     ),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,

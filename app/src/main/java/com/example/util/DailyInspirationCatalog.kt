@@ -189,6 +189,89 @@ data class DailyAyahItem(
     fun source(isEnglish: Boolean): String = if (isEnglish) sourceEn else sourceBn
 }
 
+/**
+ * Contiguous single-surah Quran passage built at share time from `ayahs_catalog.json` (v1.13).
+ * Starts with the day's ayat and appends consecutive following ayats from the SAME surah in exact
+ * order until the meaning/instruction is complete — NEVER skipping ayats, NEVER jumping surahs,
+ * and NEVER inventing ayats not present in `ayahs_catalog.json`.
+ */
+data class DailyAyahPassage(
+    val ayahs: List<DailyAyahItem>,
+    val surahNumber: Int,
+    val startAyahNumber: Int,
+    val endAyahNumber: Int,
+    val surahNameBn: String,
+    val surahNameEn: String,
+    val surahNameHi: String
+) {
+    val isMultiAyah: Boolean
+        get() = ayahs.size > 1
+
+    /** Exact ordered list of ayah numbers in this contiguous passage (e.g. [255, 256, 257]). */
+    val ayahNumbers: List<Int>
+        get() = if (surahNumber > 0 && startAyahNumber > 0 && endAyahNumber >= startAyahNumber) {
+            (startAyahNumber..endAyahNumber).toList()
+        } else {
+            emptyList()
+        }
+
+    val hasCompleteHindiTranslation: Boolean
+        get() = ayahs.all { it.hasHindiTranslation }
+
+    fun isHindiFallbackToEnglish(lang: String): Boolean =
+        isHindiLang(lang) && !hasCompleteHindiTranslation
+
+    fun formattedSource(lang: String): String {
+        val normLang = normalizeLanguageCode(lang)
+        if (surahNumber <= 0 || startAyahNumber <= 0) {
+            return ayahs.first().source(normLang)
+        }
+        return if (startAyahNumber == endAyahNumber) {
+            when (normLang) {
+                LANG_BN -> "$surahNameBn, আয়াত ${BanglaUtils.toBanglaNumber(startAyahNumber)}"
+                LANG_HI -> "$surahNameHi, आयत ${BanglaUtils.toHindiNumber(startAyahNumber)}"
+                else -> "$surahNameEn, Ayah $startAyahNumber"
+            }
+        } else {
+            when (normLang) {
+                LANG_BN -> "$surahNameBn, আয়াত ${BanglaUtils.toBanglaNumber(startAyahNumber)}–${BanglaUtils.toBanglaNumber(endAyahNumber)}"
+                LANG_HI -> "$surahNameHi, आयत ${BanglaUtils.toHindiNumber(startAyahNumber)}–${BanglaUtils.toHindiNumber(endAyahNumber)}"
+                else -> "$surahNameEn, Ayahs $startAyahNumber–$endAyahNumber"
+            }
+        }
+    }
+
+    /** Full Arabic of every ayat in the passage with traditional mushaf verse markers ﴿١﴾. */
+    fun combinedArabic(): String {
+        if (ayahs.size == 1) return ayahs.first().arabic.trim()
+        return ayahs.mapIndexed { idx, item ->
+            val num = if (startAyahNumber > 0) startAyahNumber + idx else idx + 1
+            "${item.arabic.trim()} ﴿${toArabicIndicNumber(num)}﴾"
+        }.joinToString(" ")
+    }
+
+    /** Full translation of every ayat in the passage in the active language (zero truncation). */
+    fun combinedMeaning(lang: String): String {
+        if (ayahs.size == 1) return ayahs.first().meaning(lang).trim()
+        val normLang = normalizeLanguageCode(lang)
+        return ayahs.mapIndexed { idx, item ->
+            val num = if (startAyahNumber > 0) startAyahNumber + idx else idx + 1
+            val numLabel = BanglaUtils.formatNumber(num, normLang)
+            "($numLabel) ${item.meaning(normLang).trim()}"
+        }.joinToString("\n")
+    }
+
+    companion object {
+        private val ARABIC_INDIC_DIGITS = charArrayOf('٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩')
+
+        fun toArabicIndicNumber(number: Int): String {
+            return number.toString().map { ch ->
+                if (ch in '0'..'9') ARABIC_INDIC_DIGITS[ch - '0'] else ch
+            }.joinToString("")
+        }
+    }
+}
+
 data class DailyInspirationEntry(
     val dateKey: String,
     val daysAgo: Int,
@@ -226,10 +309,16 @@ data class DailyInspirationEntry(
     fun specialDayLabel(isEnglish: Boolean): String? = specialDay?.label(isEnglish)
 
     /**
-     * Single-item share text (v1.12): carries ONLY [itemType] (either Hadith OR Ayah, never both)
-     * plus the Nur Bangla download link footer.
+     * Single-item share text (v1.12 + v1.13):
+     * - Carries ONLY [itemType] (either Hadith OR the full contiguous Ayah passage, never both).
+     * - For Ayah videos with EveryAyah recitation, [reciterCreditLine] is appended cleanly.
+     * - Always ends with the Nur Bangla download link footer.
      */
-    fun formatShareText(itemType: ShareCardItemType, lang: String): String = when (normalizeLanguageCode(lang)) {
+    fun formatShareText(
+        itemType: ShareCardItemType,
+        lang: String,
+        reciterCreditLine: String? = null
+    ): String = when (normalizeLanguageCode(lang)) {
         LANG_HI -> buildString {
             when (itemType) {
                 ShareCardItemType.HADITH -> {
@@ -246,28 +335,37 @@ data class DailyInspirationEntry(
                     appendLine("English: ${hadith.english}")
                 }
                 ShareCardItemType.AYAH -> {
+                    val passage = DailyInspirationCatalog.buildAyahPassage(ayah)
                     appendLine("नूर बांग्ला — आज की आयत ($gregorianDateHi | $hijriDateHi)")
                     specialDay?.let { appendLine("विशेष दिन: ${it.labelHi}") }
                     appendLine()
-                    appendLine("आयत (${ayah.source(LANG_HI)}):")
-                    appendLine(ayah.arabic)
-                    if (ayah.hasHindiTranslation) {
-                        appendLine("हिन्दी: ${ayah.hindi}")
+                    appendLine("${passage.formattedSource(LANG_HI)}:")
+                    appendLine(passage.combinedArabic())
+                    if (passage.hasCompleteHindiTranslation) {
+                        appendLine("हिन्दी: ${passage.combinedMeaning(LANG_HI)}")
                     } else {
                         appendLine(DailyInspirationCatalog.HINDI_FALLBACK_NOTE)
                     }
-                    appendLine("English: ${ayah.english}")
+                    appendLine("English: ${passage.combinedMeaning(LANG_EN)}")
+                    if (!reciterCreditLine.isNullOrBlank()) {
+                        appendLine()
+                        appendLine(reciterCreditLine)
+                    }
                 }
             }
             appendLine()
             append(AppLinks.shareCaptionFooter(LANG_HI))
         }.trim()
 
-        LANG_BN -> formatShareText(itemType = itemType, isEnglish = false)
-        else -> formatShareText(itemType = itemType, isEnglish = true)
+        LANG_BN -> formatShareText(itemType = itemType, isEnglish = false, reciterCreditLine = reciterCreditLine)
+        else -> formatShareText(itemType = itemType, isEnglish = true, reciterCreditLine = reciterCreditLine)
     }
 
-    fun formatShareText(itemType: ShareCardItemType, isEnglish: Boolean): String = buildString {
+    fun formatShareText(
+        itemType: ShareCardItemType,
+        isEnglish: Boolean,
+        reciterCreditLine: String? = null
+    ): String = buildString {
         if (isEnglish) {
             when (itemType) {
                 ShareCardItemType.HADITH -> {
@@ -280,13 +378,18 @@ data class DailyInspirationEntry(
                     appendLine("Bangla: ${hadith.bangla}")
                 }
                 ShareCardItemType.AYAH -> {
+                    val passage = DailyInspirationCatalog.buildAyahPassage(ayah)
                     appendLine("Nur Bangla — Daily Ayah ($gregorianDateEn | $hijriDateEn)")
                     specialDay?.let { appendLine("Special Day: ${it.labelEn}") }
                     appendLine()
-                    appendLine("Ayah (${ayah.sourceEn}):")
-                    appendLine(ayah.arabic)
-                    appendLine("English: ${ayah.english}")
-                    appendLine("Bangla: ${ayah.bangla}")
+                    appendLine("${passage.formattedSource(LANG_EN)}:")
+                    appendLine(passage.combinedArabic())
+                    appendLine("English: ${passage.combinedMeaning(LANG_EN)}")
+                    appendLine("Bangla: ${passage.combinedMeaning(LANG_BN)}")
+                    if (!reciterCreditLine.isNullOrBlank()) {
+                        appendLine()
+                        appendLine(reciterCreditLine)
+                    }
                 }
             }
             appendLine()
@@ -303,13 +406,18 @@ data class DailyInspirationEntry(
                     appendLine("English: ${hadith.english}")
                 }
                 ShareCardItemType.AYAH -> {
+                    val passage = DailyInspirationCatalog.buildAyahPassage(ayah)
                     appendLine("নূর বাংলা — আজকের আয়াত ($gregorianDateBn | $hijriDateBn)")
                     specialDay?.let { appendLine("বিশেষ দিন: ${it.labelBn}") }
                     appendLine()
-                    appendLine("আয়াত (${ayah.sourceBn}):")
-                    appendLine(ayah.arabic)
-                    appendLine("বাংলা: ${ayah.bangla}")
-                    appendLine("English: ${ayah.english}")
+                    appendLine("${passage.formattedSource(LANG_BN)}:")
+                    appendLine(passage.combinedArabic())
+                    appendLine("বাংলা: ${passage.combinedMeaning(LANG_BN)}")
+                    appendLine("English: ${passage.combinedMeaning(LANG_EN)}")
+                    if (!reciterCreditLine.isNullOrBlank()) {
+                        appendLine()
+                        appendLine(reciterCreditLine)
+                    }
                 }
             }
             appendLine()
@@ -353,6 +461,126 @@ object DailyInspirationCatalog {
     @Volatile
     private var specialAyahByTag: Map<String, DailyAyahItem> = emptyMap()
 
+    @Volatile
+    private var ayahsBySurahAndNumber: Map<Int, Map<Int, DailyAyahItem>> = emptyMap()
+
+    private val SURAH_AYAH_REGEX = Regex("""(\d+)\s*:\s*(\d+)""")
+    private val TRAILING_REF_REGEX = Regex("""[\s\u00A0]*[0-9০-৯०-९]+\s*:\s*[0-9০-৯०-९]+\s*$""")
+    private const val MAX_PASSAGE_AYAHS = 5
+    private const val TARGET_MIN_ENGLISH_CHARS = 220
+    private const val MAX_PASSAGE_ENGLISH_CHARS = 650
+
+    data class ParsedAyahRef(
+        val surahNumber: Int,
+        val ayahNumber: Int,
+        val surahNameBn: String,
+        val surahNameEn: String,
+        val surahNameHi: String
+    )
+
+    fun parseAyahReference(item: DailyAyahItem): ParsedAyahRef? {
+        val match = SURAH_AYAH_REGEX.find(item.sourceEn) ?: return null
+        val surahNum = match.groupValues[1].toIntOrNull() ?: return null
+        val ayahNum = match.groupValues[2].toIntOrNull() ?: return null
+        return ParsedAyahRef(
+            surahNumber = surahNum,
+            ayahNumber = ayahNum,
+            surahNameBn = extractSurahName(item.sourceBn, fallback = "সূরা ${BanglaUtils.toBanglaNumber(surahNum)}"),
+            surahNameEn = extractSurahName(item.sourceEn, fallback = "Surah $surahNum"),
+            surahNameHi = extractSurahName(item.sourceHi.ifBlank { item.sourceEn }, fallback = "सूरह ${BanglaUtils.toHindiNumber(surahNum)}")
+        )
+    }
+
+    private fun extractSurahName(source: String, fallback: String): String {
+        val afterDash = when {
+            source.contains("—") -> source.substringAfter("—")
+            source.contains(" - ") -> source.substringAfter(" - ")
+            else -> source
+        }.trim()
+        val stripped = TRAILING_REF_REGEX.replace(afterDash, "").trim()
+        return stripped.ifBlank { fallback }
+    }
+
+    private fun endsWithSentenceTerminal(text: String): Boolean {
+        val trimmed = text.trim()
+        if (trimmed.isEmpty()) return true
+        val last = trimmed.last()
+        return last == '.' || last == '?' || last == '!' || last == '।' || last == '"' || last == '”'
+    }
+
+    /**
+     * Builds a contiguous single-surah Quran passage starting with [startAyah] and appending
+     * consecutive following ayats (`n+1, n+2, ...`) from `ayahs_catalog.json` until the meaning
+     * is complete (typically 1–3 following ayats, up to 5 total for very short ayats).
+     *
+     * Rules strictly enforced:
+     * - NEVER skips an ayah number (`n+1` must exist in `ayahs_catalog.json`).
+     * - NEVER jumps to another surah.
+     * - NEVER invents ayats not present in `ayahs_catalog.json`.
+     * - NEVER modifies `ayahs_catalog.json` or daily rotation order.
+     */
+    fun buildAyahPassage(startAyah: DailyAyahItem): DailyAyahPassage {
+        // Ensure catalog & surah index are loaded
+        if (ayahsBySurahAndNumber.isEmpty()) {
+            AYAHS
+        }
+        val ref = parseAyahReference(startAyah)
+            ?: return DailyAyahPassage(
+                ayahs = listOf(startAyah),
+                surahNumber = 0,
+                startAyahNumber = 0,
+                endAyahNumber = 0,
+                surahNameBn = startAyah.sourceBn,
+                surahNameEn = startAyah.sourceEn,
+                surahNameHi = startAyah.sourceHi.ifBlank { startAyah.sourceEn }
+            )
+
+        val surahMap = ayahsBySurahAndNumber[ref.surahNumber].orEmpty()
+        val collected = mutableListOf(startAyah)
+        var currentNum = ref.ayahNumber
+        var totalEnglishLen = startAyah.english.trim().length
+
+        // Already a long, self-contained single ayat (e.g. Ayat al-Kursi) ending cleanly?
+        val isAlreadyLongCompleteVerse = totalEnglishLen >= 340 && endsWithSentenceTerminal(startAyah.english)
+        if (!isAlreadyLongCompleteVerse) {
+            while (collected.size < MAX_PASSAGE_AYAHS) {
+                val nextItem = surahMap[currentNum + 1] ?: break
+                val nextLen = nextItem.english.trim().length
+                // Always include at least 1 following ayat for short/medium ayats unless adding it would blow past the readability cap
+                val needsMoreForCompleteness =
+                    collected.size == 1 ||
+                        totalEnglishLen < TARGET_MIN_ENGLISH_CHARS ||
+                        !endsWithSentenceTerminal(collected.last().english)
+                if (!needsMoreForCompleteness) break
+                if (collected.size >= 2 && totalEnglishLen + nextLen > MAX_PASSAGE_ENGLISH_CHARS &&
+                    endsWithSentenceTerminal(collected.last().english)
+                ) {
+                    break
+                }
+                collected.add(nextItem)
+                currentNum += 1
+                totalEnglishLen += nextLen
+                // Stop once we have a solid 2–4 ayat passage ending cleanly on a complete sentence
+                if (collected.size >= 2 &&
+                    totalEnglishLen >= TARGET_MIN_ENGLISH_CHARS &&
+                    endsWithSentenceTerminal(nextItem.english)
+                ) {
+                    break
+                }
+            }
+        }
+
+        return DailyAyahPassage(
+            ayahs = collected,
+            surahNumber = ref.surahNumber,
+            startAyahNumber = ref.ayahNumber,
+            endAyahNumber = currentNum,
+            surahNameBn = ref.surahNameBn,
+            surahNameEn = ref.surahNameEn,
+            surahNameHi = ref.surahNameHi
+        )
+    }
+
     val HADITHS: List<DailyHadithItem>
         get() = cachedHadiths ?: loadFromJvmFallbackOrEmptyHadiths()
 
@@ -385,6 +613,12 @@ object DailyInspirationCatalog {
         specialAyahByTag = list.mapNotNull { item ->
             item.specialDay?.takeIf { it.isNotBlank() }?.let { it to item }
         }.toMap()
+        val index = HashMap<Int, HashMap<Int, DailyAyahItem>>()
+        for (item in list) {
+            val ref = parseAyahReference(item) ?: continue
+            index.getOrPut(ref.surahNumber) { HashMap() }.putIfAbsent(ref.ayahNumber, item)
+        }
+        ayahsBySurahAndNumber = index
     }
 
     private fun loadFromJvmFallbackOrEmptyHadiths(): List<DailyHadithItem> {

@@ -17,6 +17,7 @@ enum class QuranReciter(
     val everyAyahFolder: String,
     val nameBn: String,
     val nameEn: String,
+    val nameHi: String,
     val styleBn: String,
     val styleEn: String
 ) {
@@ -25,6 +26,7 @@ enum class QuranReciter(
         everyAyahFolder = "Alafasy_128kbps",
         nameBn = "মিশারী রশিদ আল-আফাসী",
         nameEn = "Mishary Rashid Alafasy",
+        nameHi = "मिशारी रशीद अल-अफ़ासी",
         styleBn = "মুরাত্তাল • ১২৮ কেবিপিএস",
         styleEn = "Murattal • 128 kbps"
     ),
@@ -33,6 +35,7 @@ enum class QuranReciter(
         everyAyahFolder = "Abdul_Basit_Murattal_192kbps",
         nameBn = "আব্দুল বাসিত আব্দুস সামাদ",
         nameEn = "Abdul Basit (Murattal)",
+        nameHi = "अब्दुल बासित अब्दुस समद",
         styleBn = "মুরাত্তাল • ১৯২ কেবিপিএস",
         styleEn = "Murattal • 192 kbps"
     ),
@@ -41,6 +44,7 @@ enum class QuranReciter(
         everyAyahFolder = "Abdurrahmaan_As-Sudais_192kbps",
         nameBn = "আব্দুর রহমান আস-সুদাইস",
         nameEn = "Abdur-Rahman As-Sudais",
+        nameHi = "अब्दुर्रहमान अस-सुदैस",
         styleBn = "হারামাইন • ১৯২ কেবিপিএস",
         styleEn = "Haramain • 192 kbps"
     ),
@@ -49,6 +53,7 @@ enum class QuranReciter(
         everyAyahFolder = "Husary_128kbps",
         nameBn = "মাহমুদ খলিল আল-হুসারী",
         nameEn = "Mahmoud Khalil Al-Husary",
+        nameHi = "महमूद ख़लील अल-हुसरी",
         styleBn = "তাজবিদ • ১২৮ কেবিপিএস",
         styleEn = "Tajweed • 128 kbps"
     );
@@ -56,11 +61,25 @@ enum class QuranReciter(
     fun displayName(isEnglish: Boolean): String = if (isEnglish) nameEn else nameBn
     fun style(isEnglish: Boolean): String = if (isEnglish) styleEn else styleBn
 
-    fun displayName(lang: String): String = if (isBanglaLang(lang)) nameBn else nameEn
+    fun displayName(lang: String): String = when (normalizeLanguageCode(lang)) {
+        LANG_BN -> nameBn
+        LANG_HI -> nameHi
+        else -> nameEn
+    }
+
     fun style(lang: String): String = when (normalizeLanguageCode(lang)) {
         LANG_BN -> styleBn
         LANG_HI -> BanglaUtils.toHindiDigits(styleEn)
         else -> styleEn
+    }
+
+    /**
+     * Clearly readable EveryAyah recitation credit shown ON shared Ayah videos and in captions.
+     */
+    fun recitationCreditLine(lang: String): String = when (normalizeLanguageCode(lang)) {
+        LANG_BN -> "তেলাওয়াত: $nameBn • উৎস: EveryAyah.com"
+        LANG_HI -> "तिलावत: $nameHi • स्रोत: EveryAyah.com"
+        else -> "Recitation: $nameEn • Source: EveryAyah.com"
     }
 
     companion object {

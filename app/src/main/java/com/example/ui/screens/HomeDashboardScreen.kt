@@ -1624,6 +1624,7 @@ fun HomeDashboardScreen(
             languageCode = lang,
             initialItemType = shareItemType,
             initialDesignId = uiState.settings.shareCardDesignId,
+            quranReciterId = uiState.settings.quranReciterId,
             onDesignSelected = onShareCardDesignChanged,
             onStatusMessage = onStatusMessage,
             onDismiss = { shareEntry = null }

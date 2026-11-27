@@ -36,6 +36,7 @@ object LocationHelper {
     private const val FRESH_FIX_MAX_AGE_MS = 5 * 60 * 1000L
     private const val HIGH_ACCURACY_FRESH_AGE_MS = 45 * 1000L
     private const val HIGH_ACCURACY_MAX_METERS = 50f
+    private const val HIGH_ACCURACY_GPS_TIMEOUT_MS = 6_500L
     private const val LIVE_GPS_TIMEOUT_MS = 4_500L
 
     // Center between Dhaka and Narayanganj for offline bundled fallback gating
@@ -114,9 +115,9 @@ object LocationHelper {
                 }
             }
 
-            // Request a fresh PRIORITY_HIGH_ACCURACY fix (4.5s bounded timeout)
+            // Request a fresh PRIORITY_HIGH_ACCURACY fix (6.5s bounded timeout for indoor GPS lock)
             val cts = CancellationTokenSource()
-            val freshHigh = withTimeoutOrNull(LIVE_GPS_TIMEOUT_MS) {
+            val freshHigh = withTimeoutOrNull(HIGH_ACCURACY_GPS_TIMEOUT_MS) {
                 suspendCancellableCoroutine<Location?> { cont ->
                     cont.invokeOnCancellation { cts.cancel() }
                     client.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, cts.token)

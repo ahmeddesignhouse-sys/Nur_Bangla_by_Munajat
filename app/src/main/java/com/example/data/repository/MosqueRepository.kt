@@ -172,7 +172,12 @@ class MosqueRepository(private val context: Context) {
                     if (mosques.isNotEmpty()) {
                         accumulated.addAll(mosques)
                         effectiveFoundRadius = stepRadius
-                        val merged = deduplicateAndSort(accumulated)
+                        val merged = mergeWithNearbyVerifiedCatalog(
+                            liveMosques = accumulated,
+                            userLat = userLat,
+                            userLon = userLon,
+                            maxRadiusMeters = stepRadius
+                        )
                         // If we already reached requested radius OR found >= 8 mosques right nearby, return immediately
                         if (stepRadius >= radiusMeters || merged.size >= 8) {
                             val success = MosqueSearchResult.Success(
@@ -197,7 +202,12 @@ class MosqueRepository(private val context: Context) {
                     if (mosques.isNotEmpty()) {
                         accumulated.addAll(mosques)
                         effectiveFoundRadius = stepRadius
-                        val merged = deduplicateAndSort(accumulated)
+                        val merged = mergeWithNearbyVerifiedCatalog(
+                            liveMosques = accumulated,
+                            userLat = userLat,
+                            userLon = userLon,
+                            maxRadiusMeters = stepRadius
+                        )
                         if (stepRadius >= radiusMeters || merged.size >= 8) {
                             val success = MosqueSearchResult.Success(
                                 mosques = merged,
@@ -218,7 +228,12 @@ class MosqueRepository(private val context: Context) {
                     timedOutOverall = outcome.timedOutOverall
                     // If we already collected nearby 500 m results before a larger radius failed, return them!
                     if (accumulated.isNotEmpty()) {
-                        val merged = deduplicateAndSort(accumulated)
+                        val merged = mergeWithNearbyVerifiedCatalog(
+                            liveMosques = accumulated,
+                            userLat = userLat,
+                            userLon = userLon,
+                            maxRadiusMeters = effectiveFoundRadius
+                        )
                         val success = MosqueSearchResult.Success(
                             mosques = merged,
                             requestedRadiusMeters = radiusMeters,
@@ -237,7 +252,12 @@ class MosqueRepository(private val context: Context) {
         }
 
         if (accumulated.isNotEmpty()) {
-            val merged = deduplicateAndSort(accumulated)
+            val merged = mergeWithNearbyVerifiedCatalog(
+                liveMosques = accumulated,
+                userLat = userLat,
+                userLon = userLon,
+                maxRadiusMeters = effectiveFoundRadius
+            )
             val success = MosqueSearchResult.Success(
                 mosques = merged,
                 requestedRadiusMeters = radiusMeters,
@@ -401,7 +421,9 @@ class MosqueRepository(private val context: Context) {
         /**
          * Builds an Overpass query that:
          * - Includes `amenity=place_of_worship` + `religion=muslim` on nodes, ways, AND relations
-         * - Also includes `building=mosque` on nodes and ways (many local Bangladesh/worldwide mosques use this tag)
+         * - Also includes `building=mosque` on nodes and ways
+         * - Also includes `amenity=place_of_worship` whose `name` contains masjid/mosque/মসজিদ/मस्जिद/jame
+         *   (catches real neighbourhood mosques mapped on OSM without the `religion=muslim` tag!)
          * - NEVER uses `out center 50;` (which arbitrarily truncated by OSM ID and dropped nearest mosques!)
          */
         fun buildOverpassQuery(lat: Double, lon: Double, radiusMeters: Int): String {
@@ -415,6 +437,8 @@ class MosqueRepository(private val context: Context) {
                 "relation[\"amenity\"=\"place_of_worship\"][\"religion\"=\"muslim\"](around:$safeRadius,$latStr,$lonStr);" +
                 "node[\"building\"=\"mosque\"](around:$safeRadius,$latStr,$lonStr);" +
                 "way[\"building\"=\"mosque\"](around:$safeRadius,$latStr,$lonStr);" +
+                "node[\"amenity\"=\"place_of_worship\"][\"name\"~\"masjid|mosque|মসজিদ|मस्जिद|jame|jama\",i](around:$safeRadius,$latStr,$lonStr);" +
+                "way[\"amenity\"=\"place_of_worship\"][\"name\"~\"masjid|mosque|মসজিদ|मस्जिद|jame|jama\",i](around:$safeRadius,$latStr,$lonStr);" +
                 "); $outClause"
         }
 
@@ -541,6 +565,34 @@ class MosqueRepository(private val context: Context) {
                 .filter { it.isNotBlank() && !it.equals(placeName, ignoreCase = true) }
                 .take(3)
                 .joinToString(", ")
+        }
+
+        /**
+         * Merges live Overpass/Nominatim mosques with any nearby verified catalog mosques within
+         * [maxRadiusMeters] ONLY when the user is near Dhaka / Narayanganj (never abroad),
+         * deduplicating overlapping locations within ~55 m, and sorting the entire combined list
+         * strictly by Haversine straight-line distance ASCENDING (never pinning any mosque).
+         */
+        fun mergeWithNearbyVerifiedCatalog(
+            liveMosques: List<NearbyMosque>,
+            userLat: Double,
+            userLon: Double,
+            maxRadiusMeters: Int
+        ): List<NearbyMosque> {
+            val baseSorted = deduplicateAndSort(liveMosques)
+            if (!LocationHelper.isNearDhakaNarayanganj(userLat, userLon)) {
+                return baseSorted
+            }
+            val maxKm = maxRadiusMeters / 1000.0
+            val nearbyVerified = BundledPlacesCatalog.mosquesSortedByDistance(userLat, userLon)
+                .filter { it.distanceKm <= maxKm + 0.05 }
+                .filter { candidate ->
+                    baseSorted.none { live ->
+                        haversineKm(candidate.latitude, candidate.longitude, live.latitude, live.longitude) < 0.055
+                    }
+                }
+            if (nearbyVerified.isEmpty()) return baseSorted
+            return deduplicateAndSort(baseSorted + nearbyVerified)
         }
 
         /**
