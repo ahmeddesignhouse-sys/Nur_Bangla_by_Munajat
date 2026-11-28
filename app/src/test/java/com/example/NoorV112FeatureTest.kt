@@ -176,9 +176,9 @@ class NoorV112FeatureTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         DailyInspirationCatalog.initialize(context)
 
-        // Default text size is XXL while preserving all 5 presets
+        // Default text size is XXL across all 7 presets (Small..XXXXL)
         assertEquals(ShareCardFontSize.XXL, ShareCardFontSize.DEFAULT)
-        assertEquals(5, ShareCardFontSize.entries.size)
+        assertEquals(7, ShareCardFontSize.entries.size)
 
         val longestHadith = DailyInspirationCatalog.HADITHS.maxBy {
             it.arabic.length + maxOf(it.bangla.length, it.english.length, it.hindi.length)

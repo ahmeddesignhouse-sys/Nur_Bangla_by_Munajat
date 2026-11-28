@@ -317,7 +317,8 @@ data class DailyInspirationEntry(
     fun formatShareText(
         itemType: ShareCardItemType,
         lang: String,
-        reciterCreditLine: String? = null
+        reciterCreditLine: String? = null,
+        ayahPassageOverride: DailyAyahPassage? = null
     ): String = when (normalizeLanguageCode(lang)) {
         LANG_HI -> buildString {
             when (itemType) {
@@ -335,7 +336,7 @@ data class DailyInspirationEntry(
                     appendLine("English: ${hadith.english}")
                 }
                 ShareCardItemType.AYAH -> {
-                    val passage = DailyInspirationCatalog.buildAyahPassage(ayah)
+                    val passage = ayahPassageOverride ?: DailyInspirationCatalog.buildAyahPassage(ayah)
                     appendLine("नूर बांग्ला — आज की आयत ($gregorianDateHi | $hijriDateHi)")
                     specialDay?.let { appendLine("विशेष दिन: ${it.labelHi}") }
                     appendLine()
@@ -357,14 +358,25 @@ data class DailyInspirationEntry(
             append(AppLinks.shareCaptionFooter(LANG_HI))
         }.trim()
 
-        LANG_BN -> formatShareText(itemType = itemType, isEnglish = false, reciterCreditLine = reciterCreditLine)
-        else -> formatShareText(itemType = itemType, isEnglish = true, reciterCreditLine = reciterCreditLine)
+        LANG_BN -> formatShareText(
+            itemType = itemType,
+            isEnglish = false,
+            reciterCreditLine = reciterCreditLine,
+            ayahPassageOverride = ayahPassageOverride
+        )
+        else -> formatShareText(
+            itemType = itemType,
+            isEnglish = true,
+            reciterCreditLine = reciterCreditLine,
+            ayahPassageOverride = ayahPassageOverride
+        )
     }
 
     fun formatShareText(
         itemType: ShareCardItemType,
         isEnglish: Boolean,
-        reciterCreditLine: String? = null
+        reciterCreditLine: String? = null,
+        ayahPassageOverride: DailyAyahPassage? = null
     ): String = buildString {
         if (isEnglish) {
             when (itemType) {
@@ -378,7 +390,7 @@ data class DailyInspirationEntry(
                     appendLine("Bangla: ${hadith.bangla}")
                 }
                 ShareCardItemType.AYAH -> {
-                    val passage = DailyInspirationCatalog.buildAyahPassage(ayah)
+                    val passage = ayahPassageOverride ?: DailyInspirationCatalog.buildAyahPassage(ayah)
                     appendLine("Nur Bangla — Daily Ayah ($gregorianDateEn | $hijriDateEn)")
                     specialDay?.let { appendLine("Special Day: ${it.labelEn}") }
                     appendLine()
@@ -406,7 +418,7 @@ data class DailyInspirationEntry(
                     appendLine("English: ${hadith.english}")
                 }
                 ShareCardItemType.AYAH -> {
-                    val passage = DailyInspirationCatalog.buildAyahPassage(ayah)
+                    val passage = ayahPassageOverride ?: DailyInspirationCatalog.buildAyahPassage(ayah)
                     appendLine("নূর বাংলা — আজকের আয়াত ($gregorianDateBn | $hijriDateBn)")
                     specialDay?.let { appendLine("বিশেষ দিন: ${it.labelBn}") }
                     appendLine()
@@ -579,6 +591,62 @@ object DailyInspirationCatalog {
             surahNameEn = ref.surahNameEn,
             surahNameHi = ref.surahNameHi
         )
+    }
+
+    /**
+     * Conservative Tajweed recitation duration estimate for a single ayat based on Arabic character
+     * count (~11.5 Arabic chars/sec + 0.6s natural breath/pause). Used to pre-extend Ayah video
+     * passages toward the ~30-second minimum before downloading real EveryAyah MP3 files.
+     */
+    fun estimateAyahRecitationSeconds(item: DailyAyahItem): Double {
+        val cleanLen = item.arabic.trim().length
+        return (cleanLen / 11.5).coerceAtLeast(3.2) + 0.6
+    }
+
+    fun estimatePassageRecitationSeconds(passage: DailyAyahPassage): Double {
+        return passage.ayahs.sumOf { estimateAyahRecitationSeconds(it) }
+    }
+
+    /**
+     * Appends the single next consecutive ayat (`endAyahNumber + 1`) from the SAME surah in
+     * `ayahs_catalog.json` if present (never skipping ayats, never jumping surahs, never inventing).
+     * Returns null when the next ayat does not exist in `ayahs_catalog.json` or when [maxAyahs] is reached.
+     */
+    fun extendPassageByOneAyah(
+        passage: DailyAyahPassage,
+        maxAyahs: Int = 12
+    ): DailyAyahPassage? {
+        if (passage.surahNumber <= 0 || passage.endAyahNumber <= 0) return null
+        if (passage.ayahs.size >= maxAyahs) return null
+        if (ayahsBySurahAndNumber.isEmpty()) {
+            AYAHS
+        }
+        val surahMap = ayahsBySurahAndNumber[passage.surahNumber] ?: return null
+        val nextNum = passage.endAyahNumber + 1
+        val nextAyah = surahMap[nextNum] ?: return null
+        return passage.copy(
+            ayahs = passage.ayahs + nextAyah,
+            endAyahNumber = nextNum
+        )
+    }
+
+    /**
+     * Builds a contiguous same-surah Ayah passage specifically for Ayah videos (v1.14):
+     * starts from [buildAyahPassage] and appends consecutive following ayats from `ayahs_catalog.json`
+     * (never skipping, never jumping surahs, never inventing) until the estimated recitation reaches
+     * at least [minTargetSeconds] (~30s), capped at [maxAyahs] ayats.
+     */
+    fun buildAyahPassageForVideo(
+        startAyah: DailyAyahItem,
+        minTargetSeconds: Double = 30.0,
+        maxAyahs: Int = 12
+    ): DailyAyahPassage {
+        var passage = buildAyahPassage(startAyah)
+        while (estimatePassageRecitationSeconds(passage) < minTargetSeconds && passage.ayahs.size < maxAyahs) {
+            val extended = extendPassageByOneAyah(passage, maxAyahs = maxAyahs) ?: break
+            passage = extended
+        }
+        return passage
     }
 
     val HADITHS: List<DailyHadithItem>

@@ -186,13 +186,13 @@ class NoorV111FeatureTest {
         }
         val entry = DailyInspirationCatalog.forDate(cal)
 
-        // Exactly 30 distinct Islamic card designs
+        // All 40 distinct Islamic card designs (30 classic + 10 v1.14 international-standard layouts)
         val designs = ShareCardDesign.entries
-        assertEquals(30, designs.size)
-        assertEquals(30, designs.map { it.name }.toSet().size)
-        assertEquals(30, designs.map { it.labelEn }.toSet().size)
-        assertEquals(30, designs.map { it.labelBn }.toSet().size)
-        assertEquals(30, designs.map { it.labelHi }.toSet().size)
+        assertEquals(40, designs.size)
+        assertEquals(40, designs.map { it.name }.toSet().size)
+        assertEquals(40, designs.map { it.labelEn }.toSet().size)
+        assertEquals(40, designs.map { it.labelBn }.toSet().size)
+        assertEquals(40, designs.map { it.labelHi }.toSet().size)
 
         designs.forEach { design ->
             assertEquals(design, ShareCardDesign.fromId(design.name))

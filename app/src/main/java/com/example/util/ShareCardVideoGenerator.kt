@@ -191,6 +191,26 @@ sealed class RecitationFetchResult {
     ) : RecitationFetchResult()
 }
 
+sealed class RecitationVideoBundleResult {
+    data class Success(
+        val passage: DailyAyahPassage,
+        val files: List<File>,
+        val ayahDurationsMs: List<Long>,
+        val reciter: QuranReciter
+    ) : RecitationVideoBundleResult() {
+        val totalRecitationSeconds: Double
+            get() {
+                val gapsMs = if (ayahDurationsMs.size > 1) (ayahDurationsMs.size - 1) * 260L else 0L
+                return (ayahDurationsMs.sum() + gapsMs) / 1000.0
+            }
+    }
+
+    data class Failure(
+        val fallbackPassage: DailyAyahPassage,
+        val reason: String
+    ) : RecitationVideoBundleResult()
+}
+
 /**
  * Renders any Nur Bangla Share Card into a vertical 1080x1920 H.264 MP4 video with:
  * - Subtle Ken Burns slow zoom (1.00x -> 1.06x smooth ease-in-out so the frame is never frozen)
@@ -208,7 +228,9 @@ object ShareCardVideoGenerator {
     const val VIDEO_WIDTH = 1080
     const val VIDEO_HEIGHT = 1920
     const val VIDEO_FPS = 15
+    const val MIN_AYAH_VIDEO_DURATION_SECONDS = 30
     const val MAX_VIDEO_DURATION_SECONDS = 90
+    const val MAX_AYAH_VIDEO_DURATION_SECONDS = 300
     private const val VIDEO_BITRATE = 3_500_000
     private const val MAX_ZOOM_DELTA = 0.06f
 
@@ -249,13 +271,26 @@ object ShareCardVideoGenerator {
     }
 
     /**
-     * Auto-extends video duration if full EveryAyah passage recitation exceeds the user's chosen
-     * 15 / 30 / 60s length so recitation is NEVER cut off mid-ayat, capped at 90s (Reels limit).
+     * Computes final video duration in seconds:
+     * - For [ShareCardItemType.AYAH]: enforces at least [MIN_AYAH_VIDEO_DURATION_SECONDS] (30s),
+     *   and auto-extends to fit the ENTIRE EveryAyah recitation with NO 90s cutoff (safety cap 300s)
+     *   so recitation is NEVER cut off mid-ayat.
+     * - For [ShareCardItemType.HADITH]: respects user's chosen 15 / 30 / 60s duration unchanged.
      */
     fun computeEffectiveVideoDurationSeconds(
         requestedSeconds: Int,
-        recitationDurationSeconds: Double?
+        recitationDurationSeconds: Double?,
+        itemType: ShareCardItemType = ShareCardItemType.HADITH
     ): Int {
+        if (itemType == ShareCardItemType.AYAH) {
+            val baseMin = maxOf(requestedSeconds, MIN_AYAH_VIDEO_DURATION_SECONDS)
+                .coerceAtMost(MAX_AYAH_VIDEO_DURATION_SECONDS)
+            if (recitationDurationSeconds == null || recitationDurationSeconds <= 0.0) {
+                return baseMin
+            }
+            val needed = ceil(recitationDurationSeconds + 1.0).toInt()
+            return maxOf(baseMin, needed).coerceAtMost(MAX_AYAH_VIDEO_DURATION_SECONDS)
+        }
         val safeRequested = requestedSeconds.coerceIn(1, MAX_VIDEO_DURATION_SECONDS)
         if (recitationDurationSeconds == null || recitationDurationSeconds <= 0.0) {
             return safeRequested
@@ -304,53 +339,158 @@ object ShareCardVideoGenerator {
         val resultFiles = ArrayList<File>(passage.ayahNumbers.size)
 
         for (ayahNum in passage.ayahNumbers) {
-            val targetFile = File(cacheDir, "${passage.surahNumber}_${ayahNum}.mp3")
-            if (targetFile.exists() && targetFile.length() > 1024L) {
-                resultFiles.add(targetFile)
-                continue
+            val fileResult = downloadSingleAyahRecitationFile(cacheDir, reciter, passage.surahNumber, ayahNum)
+            if (fileResult.isFailure) {
+                return RecitationFetchResult.Failure(
+                    fileResult.exceptionOrNull()?.message ?: "Download failed"
+                )
             }
-
-            val urlStr = QuranReciter.buildAyahUrl(reciter, passage.surahNumber, ayahNum)
-            val tmpFile = File(cacheDir, "${passage.surahNumber}_${ayahNum}.mp3.tmp")
-            var conn: HttpURLConnection? = null
-            try {
-                conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
-                    requestMethod = "GET"
-                    connectTimeout = 8_000
-                    readTimeout = 12_000
-                    instanceFollowRedirects = true
-                    setRequestProperty("User-Agent", "NurBangla/1.13 (Android)")
-                }
-                val code = conn.responseCode
-                if (code != HttpURLConnection.HTTP_OK) {
-                    tmpFile.delete()
-                    return RecitationFetchResult.Failure("HTTP $code for $urlStr")
-                }
-                conn.inputStream.use { input ->
-                    FileOutputStream(tmpFile).use { output ->
-                        input.copyTo(output, bufferSize = 16 * 1024)
-                        output.flush()
-                    }
-                }
-                if (!tmpFile.exists() || tmpFile.length() <= 1024L) {
-                    tmpFile.delete()
-                    return RecitationFetchResult.Failure("Empty MP3 response for $urlStr")
-                }
-                if (targetFile.exists()) targetFile.delete()
-                if (!tmpFile.renameTo(targetFile)) {
-                    tmpFile.copyTo(targetFile, overwrite = true)
-                    tmpFile.delete()
-                }
-                resultFiles.add(targetFile)
-            } catch (e: Exception) {
-                tmpFile.delete()
-                return RecitationFetchResult.Failure(e.message ?: e.javaClass.simpleName)
-            } finally {
-                runCatching { conn?.disconnect() }
-            }
+            resultFiles.add(fileResult.getOrThrow())
         }
 
         return RecitationFetchResult.Success(files = resultFiles, reciter = reciter)
+    }
+
+    /**
+     * Fetches the EveryAyah recitation bundle for an Ayah video (v1.14):
+     * 1. Builds a contiguous same-surah passage from `ayahs_catalog.json` pre-sized toward
+     *    [minTargetSeconds] (~30s).
+     * 2. Downloads real EveryAyah MP3s for every ayat in order (strict all-or-nothing — never
+     *    partial recitation, never TTS).
+     * 3. Measures real audio duration of each MP3 via [MediaExtractor]. If total measured recitation
+     *    is still under [minTargetSeconds], appends the next consecutive real ayat from the SAME
+     *    surah in `ayahs_catalog.json` and downloads its MP3 until >= [minTargetSeconds] or the
+     *    surah/catalog sequence ends.
+     */
+    fun fetchVideoRecitationBundle(
+        context: Context,
+        startAyah: DailyAyahItem,
+        reciter: QuranReciter = QuranReciter.ALAFASY,
+        minTargetSeconds: Double = MIN_AYAH_VIDEO_DURATION_SECONDS.toDouble()
+    ): RecitationVideoBundleResult {
+        var passage = DailyInspirationCatalog.buildAyahPassageForVideo(
+            startAyah = startAyah,
+            minTargetSeconds = minTargetSeconds
+        )
+        if (passage.surahNumber <= 0 || passage.ayahNumbers.isEmpty()) {
+            return RecitationVideoBundleResult.Failure(passage, "Invalid Surah/Ayah reference")
+        }
+
+        val cacheDir = File(context.cacheDir, "everyayah_recitations/${reciter.id}").apply { mkdirs() }
+        val files = ArrayList<File>(passage.ayahNumbers.size)
+        val durationsMs = ArrayList<Long>(passage.ayahNumbers.size)
+
+        for ((idx, ayahNum) in passage.ayahNumbers.withIndex()) {
+            val dl = downloadSingleAyahRecitationFile(cacheDir, reciter, passage.surahNumber, ayahNum)
+            if (dl.isFailure) {
+                return RecitationVideoBundleResult.Failure(
+                    fallbackPassage = passage,
+                    reason = dl.exceptionOrNull()?.message ?: "Download failed"
+                )
+            }
+            val file = dl.getOrThrow()
+            files.add(file)
+            val fallbackMs = (DailyInspirationCatalog.estimateAyahRecitationSeconds(passage.ayahs[idx]) * 1000.0).toLong()
+            durationsMs.add(measureAudioFileDurationMs(file) ?: fallbackMs)
+        }
+
+        // If measured real recitation duration is still shorter than ~30s, extend one real consecutive
+        // ayat at a time from the SAME surah in ayahs_catalog.json until >= minTargetSeconds.
+        fun totalSec(): Double {
+            val gaps = if (durationsMs.size > 1) (durationsMs.size - 1) * AYAH_GAP_MS.toLong() else 0L
+            return (durationsMs.sum() + gaps) / 1000.0
+        }
+
+        while (totalSec() < minTargetSeconds) {
+            val extended = DailyInspirationCatalog.extendPassageByOneAyah(passage) ?: break
+            val extraNum = extended.endAyahNumber
+            val dl = downloadSingleAyahRecitationFile(cacheDir, reciter, extended.surahNumber, extraNum)
+            if (dl.isFailure) break
+            val file = dl.getOrThrow()
+            val extraAyah = extended.ayahs.last()
+            val fallbackMs = (DailyInspirationCatalog.estimateAyahRecitationSeconds(extraAyah) * 1000.0).toLong()
+            passage = extended
+            files.add(file)
+            durationsMs.add(measureAudioFileDurationMs(file) ?: fallbackMs)
+        }
+
+        return RecitationVideoBundleResult.Success(
+            passage = passage,
+            files = files,
+            ayahDurationsMs = durationsMs,
+            reciter = reciter
+        )
+    }
+
+    private fun downloadSingleAyahRecitationFile(
+        cacheDir: File,
+        reciter: QuranReciter,
+        surahNumber: Int,
+        ayahNumber: Int
+    ): Result<File> {
+        val targetFile = File(cacheDir, "${surahNumber}_${ayahNumber}.mp3")
+        if (targetFile.exists() && targetFile.length() > 1024L) {
+            return Result.success(targetFile)
+        }
+
+        val urlStr = QuranReciter.buildAyahUrl(reciter, surahNumber, ayahNumber)
+        val tmpFile = File(cacheDir, "${surahNumber}_${ayahNumber}.mp3.tmp")
+        var conn: HttpURLConnection? = null
+        return try {
+            conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = 8_000
+                readTimeout = 12_000
+                instanceFollowRedirects = true
+                setRequestProperty("User-Agent", "NurBangla/1.14 (Android)")
+            }
+            val code = conn.responseCode
+            if (code != HttpURLConnection.HTTP_OK) {
+                tmpFile.delete()
+                return Result.failure(IllegalStateException("HTTP $code for $urlStr"))
+            }
+            conn.inputStream.use { input ->
+                FileOutputStream(tmpFile).use { output ->
+                    input.copyTo(output, bufferSize = 16 * 1024)
+                    output.flush()
+                }
+            }
+            if (!tmpFile.exists() || tmpFile.length() <= 1024L) {
+                tmpFile.delete()
+                return Result.failure(IllegalStateException("Empty MP3 response for $urlStr"))
+            }
+            if (targetFile.exists()) targetFile.delete()
+            if (!tmpFile.renameTo(targetFile)) {
+                tmpFile.copyTo(targetFile, overwrite = true)
+                tmpFile.delete()
+            }
+            Result.success(targetFile)
+        } catch (e: Exception) {
+            tmpFile.delete()
+            Result.failure(e)
+        } finally {
+            runCatching { conn?.disconnect() }
+        }
+    }
+
+    internal fun measureAudioFileDurationMs(file: File): Long? {
+        val extractor = MediaExtractor()
+        return try {
+            extractor.setDataSource(file.absolutePath)
+            for (i in 0 until extractor.trackCount) {
+                val fmt = extractor.getTrackFormat(i)
+                val mime = fmt.getString(MediaFormat.KEY_MIME).orEmpty()
+                if (mime.startsWith("audio/") && fmt.containsKey(MediaFormat.KEY_DURATION)) {
+                    val us = fmt.getLong(MediaFormat.KEY_DURATION)
+                    if (us > 0L) return (us / 1000L).coerceAtLeast(500L)
+                }
+            }
+            null
+        } catch (_: Exception) {
+            null
+        } finally {
+            runCatching { extractor.release() }
+        }
     }
 
     /**
@@ -411,6 +551,11 @@ object ShareCardVideoGenerator {
         val samples: List<Pair<ByteArray, Long>> // (encoded bytes, ptsUs)
     )
 
+    private data class DecodedRecitationSequence(
+        val pcm: ShortArray,
+        val ayahDurationsMs: List<Long>
+    )
+
     fun generateVideoMp4(
         context: Context,
         cardBitmap: Bitmap,
@@ -420,6 +565,7 @@ object ShareCardVideoGenerator {
         volumePercent: Int = DEFAULT_VOLUME_PERCENT,
         itemType: ShareCardItemType = ShareCardItemType.HADITH,
         recitationFiles: List<File> = emptyList(),
+        scrollingRendererFactory: ((effectiveDurationSeconds: Int, decodedAyahDurationsMs: List<Long>) -> AyahScrollingVideoRenderer)? = null,
         onDurationResolved: (Int) -> Unit = {},
         onProgress: (Float) -> Unit = {}
     ): Result<File> = runCatching {
@@ -432,19 +578,31 @@ object ShareCardVideoGenerator {
         val safeVol = volumePercent.coerceIn(10, 40)
 
         // Step 1: Decode EveryAyah recitation MP3s (if provided for Ayah videos) to canonical 44.1kHz stereo PCM
-        val recitationPcm: ShortArray? = if (itemType == ShareCardItemType.AYAH && recitationFiles.isNotEmpty()) {
+        val decodedRecitation: DecodedRecitationSequence? = if (itemType == ShareCardItemType.AYAH && recitationFiles.isNotEmpty()) {
             decodeRecitationSequenceToCanonicalPcm(recitationFiles)
         } else {
             null
         }
+        val recitationPcm: ShortArray? = decodedRecitation?.pcm
         val recitationDurationSec: Double? = recitationPcm?.let { pcm ->
             (pcm.size.toDouble() / TARGET_CHANNELS) / TARGET_SAMPLE_RATE.toDouble()
         }
         val effectiveDurationSeconds = computeEffectiveVideoDurationSeconds(
             requestedSeconds = duration.seconds,
-            recitationDurationSeconds = recitationDurationSec
+            recitationDurationSeconds = recitationDurationSec,
+            itemType = itemType
         )
         onDurationResolved(effectiveDurationSeconds)
+
+        // Build synchronized scrolling renderer for Ayah videos using exact decoded per-ayah timings
+        val activeScrollingRenderer: AyahScrollingVideoRenderer? = if (itemType == ShareCardItemType.AYAH) {
+            scrollingRendererFactory?.invoke(
+                effectiveDurationSeconds,
+                decodedRecitation?.ayahDurationsMs.orEmpty()
+            )
+        } else {
+            null
+        }
 
         val recTag = if (recitationPcm != null) "_rec" else ""
         val outFile = File(
@@ -453,8 +611,10 @@ object ShareCardVideoGenerator {
         )
         if (outFile.exists()) outFile.delete()
 
-        // Ensure card bitmap matches 1080x1920 vertical video aspect cleanly
-        val sourceBitmap = if (cardBitmap.width == VIDEO_WIDTH && cardBitmap.height == VIDEO_HEIGHT) {
+        // Ensure card bitmap matches 1080x1920 vertical video aspect cleanly (used when not scrolling)
+        val sourceBitmap = if (activeScrollingRenderer != null) {
+            null
+        } else if (cardBitmap.width == VIDEO_WIDTH && cardBitmap.height == VIDEO_HEIGHT) {
             cardBitmap
         } else {
             Bitmap.createScaledBitmap(cardBitmap, VIDEO_WIDTH, VIDEO_HEIGHT, true)
@@ -557,19 +717,24 @@ object ShareCardVideoGenerator {
                 }
             }
 
-            // Render frames with smooth Ken Burns zoom onto the hardware encoder surface
+            // Render frames: synced karaoke scrolling for Ayah videos, Ken Burns zoom for Hadith videos
             for (frameIdx in 0 until totalFrames) {
+                val frameTimeMs = (frameIdx.toLong() * 1000L) / VIDEO_FPS.toLong()
                 val progress = if (totalFrames > 1) frameIdx.toFloat() / (totalFrames - 1).toFloat() else 0f
-                val zoom = kenBurnsScale(progress)
                 val canvas = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                     inputSurface.lockHardwareCanvas()
                 } else {
                     inputSurface.lockCanvas(null)
                 }
                 try {
-                    matrix.reset()
-                    matrix.postScale(zoom, zoom, VIDEO_WIDTH / 2f, VIDEO_HEIGHT / 2f)
-                    canvas.drawBitmap(sourceBitmap, matrix, drawPaint)
+                    if (activeScrollingRenderer != null) {
+                        activeScrollingRenderer.drawFrameAt(canvas, frameTimeMs)
+                    } else if (sourceBitmap != null) {
+                        val zoom = kenBurnsScale(progress)
+                        matrix.reset()
+                        matrix.postScale(zoom, zoom, VIDEO_WIDTH / 2f, VIDEO_HEIGHT / 2f)
+                        canvas.drawBitmap(sourceBitmap, matrix, drawPaint)
+                    }
                 } finally {
                     inputSurface.unlockCanvasAndPost(canvas)
                 }
@@ -607,9 +772,10 @@ object ShareCardVideoGenerator {
                 runCatching { muxer?.stop() }
             }
             runCatching { muxer?.release() }
-            if (sourceBitmap !== cardBitmap) {
+            if (sourceBitmap != null && sourceBitmap !== cardBitmap) {
                 sourceBitmap.recycle()
             }
+            runCatching { activeScrollingRenderer?.recycle() }
         }
 
         check(outFile.exists() && outFile.length() > 1024L) { "Generated MP4 is empty" }
@@ -619,21 +785,27 @@ object ShareCardVideoGenerator {
     /**
      * Decodes every EveryAyah MP3 file in [recitationFiles] in exact passage order and concatenates
      * them into a single canonical 44.1 kHz stereo 16-bit PCM array with a natural 260 ms pause
-     * between consecutive ayats. Returns null if ANY file fails to decode (never partial).
+     * between consecutive ayats. Never truncates at 90s (allows up to [MAX_AYAH_VIDEO_DURATION_SECONDS]).
+     * Returns null if ANY file fails to decode (never partial).
      */
-    private fun decodeRecitationSequenceToCanonicalPcm(recitationFiles: List<File>): ShortArray? {
+    private fun decodeRecitationSequenceToCanonicalPcm(recitationFiles: List<File>): DecodedRecitationSequence? {
         if (recitationFiles.isEmpty()) return null
         val chunks = ArrayList<ShortArray>(recitationFiles.size)
+        val durationsMs = ArrayList<Long>(recitationFiles.size)
         val gapShorts = (TARGET_SAMPLE_RATE * TARGET_CHANNELS * AYAH_GAP_MS) / 1000
         var totalShorts = 0
-        val maxTotalShorts = MAX_VIDEO_DURATION_SECONDS * TARGET_SAMPLE_RATE * TARGET_CHANNELS
+        val maxTotalShorts = MAX_AYAH_VIDEO_DURATION_SECONDS * TARGET_SAMPLE_RATE * TARGET_CHANNELS
 
         for ((idx, file) in recitationFiles.withIndex()) {
             if (!file.exists() || file.length() <= 1024L) return null
-            val decoded = decodeAudioFileToCanonicalPcm(file = file, maxDurationSec = MAX_VIDEO_DURATION_SECONDS)
-                ?: return null
+            val decoded = decodeAudioFileToCanonicalPcm(
+                file = file,
+                maxDurationSec = MAX_AYAH_VIDEO_DURATION_SECONDS
+            ) ?: return null
             if (decoded.isEmpty()) return null
             chunks.add(decoded)
+            val chunkMs = ((decoded.size / TARGET_CHANNELS).toLong() * 1000L) / TARGET_SAMPLE_RATE.toLong()
+            durationsMs.add(chunkMs.coerceAtLeast(500L))
             totalShorts += decoded.size
             if (idx < recitationFiles.lastIndex) {
                 totalShorts += gapShorts
@@ -652,7 +824,7 @@ object ShareCardVideoGenerator {
                 offset = (offset + gapShorts).coerceAtMost(cappedTotal)
             }
         }
-        return if (combined.isNotEmpty()) combined else null
+        return if (combined.isNotEmpty()) DecodedRecitationSequence(combined, durationsMs) else null
     }
 
     private fun buildMixedAacTrack(
@@ -1018,7 +1190,8 @@ object ShareCardVideoGenerator {
         entry: DailyInspirationEntry,
         isEnglish: Boolean,
         itemType: ShareCardItemType = ShareCardItemType.HADITH,
-        reciterCreditLine: String? = null
+        reciterCreditLine: String? = null,
+        ayahPassageOverride: DailyAyahPassage? = null
     ): Result<Unit> = shareVideoToDestination(
         context = context,
         destination = destination,
@@ -1026,7 +1199,8 @@ object ShareCardVideoGenerator {
         entry = entry,
         languageCode = if (isEnglish) LANG_EN else LANG_BN,
         itemType = itemType,
-        reciterCreditLine = reciterCreditLine
+        reciterCreditLine = reciterCreditLine,
+        ayahPassageOverride = ayahPassageOverride
     )
 
     fun shareVideoToDestination(
@@ -1036,13 +1210,15 @@ object ShareCardVideoGenerator {
         entry: DailyInspirationEntry,
         languageCode: String,
         itemType: ShareCardItemType = ShareCardItemType.HADITH,
-        reciterCreditLine: String? = null
+        reciterCreditLine: String? = null,
+        ayahPassageOverride: DailyAyahPassage? = null
     ): Result<Unit> = runCatching {
         val uri = getVideoUri(context, videoFile)
         val caption = entry.formatShareText(
             itemType = itemType,
             lang = languageCode,
-            reciterCreditLine = if (itemType == ShareCardItemType.AYAH) reciterCreditLine else null
+            reciterCreditLine = if (itemType == ShareCardItemType.AYAH) reciterCreditLine else null,
+            ayahPassageOverride = if (itemType == ShareCardItemType.AYAH) ayahPassageOverride else null
         )
         val pm = context.packageManager
 

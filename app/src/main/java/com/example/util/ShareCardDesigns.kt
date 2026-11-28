@@ -16,12 +16,12 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /**
- * 30 distinct Islamic Share Card Designs (v1.11).
+ * 40 distinct Islamic Share Card Designs (30 classic + 10 international-standard v1.14 layouts).
  *
  * Unlike [ShareCardTheme] (12 color palettes), each [ShareCardDesign] defines a unique
  * architectural & ornamental layout: border frame, background motif, header artwork,
  * panel framing style, and ornamental divider. Every design works across:
- *   30 Designs × 12 Themes × 2 Formats (Story 9:16, Post 1:1) × 5 Font Sizes × 3 Languages (EN/BN/HI).
+ *   40 Designs × 12 Themes × 2 Formats (Story 9:16, Post 1:1) × 7 Font Sizes × 3 Languages (EN/BN/HI).
  */
 enum class ShareCardDesign(
     val labelBn: String,
@@ -30,7 +30,8 @@ enum class ShareCardDesign(
     val prefersLightSurface: Boolean = false,
     val tintOverrideBgTop: Int? = null,
     val tintOverrideBgBottom: Int? = null,
-    val accentTint: Int? = null
+    val accentTint: Int? = null,
+    val layoutStyle: ShareCardLayoutStyle = ShareCardLayoutStyle.CLASSIC_CENTERED
 ) {
     CLASSIC_MOSQUE_ARCH(
         labelBn = "ক্লাসিক মসজিদ খিলান",
@@ -215,6 +216,71 @@ enum class ShareCardDesign(
         tintOverrideBgTop = 0xFFF8EED7.toInt(),
         tintOverrideBgBottom = 0xFFEAD7B0.toInt(),
         accentTint = 0xFF7A4E1D.toInt()
+    ),
+    // === 10 NEW INTERNATIONAL-STANDARD ARCHITECTURAL DESIGNS (v1.14) ===
+    EDITORIAL_GALLERY(
+        labelBn = "এডিটোরিয়াল গ্যালারি",
+        labelEn = "Editorial Gallery",
+        labelHi = "एडिटोरियल गैलरी",
+        prefersLightSurface = true,
+        layoutStyle = ShareCardLayoutStyle.EDITORIAL_GALLERY
+    ),
+    NOCTURNE_SPLIT_RIBBON(
+        labelBn = "নকটার্ন স্প্লিট রিবন",
+        labelEn = "Nocturne Split Ribbon",
+        labelHi = "नॉक्टर्न स्प्लिट रिबन",
+        layoutStyle = ShareCardLayoutStyle.NOCTURNE_SPLIT_RIBBON
+    ),
+    ANDALUSIAN_MIHRAB_ARCH(
+        labelBn = "আন্দালুসিয়ান মিহরাব খিলান",
+        labelEn = "Andalusian Mihrab Arch",
+        labelHi = "अंदलुसियाई मेहराब",
+        layoutStyle = ShareCardLayoutStyle.ANDALUSIAN_MIHRAB_ARCH
+    ),
+    BOTANICAL_PARCHMENT(
+        labelBn = "বোটানিক্যাল পার্চমেন্ট",
+        labelEn = "Botanical Parchment",
+        labelHi = "बोटैनिकल पर्चमेंट",
+        prefersLightSurface = true,
+        layoutStyle = ShareCardLayoutStyle.BOTANICAL_PARCHMENT
+    ),
+    MASHRABIYA_LIGHT(
+        labelBn = "মাশরাবিয়া আলো",
+        labelEn = "Mashrabiya Light",
+        labelHi = "मशरबिया प्रकाश",
+        prefersLightSurface = true,
+        layoutStyle = ShareCardLayoutStyle.MASHRABIYA_LIGHT
+    ),
+    AURORA_GLASS(
+        labelBn = "অরোরা গ্লাস",
+        labelEn = "Aurora Glass",
+        labelHi = "ऑरोरा ग्लास",
+        layoutStyle = ShareCardLayoutStyle.AURORA_GLASS
+    ),
+    OTTOMAN_ILLUMINATED_FOLIO(
+        labelBn = "অটোমান তাজহিব পাণ্ডুলিপি",
+        labelEn = "Ottoman Illuminated Folio",
+        labelHi = "उस्मानी तज़हीब फ़ोलियो",
+        layoutStyle = ShareCardLayoutStyle.OTTOMAN_ILLUMINATED_FOLIO
+    ),
+    SUNLIT_TERRACOTTA(
+        labelBn = "টেরাকোটা সূর্যোদয়",
+        labelEn = "Sunlit Terracotta",
+        labelHi = "टेराकोटा सूर्योदय",
+        layoutStyle = ShareCardLayoutStyle.SUNLIT_TERRACOTTA
+    ),
+    KUFIC_MINIMALIST(
+        labelBn = "কুফিক মিনিমালিস্ট",
+        labelEn = "Kufic Minimalist",
+        labelHi = "कूफ़िक मिनिमलिस्ट",
+        layoutStyle = ShareCardLayoutStyle.KUFIC_MINIMALIST
+    ),
+    PEARL_CRESCENT_HORIZON(
+        labelBn = "মুক্তা-চাঁদ দিগন্ত",
+        labelEn = "Pearl Crescent Horizon",
+        labelHi = "मोती अर्धचंद्र क्षितिज",
+        prefersLightSurface = true,
+        layoutStyle = ShareCardLayoutStyle.PEARL_CRESCENT_HORIZON
     );
 
     fun label(lang: String): String = when (normalizeLanguageCode(lang)) {
@@ -952,6 +1018,9 @@ object ShareCardDesignRenderer {
         design: ShareCardDesign,
         theme: ShareCardTheme
     ): Bitmap {
+        if (ShareCardPremiumDesigns.isPremium(design)) {
+            return ShareCardPremiumDesigns.renderPremiumThumbnail(design, theme)
+        }
         val w = 140
         val h = 196
         val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)

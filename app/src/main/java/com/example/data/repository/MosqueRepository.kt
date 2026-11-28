@@ -172,54 +172,57 @@ class MosqueRepository(private val context: Context) {
                     if (mosques.isNotEmpty()) {
                         accumulated.addAll(mosques)
                         effectiveFoundRadius = stepRadius
-                        val merged = mergeWithNearbyVerifiedCatalog(
-                            liveMosques = accumulated,
-                            userLat = userLat,
-                            userLon = userLon,
-                            maxRadiusMeters = stepRadius
+                    }
+                    val merged = mergeWithNearbyVerifiedCatalog(
+                        liveMosques = accumulated,
+                        userLat = userLat,
+                        userLon = userLon,
+                        maxRadiusMeters = stepRadius
+                    )
+                    if (merged.isNotEmpty() && (stepRadius >= radiusMeters || merged.size >= 8)) {
+                        val success = MosqueSearchResult.Success(
+                            mosques = merged,
+                            requestedRadiusMeters = radiusMeters,
+                            effectiveRadiusMeters = if (mosques.isNotEmpty()) effectiveFoundRadius else stepRadius,
+                            answeredMirror = outcome.mirrorHost,
+                            fromCache = false,
+                            cachedAtMs = null,
+                            diagnostics = outcome.diagnostics
                         )
-                        // If we already reached requested radius OR found >= 8 mosques right nearby, return immediately
-                        if (stepRadius >= radiusMeters || merged.size >= 8) {
-                            val success = MosqueSearchResult.Success(
-                                mosques = merged,
-                                requestedRadiusMeters = radiusMeters,
-                                effectiveRadiusMeters = effectiveFoundRadius,
-                                answeredMirror = outcome.mirrorHost,
-                                fromCache = false,
-                                cachedAtMs = null
-                            )
-                            putCachedResult(cacheKey, success)
-                            return@withContext success
-                        }
+                        putCachedResult(cacheKey, success)
+                        return@withContext success
                     }
                 }
 
                 is FreePlacesFetchOutcome.NominatimSuccess -> {
                     anyOnlineAnswered = true
-                    lastAnsweredMirror = "nominatim.openstreetmap.org"
+                    if (lastAnsweredMirror.isBlank()) {
+                        lastAnsweredMirror = "nominatim.openstreetmap.org"
+                    }
                     val maxKm = stepRadius / 1000.0
                     val mosques = parseNominatimResponse(outcome.body, userLat, userLon, maxDistanceKm = maxKm + 0.5)
                     if (mosques.isNotEmpty()) {
                         accumulated.addAll(mosques)
                         effectiveFoundRadius = stepRadius
-                        val merged = mergeWithNearbyVerifiedCatalog(
-                            liveMosques = accumulated,
-                            userLat = userLat,
-                            userLon = userLon,
-                            maxRadiusMeters = stepRadius
+                    }
+                    val merged = mergeWithNearbyVerifiedCatalog(
+                        liveMosques = accumulated,
+                        userLat = userLat,
+                        userLon = userLon,
+                        maxRadiusMeters = stepRadius
+                    )
+                    if (merged.isNotEmpty() && (stepRadius >= radiusMeters || merged.size >= 8)) {
+                        val success = MosqueSearchResult.Success(
+                            mosques = merged,
+                            requestedRadiusMeters = radiusMeters,
+                            effectiveRadiusMeters = if (mosques.isNotEmpty()) effectiveFoundRadius else stepRadius,
+                            answeredMirror = lastAnsweredMirror,
+                            fromCache = false,
+                            cachedAtMs = null,
+                            diagnostics = outcome.diagnostics
                         )
-                        if (stepRadius >= radiusMeters || merged.size >= 8) {
-                            val success = MosqueSearchResult.Success(
-                                mosques = merged,
-                                requestedRadiusMeters = radiusMeters,
-                                effectiveRadiusMeters = effectiveFoundRadius,
-                                answeredMirror = lastAnsweredMirror,
-                                fromCache = false,
-                                cachedAtMs = null
-                            )
-                            putCachedResult(cacheKey, success)
-                            return@withContext success
-                        }
+                        putCachedResult(cacheKey, success)
+                        return@withContext success
                     }
                 }
 
@@ -271,8 +274,14 @@ class MosqueRepository(private val context: Context) {
         }
 
         if (anyOnlineAnswered) {
+            val catalogWithinRadius = mergeWithNearbyVerifiedCatalog(
+                liveMosques = emptyList(),
+                userLat = userLat,
+                userLon = userLon,
+                maxRadiusMeters = radiusLadder.last()
+            )
             return@withContext MosqueSearchResult.Success(
-                mosques = emptyList(),
+                mosques = catalogWithinRadius,
                 requestedRadiusMeters = radiusMeters,
                 effectiveRadiusMeters = radiusLadder.last(),
                 answeredMirror = lastAnsweredMirror,
@@ -437,8 +446,10 @@ class MosqueRepository(private val context: Context) {
                 "relation[\"amenity\"=\"place_of_worship\"][\"religion\"=\"muslim\"](around:$safeRadius,$latStr,$lonStr);" +
                 "node[\"building\"=\"mosque\"](around:$safeRadius,$latStr,$lonStr);" +
                 "way[\"building\"=\"mosque\"](around:$safeRadius,$latStr,$lonStr);" +
-                "node[\"amenity\"=\"place_of_worship\"][\"name\"~\"masjid|mosque|মসজিদ|मस्जिद|jame|jama\",i](around:$safeRadius,$latStr,$lonStr);" +
-                "way[\"amenity\"=\"place_of_worship\"][\"name\"~\"masjid|mosque|মসজিদ|मस्जिद|jame|jama\",i](around:$safeRadius,$latStr,$lonStr);" +
+                "relation[\"building\"=\"mosque\"](around:$safeRadius,$latStr,$lonStr);" +
+                "node[\"amenity\"=\"place_of_worship\"][\"name\"~\"masjid|mosque|মসজিদ|मस्जिद|jame|jama|jaame|jami\",i](around:$safeRadius,$latStr,$lonStr);" +
+                "way[\"amenity\"=\"place_of_worship\"][\"name\"~\"masjid|mosque|মসজিদ|मस्जिद|jame|jama|jaame|jami\",i](around:$safeRadius,$latStr,$lonStr);" +
+                "relation[\"amenity\"=\"place_of_worship\"][\"name\"~\"masjid|mosque|মসজিদ|मस्जिद|jame|jama|jaame|jami\",i](around:$safeRadius,$latStr,$lonStr);" +
                 "); $outClause"
         }
 
@@ -568,10 +579,11 @@ class MosqueRepository(private val context: Context) {
         }
 
         /**
-         * Merges live Overpass/Nominatim mosques with any nearby verified catalog mosques within
-         * [maxRadiusMeters] ONLY when the user is near Dhaka / Narayanganj (never abroad),
-         * deduplicating overlapping locations within ~55 m, and sorting the entire combined list
-         * strictly by Haversine straight-line distance ASCENDING (never pinning any mosque).
+         * Merges live Overpass/Nominatim mosques with any offline catalog entries that strictly
+         * fall inside [maxRadiusMeters] (ONLY when near Dhaka / Narayanganj — never abroad).
+         * Live results are NEVER overridden: if a live mosque already exists within ~55 m (or with
+         * a matching name within ~120 m), the offline duplicate is skipped. Everything is then
+         * deduplicated and sorted strictly by Haversine straight-line distance ASCENDING.
          */
         fun mergeWithNearbyVerifiedCatalog(
             liveMosques: List<NearbyMosque>,
@@ -584,15 +596,18 @@ class MosqueRepository(private val context: Context) {
                 return baseSorted
             }
             val maxKm = maxRadiusMeters / 1000.0
-            val nearbyVerified = BundledPlacesCatalog.mosquesSortedByDistance(userLat, userLon)
-                .filter { it.distanceKm <= maxKm + 0.05 }
+            val nearbyCatalog = BundledPlacesCatalog.mosquesSortedByDistance(userLat, userLon)
+                .filter { it.distanceKm <= maxKm }
                 .filter { candidate ->
+                    val candKey = candidate.nameEn.lowercase().replace(Regex("[^a-z0-9]"), "")
                     baseSorted.none { live ->
-                        haversineKm(candidate.latitude, candidate.longitude, live.latitude, live.longitude) < 0.055
+                        val distBetween = haversineKm(candidate.latitude, candidate.longitude, live.latitude, live.longitude)
+                        val liveKey = live.nameEn.lowercase().replace(Regex("[^a-z0-9]"), "")
+                        distBetween < 0.055 || (distBetween < 0.120 && candKey.isNotEmpty() && (liveKey.contains(candKey) || candKey.contains(liveKey)))
                     }
                 }
-            if (nearbyVerified.isEmpty()) return baseSorted
-            return deduplicateAndSort(baseSorted + nearbyVerified)
+            if (nearbyCatalog.isEmpty()) return baseSorted
+            return deduplicateAndSort(baseSorted + nearbyCatalog)
         }
 
         /**

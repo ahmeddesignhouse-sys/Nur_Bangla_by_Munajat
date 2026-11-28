@@ -78,6 +78,14 @@ object BundledPlacesCatalog {
             longitude = 90.5145
         ),
         SeedMosque(
+            id = "bundled_m_ngj_tagarpar_baitul_atik",
+            nameBn = "তাগারপাড় বায়তুল আতিক জামে মসজিদ",
+            nameEn = "Tagarpar Baitul Atik Jaame Mosque",
+            address = "Tagarpar, Fatullah, Narayanganj",
+            latitude = 23.6361532,
+            longitude = 90.4850554
+        ),
+        SeedMosque(
             id = "bundled_m_ngj_fatullah",
             nameBn = "ফতুল্লা বাজার কেন্দ্রীয় জামে মসজিদ",
             nameEn = "Fatullah Bazar Central Jame Mosque",
@@ -189,14 +197,6 @@ object BundledPlacesCatalog {
             address = "Mirpur-10, Dhaka",
             latitude = 23.8069,
             longitude = 90.3687
-        ),
-        SeedMosque(
-            id = "bundled_m_dhk_baitul_atik",
-            nameBn = "বায়তুল আতিক জামে মসজিদ",
-            nameEn = "Baitul Atik Jam-E-Masjid",
-            address = "Dhaka 1215 • Q98V+M6 Dhaka",
-            latitude = 23.7666667,
-            longitude = 90.3930556
         ),
         SeedMosque(
             id = "bundled_m_dhk_tejgaon_central",

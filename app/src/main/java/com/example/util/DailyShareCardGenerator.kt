@@ -192,7 +192,9 @@ enum class ShareCardFontSize(
     MEDIUM(1.00f, "মাঝারি", "Medium", "मध्यम"),
     LARGE(1.12f, "বড়", "Large", "बड़ा"),
     EXTRA_LARGE(1.28f, "আরও বড়", "Extra Large", "अति बड़ा"),
-    XXL(1.45f, "অতি বড় (XXL)", "XXL", "सबसे बड़ा (XXL)");
+    XXL(1.45f, "অতি বড় (XXL)", "XXL", "बड़ा (XXL)"),
+    XXXL(1.62f, "বিশাল (XXXL)", "XXXL", "विशाल (XXXL)"),
+    XXXXL(1.80f, "সবচেয়ে বড় (XXXXL)", "XXXXL", "अति विशाल (XXXXL)");
 
     fun label(lang: String): String = when (normalizeLanguageCode(lang)) {
         LANG_BN -> labelBn
@@ -305,11 +307,13 @@ data class RenderedShareCard(
 /**
  * Generates high-resolution, zero-clipping single-item PNG share cards (Hadith OR Ayah — never both)
  * across:
- *   30 Distinct Islamic Card Designs × 12 Themes × 5 Font Sizes (default XXL) × 2 Formats × 3 Languages (EN/BN/HI).
+ *   40 Distinct Islamic Card Designs (30 classic + 10 v1.14 international-standard layouts)
+ *   × 12 Themes × 7 Font Sizes (Small..XXXXL, default XXL) × 2 Formats × 3 Languages (EN/BN/HI).
  *
  * Longer texts dynamically expand PNG card height when [allowTallerCard] is true so the complete
  * Arabic + translation + source stays large, readable, and never clipped or truncated.
- * For 1080x1920 MP4 video rendering, [allowTallerCard] is false to keep exact 9:16 video dimensions.
+ * For 1080x1920 MP4 video rendering, [allowTallerCard] is false (and Ayah videos use
+ * [AyahScrollingVideoRenderer] so large XXXL/XXXXL text scrolls smoothly instead of shrinking tiny).
  *
  * NOTE: Zero QR codes anywhere per user request.
  */
@@ -516,7 +520,8 @@ object DailyShareCardGenerator {
 
     internal fun resolvePaletteFor(theme: ShareCardTheme, design: ShareCardDesign): ResolvedCardPalette {
         val base = paletteFor(theme)
-        return ShareCardDesignRenderer.resolvePalette(
+        val isPremium = ShareCardPremiumDesigns.isPremium(design)
+        val classicResolved = ShareCardDesignRenderer.resolvePalette(
             baseBgTop = base.bgTop,
             baseBgBottom = base.bgBottom,
             basePanelFill = base.panelFill,
@@ -530,8 +535,30 @@ object DailyShareCardGenerator {
             baseBodyText = base.bodyText,
             baseSourceText = base.sourceText,
             baseDividerColor = base.dividerColor,
-            design = design
+            design = if (isPremium) ShareCardDesign.CLASSIC_MOSQUE_ARCH else design
         )
+        return if (isPremium) {
+            ShareCardPremiumDesigns.resolveSignaturePalette(design, classicResolved)
+        } else {
+            classicResolved
+        }
+    }
+
+    internal data class CardTypefaces(
+        val body: Typeface,
+        val bodyBold: Typeface,
+        val arabic: Typeface
+    )
+
+    internal fun loadTypefaces(context: Context, lang: String): CardTypefaces {
+        val bodyTypeface = if (lang == LANG_HI) {
+            Typeface.SANS_SERIF
+        } else {
+            loadTypefaceSafely(context, R.font.hind_siliguri, Typeface.SANS_SERIF)
+        }
+        val bodyBold = Typeface.create(bodyTypeface, Typeface.BOLD)
+        val arabicTypeface = loadTypefaceSafely(context, R.font.amiri, Typeface.SERIF)
+        return CardTypefaces(body = bodyTypeface, bodyBold = bodyBold, arabic = arabicTypeface)
     }
 
     private fun loadTypefaceSafely(context: Context, fontRes: Int, fallback: Typeface): Typeface {
@@ -542,7 +569,7 @@ object DailyShareCardGenerator {
         }
     }
 
-    private const val MAX_TALLER_CARD_HEIGHT_PX = 4400
+    private const val MAX_TALLER_CARD_HEIGHT_PX = 6400
 
     /**
      * Backward-compatible overload accepting [isEnglish].
@@ -557,7 +584,8 @@ object DailyShareCardGenerator {
         design: ShareCardDesign = ShareCardDesign.CLASSIC_MOSQUE_ARCH,
         itemType: ShareCardItemType = ShareCardItemType.HADITH,
         allowTallerCard: Boolean = true,
-        reciterCreditLine: String? = null
+        reciterCreditLine: String? = null,
+        ayahPassageOverride: DailyAyahPassage? = null
     ): RenderedShareCard = renderDailyCard(
         context = context,
         entry = entry,
@@ -568,20 +596,20 @@ object DailyShareCardGenerator {
         design = design,
         itemType = itemType,
         allowTallerCard = allowTallerCard,
-        reciterCreditLine = reciterCreditLine
+        reciterCreditLine = reciterCreditLine,
+        ayahPassageOverride = ayahPassageOverride
     )
 
     /**
-     * Primary v1.13 single-item card renderer supporting Hadith OR full contiguous Ayah passage
-     * (never both together), all 3 languages (EN/BN/HI), all 30 [ShareCardDesign]s, all 12
-     * [ShareCardTheme]s, both [ShareCardFormat]s (Story 9:16 & Post 1:1), and all 5
-     * [ShareCardFontSize]s (default XXL).
+     * Primary v1.14 single-item card renderer supporting Hadith OR full contiguous Ayah passage
+     * (never both together), all 3 languages (EN/BN/HI), all 40 [ShareCardDesign]s (30 classic +
+     * 10 international-standard designs), all 12 [ShareCardTheme]s, both [ShareCardFormat]s
+     * (Story 9:16 & Post 1:1), and all 7 [ShareCardFontSize]s (Small..XXXXL, default XXL).
      *
      * Auto-fits smoothly so complete Arabic + translation + source is always 100% visible,
      * never truncated with "...", and stays large & easy to read. When [allowTallerCard] is true
-     * (PNG image exports/previews), longer passages expand PNG height cleanly instead of
-     * shrinking text tiny. When [reciterCreditLine] is provided (Ayah MP4 videos with EveryAyah
-     * recitation), a crisp reciter credit line is drawn right above the branding footer.
+     * (PNG image exports/previews), longer passages expand PNG height cleanly (up to 6400px)
+     * instead of shrinking text tiny.
      */
     fun renderDailyCard(
         context: Context,
@@ -593,33 +621,39 @@ object DailyShareCardGenerator {
         design: ShareCardDesign = ShareCardDesign.CLASSIC_MOSQUE_ARCH,
         itemType: ShareCardItemType = ShareCardItemType.HADITH,
         allowTallerCard: Boolean = true,
-        reciterCreditLine: String? = null
+        reciterCreditLine: String? = null,
+        ayahPassageOverride: DailyAyahPassage? = null
     ): RenderedShareCard {
         val lang = normalizeLanguageCode(languageCode)
         val width = format.widthPx
         val baseHeight = format.heightPx
         val palette = resolvePaletteFor(theme, design)
-
-        // Use system Devanagari-capable sans-serif for Hindi; bundled Hind Siliguri for Bangla/English
-        val bodyTypeface = if (lang == LANG_HI) {
-            Typeface.SANS_SERIF
-        } else {
-            loadTypefaceSafely(context, R.font.hind_siliguri, Typeface.SANS_SERIF)
-        }
-        val bodyBold = Typeface.create(bodyTypeface, Typeface.BOLD)
-        val arabicTypeface = loadTypefaceSafely(context, R.font.amiri, Typeface.SERIF)
+        val typefaces = loadTypefaces(context, lang)
+        val bodyTypeface = typefaces.body
+        val bodyBold = typefaces.bodyBold
+        val arabicTypeface = typefaces.arabic
 
         val isStory = format == ShareCardFormat.STORY
         val specialLabel = entry.specialDayLabel(lang)
         val hasReciterCredit = !reciterCreditLine.isNullOrBlank()
-        val outerPad = if (isStory) 56f else 44f
-        val innerPad = if (isStory) 42f else 32f
-        val specialExtra = if (specialLabel != null) (if (isStory) 48f else 34f) else 0f
-        val headerHeight = (if (isStory) 240f else 148f) + specialExtra
-        val reciterCreditExtra = if (hasReciterCredit) (if (isStory) 42f else 32f) else 0f
-        val footerHeight = (if (isStory) 92f else 64f) + reciterCreditExtra
-        val baseAvailableBodyHeight = (baseHeight - outerPad * 2f - headerHeight - footerHeight).coerceAtLeast(320f)
-        val contentWidth = (width - outerPad * 2f - innerPad * 2f).toInt().coerceAtLeast(300)
+        val isPremium = ShareCardPremiumDesigns.isPremium(design)
+
+        val metrics = ShareCardPremiumDesigns.metricsFor(
+            design = design,
+            width = width,
+            isStory = isStory,
+            hasSpecialDay = specialLabel != null,
+            hasReciterCredit = hasReciterCredit
+        )
+        val outerPadTop = if (isPremium) 0f else (if (isStory) 56f else 44f)
+        val outerPadBottom = if (isPremium) 0f else (if (isStory) 56f else 44f)
+        val outerLeft = metrics.outerLeft
+        val outerRight = metrics.outerRight
+        val innerPad = metrics.innerPadX
+        val headerHeight = metrics.headerHeight
+        val footerHeight = metrics.footerHeight
+        val baseAvailableBodyHeight = (baseHeight - outerPadTop - outerPadBottom - headerHeight - footerHeight).coerceAtLeast(320f)
+        val contentWidth = (outerRight - outerLeft - innerPad * 2f).toInt().coerceAtLeast(300)
 
         // Single-item content ONLY — Hadith OR full contiguous Ayah passage, NEVER both in the same card
         val itemHeader: String
@@ -643,7 +677,7 @@ object DailyShareCardGenerator {
                 itemSource = "— ${entry.hadith.source(lang)}$fallbackNote"
             }
             ShareCardItemType.AYAH -> {
-                val passage = DailyInspirationCatalog.buildAyahPassage(entry.ayah)
+                val passage = ayahPassageOverride ?: DailyInspirationCatalog.buildAyahPassage(entry.ayah)
                 itemHeader = when (lang) {
                     LANG_BN -> "আজকের আয়াত"
                     LANG_HI -> "आज की आयत"
@@ -660,7 +694,7 @@ object DailyShareCardGenerator {
             }
         }
 
-        // Large single-item showcase typography (default XXL = 1.45x gives bold, effortless readability)
+        // Large single-item showcase typography (default XXL = 1.45x; XXXL = 1.62x; XXXXL = 1.80x)
         val userMul = fontSize.scaleMultiplier
         val baseArabicSize = (if (isStory) 56f else 44f) * userMul
         val baseBodySize = (if (isStory) 46f else 36f) * userMul
@@ -692,7 +726,10 @@ object DailyShareCardGenerator {
                 bodyTypeface = bodyTypeface,
                 bodyBold = bodyBold,
                 arabicTypeface = arabicTypeface,
-                palette = palette
+                palette = palette,
+                arabicAlignment = metrics.arabicAlignment,
+                bodyAlignment = metrics.bodyAlignment,
+                sourceAlignment = metrics.sourceAlignment
             )
             chosenScale = scale
             chosenLayouts = measured
@@ -705,17 +742,17 @@ object DailyShareCardGenerator {
         var finalHeight = baseHeight
         if (!fittedInBaseHeight) {
             if (allowTallerCard) {
-                // Expand PNG height cleanly to preserve large readable text with zero clipping
+                // Expand PNG height cleanly to preserve large readable XXXL/XXXXL text with zero clipping
                 val preferredMeasured = chosenLayouts!!
                 val rawNeededHeight = ceil(
-                    outerPad * 2f + headerHeight + footerHeight + preferredMeasured.cardHeight + 28f
+                    outerPadTop + outerPadBottom + headerHeight + footerHeight + preferredMeasured.cardHeight + 36f
                 ).toInt()
                 val evenNeededHeight = if (rawNeededHeight % 2 == 0) rawNeededHeight else rawNeededHeight + 1
                 if (evenNeededHeight <= MAX_TALLER_CARD_HEIGHT_PX) {
                     finalHeight = evenNeededHeight.coerceAtLeast(baseHeight)
                 } else {
                     finalHeight = MAX_TALLER_CARD_HEIGHT_PX
-                    val maxAvailableHeight = (finalHeight - outerPad * 2f - headerHeight - footerHeight).coerceAtLeast(320f)
+                    val maxAvailableHeight = (finalHeight - outerPadTop - outerPadBottom - headerHeight - footerHeight).coerceAtLeast(320f)
                     for (scale in compactFallbackScales) {
                         val measured = measureSingleItemLayout(
                             contentWidth = contentWidth,
@@ -732,7 +769,10 @@ object DailyShareCardGenerator {
                             bodyTypeface = bodyTypeface,
                             bodyBold = bodyBold,
                             arabicTypeface = arabicTypeface,
-                            palette = palette
+                            palette = palette,
+                            arabicAlignment = metrics.arabicAlignment,
+                            bodyAlignment = metrics.bodyAlignment,
+                            sourceAlignment = metrics.sourceAlignment
                         )
                         chosenScale = scale
                         chosenLayouts = measured
@@ -742,7 +782,7 @@ object DailyShareCardGenerator {
                     }
                 }
             } else {
-                // Fixed height (e.g. 1080x1920 MP4 video): smoothly auto-fit inside baseHeight with zero clipping
+                // Fixed height (e.g. 1080x1920 static video frame): smoothly auto-fit inside baseHeight with zero clipping
                 for (scale in compactFallbackScales) {
                     val measured = measureSingleItemLayout(
                         contentWidth = contentWidth,
@@ -759,7 +799,10 @@ object DailyShareCardGenerator {
                         bodyTypeface = bodyTypeface,
                         bodyBold = bodyBold,
                         arabicTypeface = arabicTypeface,
-                        palette = palette
+                        palette = palette,
+                        arabicAlignment = metrics.arabicAlignment,
+                        bodyAlignment = metrics.bodyAlignment,
+                        sourceAlignment = metrics.sourceAlignment
                     )
                     chosenScale = scale
                     chosenLayouts = measured
@@ -771,23 +814,173 @@ object DailyShareCardGenerator {
         }
 
         val layouts = chosenLayouts!!
-        val finalAvailableBodyHeight = (finalHeight - outerPad * 2f - headerHeight - footerHeight).coerceAtLeast(320f)
+        val finalAvailableBodyHeight = (finalHeight - outerPadTop - outerPadBottom - headerHeight - footerHeight).coerceAtLeast(320f)
         val isClipped = layouts.cardHeight > finalAvailableBodyHeight + 2f
 
         val bitmap = Bitmap.createBitmap(width, finalHeight, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
 
-        // 1. Design backdrop + border frame (all 30 designs preserved)
-        ShareCardDesignRenderer.drawDesignBackdropAndFrame(
+        val brandTitle = when (lang) {
+            LANG_BN -> "নূর বাংলা"
+            LANG_HI -> "नूर बांग्ला"
+            else -> "Nur Bangla"
+        }
+        val dateLine = "${entry.gregorianDate(lang)}  •  ${entry.hijriDate(lang)}"
+        val footerLabel = when (lang) {
+            LANG_BN -> "নূর বাংলা • ডাউনলোড করুন"
+            LANG_HI -> "नूर बांग्ला • डाउनलोड करें"
+            else -> "Nur Bangla • Download"
+        }
+
+        // 1-3 & 5. Backdrop, Header Masthead, and Footer Chrome (classic 30 vs new 10 designs)
+        drawCardBackdropHeaderAndFooter(
             canvas = canvas,
             width = width.toFloat(),
             height = finalHeight.toFloat(),
             design = design,
+            palette = palette,
+            isStory = isStory,
+            outerPadTop = outerPadTop,
+            outerPadBottom = outerPadBottom,
+            outerLeft = outerLeft,
+            outerRight = outerRight,
+            headerHeight = headerHeight,
+            brandTitle = brandTitle,
+            dateLine = dateLine,
+            specialLabel = specialLabel,
+            bodyTypeface = bodyTypeface,
+            bodyBold = bodyBold,
+            reciterCreditLine = reciterCreditLine,
+            footerLabel = footerLabel
+        )
+
+        // 4. Single large showcase panel (Hadith OR Ayah only)
+        val bodyTopBase = outerPadTop + headerHeight
+        val extraSpace = (finalAvailableBodyHeight - layouts.cardHeight).coerceAtLeast(0f)
+        val panelTop = bodyTopBase + (extraSpace * 0.46f)
+
+        val badgeFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = palette.badgeBg
+            style = Paint.Style.FILL
+        }
+
+        val showcaseRect = RectF(
+            outerLeft,
+            panelTop,
+            outerRight,
+            panelTop + layouts.cardHeight
+        )
+        if (isPremium) {
+            if (metrics.drawShowcasePanel) {
+                ShareCardPremiumDesigns.drawPremiumPanel(canvas, showcaseRect, design, palette)
+            }
+        } else {
+            ShareCardDesignRenderer.drawDesignPanel(canvas, showcaseRect, design, palette)
+        }
+
+        val panelCenterX = (outerLeft + outerRight) * 0.5f
+        var y = panelTop + layouts.cardVerticalPad
+        if (metrics.badgeCentered) {
+            drawCenteredBadgePill(canvas, panelCenterX, y, layouts.badgeLayout, badgeFillPaint, palette.ornateGold)
+        } else {
+            drawLeftAlignedBadgePill(canvas, outerLeft + innerPad, y, layouts.badgeLayout, badgeFillPaint, palette.ornateGold)
+        }
+        y += layouts.badgeLayout.height + 16f + layouts.badgeBottomGap
+
+        drawLayoutAt(canvas, layouts.arabicLayout, outerLeft + innerPad, y)
+        y += layouts.arabicLayout.height + (layouts.arabicToBodyGap * 0.5f)
+        if (isPremium) {
+            ShareCardPremiumDesigns.drawPremiumDivider(
+                canvas = canvas,
+                startX = outerLeft + innerPad,
+                endX = outerRight - innerPad,
+                y = y,
+                design = design,
+                palette = palette
+            )
+        } else {
+            drawOrnamentalDivider(
+                canvas,
+                outerLeft + innerPad + 80f,
+                outerRight - innerPad - 80f,
+                y,
+                palette.ornateGold
+            )
+        }
+        y += (layouts.arabicToBodyGap * 0.5f)
+
+        drawLayoutAt(canvas, layouts.bodyLayout, outerLeft + innerPad, y)
+        y += layouts.bodyLayout.height + layouts.bodyToSourceGap
+
+        drawLayoutAt(canvas, layouts.sourceLayout, outerLeft + innerPad, y)
+
+        return RenderedShareCard(
+            bitmap = bitmap,
+            scaleFactorUsed = chosenScale,
+            isClipped = isClipped,
+            itemType = itemType,
+            arabicPx = layouts.arabicSizePx,
+            bodyPx = layouts.bodySizePx,
+            hadithBodyPx = layouts.bodySizePx,
+            ayahArabicPx = layouts.arabicSizePx,
+            ayahTranslationPx = layouts.bodySizePx
+        )
+    }
+
+    /**
+     * Draws the full card backdrop, header masthead, and footer branding for ANY of the 40 designs.
+     * Shared by both static PNG rendering and [AyahScrollingVideoRenderer] so scrolling Ayah videos
+     * maintain 100% design fidelity across all 40 designs.
+     */
+    internal fun drawCardBackdropHeaderAndFooter(
+        canvas: Canvas,
+        width: Float,
+        height: Float,
+        design: ShareCardDesign,
+        palette: ResolvedCardPalette,
+        isStory: Boolean,
+        outerPadTop: Float,
+        outerPadBottom: Float,
+        outerLeft: Float,
+        outerRight: Float,
+        headerHeight: Float,
+        brandTitle: String,
+        dateLine: String,
+        specialLabel: String?,
+        bodyTypeface: Typeface,
+        bodyBold: Typeface,
+        reciterCreditLine: String?,
+        footerLabel: String
+    ) {
+        if (ShareCardPremiumDesigns.isPremium(design)) {
+            ShareCardPremiumDesigns.drawPremiumBackdropAndChrome(
+                canvas = canvas,
+                width = width,
+                height = height,
+                design = design,
+                palette = palette,
+                isStory = isStory,
+                brandTitle = brandTitle,
+                dateLine = dateLine,
+                specialLabel = specialLabel,
+                bodyTypeface = bodyTypeface,
+                bodyBold = bodyBold,
+                reciterCreditLine = reciterCreditLine,
+                footerLabel = footerLabel
+            )
+            return
+        }
+
+        // Classic 30 designs (preserved unchanged)
+        ShareCardDesignRenderer.drawDesignBackdropAndFrame(
+            canvas = canvas,
+            width = width,
+            height = height,
+            design = design,
             palette = palette
         )
 
-        // 2. Design-specific top centerpiece motif
-        val motifBaseY = outerPad + (if (isStory) 114f else 70f)
+        val motifBaseY = outerPadTop + (if (isStory) 114f else 70f)
         ShareCardDesignRenderer.drawDesignHeaderMotif(
             canvas = canvas,
             design = design,
@@ -797,7 +990,6 @@ object DailyShareCardGenerator {
             palette = palette
         )
 
-        // 3. Header: Brand name + Gregorian & Hijri date + optional Special Day pill
         val brandPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = palette.ornateGold
             typeface = bodyBold
@@ -810,12 +1002,6 @@ object DailyShareCardGenerator {
             textSize = if (isStory) 26f else 19f
             textAlign = Paint.Align.CENTER
         }
-        val brandTitle = when (lang) {
-            LANG_BN -> "নূর বাংলা"
-            LANG_HI -> "नूर बांग्ला"
-            else -> "Nur Bangla"
-        }
-        val dateLine = "${entry.gregorianDate(lang)}  •  ${entry.hijriDate(lang)}"
         val titleY = motifBaseY + (if (isStory) 50f else 34f)
         canvas.drawText(brandTitle, width / 2f, titleY, brandPaint)
         canvas.drawText(dateLine, width / 2f, titleY + (if (isStory) 40f else 28f), subBrandPaint)
@@ -850,44 +1036,10 @@ object DailyShareCardGenerator {
             canvas.drawText(specialLabel, width / 2f, pillTop + pillH * 0.72f, spPaint)
         }
 
-        // Ornamental header divider
-        val headerDividerY = outerPad + headerHeight - 14f
-        drawOrnamentalDivider(canvas, outerPad + 12f, width - outerPad - 12f, headerDividerY, palette.ornateGold)
+        val headerDividerY = outerPadTop + headerHeight - 14f
+        drawOrnamentalDivider(canvas, outerLeft + 12f, outerRight - 12f, headerDividerY, palette.ornateGold)
 
-        // 4. Single large centered showcase panel (Hadith OR Ayah only)
-        val bodyTopBase = outerPad + headerHeight
-        val extraSpace = (finalAvailableBodyHeight - layouts.cardHeight).coerceAtLeast(0f)
-        val panelTop = bodyTopBase + (extraSpace * 0.46f)
-
-        val badgeFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = palette.badgeBg
-            style = Paint.Style.FILL
-        }
-
-        val showcaseRect = RectF(
-            outerPad,
-            panelTop,
-            width - outerPad,
-            panelTop + layouts.cardHeight
-        )
-        ShareCardDesignRenderer.drawDesignPanel(canvas, showcaseRect, design, palette)
-
-        var y = panelTop + layouts.cardVerticalPad
-        drawCenteredBadgePill(canvas, width / 2f, y, layouts.badgeLayout, badgeFillPaint, palette.ornateGold)
-        y += layouts.badgeLayout.height + 16f + layouts.badgeBottomGap
-
-        drawLayoutAt(canvas, layouts.arabicLayout, outerPad + innerPad, y)
-        y += layouts.arabicLayout.height + (layouts.arabicToBodyGap * 0.5f)
-        drawOrnamentalDivider(canvas, outerPad + innerPad + 80f, width - outerPad - innerPad - 80f, y, palette.ornateGold)
-        y += (layouts.arabicToBodyGap * 0.5f)
-
-        drawLayoutAt(canvas, layouts.bodyLayout, outerPad + innerPad, y)
-        y += layouts.bodyLayout.height + layouts.bodyToSourceGap
-
-        drawLayoutAt(canvas, layouts.sourceLayout, outerPad + innerPad, y)
-
-        // 5. Optional EveryAyah reciter credit (Ayah videos only) + Footer branding bar (NO QR code)
-        val footerY = finalHeight - outerPad - (if (isStory) 16f else 10f)
+        val footerY = height - outerPadBottom - (if (isStory) 16f else 10f)
         if (!reciterCreditLine.isNullOrBlank()) {
             val creditPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = palette.sourceText
@@ -904,27 +1056,10 @@ object DailyShareCardGenerator {
             textSize = if (isStory) 28f else 21f
             textAlign = Paint.Align.CENTER
         }
-        val footerLabel = when (lang) {
-            LANG_BN -> "নূর বাংলা • ডাউনলোড করুন"
-            LANG_HI -> "नूर बांग्ला • डाउनलोड करें"
-            else -> "Nur Bangla • Download"
-        }
         canvas.drawText(footerLabel, width / 2f, footerY, footerPaint)
-
-        return RenderedShareCard(
-            bitmap = bitmap,
-            scaleFactorUsed = chosenScale,
-            isClipped = isClipped,
-            itemType = itemType,
-            arabicPx = layouts.arabicSizePx,
-            bodyPx = layouts.bodySizePx,
-            hadithBodyPx = layouts.bodySizePx,
-            ayahArabicPx = layouts.arabicSizePx,
-            ayahTranslationPx = layouts.bodySizePx
-        )
     }
 
-    private fun drawOrnamentalDivider(
+    internal fun drawOrnamentalDivider(
         canvas: Canvas,
         startX: Float,
         endX: Float,
@@ -982,7 +1117,10 @@ object DailyShareCardGenerator {
         bodyTypeface: Typeface,
         bodyBold: Typeface,
         arabicTypeface: Typeface,
-        palette: ResolvedCardPalette
+        palette: ResolvedCardPalette,
+        arabicAlignment: Layout.Alignment = Layout.Alignment.ALIGN_CENTER,
+        bodyAlignment: Layout.Alignment = Layout.Alignment.ALIGN_NORMAL,
+        sourceAlignment: Layout.Alignment = Layout.Alignment.ALIGN_OPPOSITE
     ): MeasuredSingleItemLayout {
         val badgeSize = (baseBadgeSize * scale).coerceAtLeast(16f)
         val arabicSize = (baseArabicSize * scale).coerceAtLeast(22f)
@@ -1014,9 +1152,9 @@ object DailyShareCardGenerator {
         val lineMultBody = if (scale < 0.65f) 1.16f else 1.24f
 
         val badgeLayout = buildStaticLayout(itemHeader, badgePaint, contentWidth, Layout.Alignment.ALIGN_NORMAL, 1.0f)
-        val arabicLayout = buildStaticLayout(itemArabic, arabicPaint, contentWidth, Layout.Alignment.ALIGN_CENTER, lineMultAr)
-        val bodyLayout = buildStaticLayout(itemBody, bodyPaint, contentWidth, Layout.Alignment.ALIGN_NORMAL, lineMultBody)
-        val sourceLayout = buildStaticLayout(itemSource, sourcePaint, contentWidth, Layout.Alignment.ALIGN_OPPOSITE, 1.10f)
+        val arabicLayout = buildStaticLayout(itemArabic, arabicPaint, contentWidth, arabicAlignment, lineMultAr)
+        val bodyLayout = buildStaticLayout(itemBody, bodyPaint, contentWidth, bodyAlignment, lineMultBody)
+        val sourceLayout = buildStaticLayout(itemSource, sourcePaint, contentWidth, sourceAlignment, 1.10f)
 
         val spacingScale = scale.coerceIn(0.48f, 1.0f)
         val cardVerticalPad = (if (isStory) 48f else 32f) * spacingScale
@@ -1045,7 +1183,7 @@ object DailyShareCardGenerator {
         )
     }
 
-    private fun buildStaticLayout(
+    internal fun buildStaticLayout(
         text: String,
         paint: TextPaint,
         widthPx: Int,
@@ -1059,7 +1197,7 @@ object DailyShareCardGenerator {
             .build()
     }
 
-    private fun drawCenteredBadgePill(
+    internal fun drawCenteredBadgePill(
         canvas: Canvas,
         centerX: Float,
         y: Float,
@@ -1085,6 +1223,33 @@ object DailyShareCardGenerator {
         }
         canvas.drawRoundRect(pillRect, 16f, 16f, borderPaint)
         drawLayoutAt(canvas, layout, x + 22f, y + 8f)
+    }
+
+    internal fun drawLeftAlignedBadgePill(
+        canvas: Canvas,
+        leftX: Float,
+        y: Float,
+        layout: StaticLayout,
+        pillPaint: Paint,
+        borderGold: Int
+    ) {
+        val textWidth = if (layout.lineCount > 0) layout.getLineWidth(0) else 140f
+        val pillWidth = textWidth + 44f
+        val pillRect = RectF(
+            leftX,
+            y,
+            leftX + pillWidth,
+            y + layout.height + 16f
+        )
+        canvas.drawRoundRect(pillRect, 16f, 16f, pillPaint)
+        val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = 1.8f
+            color = borderGold
+            alpha = 160
+        }
+        canvas.drawRoundRect(pillRect, 16f, 16f, borderPaint)
+        drawLayoutAt(canvas, layout, leftX + 22f, y + 8f)
     }
 
     private fun drawLayoutAt(canvas: Canvas, layout: StaticLayout, x: Float, y: Float) {
