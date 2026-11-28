@@ -101,9 +101,9 @@ class NoorV111FeatureTest {
             assertTrue(afterBangla.languagePickerCompleted)
 
             // Persist selected Share Card Design across restarts
-            prefs.setShareCardDesign(ShareCardDesign.KAABA_BLACK_GOLD.name)
+            prefs.setShareCardDesign(ShareCardDesign.OBSIDIAN_GOLD_QUATREFOIL.name)
             assertEquals(
-                ShareCardDesign.KAABA_BLACK_GOLD.name,
+                ShareCardDesign.OBSIDIAN_GOLD_QUATREFOIL.name,
                 prefs.settingsFlow.first().shareCardDesignId
             )
         } finally {
@@ -245,22 +245,22 @@ class NoorV111FeatureTest {
         }
 
         // Confirm different designs resolve distinct palettes & surface modes under the same theme
-        val classicPalette = DailyShareCardGenerator.resolvePaletteFor(
+        val navyPalette = DailyShareCardGenerator.resolvePaletteFor(
             theme = ShareCardTheme.DARK_MOSQUE,
-            design = ShareCardDesign.CLASSIC_MOSQUE_ARCH
+            design = ShareCardDesign.NAVY_POINTED_ARCH_LANTERNS
         )
         val minimalPalette = DailyShareCardGenerator.resolvePaletteFor(
             theme = ShareCardTheme.DARK_MOSQUE,
-            design = ShareCardDesign.MINIMAL_WHITE
+            design = ShareCardDesign.MINIMAL_WHITE_GOLD_STAR
         )
-        val kaabaPalette = DailyShareCardGenerator.resolvePaletteFor(
+        val obsidianPalette = DailyShareCardGenerator.resolvePaletteFor(
             theme = ShareCardTheme.DARK_MOSQUE,
-            design = ShareCardDesign.KAABA_BLACK_GOLD
+            design = ShareCardDesign.OBSIDIAN_GOLD_QUATREFOIL
         )
-        assertFalse(classicPalette.isLightSurface)
+        assertFalse(navyPalette.isLightSurface)
         assertTrue(minimalPalette.isLightSurface)
-        assertNotEquals(classicPalette.bgTop, minimalPalette.bgTop)
-        assertNotEquals(classicPalette.bgTop, kaabaPalette.bgTop)
-        assertNotEquals(minimalPalette.bodyText, classicPalette.bodyText)
+        assertNotEquals(navyPalette.bgTop, minimalPalette.bgTop)
+        assertNotEquals(navyPalette.bgTop, obsidianPalette.bgTop)
+        assertNotEquals(minimalPalette.bodyText, navyPalette.bodyText)
     }
 }

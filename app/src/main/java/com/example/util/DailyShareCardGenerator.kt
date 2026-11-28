@@ -520,28 +520,32 @@ object DailyShareCardGenerator {
 
     internal fun resolvePaletteFor(theme: ShareCardTheme, design: ShareCardDesign): ResolvedCardPalette {
         val base = paletteFor(theme)
-        val isPremium = ShareCardPremiumDesigns.isPremium(design)
-        val classicResolved = ShareCardDesignRenderer.resolvePalette(
-            baseBgTop = base.bgTop,
-            baseBgBottom = base.bgBottom,
-            basePanelFill = base.panelFill,
-            basePanelStroke = base.panelStroke,
-            baseOrnateGold = base.ornateGold,
-            baseSilhouetteFill = base.silhouetteFill,
-            baseBadgeBg = base.badgeBg,
-            baseBadgeText = base.badgeText,
-            baseTitleText = base.titleText,
-            baseArabicText = base.arabicText,
-            baseBodyText = base.bodyText,
-            baseSourceText = base.sourceText,
-            baseDividerColor = base.dividerColor,
-            design = if (isPremium) ShareCardDesign.CLASSIC_MOSQUE_ARCH else design
-        )
-        return if (isPremium) {
-            ShareCardPremiumDesigns.resolveSignaturePalette(design, classicResolved)
-        } else {
-            classicResolved
+        if (!ShareCardPremiumDesigns.isPremium(design)) {
+            return ShareCardCatalogSpec.resolvePalette(
+                design = design,
+                theme = theme,
+                themeBgTop = base.bgTop,
+                themeBgBottom = base.bgBottom,
+                themeOrnateGold = base.ornateGold
+            )
         }
+        val baseResolved = ResolvedCardPalette(
+            bgTop = base.bgTop,
+            bgBottom = base.bgBottom,
+            panelFill = base.panelFill,
+            panelStroke = base.panelStroke,
+            ornateGold = base.ornateGold,
+            silhouetteFill = base.silhouetteFill,
+            badgeBg = base.badgeBg,
+            badgeText = base.badgeText,
+            titleText = base.titleText,
+            arabicText = base.arabicText,
+            bodyText = base.bodyText,
+            sourceText = base.sourceText,
+            dividerColor = base.dividerColor,
+            isLightSurface = false
+        )
+        return ShareCardPremiumDesigns.resolveSignaturePalette(design, baseResolved, theme)
     }
 
     internal data class CardTypefaces(
@@ -581,7 +585,7 @@ object DailyShareCardGenerator {
         format: ShareCardFormat,
         theme: ShareCardTheme,
         fontSize: ShareCardFontSize = ShareCardFontSize.DEFAULT,
-        design: ShareCardDesign = ShareCardDesign.CLASSIC_MOSQUE_ARCH,
+        design: ShareCardDesign = ShareCardDesign.DEFAULT,
         itemType: ShareCardItemType = ShareCardItemType.HADITH,
         allowTallerCard: Boolean = true,
         reciterCreditLine: String? = null,
@@ -601,10 +605,10 @@ object DailyShareCardGenerator {
     )
 
     /**
-     * Primary v1.14 single-item card renderer supporting Hadith OR full contiguous Ayah passage
-     * (never both together), all 3 languages (EN/BN/HI), all 40 [ShareCardDesign]s (30 classic +
-     * 10 international-standard designs), all 12 [ShareCardTheme]s, both [ShareCardFormat]s
-     * (Story 9:16 & Post 1:1), and all 7 [ShareCardFontSize]s (Small..XXXXL, default XXL).
+     * Primary v1.15 single-item card renderer supporting Hadith OR full contiguous Ayah passage
+     * (never both together), all 3 languages (EN/BN/HI), all 40 visibly distinct [ShareCardDesign]s,
+     * all 12 [ShareCardTheme]s, both [ShareCardFormat]s (Story 9:16 & Post 1:1), and all 7
+     * [ShareCardFontSize]s (Small..XXXXL, default XXL), with calligraphic Arabic styling.
      *
      * Auto-fits smoothly so complete Arabic + translation + source is always 100% visible,
      * never truncated with "...", and stays large & easy to read. When [allowTallerCard] is true
@@ -618,7 +622,7 @@ object DailyShareCardGenerator {
         format: ShareCardFormat,
         theme: ShareCardTheme,
         fontSize: ShareCardFontSize = ShareCardFontSize.DEFAULT,
-        design: ShareCardDesign = ShareCardDesign.CLASSIC_MOSQUE_ARCH,
+        design: ShareCardDesign = ShareCardDesign.DEFAULT,
         itemType: ShareCardItemType = ShareCardItemType.HADITH,
         allowTallerCard: Boolean = true,
         reciterCreditLine: String? = null,
@@ -638,15 +642,15 @@ object DailyShareCardGenerator {
         val hasReciterCredit = !reciterCreditLine.isNullOrBlank()
         val isPremium = ShareCardPremiumDesigns.isPremium(design)
 
-        val metrics = ShareCardPremiumDesigns.metricsFor(
+        val metrics = ShareCardCatalogSpec.metricsForDesign(
             design = design,
             width = width,
             isStory = isStory,
             hasSpecialDay = specialLabel != null,
             hasReciterCredit = hasReciterCredit
         )
-        val outerPadTop = if (isPremium) 0f else (if (isStory) 56f else 44f)
-        val outerPadBottom = if (isPremium) 0f else (if (isStory) 56f else 44f)
+        val outerPadTop = 0f
+        val outerPadBottom = 0f
         val outerLeft = metrics.outerLeft
         val outerRight = metrics.outerRight
         val innerPad = metrics.innerPadX
@@ -971,92 +975,25 @@ object DailyShareCardGenerator {
             return
         }
 
-        // Classic 30 designs (preserved unchanged)
-        ShareCardDesignRenderer.drawDesignBackdropAndFrame(
+        // Designs #1–#30 use the bespoke v1.15 ShareCardArtRenderer
+        ShareCardArtRenderer.drawBackdropAndChrome(
             canvas = canvas,
             width = width,
             height = height,
             design = design,
-            palette = palette
+            palette = palette,
+            isStory = isStory,
+            outerLeft = outerLeft,
+            outerRight = outerRight,
+            headerHeight = headerHeight,
+            brandTitle = brandTitle,
+            dateLine = dateLine,
+            specialLabel = specialLabel,
+            bodyTypeface = bodyTypeface,
+            bodyBold = bodyBold,
+            reciterCreditLine = reciterCreditLine,
+            footerLabel = footerLabel
         )
-
-        val motifBaseY = outerPadTop + (if (isStory) 114f else 70f)
-        ShareCardDesignRenderer.drawDesignHeaderMotif(
-            canvas = canvas,
-            design = design,
-            centerX = width / 2f,
-            baseY = motifBaseY,
-            scale = if (isStory) 1.0f else 0.64f,
-            palette = palette
-        )
-
-        val brandPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = palette.ornateGold
-            typeface = bodyBold
-            textSize = if (isStory) 48f else 35f
-            textAlign = Paint.Align.CENTER
-        }
-        val subBrandPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = palette.sourceText
-            typeface = bodyTypeface
-            textSize = if (isStory) 26f else 19f
-            textAlign = Paint.Align.CENTER
-        }
-        val titleY = motifBaseY + (if (isStory) 50f else 34f)
-        canvas.drawText(brandTitle, width / 2f, titleY, brandPaint)
-        canvas.drawText(dateLine, width / 2f, titleY + (if (isStory) 40f else 28f), subBrandPaint)
-
-        if (specialLabel != null) {
-            val spPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = palette.badgeText
-                typeface = bodyBold
-                textSize = if (isStory) 24f else 18f
-                textAlign = Paint.Align.CENTER
-            }
-            val textW = spPaint.measureText(specialLabel)
-            val pillTop = titleY + (if (isStory) 54f else 36f)
-            val pillH = if (isStory) 38f else 28f
-            val pillRect = RectF(
-                width / 2f - textW / 2f - 24f,
-                pillTop,
-                width / 2f + textW / 2f + 24f,
-                pillTop + pillH
-            )
-            val spBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = palette.badgeBg
-                style = Paint.Style.FILL
-            }
-            val spBorder = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = palette.ornateGold
-                style = Paint.Style.STROKE
-                strokeWidth = 2f
-            }
-            canvas.drawRoundRect(pillRect, 18f, 18f, spBgPaint)
-            canvas.drawRoundRect(pillRect, 18f, 18f, spBorder)
-            canvas.drawText(specialLabel, width / 2f, pillTop + pillH * 0.72f, spPaint)
-        }
-
-        val headerDividerY = outerPadTop + headerHeight - 14f
-        drawOrnamentalDivider(canvas, outerLeft + 12f, outerRight - 12f, headerDividerY, palette.ornateGold)
-
-        val footerY = height - outerPadBottom - (if (isStory) 16f else 10f)
-        if (!reciterCreditLine.isNullOrBlank()) {
-            val creditPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = palette.sourceText
-                typeface = bodyBold
-                textSize = if (isStory) 23f else 18f
-                textAlign = Paint.Align.CENTER
-            }
-            val creditY = footerY - (if (isStory) 40f else 28f)
-            canvas.drawText(reciterCreditLine, width / 2f, creditY, creditPaint)
-        }
-        val footerPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = palette.ornateGold
-            typeface = bodyBold
-            textSize = if (isStory) 28f else 21f
-            textAlign = Paint.Align.CENTER
-        }
-        canvas.drawText(footerLabel, width / 2f, footerY, footerPaint)
     }
 
     internal fun drawOrnamentalDivider(
@@ -1066,26 +1003,7 @@ object DailyShareCardGenerator {
         y: Float,
         goldColor: Int
     ) {
-        val midX = (startX + endX) / 2f
-        val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = goldColor
-            strokeWidth = 2.2f
-            alpha = 190
-        }
-        val diamondPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = goldColor
-            style = Paint.Style.FILL
-        }
-        canvas.drawLine(startX, y, midX - 20f, y, linePaint)
-        canvas.drawLine(midX + 20f, y, endX, y, linePaint)
-        val diamond = Path().apply {
-            moveTo(midX, y - 8f)
-            lineTo(midX + 10f, y)
-            lineTo(midX, y + 8f)
-            lineTo(midX - 10f, y)
-            close()
-        }
-        canvas.drawPath(diamond, diamondPaint)
+        ShareCardVectorMotifs.drawCalligraphicDivider(canvas, startX, endX, y, goldColor, scale = 1.0f)
     }
 
     private data class MeasuredSingleItemLayout(
@@ -1134,8 +1052,10 @@ object DailyShareCardGenerator {
         }
         val arabicPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = palette.arabicText
-            typeface = arabicTypeface
+            typeface = Typeface.create(arabicTypeface, Typeface.BOLD)
             textSize = arabicSize
+            isSubpixelText = true
+            setShadowLayer(2.2f, 0f, 1.4f, palette.arabicShadowColor)
         }
         val bodyPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = palette.bodyText
@@ -1148,7 +1068,7 @@ object DailyShareCardGenerator {
             textSize = sourceSize
         }
 
-        val lineMultAr = if (scale < 0.65f) 1.18f else 1.28f
+        val lineMultAr = if (scale < 0.65f) 1.22f else 1.34f
         val lineMultBody = if (scale < 0.65f) 1.16f else 1.24f
 
         val badgeLayout = buildStaticLayout(itemHeader, badgePaint, contentWidth, Layout.Alignment.ALIGN_NORMAL, 1.0f)
@@ -1407,7 +1327,7 @@ object DailyShareCardGenerator {
         format: ShareCardFormat,
         theme: ShareCardTheme,
         fontSize: ShareCardFontSize = ShareCardFontSize.DEFAULT,
-        design: ShareCardDesign = ShareCardDesign.CLASSIC_MOSQUE_ARCH,
+        design: ShareCardDesign = ShareCardDesign.DEFAULT,
         itemType: ShareCardItemType = ShareCardItemType.HADITH
     ): Result<Unit> {
         return runCatching {
@@ -1458,7 +1378,7 @@ object DailyShareCardGenerator {
         format: ShareCardFormat,
         theme: ShareCardTheme,
         fontSize: ShareCardFontSize = ShareCardFontSize.DEFAULT,
-        design: ShareCardDesign = ShareCardDesign.CLASSIC_MOSQUE_ARCH,
+        design: ShareCardDesign = ShareCardDesign.DEFAULT,
         itemType: ShareCardItemType = ShareCardItemType.HADITH
     ): Result<Unit> = shareCardImage(
         context = context,
@@ -1479,7 +1399,7 @@ object DailyShareCardGenerator {
         format: ShareCardFormat,
         theme: ShareCardTheme,
         fontSize: ShareCardFontSize = ShareCardFontSize.DEFAULT,
-        design: ShareCardDesign = ShareCardDesign.CLASSIC_MOSQUE_ARCH,
+        design: ShareCardDesign = ShareCardDesign.DEFAULT,
         itemType: ShareCardItemType = ShareCardItemType.HADITH
     ): Result<Unit> {
         return runCatching {
@@ -1552,7 +1472,7 @@ object DailyShareCardGenerator {
         format: ShareCardFormat,
         theme: ShareCardTheme,
         fontSize: ShareCardFontSize = ShareCardFontSize.DEFAULT,
-        design: ShareCardDesign = ShareCardDesign.CLASSIC_MOSQUE_ARCH,
+        design: ShareCardDesign = ShareCardDesign.DEFAULT,
         itemType: ShareCardItemType = ShareCardItemType.HADITH
     ): Result<Unit> = shareCardToDirectTarget(
         context = context,

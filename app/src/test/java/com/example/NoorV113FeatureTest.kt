@@ -154,10 +154,10 @@ class NoorV113FeatureTest {
         val reciterCredit = QuranReciter.ALAFASY.recitationCreditLine(LANG_EN)
 
         for (design in listOf(
-            ShareCardDesign.CLASSIC_MOSQUE_ARCH,
-            ShareCardDesign.GEOMETRIC_8_POINT_STAR,
-            ShareCardDesign.CALLIGRAPHY_BANNER,
-            ShareCardDesign.OTTOMAN_TRIPLE_DOME,
+            ShareCardDesign.TEAL_LATTICE_SCALLOPED_ARCH,
+            ShareCardDesign.GREEN_GOLD_STAR_CIRCLE,
+            ShareCardDesign.INDIGO_DAMASCENE_DIAMOND,
+            ShareCardDesign.HONEY_LINEN_TULIP,
             ShareCardDesign.entries.last()
         )) {
             val pngCard = DailyShareCardGenerator.renderDailyCard(

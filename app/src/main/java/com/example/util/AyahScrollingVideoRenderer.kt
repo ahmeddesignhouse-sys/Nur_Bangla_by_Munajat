@@ -328,15 +328,15 @@ class AyahScrollingVideoRenderer private constructor(
             val specialLabel = entry.specialDayLabel(lang)
             val hasReciterCredit = !reciterCreditLine.isNullOrBlank()
 
-            val metrics = ShareCardPremiumDesigns.metricsFor(
+            val metrics = ShareCardCatalogSpec.metricsForDesign(
                 design = design,
                 width = width,
                 isStory = isStory,
                 hasSpecialDay = specialLabel != null,
                 hasReciterCredit = hasReciterCredit
             )
-            val outerPadTop = if (isPremium) 0f else 56f
-            val outerPadBottom = if (isPremium) 0f else 56f
+            val outerPadTop = 0f
+            val outerPadBottom = 0f
             val outerLeft = metrics.outerLeft
             val outerRight = metrics.outerRight
             val innerPad = metrics.innerPadX
@@ -471,8 +471,10 @@ class AyahScrollingVideoRenderer private constructor(
 
             val arabicPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = palette.arabicText
-                typeface = typefaces.arabic
+                typeface = android.graphics.Typeface.create(typefaces.arabic, android.graphics.Typeface.BOLD)
                 textSize = arabicSizePx
+                isSubpixelText = true
+                setShadowLayer(2.2f, 0f, 1.4f, palette.arabicShadowColor)
             }
             val bodyPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = palette.bodyText

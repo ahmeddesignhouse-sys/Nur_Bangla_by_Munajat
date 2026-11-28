@@ -24,6 +24,7 @@ import com.example.util.LANG_BN
 import com.example.util.LANG_EN
 import com.example.util.LANG_HI
 import com.example.util.QuranReciter
+import com.example.util.ShareCardDesign
 import com.example.util.ZakatCalculator
 import com.example.util.ZakatHistoryRecord
 import com.example.util.normalizeLanguageCode
@@ -36,7 +37,7 @@ private val Context.noorDataStore: DataStore<Preferences> by preferencesDataStor
 data class LocalAppSettings(
     val languageCode: String = DEFAULT_LANGUAGE_CODE,
     val languagePickerCompleted: Boolean = false,
-    val shareCardDesignId: String = "CLASSIC_MOSQUE_ARCH",
+    val shareCardDesignId: String = ShareCardDesign.DEFAULT.name,
     val districtId: String = "dhaka",
     val useGps: Boolean = false,
     val gpsLatitude: Double? = null,
@@ -132,7 +133,7 @@ class PreferencesDataStore(context: Context) {
         val rawLang = prefs[Keys.LANGUAGE_CODE]
         val normalizedLang = normalizeLanguageCode(rawLang ?: DEFAULT_LANGUAGE_CODE)
         val pickerCompleted = prefs[Keys.LANGUAGE_PICKER_COMPLETED] ?: false
-        val savedDesignId = prefs[Keys.SHARE_CARD_DESIGN] ?: "CLASSIC_MOSQUE_ARCH"
+        val savedDesignId = prefs[Keys.SHARE_CARD_DESIGN] ?: ShareCardDesign.DEFAULT.name
         val legacyPreMin = (prefs[Keys.PRE_PRAYER_MIN] ?: 15).coerceIn(0, 45)
         fun readWaqtSetting(waqt: WaqtType, legacyKey: Preferences.Key<String>, defaultVoice: AdhanVoice, defaultLegacy: AdhanAlertMode): PerPrayerAlertSetting {
             val legacyMode = AdhanAlertMode.safeValueOf(prefs[legacyKey] ?: defaultLegacy.name)

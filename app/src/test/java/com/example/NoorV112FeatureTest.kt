@@ -213,7 +213,7 @@ class NoorV112FeatureTest {
                     format = ShareCardFormat.STORY,
                     theme = ShareCardTheme.DARK_MOSQUE,
                     fontSize = ShareCardFontSize.DEFAULT,
-                    design = ShareCardDesign.CLASSIC_MOSQUE_ARCH,
+                    design = ShareCardDesign.TEAL_LATTICE_SCALLOPED_ARCH,
                     itemType = itemType,
                     allowTallerCard = true
                 )
@@ -239,7 +239,7 @@ class NoorV112FeatureTest {
                     format = ShareCardFormat.FEED,
                     theme = ShareCardTheme.LIGHT_IVORY,
                     fontSize = ShareCardFontSize.DEFAULT,
-                    design = ShareCardDesign.MINIMAL_WHITE,
+                    design = ShareCardDesign.MINIMAL_WHITE_GOLD_STAR,
                     itemType = itemType,
                     allowTallerCard = true
                 )
@@ -261,7 +261,7 @@ class NoorV112FeatureTest {
                     format = ShareCardFormat.STORY,
                     theme = ShareCardTheme.EMERALD_MOSQUE,
                     fontSize = ShareCardFontSize.DEFAULT,
-                    design = ShareCardDesign.KAABA_BLACK_GOLD,
+                    design = ShareCardDesign.OBSIDIAN_GOLD_QUATREFOIL,
                     itemType = itemType,
                     allowTallerCard = false
                 )

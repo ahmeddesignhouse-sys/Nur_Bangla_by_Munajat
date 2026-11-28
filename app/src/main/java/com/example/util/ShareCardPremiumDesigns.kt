@@ -223,184 +223,227 @@ internal object ShareCardPremiumDesigns {
     }
 
     /**
-     * Resolves a signature curated color story for each of the 10 new designs with guaranteed
-     * high-contrast legibility for Arabic, translation, badges, and metadata.
+     * Resolves a signature curated color story for each of the 10 architectural designs (#31–#40),
+     * harmonizing smoothly when the user picks any of the other 11 [ShareCardTheme]s while
+     * preserving calligraphic Arabic ink contrast and crisp legibility.
      */
     fun resolveSignaturePalette(
         design: ShareCardDesign,
-        themePalette: ResolvedCardPalette
+        themePalette: ResolvedCardPalette,
+        theme: ShareCardTheme = ShareCardTheme.DARK_MOSQUE
     ): ResolvedCardPalette {
-        fun blendThemeAccent(sig: Int): Int = ColorUtils.blendARGB(sig, themePalette.ornateGold, 0.14f)
+        val isDefaultTheme = theme == ShareCardTheme.DARK_MOSQUE
+        fun blendAccent(sig: Int): Int =
+            if (isDefaultTheme) sig else ColorUtils.blendARGB(sig, themePalette.ornateGold, 0.38f)
+        fun blendDarkBg(sig: Int, target: Int): Int =
+            if (isDefaultTheme) sig else ColorUtils.blendARGB(sig, target, 0.36f)
+        fun blendLightBg(sig: Int, target: Int): Int =
+            if (isDefaultTheme) sig else ColorUtils.blendARGB(sig, target, 0.16f)
+
+        val darkShadow = Color.argb(120, 0, 0, 0)
+        val lightShadow = Color.argb(26, 20, 24, 34)
 
         return when (design.layoutStyle) {
             ShareCardLayoutStyle.EDITORIAL_GALLERY -> ResolvedCardPalette(
-                bgTop = Color.parseColor("#FAF7F0"),
-                bgBottom = Color.parseColor("#F1ECE1"),
+                bgTop = blendLightBg(Color.parseColor("#FAF7F0"), themePalette.bgTop),
+                bgBottom = blendLightBg(Color.parseColor("#F1ECE1"), themePalette.bgBottom),
                 panelFill = Color.parseColor("#FFFFFF"),
                 panelStroke = Color.parseColor("#D8CCB8"),
-                ornateGold = blendThemeAccent(Color.parseColor("#B5633A")),
+                ornateGold = blendAccent(Color.parseColor("#B5633A")),
                 silhouetteFill = ColorUtils.setAlphaComponent(Color.parseColor("#B5633A"), 36),
                 badgeBg = Color.parseColor("#F4E6DC"),
                 badgeText = Color.parseColor("#7D3B1D"),
                 titleText = Color.parseColor("#181614"),
-                arabicText = Color.parseColor("#161412"),
+                arabicText = Color.parseColor("#2A1810"),
                 bodyText = Color.parseColor("#2A2622"),
                 sourceText = Color.parseColor("#6B5B4E"),
                 dividerColor = Color.parseColor("#C7A98B"),
-                isLightSurface = true
+                isLightSurface = true,
+                isLightPanel = true,
+                arabicShadowColor = lightShadow
             )
 
-            ShareCardLayoutStyle.NOCTURNE_SPLIT_RIBBON -> ResolvedCardPalette(
-                bgTop = Color.parseColor("#0A1024"),
-                bgBottom = Color.parseColor("#121D38"),
-                panelFill = Color.parseColor("#162344"),
-                panelStroke = ColorUtils.setAlphaComponent(Color.parseColor("#F0CF7A"), 130),
-                ornateGold = blendThemeAccent(Color.parseColor("#F0CF7A")),
-                silhouetteFill = ColorUtils.setAlphaComponent(Color.parseColor("#F0CF7A"), 48),
-                badgeBg = Color.parseColor("#21325C"),
-                badgeText = Color.parseColor("#FBE29D"),
-                titleText = Color.parseColor("#FFFDF8"),
-                arabicText = Color.parseColor("#FFFDF5"),
-                bodyText = Color.parseColor("#EAEFF7"),
-                sourceText = Color.parseColor("#C9D6EA"),
-                dividerColor = ColorUtils.setAlphaComponent(Color.parseColor("#F0CF7A"), 170),
-                isLightSurface = false
-            )
+            ShareCardLayoutStyle.NOCTURNE_SPLIT_RIBBON -> {
+                val bgTop = blendDarkBg(Color.parseColor("#0A1024"), themePalette.bgTop)
+                val bgBottom = blendDarkBg(Color.parseColor("#121D38"), themePalette.bgBottom)
+                ResolvedCardPalette(
+                    bgTop = bgTop,
+                    bgBottom = bgBottom,
+                    panelFill = ColorUtils.blendARGB(Color.parseColor("#162344"), bgTop, 0.35f),
+                    panelStroke = ColorUtils.setAlphaComponent(blendAccent(Color.parseColor("#F0CF7A")), 150),
+                    ornateGold = blendAccent(Color.parseColor("#F0CF7A")),
+                    silhouetteFill = ColorUtils.setAlphaComponent(Color.parseColor("#F0CF7A"), 48),
+                    badgeBg = Color.parseColor("#21325C"),
+                    badgeText = Color.parseColor("#FBE29D"),
+                    titleText = Color.parseColor("#FFFDF8"),
+                    arabicText = Color.parseColor("#F7D87C"),
+                    bodyText = Color.parseColor("#EAEFF7"),
+                    sourceText = Color.parseColor("#C9D6EA"),
+                    dividerColor = ColorUtils.setAlphaComponent(Color.parseColor("#F0CF7A"), 170),
+                    isLightSurface = false,
+                    isLightPanel = false,
+                    arabicShadowColor = darkShadow
+                )
+            }
 
             ShareCardLayoutStyle.ANDALUSIAN_MIHRAB_ARCH -> ResolvedCardPalette(
-                bgTop = Color.parseColor("#761F28"),
-                bgBottom = Color.parseColor("#4B1119"),
+                bgTop = blendDarkBg(Color.parseColor("#761F28"), themePalette.bgTop),
+                bgBottom = blendDarkBg(Color.parseColor("#4B1119"), themePalette.bgBottom),
                 panelFill = Color.parseColor("#FAF3E6"),
-                panelStroke = Color.parseColor("#C99A3E"),
-                ornateGold = blendThemeAccent(Color.parseColor("#D8AA4C")),
+                panelStroke = blendAccent(Color.parseColor("#C99A3E")),
+                ornateGold = blendAccent(Color.parseColor("#D8AA4C")),
                 silhouetteFill = ColorUtils.setAlphaComponent(Color.parseColor("#D8AA4C"), 56),
                 badgeBg = Color.parseColor("#EFE1C6"),
                 badgeText = Color.parseColor("#6A1B23"),
                 titleText = Color.parseColor("#2D1614"),
-                arabicText = Color.parseColor("#2A1311"),
+                arabicText = Color.parseColor("#5C141E"),
                 bodyText = Color.parseColor("#351D19"),
                 sourceText = Color.parseColor("#78482B"),
                 dividerColor = Color.parseColor("#C99A3E"),
-                isLightSurface = false
+                isLightSurface = false,
+                isLightPanel = true,
+                arabicShadowColor = lightShadow
             )
 
             ShareCardLayoutStyle.BOTANICAL_PARCHMENT -> ResolvedCardPalette(
-                bgTop = Color.parseColor("#E6EDE3"),
-                bgBottom = Color.parseColor("#D4DFCF"),
+                bgTop = blendLightBg(Color.parseColor("#E6EDE3"), themePalette.bgTop),
+                bgBottom = blendLightBg(Color.parseColor("#D4DFCF"), themePalette.bgBottom),
                 panelFill = Color.parseColor("#FBFBF7"),
                 panelStroke = Color.parseColor("#9BAE8E"),
-                ornateGold = blendThemeAccent(Color.parseColor("#2C543E")),
+                ornateGold = blendAccent(Color.parseColor("#2C543E")),
                 silhouetteFill = ColorUtils.setAlphaComponent(Color.parseColor("#2C543E"), 38),
                 badgeBg = Color.parseColor("#DCE8D6"),
                 badgeText = Color.parseColor("#1D3E2B"),
                 titleText = Color.parseColor("#1A3325"),
-                arabicText = Color.parseColor("#162B1F"),
+                arabicText = Color.parseColor("#14422B"),
                 bodyText = Color.parseColor("#273A2E"),
                 sourceText = Color.parseColor("#4A6653"),
                 dividerColor = Color.parseColor("#8FA887"),
-                isLightSurface = true
+                isLightSurface = true,
+                isLightPanel = true,
+                arabicShadowColor = lightShadow
             )
 
             ShareCardLayoutStyle.MASHRABIYA_LIGHT -> ResolvedCardPalette(
-                bgTop = Color.parseColor("#EFE5D5"),
-                bgBottom = Color.parseColor("#DFCEB5"),
+                bgTop = blendLightBg(Color.parseColor("#EFE5D5"), themePalette.bgTop),
+                bgBottom = blendLightBg(Color.parseColor("#DFCEB5"), themePalette.bgBottom),
                 panelFill = Color.parseColor("#FCF8F1"),
-                panelStroke = Color.parseColor("#B97E3C"),
-                ornateGold = blendThemeAccent(Color.parseColor("#A56625")),
+                panelStroke = blendAccent(Color.parseColor("#B97E3C")),
+                ornateGold = blendAccent(Color.parseColor("#A56625")),
                 silhouetteFill = ColorUtils.setAlphaComponent(Color.parseColor("#A56625"), 46),
                 badgeBg = Color.parseColor("#F2E1C9"),
                 badgeText = Color.parseColor("#6C3D12"),
                 titleText = Color.parseColor("#271A10"),
-                arabicText = Color.parseColor("#23170E"),
+                arabicText = Color.parseColor("#522C0C"),
                 bodyText = Color.parseColor("#342418"),
                 sourceText = Color.parseColor("#75502E"),
                 dividerColor = Color.parseColor("#C69054"),
-                isLightSurface = true
+                isLightSurface = true,
+                isLightPanel = true,
+                arabicShadowColor = lightShadow
             )
 
-            ShareCardLayoutStyle.AURORA_GLASS -> ResolvedCardPalette(
-                bgTop = Color.parseColor("#06232C"),
-                bgBottom = Color.parseColor("#131A3C"),
-                panelFill = Color.argb(145, 16, 38, 56),
-                panelStroke = Color.argb(135, 134, 240, 221),
-                ornateGold = blendThemeAccent(Color.parseColor("#7CEBD4")),
-                silhouetteFill = ColorUtils.setAlphaComponent(Color.parseColor("#7CEBD4"), 52),
-                badgeBg = Color.argb(165, 12, 58, 72),
-                badgeText = Color.parseColor("#CCFBF1"),
-                titleText = Color.WHITE,
-                arabicText = Color.parseColor("#FFFFFF"),
-                bodyText = Color.parseColor("#ECFDF8"),
-                sourceText = Color.parseColor("#A7EFE1"),
-                dividerColor = ColorUtils.setAlphaComponent(Color.parseColor("#7CEBD4"), 160),
-                isLightSurface = false
-            )
+            ShareCardLayoutStyle.AURORA_GLASS -> {
+                val bgTop = blendDarkBg(Color.parseColor("#06232C"), themePalette.bgTop)
+                val bgBottom = blendDarkBg(Color.parseColor("#131A3C"), themePalette.bgBottom)
+                ResolvedCardPalette(
+                    bgTop = bgTop,
+                    bgBottom = bgBottom,
+                    panelFill = Color.argb(175, 14, 34, 52),
+                    panelStroke = Color.argb(150, 134, 240, 221),
+                    ornateGold = blendAccent(Color.parseColor("#7CEBD4")),
+                    silhouetteFill = ColorUtils.setAlphaComponent(Color.parseColor("#7CEBD4"), 52),
+                    badgeBg = Color.argb(180, 12, 58, 72),
+                    badgeText = Color.parseColor("#CCFBF1"),
+                    titleText = Color.WHITE,
+                    arabicText = Color.parseColor("#D8FFF6"),
+                    bodyText = Color.parseColor("#ECFDF8"),
+                    sourceText = Color.parseColor("#A7EFE1"),
+                    dividerColor = ColorUtils.setAlphaComponent(Color.parseColor("#7CEBD4"), 160),
+                    isLightSurface = false,
+                    isLightPanel = false,
+                    arabicShadowColor = darkShadow
+                )
+            }
 
             ShareCardLayoutStyle.OTTOMAN_ILLUMINATED_FOLIO -> ResolvedCardPalette(
-                bgTop = Color.parseColor("#10295B"),
-                bgBottom = Color.parseColor("#0A1B3F"),
+                bgTop = blendDarkBg(Color.parseColor("#10295B"), themePalette.bgTop),
+                bgBottom = blendDarkBg(Color.parseColor("#0A1B3F"), themePalette.bgBottom),
                 panelFill = Color.parseColor("#FDF7EA"),
-                panelStroke = Color.parseColor("#D4A137"),
-                ornateGold = blendThemeAccent(Color.parseColor("#E3B44B")),
+                panelStroke = blendAccent(Color.parseColor("#D4A137")),
+                ornateGold = blendAccent(Color.parseColor("#E3B44B")),
                 silhouetteFill = ColorUtils.setAlphaComponent(Color.parseColor("#E3B44B"), 58),
                 badgeBg = Color.parseColor("#163570"),
                 badgeText = Color.parseColor("#FCE39C"),
                 titleText = Color.parseColor("#17233A"),
-                arabicText = Color.parseColor("#131D30"),
+                arabicText = Color.parseColor("#10295B"),
                 bodyText = Color.parseColor("#232C3D"),
                 sourceText = Color.parseColor("#6D4E16"),
                 dividerColor = Color.parseColor("#D4A137"),
-                isLightSurface = false
+                isLightSurface = false,
+                isLightPanel = true,
+                arabicShadowColor = lightShadow
             )
 
-            ShareCardLayoutStyle.SUNLIT_TERRACOTTA -> ResolvedCardPalette(
-                bgTop = Color.parseColor("#B54B34"),
-                bgBottom = Color.parseColor("#2B1312"),
-                panelFill = Color.argb(188, 43, 18, 17),
-                panelStroke = ColorUtils.setAlphaComponent(Color.parseColor("#F5C384"), 165),
-                ornateGold = blendThemeAccent(Color.parseColor("#F5C384")),
-                silhouetteFill = ColorUtils.setAlphaComponent(Color.parseColor("#F5C384"), 56),
-                badgeBg = Color.parseColor("#6B281B"),
-                badgeText = Color.parseColor("#FFE4B8"),
-                titleText = Color.parseColor("#FFF9F0"),
-                arabicText = Color.parseColor("#FFFDF7"),
-                bodyText = Color.parseColor("#FBEFE3"),
-                sourceText = Color.parseColor("#F0C596"),
-                dividerColor = ColorUtils.setAlphaComponent(Color.parseColor("#F5C384"), 175),
-                isLightSurface = false
-            )
+            ShareCardLayoutStyle.SUNLIT_TERRACOTTA -> {
+                val bgTop = blendDarkBg(Color.parseColor("#B54B34"), themePalette.bgTop)
+                val bgBottom = blendDarkBg(Color.parseColor("#2B1312"), themePalette.bgBottom)
+                ResolvedCardPalette(
+                    bgTop = bgTop,
+                    bgBottom = bgBottom,
+                    panelFill = Color.argb(208, 43, 18, 17),
+                    panelStroke = ColorUtils.setAlphaComponent(blendAccent(Color.parseColor("#F5C384")), 180),
+                    ornateGold = blendAccent(Color.parseColor("#F5C384")),
+                    silhouetteFill = ColorUtils.setAlphaComponent(Color.parseColor("#F5C384"), 56),
+                    badgeBg = Color.parseColor("#6B281B"),
+                    badgeText = Color.parseColor("#FFE4B8"),
+                    titleText = Color.parseColor("#FFF9F0"),
+                    arabicText = Color.parseColor("#F9D496"),
+                    bodyText = Color.parseColor("#FBEFE3"),
+                    sourceText = Color.parseColor("#F0C596"),
+                    dividerColor = ColorUtils.setAlphaComponent(Color.parseColor("#F5C384"), 175),
+                    isLightSurface = false,
+                    isLightPanel = false,
+                    arabicShadowColor = darkShadow
+                )
+            }
 
             ShareCardLayoutStyle.KUFIC_MINIMALIST -> ResolvedCardPalette(
-                bgTop = Color.parseColor("#13161A"),
-                bgBottom = Color.parseColor("#0D0F12"),
+                bgTop = blendDarkBg(Color.parseColor("#13161A"), themePalette.bgTop),
+                bgBottom = blendDarkBg(Color.parseColor("#0D0F12"), themePalette.bgBottom),
                 panelFill = Color.TRANSPARENT,
-                panelStroke = Color.parseColor("#DE9B78"),
-                ornateGold = blendThemeAccent(Color.parseColor("#DE9B78")),
+                panelStroke = blendAccent(Color.parseColor("#DE9B78")),
+                ornateGold = blendAccent(Color.parseColor("#DE9B78")),
                 silhouetteFill = ColorUtils.setAlphaComponent(Color.parseColor("#DE9B78"), 42),
                 badgeBg = Color.parseColor("#22272E"),
                 badgeText = Color.parseColor("#F0B89A"),
                 titleText = Color.parseColor("#F8F6F2"),
-                arabicText = Color.parseColor("#FFFFFF"),
+                arabicText = Color.parseColor("#F2B996"),
                 bodyText = Color.parseColor("#E6E3DC"),
                 sourceText = Color.parseColor("#DF9B78"),
                 dividerColor = Color.parseColor("#DE9B78"),
-                isLightSurface = false
+                isLightSurface = false,
+                isLightPanel = false,
+                arabicShadowColor = darkShadow
             )
 
             ShareCardLayoutStyle.PEARL_CRESCENT_HORIZON -> ResolvedCardPalette(
-                bgTop = Color.parseColor("#1A2B4C"),
-                bgBottom = Color.parseColor("#D9E4F0"),
-                panelFill = Color.argb(242, 252, 253, 255),
-                panelStroke = Color.parseColor("#B58972"),
-                ornateGold = blendThemeAccent(Color.parseColor("#C78B6E")),
+                bgTop = blendDarkBg(Color.parseColor("#1A2B4C"), themePalette.bgTop),
+                bgBottom = blendLightBg(Color.parseColor("#D9E4F0"), themePalette.bgBottom),
+                panelFill = Color.argb(246, 252, 253, 255),
+                panelStroke = blendAccent(Color.parseColor("#B58972")),
+                ornateGold = blendAccent(Color.parseColor("#C78B6E")),
                 silhouetteFill = ColorUtils.setAlphaComponent(Color.parseColor("#1A2B4C"), 46),
                 badgeBg = Color.parseColor("#E8EFF7"),
                 badgeText = Color.parseColor("#1C3159"),
                 titleText = Color.parseColor("#15233E"),
-                arabicText = Color.parseColor("#12203A"),
+                arabicText = Color.parseColor("#13274D"),
                 bodyText = Color.parseColor("#23334F"),
                 sourceText = Color.parseColor("#6D4A3A"),
                 dividerColor = Color.parseColor("#C78B6E"),
-                isLightSurface = true
+                isLightSurface = true,
+                isLightPanel = true,
+                arabicShadowColor = lightShadow
             )
 
             ShareCardLayoutStyle.CLASSIC_CENTERED -> themePalette
@@ -1249,8 +1292,7 @@ internal object ShareCardPremiumDesigns {
         val h = 196
         val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
-        val basePalette = DailyShareCardGenerator.resolvePaletteFor(theme, ShareCardDesign.CLASSIC_MOSQUE_ARCH)
-        val palette = resolveSignaturePalette(design, basePalette)
+        val palette = DailyShareCardGenerator.resolvePaletteFor(theme, design)
 
         drawPremiumBackdropOnly(canvas, w.toFloat(), h.toFloat(), design, palette)
 

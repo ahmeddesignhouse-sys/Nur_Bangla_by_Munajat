@@ -149,7 +149,7 @@ fun DailyShareSheet(
     entry: DailyInspirationEntry,
     languageCode: String = LocalAppLanguage.current,
     initialItemType: ShareCardItemType = ShareCardItemType.HADITH,
-    initialDesignId: String = ShareCardDesign.CLASSIC_MOSQUE_ARCH.name,
+    initialDesignId: String = ShareCardDesign.DEFAULT.name,
     quranReciterId: String = QuranReciter.ALAFASY.id,
     onDesignSelected: (ShareCardDesign) -> Unit = {},
     onStatusMessage: (String) -> Unit,
