@@ -5,6 +5,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.graphics.Bitmap
 import android.media.MediaPlayer
+import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -79,6 +80,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -98,13 +100,16 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
 import android.os.Build
 import com.example.util.AppLinks
 import com.example.util.AudioPlaybackSpeed
@@ -2177,7 +2182,7 @@ private fun DesignThumbnailTile(
 }
 
 @Composable
-private fun FullScreenVideoPreviewDialog(
+internal fun FullScreenVideoPreviewDialog(
     bitmap: Bitmap?,
     entry: DailyInspirationEntry,
     itemType: ShareCardItemType,
@@ -2390,7 +2395,18 @@ private fun FullScreenVideoPreviewDialog(
     }
 
     fun sharePreviewedVideo(platform: SocialSharePlatform?) {
-        if (isEncodingForShare || recitationLoading) return
+        if (isEncodingForShare) return
+        if (recitationLoading) {
+            val waitMsg = tr(
+                languageCode,
+                "অডিও লোড হচ্ছে, এক মুহূর্ত অপেক্ষা করুন...",
+                "Audio is still loading, please wait a moment...",
+                "ऑडियो लोड हो रहा है, कृपया एक क्षण प्रतीक्षा करें..."
+            )
+            previewShareNotice = waitMsg
+            onStatusMessage(waitMsg)
+            return
+        }
         previewShareNotice = null
         scope.launch {
             val activeFiles = recitationFiles.orEmpty()
@@ -2545,11 +2561,21 @@ private fun FullScreenVideoPreviewDialog(
         },
         properties = DialogProperties(
             usePlatformDefaultWidth = false,
-            decorFitsSystemWindows = false,
+            decorFitsSystemWindows = true,
             dismissOnBackPress = true,
             dismissOnClickOutside = false
         )
     ) {
+        val dialogView = LocalView.current
+        SideEffect {
+            (dialogView.parent as? DialogWindowProvider)?.window?.let { dialogWindow ->
+                dialogWindow.setLayout(
+                    WindowManager.LayoutParams.MATCH_PARENT,
+                    WindowManager.LayoutParams.MATCH_PARENT
+                )
+                dialogWindow.setBackgroundDrawableResource(android.R.color.black)
+            }
+        }
         BackHandler(
             onBack = {
                 if (showSharePicker) {
@@ -2707,69 +2733,20 @@ private fun FullScreenVideoPreviewDialog(
             label = "fullscreen_zoom"
         )
 
-        Box(
+        // 3-zone vertical layout guarantees the top close bar, centered 9:16 video preview,
+        // and persistent bottom bar (playback speed + Share button) are ALWAYS visible on real phones.
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .background(Color.Black)
                 .testTag("fullscreen_video_preview_dialog")
         ) {
-            val activeRenderer = scrollingRenderer
-            if (activeRenderer != null) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(vertical = 72.dp, horizontal = 8.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Canvas(
-                        modifier = Modifier
-                            .aspectRatio(
-                                ShareCardVideoGenerator.VIDEO_WIDTH.toFloat() /
-                                    ShareCardVideoGenerator.VIDEO_HEIGHT.toFloat()
-                            )
-                            .fillMaxSize()
-                            .clip(RoundedCornerShape(16.dp))
-                            .testTag("fullscreen_ayah_scrolling_canvas")
-                    ) {
-                        val scaleX = size.width / ShareCardVideoGenerator.VIDEO_WIDTH.toFloat()
-                        val scaleY = size.height / ShareCardVideoGenerator.VIDEO_HEIGHT.toFloat()
-                        drawIntoCanvas { composeCanvas ->
-                            val native = composeCanvas.nativeCanvas
-                            native.save()
-                            native.scale(scaleX, scaleY)
-                            activeRenderer.drawFrameAt(native, previewTimeMs)
-                            native.restore()
-                        }
-                    }
-                }
-            } else if (bitmap != null) {
-                Image(
-                    bitmap = bitmap.asImageBitmap(),
-                    contentDescription = tr(languageCode, "ভিডিও প্রিভিউ", "Full-screen video preview"),
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(vertical = 72.dp, horizontal = 8.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .graphicsLayer {
-                            scaleX = kenBurnsZoom
-                            scaleY = kenBurnsZoom
-                        }
-                )
-            } else {
-                CircularProgressIndicator(
-                    color = Color.White,
-                    modifier = Modifier.align(Alignment.Center)
-                )
-            }
-
+            // 1. Top Bar: audio/reciter/music status pill + Close (X) button
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .align(Alignment.TopCenter)
-                    .statusBarsPadding()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -2777,9 +2754,9 @@ private fun FullScreenVideoPreviewDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Surface(
-                        color = Color.Black.copy(alpha = 0.72f),
+                        color = Color.Black.copy(alpha = 0.78f),
                         shape = RoundedCornerShape(20.dp),
-                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.25f)),
+                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.28f)),
                         modifier = Modifier.weight(1f, fill = false)
                     ) {
                         Row(
@@ -2851,7 +2828,7 @@ private fun FullScreenVideoPreviewDialog(
                         modifier = Modifier
                             .size(48.dp)
                             .minimumInteractiveComponentSize()
-                            .background(Color.Black.copy(alpha = 0.75f), CircleShape)
+                            .background(Color.Black.copy(alpha = 0.78f), CircleShape)
                             .border(1.dp, Color.White.copy(alpha = 0.4f), CircleShape)
                             .testTag("fullscreen_preview_close_x")
                     ) {
@@ -2898,28 +2875,79 @@ private fun FullScreenVideoPreviewDialog(
                 }
             }
 
-            Column(
+            // 2. Center Video Preview Canvas + Expandable Share Platform Picker Overlay
+            Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .align(Alignment.BottomCenter)
-                    .navigationBarsPadding()
-                    .padding(horizontal = 20.dp, vertical = 14.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+                    .weight(1f)
+                    .fillMaxWidth(),
+                contentAlignment = Alignment.Center
             ) {
-                // Share Platform Picker Panel (opened via the Share button inside video preview)
+                val activeRenderer = scrollingRenderer
+                if (activeRenderer != null) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 10.dp, vertical = 4.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Canvas(
+                            modifier = Modifier
+                                .aspectRatio(
+                                    ShareCardVideoGenerator.VIDEO_WIDTH.toFloat() /
+                                        ShareCardVideoGenerator.VIDEO_HEIGHT.toFloat()
+                                )
+                                .fillMaxSize()
+                                .clip(RoundedCornerShape(16.dp))
+                                .testTag("fullscreen_ayah_scrolling_canvas")
+                        ) {
+                            val scaleX = size.width / ShareCardVideoGenerator.VIDEO_WIDTH.toFloat()
+                            val scaleY = size.height / ShareCardVideoGenerator.VIDEO_HEIGHT.toFloat()
+                            drawIntoCanvas { composeCanvas ->
+                                val native = composeCanvas.nativeCanvas
+                                native.save()
+                                native.scale(scaleX, scaleY)
+                                activeRenderer.drawFrameAt(native, previewTimeMs)
+                                native.restore()
+                            }
+                        }
+                    }
+                } else if (bitmap != null) {
+                    Image(
+                        bitmap = bitmap.asImageBitmap(),
+                        contentDescription = tr(languageCode, "ভিডিও প্রিভিউ", "Full-screen video preview"),
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 10.dp, vertical = 4.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .graphicsLayer {
+                                scaleX = kenBurnsZoom
+                                scaleY = kenBurnsZoom
+                            }
+                    )
+                } else {
+                    CircularProgressIndicator(
+                        color = Color.White,
+                        modifier = Modifier.align(Alignment.Center)
+                    )
+                }
+
+                // Share Platform Picker Panel (opened via the bottom-bar Share button)
                 if (showSharePicker) {
                     Surface(
-                        color = Color(0xEE121619),
+                        color = Color(0xF5121619),
                         shape = RoundedCornerShape(20.dp),
-                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.25f)),
+                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.28f)),
                         modifier = Modifier
+                            .align(Alignment.BottomCenter)
                             .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 8.dp)
                             .testTag("fullscreen_preview_share_panel")
                     ) {
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .verticalScroll(rememberScrollState())
                                 .padding(horizontal = 14.dp, vertical = 12.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
@@ -2986,7 +3014,7 @@ private fun FullScreenVideoPreviewDialog(
                                     rowPlatforms.forEach { platform ->
                                         OutlinedButton(
                                             onClick = { sharePreviewedVideo(platform) },
-                                            enabled = !isEncodingForShare && !recitationLoading,
+                                            enabled = !isEncodingForShare,
                                             contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
                                             shape = RoundedCornerShape(12.dp),
                                             colors = ButtonDefaults.outlinedButtonColors(
@@ -3016,7 +3044,7 @@ private fun FullScreenVideoPreviewDialog(
 
                             OutlinedButton(
                                 onClick = { sharePreviewedVideo(null) },
-                                enabled = !isEncodingForShare && !recitationLoading,
+                                enabled = !isEncodingForShare,
                                 shape = RoundedCornerShape(12.dp),
                                 colors = ButtonDefaults.outlinedButtonColors(
                                     containerColor = Color.White.copy(alpha = 0.12f),
@@ -3059,22 +3087,38 @@ private fun FullScreenVideoPreviewDialog(
                         }
                     }
                 }
+            }
 
-                // Live Playback Speed Bar (0.75x / 1x / 1.25x / 1.5x) visible while audio plays
-                if (hasRecitation && !showSharePicker) {
+            // 3. Persistent Bottom Control Bar: Playback Speed (0.75x..1.5x) + Clearly Visible Share Button
+            // Always visible while the preview plays (for BOTH Ayah and Hadith videos).
+            Surface(
+                color = Color(0xFF12161B),
+                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f)),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("fullscreen_preview_bottom_bar")
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    // Playback Speed Bar (0.75x / 1x / 1.25x / 1.5x)
                     Surface(
                         color = Color.Black.copy(alpha = 0.72f),
-                        shape = RoundedCornerShape(18.dp),
-                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.28f)),
+                        shape = RoundedCornerShape(14.dp),
+                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.24f)),
                         modifier = Modifier
-                            .fillMaxWidth()
+                            .weight(1f)
                             .testTag("preview_playback_speed_bar")
                     ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 8.dp, vertical = 6.dp),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                .padding(horizontal = 4.dp, vertical = 4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             AudioPlaybackSpeed.entries.forEach { speed ->
@@ -3082,68 +3126,38 @@ private fun FullScreenVideoPreviewDialog(
                                 Surface(
                                     onClick = { onPlaybackSpeedSelected(speed) },
                                     color = if (selected) Color(0xFFFFD875) else Color.White.copy(alpha = 0.14f),
-                                    shape = RoundedCornerShape(12.dp),
+                                    shape = RoundedCornerShape(10.dp),
                                     modifier = Modifier
                                         .weight(1f)
-                                        .height(36.dp)
+                                        .height(40.dp)
                                         .testTag("preview_speed_${speed.label}")
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
                                         Text(
                                             text = speed.label,
-                                            style = MaterialTheme.typography.labelMedium,
+                                            fontSize = 11.sp,
                                             fontWeight = FontWeight.Bold,
-                                            color = if (selected) Color.Black else Color.White
+                                            color = if (selected) Color.Black else Color.White,
+                                            maxLines = 1,
+                                            softWrap = false
                                         )
                                     }
                                 }
                             }
                         }
                     }
-                }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Button(
-                        onClick = onClose,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color.White,
-                            contentColor = Color.Black
-                        ),
-                        shape = RoundedCornerShape(24.dp),
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(50.dp)
-                            .testTag("fullscreen_preview_close_button")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Close,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = tr(languageCode, "বন্ধ করুন", "Close", "बंद करें"),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1
-                        )
-                    }
-
+                    // Prominent Always-Visible Share Button (next to playback speed control)
                     Button(
                         onClick = { showSharePicker = !showSharePicker },
-                        enabled = !recitationLoading,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Color(0xFFFFD875),
                             contentColor = Color.Black
                         ),
-                        shape = RoundedCornerShape(24.dp),
+                        shape = RoundedCornerShape(14.dp),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                         modifier = Modifier
-                            .weight(1f)
-                            .height(50.dp)
+                            .height(48.dp)
                             .testTag("fullscreen_preview_share_button")
                     ) {
                         Icon(
@@ -3153,10 +3167,11 @@ private fun FullScreenVideoPreviewDialog(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = tr(languageCode, "শেয়ার করুন", "Share", "शेयर करें"),
+                            text = tr(languageCode, "শেয়ার", "Share", "शेयर"),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
-                            maxLines = 1
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                 }
