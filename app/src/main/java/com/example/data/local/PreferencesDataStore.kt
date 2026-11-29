@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
@@ -19,6 +20,8 @@ import com.example.data.model.PerPrayerAlertSetting
 import com.example.data.model.ThemeMode
 import com.example.data.model.WaqtAlertConfig
 import com.example.data.model.WaqtType
+import com.example.util.AudioPlaybackSpeed
+import com.example.util.AyahPassageLength
 import com.example.util.DEFAULT_LANGUAGE_CODE
 import com.example.util.LANG_BN
 import com.example.util.LANG_EN
@@ -38,6 +41,8 @@ data class LocalAppSettings(
     val languageCode: String = DEFAULT_LANGUAGE_CODE,
     val languagePickerCompleted: Boolean = false,
     val shareCardDesignId: String = ShareCardDesign.DEFAULT.name,
+    val ayahPassageLengthId: String = AyahPassageLength.DEFAULT.id,
+    val audioPlaybackSpeed: Float = AudioPlaybackSpeed.DEFAULT.rate,
     val districtId: String = "dhaka",
     val useGps: Boolean = false,
     val gpsLatitude: Double? = null,
@@ -89,6 +94,8 @@ class PreferencesDataStore(context: Context) {
         val LANGUAGE_CODE = stringPreferencesKey("language_code")
         val LANGUAGE_PICKER_COMPLETED = booleanPreferencesKey("language_picker_completed")
         val SHARE_CARD_DESIGN = stringPreferencesKey("share_card_design")
+        val AYAH_PASSAGE_LENGTH = stringPreferencesKey("ayah_passage_length")
+        val AUDIO_PLAYBACK_SPEED = floatPreferencesKey("audio_playback_speed")
         val DISTRICT_ID = stringPreferencesKey("district_id")
         val USE_GPS = booleanPreferencesKey("use_gps")
         val GPS_LAT = doublePreferencesKey("gps_lat")
@@ -153,6 +160,8 @@ class PreferencesDataStore(context: Context) {
             languageCode = normalizedLang,
             languagePickerCompleted = pickerCompleted,
             shareCardDesignId = savedDesignId,
+            ayahPassageLengthId = AyahPassageLength.fromId(prefs[Keys.AYAH_PASSAGE_LENGTH]).id,
+            audioPlaybackSpeed = AudioPlaybackSpeed.fromRate(prefs[Keys.AUDIO_PLAYBACK_SPEED]).rate,
             districtId = prefs[Keys.DISTRICT_ID] ?: "dhaka",
             useGps = prefs[Keys.USE_GPS] ?: false,
             gpsLatitude = prefs[Keys.GPS_LAT],
@@ -240,6 +249,20 @@ class PreferencesDataStore(context: Context) {
     suspend fun setShareCardDesign(designId: String) {
         dataStore.edit {
             it[Keys.SHARE_CARD_DESIGN] = designId
+        }
+    }
+
+    suspend fun setAyahPassageLength(lengthId: String) {
+        val valid = AyahPassageLength.fromId(lengthId).id
+        dataStore.edit {
+            it[Keys.AYAH_PASSAGE_LENGTH] = valid
+        }
+    }
+
+    suspend fun setAudioPlaybackSpeed(rate: Float) {
+        val valid = AudioPlaybackSpeed.fromRate(rate).rate
+        dataStore.edit {
+            it[Keys.AUDIO_PLAYBACK_SPEED] = valid
         }
     }
 

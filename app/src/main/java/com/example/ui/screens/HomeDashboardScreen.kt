@@ -112,9 +112,49 @@ import com.example.util.LocalAppLanguage
 import com.example.util.LocationHelper
 import com.example.util.ShareCardDesign
 import com.example.util.ShareCardItemType
+import com.example.util.AudioPlaybackSpeed
+import com.example.util.AyahPassageLength
 import com.example.util.isBanglaLang
 import com.example.util.isHindiLang
+import com.example.util.PrayerTimeCalculator
 import com.example.util.tr
+
+const val SLIM_LOCATION_BAR_HEIGHT_DP = 44
+
+/**
+ * Formats a concise single-line "City, Country" label for the slim Prayer tab header bar.
+ */
+fun formatSlimLocationLabel(uiState: NoorUiState, lang: String): String {
+    val countryBd = tr(lang, "বাংলাদেশ", "Bangladesh", "बांग्लादेश")
+    val settings = uiState.settings
+    val rawGpsLabel = settings.gpsLocationLabel?.trim()?.takeIf { it.isNotBlank() }
+    val isManual = !settings.useGps || settings.gpsLatitude == null || settings.gpsLongitude == null
+    if (isManual) {
+        return "${uiState.activeDistrict.displayName(lang)}, $countryBd"
+    }
+    val insideBd = PrayerTimeCalculator.isInsideBangladesh(
+        uiState.activeLatitude,
+        uiState.activeLongitude
+    )
+    if (rawGpsLabel != null) {
+        return if (rawGpsLabel.contains(",")) {
+            rawGpsLabel
+        } else if (insideBd) {
+            "$rawGpsLabel, $countryBd"
+        } else {
+            rawGpsLabel
+        }
+    }
+    return if (insideBd) {
+        "${uiState.activeDistrict.displayName(lang)}, $countryBd"
+    } else {
+        uiState.locationDisplayTitle
+            .removeSuffix(" (GPS)")
+            .removeSuffix(" (জিপিএস)")
+            .removeSuffix(" (जीपीएस)")
+            .trim()
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -134,6 +174,9 @@ fun HomeDashboardScreen(
     onOpenQuranTab: () -> Unit,
     onRamadanModeChanged: (Boolean) -> Unit,
     onShareCardDesignChanged: (ShareCardDesign) -> Unit = {},
+    onAyahPassageLengthChanged: (AyahPassageLength) -> Unit = {},
+    onAudioPlaybackSpeedChanged: (AudioPlaybackSpeed) -> Unit = {},
+    onOpenLocationSettings: () -> Unit = {},
     onStatusMessage: (String) -> Unit
 ) {
     val context = LocalContext.current
@@ -141,9 +184,7 @@ fun HomeDashboardScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
     val lang = LocalAppLanguage.current
 
-    var showDistrictSheet by remember { mutableStateOf(false) }
     var showMethodSheet by remember { mutableStateOf(false) }
-    var showThemeSheet by remember { mutableStateOf(false) }
     var alertDialogWaqt by remember { mutableStateOf<WaqtType?>(null) }
     var shareEntry by remember { mutableStateOf<DailyInspirationEntry?>(null) }
     var shareItemType by remember { mutableStateOf(ShareCardItemType.HADITH) }
@@ -210,110 +251,70 @@ fun HomeDashboardScreen(
         }
     }
 
-    val locationLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission()
-    ) { granted ->
-        if (granted) {
-            fetchGps(true)
-        } else {
-            onStatusMessage(
-                tr(
-                    lang,
-                    "লোকেশন অনুমতি দেওয়া হয়নি; ৬৪ জেলার তালিকা থেকে জেলা নির্বাচন করুন।",
-                    "Location permission denied; choose a district from the 64-district list."
-                )
-            )
-            showDistrictSheet = true
-        }
-    }
-
     val schedule = uiState.todaySchedule
+    val slimLocationLabel = remember(uiState.activeDistrict, uiState.settings.useGps, uiState.settings.gpsLocationLabel, uiState.locationDisplayTitle, lang) {
+        formatSlimLocationLabel(uiState, lang)
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // Location & Timezone Header Bar
+        // Slim single-line Location Bar: City + Country on left, small GPS icon on right; taps open Location settings
         item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(SLIM_LOCATION_BAR_HEIGHT_DP.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable { onOpenLocationSettings() }
+                    .testTag("slim_location_bar"),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
+                shape = RoundedCornerShape(12.dp)
             ) {
-                Surface(
+                Row(
                     modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(14.dp))
-                        .clickable { showDistrictSheet = true }
-                        .testTag("district_selector_button"),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
-                    shape = RoundedCornerShape(14.dp)
+                        .fillMaxSize()
+                        .padding(horizontal = 12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(end = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.LocationOn,
-                            contentDescription = tr(lang, "লোকেশন নির্বাচন", "Select location"),
-                            tint = MaterialTheme.colorScheme.primary
+                            contentDescription = tr(lang, "লোকেশন সেটিংস", "Location settings", "लोकेशन सेटिंग्स"),
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp)
                         )
-                        Column {
-                            Text(
-                                text = uiState.locationDisplayTitle,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                text = "${uiState.locationSubtitle} • ${tr(lang, "পরিবর্তন", "Change")}",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
+                        Text(
+                            text = slimLocationLabel,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.testTag("slim_location_text")
+                        )
                     }
-                }
-
-                Spacer(modifier = Modifier.width(8.dp))
-
-                IconButton(
-                    onClick = { showThemeSheet = true },
-                    modifier = Modifier
-                        .minimumInteractiveComponentSize()
-                        .background(MaterialTheme.colorScheme.secondaryContainer, CircleShape)
-                        .testTag("quick_theme_button")
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Palette,
-                        contentDescription = tr(lang, "থিম পরিবর্তন", "Change theme"),
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(6.dp))
-
-                IconButton(
-                    onClick = {
-                        val hasPerm = ContextCompat.checkSelfPermission(
-                            context,
-                            Manifest.permission.ACCESS_COARSE_LOCATION
-                        ) == PackageManager.PERMISSION_GRANTED
-                        if (hasPerm) {
-                            fetchGps(true)
-                        } else {
-                            locationLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
-                        }
-                    },
-                    modifier = Modifier
-                        .minimumInteractiveComponentSize()
-                        .background(MaterialTheme.colorScheme.primaryContainer, CircleShape)
-                        .testTag("gps_detect_button")
-                ) {
                     Icon(
                         imageVector = Icons.Default.GpsFixed,
-                        contentDescription = tr(lang, "অটো জিপিএস লোকেশন", "Auto GPS location"),
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer
+                        contentDescription = tr(lang, "জিপিএস লোকেশন", "GPS location", "जीपीएस लोकेशन"),
+                        tint = if (uiState.settings.useGps) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                        modifier = Modifier
+                            .size(18.dp)
+                            .testTag("slim_location_gps_icon")
                     )
                 }
             }
@@ -1396,17 +1397,6 @@ fun HomeDashboardScreen(
         }
     }
 
-    if (showDistrictSheet) {
-        DistrictPickerSheet(
-            selectedDistrictId = if (uiState.settings.useGps) "" else uiState.activeDistrict.id,
-            onSelect = { district ->
-                onSelectDistrict(district)
-                showDistrictSheet = false
-            },
-            onDismiss = { showDistrictSheet = false }
-        )
-    }
-
     if (showMethodSheet) {
         ModalBottomSheet(onDismissRequest = { showMethodSheet = false }) {
             Column(
@@ -1530,102 +1520,18 @@ fun HomeDashboardScreen(
         }
     }
 
-    if (showThemeSheet) {
-        ModalBottomSheet(onDismissRequest = { showThemeSheet = false }) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-                Text(
-                    text = tr(lang, "অ্যাপের থিম নির্বাচন করুন", "Choose App Theme"),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    ThemeMode.entries.forEach { mode ->
-                        FilterChip(
-                            selected = uiState.settings.themeMode == mode,
-                            onClick = { onThemeModeChanged(mode) },
-                            label = { Text(mode.title(lang), style = MaterialTheme.typography.labelSmall) },
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                }
-                Text(
-                    text = tr(lang, "রঙের থিম (৬টি):", "Color Themes (6):"),
-                    style = MaterialTheme.typography.labelLarge
-                )
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    AccentTheme.entries.chunked(3).forEach { rowThemes ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            rowThemes.forEach { accent ->
-                                val primaryColor = Color(accent.primaryColorHex)
-                                val secondaryColor = Color(accent.secondaryColorHex)
-                                val selected = uiState.settings.accentTheme == accent
-                                Surface(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .clip(RoundedCornerShape(14.dp))
-                                        .clickable { onAccentThemeChanged(accent) }
-                                        .then(
-                                            if (selected) Modifier.border(2.dp, primaryColor, RoundedCornerShape(14.dp))
-                                            else Modifier
-                                        ),
-                                    color = primaryColor.copy(alpha = 0.12f),
-                                    shape = RoundedCornerShape(14.dp)
-                                ) {
-                                    Column(
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                                    ) {
-                                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .size(18.dp)
-                                                    .clip(CircleShape)
-                                                    .background(primaryColor)
-                                            )
-                                            Box(
-                                                modifier = Modifier
-                                                    .size(18.dp)
-                                                    .clip(CircleShape)
-                                                    .background(secondaryColor)
-                                            )
-                                        }
-                                        Text(
-                                            text = accent.title(lang),
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                            maxLines = 1
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                Spacer(modifier = Modifier.height(16.dp))
-            }
-        }
-    }
-
     shareEntry?.let { entry ->
         DailyShareSheet(
             entry = entry,
             languageCode = lang,
             initialItemType = shareItemType,
             initialDesignId = uiState.settings.shareCardDesignId,
+            initialAyahPassageLengthId = uiState.settings.ayahPassageLengthId,
+            initialPlaybackSpeed = AudioPlaybackSpeed.fromRate(uiState.settings.audioPlaybackSpeed),
             quranReciterId = uiState.settings.quranReciterId,
             onDesignSelected = onShareCardDesignChanged,
+            onAyahPassageLengthSelected = onAyahPassageLengthChanged,
+            onPlaybackSpeedSelected = onAudioPlaybackSpeedChanged,
             onStatusMessage = onStatusMessage,
             onDismiss = { shareEntry = null }
         )

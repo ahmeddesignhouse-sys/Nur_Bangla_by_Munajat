@@ -18,9 +18,11 @@ import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.filled.AccessTimeFilled
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.Explore
+import androidx.compose.material.icons.filled.LibraryBooks
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.AccessTime
 import androidx.compose.material.icons.outlined.Explore
+import androidx.compose.material.icons.outlined.LibraryBooks
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -71,6 +73,7 @@ import com.example.ui.screens.AsmaulHusnaScreen
 import com.example.ui.screens.DailyInspirationScreen
 import com.example.ui.screens.DuaAzkarScreen
 import com.example.ui.screens.FirstRunLanguagePickerScreen
+import com.example.ui.screens.HadithTabScreen
 import com.example.ui.screens.HajjUmrahGuideScreen
 import com.example.ui.screens.HalalFinderScreen
 import com.example.ui.screens.HijriCalendarScreen
@@ -109,7 +112,7 @@ private const val ROUTE_DAILY_INSPIRATION = "daily_inspiration"
 private const val ROUTE_HAJJ_UMRAH_GUIDE = "hajj_umrah_guide"
 private const val ROUTE_HALAL_FINDER = "halal_finder"
 
-private enum class NoorRoute(
+internal enum class NoorRoute(
     val route: String,
     val labelBn: String,
     val labelEn: String,
@@ -119,6 +122,7 @@ private enum class NoorRoute(
 ) {
     HOME("home", "সময়সূচী", "Prayer", "नमाज़", Icons.Filled.AccessTimeFilled, Icons.Outlined.AccessTime),
     QURAN("quran", "কুরআন", "Quran", "क़ुरआन", Icons.AutoMirrored.Filled.MenuBook, Icons.AutoMirrored.Outlined.MenuBook),
+    HADITH("hadith", "হাদিস", "Hadith", "हदीस", Icons.Filled.LibraryBooks, Icons.Outlined.LibraryBooks),
     TOOLS("tools", "টুলস", "Tools", "टूल्स", Icons.Filled.Explore, Icons.Outlined.Explore),
     PROFILE("profile", "সেটিংস", "Settings", "सेटिंग्स", Icons.Filled.Settings, Icons.Outlined.Settings);
 
@@ -498,6 +502,8 @@ private fun MainNoorContent(
         else -> currentRoute
     }
 
+    var settingsScrollSection by remember { mutableStateOf<String?>(null) }
+
     val navigateToTab: (String) -> Unit = { route ->
         navController.navigate(route) {
             popUpTo(navController.graph.findStartDestination().id) {
@@ -529,7 +535,7 @@ private fun MainNoorContent(
                                         contentDescription = label
                                     )
                                 },
-                                label = { Text(label) },
+                                label = { Text(label, maxLines = 1, softWrap = false) },
                                 modifier = Modifier.testTag("nav_tab_${tab.route}")
                             )
                         }
@@ -629,6 +635,12 @@ private fun MainNoorContent(
                                 },
                                 onRamadanModeChanged = viewModel::setRamadanMode,
                                 onShareCardDesignChanged = viewModel::setShareCardDesign,
+                                onAyahPassageLengthChanged = viewModel::setAyahPassageLength,
+                                onAudioPlaybackSpeedChanged = viewModel::setAudioPlaybackSpeed,
+                                onOpenLocationSettings = {
+                                    settingsScrollSection = com.example.ui.screens.SETTINGS_SECTION_LOCATION
+                                    navigateToTab(NoorRoute.PROFILE.route)
+                                },
                                 onStatusMessage = viewModel::showMessage
                             )
                         }
@@ -638,8 +650,12 @@ private fun MainNoorContent(
                                 entries = uiState.recentInspirations,
                                 nextSlotCountdown = uiState.nextInspirationCountdown,
                                 initialShareCardDesignId = uiState.settings.shareCardDesignId,
+                                initialAyahPassageLengthId = uiState.settings.ayahPassageLengthId,
+                                initialAudioPlaybackSpeed = uiState.settings.audioPlaybackSpeed,
                                 quranReciterId = uiState.settings.quranReciterId,
                                 onShareCardDesignChanged = viewModel::setShareCardDesign,
+                                onAyahPassageLengthChanged = viewModel::setAyahPassageLength,
+                                onAudioPlaybackSpeedChanged = viewModel::setAudioPlaybackSpeed,
                                 onStatusMessage = viewModel::showMessage,
                                 onBack = { navController.popBackStack() }
                             )
@@ -658,7 +674,21 @@ private fun MainNoorContent(
                                 onNextAudioAyah = viewModel::nextQuranAudioAyah,
                                 onPreviousAudioAyah = viewModel::previousQuranAudioAyah,
                                 onStopAudio = viewModel::stopQuranAudio,
+                                onAudioPlaybackSpeedChanged = viewModel::setAudioPlaybackSpeed,
                                 onToggleAyahReadToday = viewModel::toggleAyahReadToday
+                            )
+                        }
+
+                        composable(NoorRoute.HADITH.route) {
+                            HadithTabScreen(
+                                uiState = uiState,
+                                onPlayHadithAudio = viewModel::playHadithAudio,
+                                onToggleHadithAudioPlayPause = viewModel::toggleHadithAudioPlayPause,
+                                onStopHadithAudio = viewModel::stopHadithAudio,
+                                onAudioPlaybackSpeedChanged = viewModel::setAudioPlaybackSpeed,
+                                onShareCardDesignChanged = viewModel::setShareCardDesign,
+                                onAyahPassageLengthChanged = viewModel::setAyahPassageLength,
+                                onStatusMessage = viewModel::showMessage
                             )
                         }
 
@@ -788,6 +818,8 @@ private fun MainNoorContent(
                         composable(NoorRoute.PROFILE.route) {
                             ProfileSettingsScreen(
                                 uiState = uiState,
+                                initialScrollSection = settingsScrollSection,
+                                onConsumeScrollSection = { settingsScrollSection = null },
                                 onLanguageChanged = { code ->
                                     viewModel.setLanguageCode(code) { updated ->
                                         AdhanAlarmScheduler.scheduleUpcomingAlarms(context, updated)
@@ -796,6 +828,7 @@ private fun MainNoorContent(
                                 onHijriDayOffsetChanged = viewModel::setHijriDayOffset,
                                 onQuranReciterChanged = viewModel::setQuranReciter,
                                 onDailyQuranGoalChanged = viewModel::setDailyQuranGoal,
+                                onAyahPassageLengthChanged = viewModel::setAyahPassageLength,
                                 onUseGpsChanged = { enabled ->
                                     viewModel.setUseGps(enabled) { updated ->
                                         AdhanAlarmScheduler.scheduleUpcomingAlarms(context, updated)

@@ -74,6 +74,7 @@ import androidx.compose.ui.unit.sp
 import com.example.data.model.Surah
 import com.example.ui.NoorUiState
 import com.example.ui.theme.AmiriFontFamily
+import com.example.util.AudioPlaybackSpeed
 import com.example.util.BanglaUtils
 import com.example.util.LocalAppLanguage
 import com.example.util.QuranAudioState
@@ -93,6 +94,7 @@ fun QuranSearchScreen(
     onNextAudioAyah: () -> Unit,
     onPreviousAudioAyah: () -> Unit,
     onStopAudio: () -> Unit,
+    onAudioPlaybackSpeedChanged: (AudioPlaybackSpeed) -> Unit = {},
     onToggleAyahReadToday: (Int, Int) -> Unit
 ) {
     val lang = LocalAppLanguage.current
@@ -406,6 +408,7 @@ fun QuranSearchScreen(
                     onTogglePlayPause = onToggleAudioPlayPause,
                     onPrevious = onPreviousAudioAyah,
                     onNext = onNextAudioAyah,
+                    onSpeedSelected = onAudioPlaybackSpeedChanged,
                     onClose = onStopAudio
                 )
             }
@@ -801,6 +804,7 @@ fun QuranSearchScreen(
                 onTogglePlayPause = onToggleAudioPlayPause,
                 onPrevious = onPreviousAudioAyah,
                 onNext = onNextAudioAyah,
+                onSpeedSelected = onAudioPlaybackSpeedChanged,
                 onClose = onStopAudio
             )
         }
@@ -846,6 +850,7 @@ private fun QuranAudioPlayerBar(
     onTogglePlayPause: () -> Unit,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
+    onSpeedSelected: (AudioPlaybackSpeed) -> Unit,
     onClose: () -> Unit
 ) {
     val errorMsg = audioState.errorMessage(languageCode)
@@ -974,6 +979,14 @@ private fun QuranAudioPlayerBar(
                     }
                 }
             }
+
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+
+            PlaybackSpeedChipRow(
+                selectedSpeed = audioState.playbackSpeed,
+                onSpeedSelected = onSpeedSelected,
+                tagPrefix = "quran_player_speed"
+            )
         }
     }
 }

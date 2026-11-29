@@ -221,10 +221,14 @@ class NoorV112FeatureTest {
                 assertEquals(1080, storyPng.bitmap.width)
                 assertTrue(storyPng.bitmap.height >= 1920)
                 assertFalse("Longest $itemType Story PNG ($lang) clipped", storyPng.isClipped)
-                assertTrue(
-                    "Longest $itemType Story PNG ($lang) Arabic text must stay large (got ${storyPng.arabicPx})",
-                    storyPng.arabicPx >= 36f
-                )
+                if (itemType == ShareCardItemType.AYAH) {
+                    assertTrue(
+                        "Longest $itemType Story PNG ($lang) Arabic text must stay large (got ${storyPng.arabicPx})",
+                        storyPng.arabicPx >= 36f
+                    )
+                } else {
+                    assertFalse("Hadith Story PNG ($lang) must omit Arabic matn", storyPng.includesArabic)
+                }
                 assertTrue(
                     "Longest $itemType Story PNG ($lang) body text must stay large (got ${storyPng.bodyPx})",
                     storyPng.bodyPx >= 30f

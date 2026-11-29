@@ -22,9 +22,14 @@ import com.example.data.model.Surah
 import com.example.data.model.ThemeMode
 import com.example.data.model.WaqtType
 import com.example.data.repository.NoorRepository
+import com.example.util.AudioPlaybackSpeed
+import com.example.util.AyahPassageLength
 import com.example.util.BanglaUtils
+import com.example.util.DailyHadithItem
 import com.example.util.DailyInspirationCatalog
 import com.example.util.DailyInspirationEntry
+import com.example.util.HadithAudioController
+import com.example.util.HadithAudioState
 import com.example.util.LANG_BN
 import com.example.util.LANG_HI
 import com.example.util.PrayerTimeCalculator
@@ -79,6 +84,7 @@ data class NoorUiState(
     val activeInspirationSlotKey: String = "",
     val nextInspirationCountdown: String = "",
     val quranAudioState: QuranAudioState = QuranAudioState(),
+    val hadithAudioState: HadithAudioState = HadithAudioState(),
     val englishDate: String = "",
     val banglaDate: String = "",
     val hijriDate: String = "",
@@ -109,6 +115,8 @@ class NoorViewModel(
         recordQuranAyahHeard(surahNumber, ayahNumber)
     }
 
+    private val hadithAudioController = HadithAudioController(appContext)
+
     init {
         DailyInspirationCatalog.initialize(appContext)
         loadQuranData()
@@ -124,6 +132,11 @@ class NoorViewModel(
         viewModelScope.launch {
             quranAudioController.audioState.collect { audio ->
                 _uiState.update { it.copy(quranAudioState = audio) }
+            }
+        }
+        viewModelScope.launch {
+            hadithAudioController.state.collect { audio ->
+                _uiState.update { it.copy(hadithAudioState = audio) }
             }
         }
     }
@@ -199,6 +212,9 @@ class NoorViewModel(
                     hijriDayOffset = settings.hijriDayOffset
                 )
                 quranAudioController.setReciter(QuranReciter.fromId(settings.quranReciterId))
+                val savedSpeed = AudioPlaybackSpeed.fromRate(settings.audioPlaybackSpeed)
+                quranAudioController.setPlaybackSpeed(savedSpeed)
+                hadithAudioController.setPlaybackSpeed(savedSpeed)
 
                 val methodTag = todaySchedule.appliedMethod.shortLabel(lang)
                 val (title, subtitle) = if (isManual) {
@@ -802,12 +818,42 @@ class NoorViewModel(
         }
     }
 
+    fun setAyahPassageLength(length: AyahPassageLength) {
+        viewModelScope.launch {
+            repository.preferences.setAyahPassageLength(length.id)
+        }
+    }
+
+    fun setAudioPlaybackSpeed(speed: AudioPlaybackSpeed) {
+        quranAudioController.setPlaybackSpeed(speed)
+        hadithAudioController.setPlaybackSpeed(speed)
+        viewModelScope.launch {
+            repository.preferences.setAudioPlaybackSpeed(speed.rate)
+        }
+    }
+
+    fun playHadithAudio(item: DailyHadithItem) {
+        quranAudioController.stop()
+        val lang = _uiState.value.settings.languageCode
+        hadithAudioController.playHadith(item, lang)
+    }
+
+    fun toggleHadithAudioPlayPause() {
+        hadithAudioController.togglePlayPause()
+    }
+
+    fun stopHadithAudio() {
+        hadithAudioController.stop()
+    }
+
     fun playSurahAudio(surah: Surah) {
+        hadithAudioController.stop()
         val reciter = QuranReciter.fromId(_uiState.value.settings.quranReciterId)
         quranAudioController.playSurah(surah, reciter)
     }
 
     fun playAyahAudio(surah: Surah, ayahNumber: Int) {
+        hadithAudioController.stop()
         val reciter = QuranReciter.fromId(_uiState.value.settings.quranReciterId)
         quranAudioController.playAyah(surah, ayahNumber, reciter)
     }
@@ -872,6 +918,7 @@ class NoorViewModel(
 
     override fun onCleared() {
         quranAudioController.release()
+        hadithAudioController.release()
         super.onCleared()
     }
 

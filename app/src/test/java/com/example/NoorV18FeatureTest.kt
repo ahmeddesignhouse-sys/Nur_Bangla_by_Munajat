@@ -225,19 +225,32 @@ class NoorV18FeatureTest {
         assertEquals(2, ShareCardFormat.entries.size)
 
         // Story 1080x1920 default MEDIUM renders cleanly without clipping
-        val storyDefault = DailyShareCardGenerator.renderDailyCard(
+        val storyHadith = DailyShareCardGenerator.renderDailyCard(
             context = context,
             entry = entry,
             isEnglish = false,
             format = ShareCardFormat.STORY,
             theme = ShareCardTheme.DARK_MOSQUE,
-            fontSize = ShareCardFontSize.MEDIUM
+            fontSize = ShareCardFontSize.MEDIUM,
+            itemType = com.example.util.ShareCardItemType.HADITH
         )
-        assertFalse("Story default must not clip", storyDefault.isClipped)
-        assertTrue("Hadith text must be readable (got ${storyDefault.hadithBodyPx})", storyDefault.hadithBodyPx >= 24f)
-        assertTrue("Ayah Arabic must be readable (got ${storyDefault.ayahArabicPx})", storyDefault.ayahArabicPx >= 26f)
-        assertTrue("Translation must be readable (got ${storyDefault.ayahTranslationPx})", storyDefault.ayahTranslationPx >= 22f)
-        storyDefault.bitmap.recycle()
+        assertFalse("Story Hadith default must not clip", storyHadith.isClipped)
+        assertTrue("Hadith text must be readable (got ${storyHadith.hadithBodyPx})", storyHadith.hadithBodyPx >= 24f)
+        storyHadith.bitmap.recycle()
+
+        val storyAyah = DailyShareCardGenerator.renderDailyCard(
+            context = context,
+            entry = entry,
+            isEnglish = false,
+            format = ShareCardFormat.STORY,
+            theme = ShareCardTheme.DARK_MOSQUE,
+            fontSize = ShareCardFontSize.MEDIUM,
+            itemType = com.example.util.ShareCardItemType.AYAH
+        )
+        assertFalse("Story Ayah default must not clip", storyAyah.isClipped)
+        assertTrue("Ayah Arabic must be readable (got ${storyAyah.ayahArabicPx})", storyAyah.ayahArabicPx >= 26f)
+        assertTrue("Translation must be readable (got ${storyAyah.ayahTranslationPx})", storyAyah.ayahTranslationPx >= 22f)
+        storyAyah.bitmap.recycle()
 
         // Every combination of 12 themes x 5 font sizes x 2 formats renders cleanly without clipping
         for (theme in ShareCardTheme.entries) {

@@ -52,7 +52,7 @@ class AyahScrollingVideoRenderer private constructor(
     data class VerseBlock(
         val index: Int,
         val ayahNumber: Int,
-        val arabicLayout: StaticLayout,
+        val arabicLayout: StaticLayout?,
         val meaningLayout: StaticLayout,
         val arabicTopY: Float,
         val meaningTopY: Float,
@@ -61,6 +61,15 @@ class AyahScrollingVideoRenderer private constructor(
         val startMs: Long,
         val endMs: Long
     )
+
+    val includesArabic: Boolean
+        get() = verseBlocks.any { it.arabicLayout != null }
+
+    val renderedBodyTexts: List<String>
+        get() = verseBlocks.map { it.meaningLayout.text.toString() }
+
+    val renderedArabicTexts: List<String>
+        get() = verseBlocks.mapNotNull { it.arabicLayout?.text?.toString() }
 
     val viewportHeight: Float
         get() = viewportRect.height()
@@ -210,11 +219,13 @@ class AyahScrollingVideoRenderer private constructor(
                 )
             }
 
-            // Arabic ayat text
-            canvas.save()
-            canvas.translate(contentLeftX, verticalBaseOffset + block.arabicTopY)
-            block.arabicLayout.draw(canvas)
-            canvas.restore()
+            // Arabic ayat text (Ayah videos only; Hadith scrolling videos render selected-language text only)
+            block.arabicLayout?.let { arabicLayout ->
+                canvas.save()
+                canvas.translate(contentLeftX, verticalBaseOffset + block.arabicTopY)
+                arabicLayout.draw(canvas)
+                canvas.restore()
+            }
 
             // Translation text in active language
             canvas.save()
@@ -488,14 +499,14 @@ class AyahScrollingVideoRenderer private constructor(
             }
 
             // Compute exact per-ayah timing windows [startMs, endMs]
-            val totalDurationMs = (totalDurationSeconds.coerceAtLeast(ShareCardVideoGenerator.MIN_AYAH_VIDEO_DURATION_SECONDS)) * 1000L
+            val totalDurationMs = totalDurationSeconds.coerceAtLeast(2) * 1000L
             val resolvedDurationsMs: List<Long> = if (ayahDurationsMs.size == passage.ayahs.size && ayahDurationsMs.all { it > 0L }) {
                 ayahDurationsMs
             } else {
                 val weights = passage.ayahs.map { DailyInspirationCatalog.estimateAyahRecitationSeconds(it).coerceAtLeast(1.0) }
                 val sumW = weights.sum().coerceAtLeast(1.0)
-                val usableMs = (totalDurationMs - 1000L).coerceAtLeast(5_000L)
-                weights.map { w -> ((w / sumW) * usableMs).toLong().coerceAtLeast(1500L) }
+                val usableMs = (totalDurationMs - 600L).coerceAtLeast(1_500L)
+                weights.map { w -> ((w / sumW) * usableMs).toLong().coerceAtLeast(1200L) }
             }
 
             val blocks = ArrayList<VerseBlock>(passage.ayahs.size)
@@ -574,6 +585,230 @@ class AyahScrollingVideoRenderer private constructor(
                 passage = passage,
                 totalDurationMs = totalDurationMs,
                 hasRecitationTiming = hasRecitationTiming,
+                arabicSizePx = arabicSizePx,
+                bodySizePx = bodySizePx,
+                chromeBitmap = chromeBitmap,
+                panelColorForFade = panelColorForFade,
+                palette = palette,
+                viewportRect = viewportRect,
+                contentLeftX = contentLeftX,
+                contentRightX = contentRightX,
+                verseBlocks = blocks,
+                sourceLayout = sourceLayout,
+                sourceTopY = sourceTopY,
+                totalContentHeight = totalContentHeight
+            )
+        }
+
+        /**
+         * Reuses the scrolling card video pipeline for Hadith videos when Bangla narration audio
+         * (`.opus`) is available (v1.16). Renders the Hadith Arabic + translation + source at full
+         * readability across all 40 designs, 12 themes, and 7 font sizes, scrolling smoothly in
+         * sync with the narration duration.
+         */
+        fun createForHadith(
+            context: Context,
+            entry: DailyInspirationEntry,
+            languageCode: String,
+            theme: ShareCardTheme,
+            fontSize: ShareCardFontSize = ShareCardFontSize.DEFAULT,
+            design: ShareCardDesign = ShareCardDesign.DEFAULT,
+            totalDurationSeconds: Int,
+            narrationDurationMs: Long? = null
+        ): AyahScrollingVideoRenderer {
+            val lang = normalizeLanguageCode(languageCode)
+            val width = ShareCardVideoGenerator.VIDEO_WIDTH
+            val height = ShareCardVideoGenerator.VIDEO_HEIGHT
+            val palette = DailyShareCardGenerator.resolvePaletteFor(theme, design)
+            val typefaces = DailyShareCardGenerator.loadTypefaces(context, lang)
+            val specialLabel = entry.specialDayLabel(lang)
+
+            val metrics = ShareCardCatalogSpec.metricsForDesign(
+                design = design,
+                width = width,
+                isStory = true,
+                hasSpecialDay = specialLabel != null,
+                hasReciterCredit = false
+            )
+            val outerLeft = metrics.outerLeft
+            val outerRight = metrics.outerRight
+            val innerPad = metrics.innerPadX
+            val headerHeight = metrics.headerHeight
+            val footerHeight = metrics.footerHeight
+
+            val brandTitle = when (lang) {
+                LANG_BN -> "নূর বাংলা"
+                LANG_HI -> "नूर बांग्ला"
+                else -> "Nur Bangla"
+            }
+            val dateLine = "${entry.gregorianDate(lang)}  •  ${entry.hijriDate(lang)}"
+            val footerLabel = when (lang) {
+                LANG_BN -> "নূর বাংলা • ডাউনলোড করুন"
+                LANG_HI -> "नूर बांग्ला • डाउनलोड करें"
+                else -> "Nur Bangla • Download"
+            }
+
+            val chromeBitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+            val chromeCanvas = Canvas(chromeBitmap)
+            DailyShareCardGenerator.drawCardBackdropHeaderAndFooter(
+                canvas = chromeCanvas,
+                width = width.toFloat(),
+                height = height.toFloat(),
+                design = design,
+                palette = palette,
+                isStory = true,
+                outerPadTop = 0f,
+                outerPadBottom = 0f,
+                outerLeft = outerLeft,
+                outerRight = outerRight,
+                headerHeight = headerHeight,
+                brandTitle = brandTitle,
+                dateLine = dateLine,
+                specialLabel = specialLabel,
+                bodyTypeface = typefaces.body,
+                bodyBold = typefaces.bodyBold,
+                reciterCreditLine = null,
+                footerLabel = footerLabel
+            )
+
+            val panelTop = headerHeight + 10f
+            val panelBottom = height - footerHeight - 10f
+            val panelRect = RectF(outerLeft, panelTop, outerRight, panelBottom)
+            if (ShareCardPremiumDesigns.isPremium(design)) {
+                if (metrics.drawShowcasePanel) {
+                    ShareCardPremiumDesigns.drawPremiumPanel(chromeCanvas, panelRect, design, palette)
+                }
+            } else {
+                ShareCardDesignRenderer.drawDesignPanel(chromeCanvas, panelRect, design, palette)
+            }
+
+            val itemHeader = when (lang) {
+                LANG_BN -> "আজকের হাদিস"
+                LANG_HI -> "आज की हदीस"
+                else -> "HADITH OF THE DAY"
+            }
+            val badgeTextSize = (28f * fontSize.scaleMultiplier).coerceIn(26f, 38f)
+            val badgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = palette.badgeText
+                typeface = typefaces.bodyBold
+                textSize = badgeTextSize
+                textAlign = Paint.Align.CENTER
+            }
+            val badgeWidth = (badgePaint.measureText(itemHeader) + 64f).coerceAtMost(panelRect.width() - 48f)
+            val badgeHeight = badgeTextSize * 1.92f
+            val badgeTop = panelRect.top + 32f
+            val badgeRect = RectF(
+                panelRect.centerX() - badgeWidth / 2f,
+                badgeTop,
+                panelRect.centerX() + badgeWidth / 2f,
+                badgeTop + badgeHeight
+            )
+            chromeCanvas.drawRoundRect(
+                badgeRect,
+                badgeHeight / 2f,
+                badgeHeight / 2f,
+                Paint(Paint.ANTI_ALIAS_FLAG).apply { color = palette.badgeBg }
+            )
+            chromeCanvas.drawRoundRect(
+                badgeRect,
+                badgeHeight / 2f,
+                badgeHeight / 2f,
+                Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    style = Paint.Style.STROKE
+                    strokeWidth = 2f
+                    color = ColorUtils.setAlphaComponent(palette.ornateGold, 165)
+                }
+            )
+            chromeCanvas.drawText(
+                itemHeader,
+                badgeRect.centerX(),
+                badgeRect.centerY() - (badgePaint.descent() + badgePaint.ascent()) / 2f,
+                badgePaint
+            )
+
+            val viewportTop = badgeRect.bottom + 24f
+            val viewportBottom = panelRect.bottom - 28f
+            val viewportRect = RectF(panelRect.left + 12f, viewportTop, panelRect.right - 12f, viewportBottom)
+            val contentLeftX = panelRect.left + innerPad
+            val contentRightX = panelRect.right - innerPad
+            val contentWidth = (contentRightX - contentLeftX).toInt().coerceAtLeast(300)
+
+            val userMul = fontSize.scaleMultiplier
+            // v1.16: Hadith video scrolling text shows ONLY the selected-language text (NO Arabic matn).
+            val arabicSizePx = 0f
+            val bodySizePx = (44f * userMul).coerceIn(34f, 74f)
+            val sourceSizePx = (28f * userMul).coerceIn(24f, 40f)
+
+            val bodyPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = palette.bodyText
+                typeface = typefaces.body
+                textSize = bodySizePx
+            }
+            val sourcePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = palette.sourceText
+                typeface = typefaces.bodyBold
+                textSize = sourceSizePx
+            }
+
+            val totalDurationMs = totalDurationSeconds.coerceAtLeast(2) * 1000L
+            val blockEndMs = (narrationDurationMs ?: totalDurationMs).coerceIn(1_500L, totalDurationMs)
+
+            val bodyLayout = DailyShareCardGenerator.buildStaticLayout(
+                entry.hadith.meaning(lang).trim(), bodyPaint, contentWidth, metrics.bodyAlignment, 1.24f
+            )
+            val blockTop = 16f
+            val meaningTop = blockTop
+            val blockBottom = meaningTop + bodyLayout.height
+
+            val blocks = listOf(
+                VerseBlock(
+                    index = 0,
+                    ayahNumber = 1,
+                    arabicLayout = null,
+                    meaningLayout = bodyLayout,
+                    arabicTopY = blockTop,
+                    meaningTopY = meaningTop,
+                    blockTopY = blockTop,
+                    blockBottomY = blockBottom,
+                    startMs = 0L,
+                    endMs = blockEndMs
+                )
+            )
+
+            val fallbackNote = if (entry.hadith.isHindiFallbackToEnglish(lang)) {
+                "  •  ${DailyInspirationCatalog.HINDI_FALLBACK_NOTE}"
+            } else {
+                ""
+            }
+            val sourceText = "— ${entry.hadith.source(lang)}$fallbackNote"
+            val sourceLayout = DailyShareCardGenerator.buildStaticLayout(
+                sourceText, sourcePaint, contentWidth, metrics.sourceAlignment, 1.12f
+            )
+            val sourceTopY = blockBottom + 36f
+            val totalContentHeight = sourceTopY + sourceLayout.height + 24f
+
+            val panelColorForFade = if (Color.alpha(palette.panelFill) >= 210) {
+                ColorUtils.setAlphaComponent(palette.panelFill, 255)
+            } else {
+                ColorUtils.setAlphaComponent(palette.bgBottom, 255)
+            }
+
+            val placeholderPassage = DailyAyahPassage(
+                ayahs = emptyList(),
+                surahNumber = 0,
+                startAyahNumber = 0,
+                endAyahNumber = 0,
+                surahNameBn = entry.hadith.sourceBn,
+                surahNameEn = entry.hadith.sourceEn,
+                surahNameHi = entry.hadith.source(LANG_HI)
+            )
+
+            return AyahScrollingVideoRenderer(
+                width = width,
+                height = height,
+                passage = placeholderPassage,
+                totalDurationMs = totalDurationMs,
+                hasRecitationTiming = narrationDurationMs != null && narrationDurationMs > 0L,
                 arabicSizePx = arabicSizePx,
                 bodySizePx = bodySizePx,
                 chromeBitmap = chromeBitmap,

@@ -53,6 +53,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ui.components.DailyShareSheet
 import com.example.ui.theme.AmiriFontFamily
+import com.example.util.AudioPlaybackSpeed
+import com.example.util.AyahPassageLength
 import com.example.util.BanglaUtils
 import com.example.util.DailyInspirationCatalog
 import com.example.util.DailyInspirationEntry
@@ -73,8 +75,12 @@ fun DailyInspirationScreen(
     entries: List<DailyInspirationEntry>,
     nextSlotCountdown: String = "",
     initialShareCardDesignId: String = ShareCardDesign.DEFAULT.name,
+    initialAyahPassageLengthId: String = AyahPassageLength.DEFAULT.id,
+    initialAudioPlaybackSpeed: Float = AudioPlaybackSpeed.DEFAULT.rate,
     quranReciterId: String = QuranReciter.ALAFASY.id,
     onShareCardDesignChanged: (ShareCardDesign) -> Unit = {},
+    onAyahPassageLengthChanged: (AyahPassageLength) -> Unit = {},
+    onAudioPlaybackSpeedChanged: (AudioPlaybackSpeed) -> Unit = {},
     onStatusMessage: (String) -> Unit,
     onBack: () -> Unit
 ) {
@@ -589,8 +595,12 @@ fun DailyInspirationScreen(
             languageCode = lang,
             initialItemType = shareSheetItemType,
             initialDesignId = initialShareCardDesignId,
+            initialAyahPassageLengthId = initialAyahPassageLengthId,
+            initialPlaybackSpeed = AudioPlaybackSpeed.fromRate(initialAudioPlaybackSpeed),
             quranReciterId = quranReciterId,
             onDesignSelected = onShareCardDesignChanged,
+            onAyahPassageLengthSelected = onAyahPassageLengthChanged,
+            onPlaybackSpeedSelected = onAudioPlaybackSpeedChanged,
             onStatusMessage = onStatusMessage,
             onDismiss = { shareSheetEntry = null }
         )

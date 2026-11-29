@@ -12,4 +12,7 @@
     <cache-path
         name="shared_cards"
         path="shared_cards/" />
+    <cache-path
+        name="shared_videos"
+        path="shared_videos/" />
 </paths>

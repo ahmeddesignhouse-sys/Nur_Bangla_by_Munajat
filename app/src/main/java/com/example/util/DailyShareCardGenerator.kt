@@ -292,6 +292,122 @@ enum class DirectShareTarget(
     fun label(isEnglish: Boolean): String = if (isEnglish) labelEn else labelBn
 }
 
+/**
+ * Per-platform social share targets shown in the Daily Share Sheet (v1.16).
+ * Uses standard Android ACTION_SEND + EXTRA_TEXT + FileProvider Uri (zero social SDKs).
+ * [YOUTUBE] is available for ALL video shares (both Ayah and Hadith videos; never shown for image cards).
+ */
+enum class SocialSharePlatform(
+    val id: String,
+    val candidatePackages: List<String>,
+    val labelBn: String,
+    val labelEn: String,
+    val labelHi: String,
+    val badgeColorArgb: Long,
+    val supportsImage: Boolean,
+    val supportsVideo: Boolean
+) {
+    WHATSAPP(
+        id = "whatsapp",
+        candidatePackages = listOf("com.whatsapp", "com.whatsapp.w4b"),
+        labelBn = "WhatsApp",
+        labelEn = "WhatsApp",
+        labelHi = "WhatsApp",
+        badgeColorArgb = 0xFF25D366,
+        supportsImage = true,
+        supportsVideo = true
+    ),
+    FACEBOOK(
+        id = "facebook",
+        candidatePackages = listOf("com.facebook.katana"),
+        labelBn = "Facebook",
+        labelEn = "Facebook",
+        labelHi = "Facebook",
+        badgeColorArgb = 0xFF1877F2,
+        supportsImage = true,
+        supportsVideo = true
+    ),
+    MESSENGER(
+        id = "messenger",
+        candidatePackages = listOf("com.facebook.orca"),
+        labelBn = "Messenger",
+        labelEn = "Messenger",
+        labelHi = "Messenger",
+        badgeColorArgb = 0xFF0084FF,
+        supportsImage = true,
+        supportsVideo = true
+    ),
+    INSTAGRAM(
+        id = "instagram",
+        candidatePackages = listOf("com.instagram.android"),
+        labelBn = "Instagram",
+        labelEn = "Instagram",
+        labelHi = "Instagram",
+        badgeColorArgb = 0xFFE1306C,
+        supportsImage = true,
+        supportsVideo = true
+    ),
+    X(
+        id = "x",
+        candidatePackages = listOf("com.twitter.android"),
+        labelBn = "X",
+        labelEn = "X",
+        labelHi = "X",
+        badgeColorArgb = 0xFF14171A,
+        supportsImage = true,
+        supportsVideo = true
+    ),
+    TELEGRAM(
+        id = "telegram",
+        candidatePackages = listOf("org.telegram.messenger", "org.telegram.messenger.web"),
+        labelBn = "Telegram",
+        labelEn = "Telegram",
+        labelHi = "Telegram",
+        badgeColorArgb = 0xFF0088CC,
+        supportsImage = true,
+        supportsVideo = true
+    ),
+    YOUTUBE(
+        id = "youtube",
+        candidatePackages = listOf("com.google.android.youtube"),
+        labelBn = "YouTube",
+        labelEn = "YouTube",
+        labelHi = "YouTube",
+        badgeColorArgb = 0xFFFF0000,
+        supportsImage = false,
+        supportsVideo = true
+    );
+
+    fun label(lang: String): String = when (normalizeLanguageCode(lang)) {
+        LANG_BN -> labelBn
+        LANG_HI -> labelHi
+        else -> labelEn
+    }
+
+    fun notInstalledMessage(lang: String): String = when (normalizeLanguageCode(lang)) {
+        LANG_BN -> "$labelEn ইনস্টল করা নেই — সাধারণ শেয়ার মেনু খোলা হচ্ছে"
+        LANG_HI -> "$labelEn इंस्टॉल नहीं है — सामान्य शेयर मेन्यू खोला जा रहा है"
+        else -> "$labelEn is not installed — opening generic share"
+    }
+
+    companion object {
+        fun availableFor(
+            isVideo: Boolean,
+            itemType: ShareCardItemType
+        ): List<SocialSharePlatform> {
+            return entries.filter { platform ->
+                if (isVideo) platform.supportsVideo else platform.supportsImage
+            }
+        }
+    }
+}
+
+sealed class SocialShareOutcome {
+    data class Launched(val platform: SocialSharePlatform, val packageName: String) : SocialShareOutcome()
+    data class NotInstalledFallbackOpened(val platform: SocialSharePlatform, val message: String) : SocialShareOutcome()
+    data class Failed(val message: String) : SocialShareOutcome()
+}
+
 data class RenderedShareCard(
     val bitmap: Bitmap,
     val scaleFactorUsed: Float,
@@ -301,7 +417,10 @@ data class RenderedShareCard(
     val bodyPx: Float = 0f,
     val hadithBodyPx: Float = 0f,
     val ayahArabicPx: Float = 0f,
-    val ayahTranslationPx: Float = 0f
+    val ayahTranslationPx: Float = 0f,
+    val includesArabic: Boolean = false,
+    val renderedArabicText: String = "",
+    val renderedBodyText: String = ""
 )
 
 /**
@@ -589,7 +708,8 @@ object DailyShareCardGenerator {
         itemType: ShareCardItemType = ShareCardItemType.HADITH,
         allowTallerCard: Boolean = true,
         reciterCreditLine: String? = null,
-        ayahPassageOverride: DailyAyahPassage? = null
+        ayahPassageOverride: DailyAyahPassage? = null,
+        ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT
     ): RenderedShareCard = renderDailyCard(
         context = context,
         entry = entry,
@@ -601,19 +721,16 @@ object DailyShareCardGenerator {
         itemType = itemType,
         allowTallerCard = allowTallerCard,
         reciterCreditLine = reciterCreditLine,
-        ayahPassageOverride = ayahPassageOverride
+        ayahPassageOverride = ayahPassageOverride,
+        ayahPassageLength = ayahPassageLength
     )
 
     /**
-     * Primary v1.15 single-item card renderer supporting Hadith OR full contiguous Ayah passage
-     * (never both together), all 3 languages (EN/BN/HI), all 40 visibly distinct [ShareCardDesign]s,
-     * all 12 [ShareCardTheme]s, both [ShareCardFormat]s (Story 9:16 & Post 1:1), and all 7
-     * [ShareCardFontSize]s (Small..XXXXL, default XXL), with calligraphic Arabic styling.
-     *
-     * Auto-fits smoothly so complete Arabic + translation + source is always 100% visible,
-     * never truncated with "...", and stays large & easy to read. When [allowTallerCard] is true
-     * (PNG image exports/previews), longer passages expand PNG height cleanly (up to 6400px)
-     * instead of shrinking text tiny.
+     * Primary v1.16 single-item card renderer supporting Hadith OR selected Ayah passage
+     * (1 / 3 / 5 / Full passage, never both together), all 3 languages (EN/BN/HI), all 40 visibly
+     * distinct [ShareCardDesign]s, all 12 [ShareCardTheme]s, both [ShareCardFormat]s (Story 9:16
+     * & Post 1:1), and all 7 [ShareCardFontSize]s (Small..XXXXL, default XXL), with calligraphic
+     * Arabic styling.
      */
     fun renderDailyCard(
         context: Context,
@@ -626,7 +743,8 @@ object DailyShareCardGenerator {
         itemType: ShareCardItemType = ShareCardItemType.HADITH,
         allowTallerCard: Boolean = true,
         reciterCreditLine: String? = null,
-        ayahPassageOverride: DailyAyahPassage? = null
+        ayahPassageOverride: DailyAyahPassage? = null,
+        ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT
     ): RenderedShareCard {
         val lang = normalizeLanguageCode(languageCode)
         val width = format.widthPx
@@ -671,7 +789,9 @@ object DailyShareCardGenerator {
                     LANG_HI -> "आज की हदीस"
                     else -> "HADITH OF THE DAY"
                 }
-                itemArabic = entry.hadith.arabic
+                // v1.16: Hadith share card shows ONLY selected-language text (NO Arabic matn).
+                // Ayah share cards below remain unchanged with full Quran Arabic.
+                itemArabic = ""
                 itemBody = entry.hadith.meaning(lang)
                 val fallbackNote = if (entry.hadith.isHindiFallbackToEnglish(lang)) {
                     "  •  ${DailyInspirationCatalog.HINDI_FALLBACK_NOTE}"
@@ -681,7 +801,7 @@ object DailyShareCardGenerator {
                 itemSource = "— ${entry.hadith.source(lang)}$fallbackNote"
             }
             ShareCardItemType.AYAH -> {
-                val passage = ayahPassageOverride ?: DailyInspirationCatalog.buildAyahPassage(entry.ayah)
+                val passage = ayahPassageOverride ?: DailyInspirationCatalog.buildAyahPassage(entry.ayah, ayahPassageLength)
                 itemHeader = when (lang) {
                     LANG_BN -> "আজকের আয়াত"
                     LANG_HI -> "आज की आयत"
@@ -891,43 +1011,72 @@ object DailyShareCardGenerator {
         }
         y += layouts.badgeLayout.height + 16f + layouts.badgeBottomGap
 
-        drawLayoutAt(canvas, layouts.arabicLayout, outerLeft + innerPad, y)
-        y += layouts.arabicLayout.height + (layouts.arabicToBodyGap * 0.5f)
-        if (isPremium) {
-            ShareCardPremiumDesigns.drawPremiumDivider(
-                canvas = canvas,
-                startX = outerLeft + innerPad,
-                endX = outerRight - innerPad,
-                y = y,
-                design = design,
-                palette = palette
-            )
+        val arabicLayout = layouts.arabicLayout
+        if (arabicLayout != null) {
+            drawLayoutAt(canvas, arabicLayout, outerLeft + innerPad, y)
+            y += arabicLayout.height + (layouts.arabicToBodyGap * 0.5f)
+            if (isPremium) {
+                ShareCardPremiumDesigns.drawPremiumDivider(
+                    canvas = canvas,
+                    startX = outerLeft + innerPad,
+                    endX = outerRight - innerPad,
+                    y = y,
+                    design = design,
+                    palette = palette
+                )
+            } else {
+                drawOrnamentalDivider(
+                    canvas,
+                    outerLeft + innerPad + 80f,
+                    outerRight - innerPad - 80f,
+                    y,
+                    palette.ornateGold
+                )
+            }
+            y += (layouts.arabicToBodyGap * 0.5f)
         } else {
-            drawOrnamentalDivider(
-                canvas,
-                outerLeft + innerPad + 80f,
-                outerRight - innerPad - 80f,
-                y,
-                palette.ornateGold
-            )
+            // Subtle divider below the Hadith header badge when rendering selected-language text only
+            val divY = y - (layouts.badgeBottomGap * 0.35f)
+            if (isPremium) {
+                ShareCardPremiumDesigns.drawPremiumDivider(
+                    canvas = canvas,
+                    startX = outerLeft + innerPad,
+                    endX = outerRight - innerPad,
+                    y = divY,
+                    design = design,
+                    palette = palette
+                )
+            } else {
+                drawOrnamentalDivider(
+                    canvas,
+                    outerLeft + innerPad + 80f,
+                    outerRight - innerPad - 80f,
+                    divY,
+                    palette.ornateGold
+                )
+            }
+            y += layouts.arabicToBodyGap
         }
-        y += (layouts.arabicToBodyGap * 0.5f)
 
         drawLayoutAt(canvas, layouts.bodyLayout, outerLeft + innerPad, y)
         y += layouts.bodyLayout.height + layouts.bodyToSourceGap
 
         drawLayoutAt(canvas, layouts.sourceLayout, outerLeft + innerPad, y)
 
+        val hasArabicRendered = arabicLayout != null
         return RenderedShareCard(
             bitmap = bitmap,
             scaleFactorUsed = chosenScale,
             isClipped = isClipped,
             itemType = itemType,
-            arabicPx = layouts.arabicSizePx,
+            arabicPx = if (hasArabicRendered) layouts.arabicSizePx else 0f,
             bodyPx = layouts.bodySizePx,
             hadithBodyPx = layouts.bodySizePx,
-            ayahArabicPx = layouts.arabicSizePx,
-            ayahTranslationPx = layouts.bodySizePx
+            ayahArabicPx = if (hasArabicRendered) layouts.arabicSizePx else 0f,
+            ayahTranslationPx = layouts.bodySizePx,
+            includesArabic = hasArabicRendered,
+            renderedArabicText = if (hasArabicRendered) itemArabic else "",
+            renderedBodyText = itemBody
         )
     }
 
@@ -1014,7 +1163,7 @@ object DailyShareCardGenerator {
         val arabicSizePx: Float,
         val bodySizePx: Float,
         val badgeLayout: StaticLayout,
-        val arabicLayout: StaticLayout,
+        val arabicLayout: StaticLayout?,
         val bodyLayout: StaticLayout,
         val sourceLayout: StaticLayout,
         val cardHeight: Float
@@ -1040,8 +1189,9 @@ object DailyShareCardGenerator {
         bodyAlignment: Layout.Alignment = Layout.Alignment.ALIGN_NORMAL,
         sourceAlignment: Layout.Alignment = Layout.Alignment.ALIGN_OPPOSITE
     ): MeasuredSingleItemLayout {
+        val hasArabic = itemArabic.isNotBlank()
         val badgeSize = (baseBadgeSize * scale).coerceAtLeast(16f)
-        val arabicSize = (baseArabicSize * scale).coerceAtLeast(22f)
+        val arabicSize = if (hasArabic) (baseArabicSize * scale).coerceAtLeast(22f) else 0f
         val bodySize = (baseBodySize * scale).coerceAtLeast(18f)
         val sourceSize = (baseSourceSize * scale).coerceAtLeast(15f)
 
@@ -1049,13 +1199,6 @@ object DailyShareCardGenerator {
             color = palette.badgeText
             typeface = bodyBold
             textSize = badgeSize
-        }
-        val arabicPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = palette.arabicText
-            typeface = Typeface.create(arabicTypeface, Typeface.BOLD)
-            textSize = arabicSize
-            isSubpixelText = true
-            setShadowLayer(2.2f, 0f, 1.4f, palette.arabicShadowColor)
         }
         val bodyPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = palette.bodyText
@@ -1072,19 +1215,39 @@ object DailyShareCardGenerator {
         val lineMultBody = if (scale < 0.65f) 1.16f else 1.24f
 
         val badgeLayout = buildStaticLayout(itemHeader, badgePaint, contentWidth, Layout.Alignment.ALIGN_NORMAL, 1.0f)
-        val arabicLayout = buildStaticLayout(itemArabic, arabicPaint, contentWidth, arabicAlignment, lineMultAr)
+        val arabicLayout = if (hasArabic) {
+            val arabicPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = palette.arabicText
+                typeface = Typeface.create(arabicTypeface, Typeface.BOLD)
+                textSize = arabicSize
+                isSubpixelText = true
+                setShadowLayer(2.2f, 0f, 1.4f, palette.arabicShadowColor)
+            }
+            buildStaticLayout(itemArabic, arabicPaint, contentWidth, arabicAlignment, lineMultAr)
+        } else {
+            null
+        }
         val bodyLayout = buildStaticLayout(itemBody, bodyPaint, contentWidth, bodyAlignment, lineMultBody)
         val sourceLayout = buildStaticLayout(itemSource, sourcePaint, contentWidth, sourceAlignment, 1.10f)
 
         val spacingScale = scale.coerceIn(0.48f, 1.0f)
         val cardVerticalPad = (if (isStory) 48f else 32f) * spacingScale
         val badgeBottomGap = (if (isStory) 30f else 18f) * spacingScale
-        val arabicToBodyGap = (if (isStory) 42f else 26f) * spacingScale
+        val arabicToBodyGap = if (hasArabic) {
+            (if (isStory) 42f else 26f) * spacingScale
+        } else {
+            (if (isStory) 16f else 10f) * spacingScale
+        }
         val bodyToSourceGap = (if (isStory) 30f else 18f) * spacingScale
 
+        val arabicBlockHeight = if (arabicLayout != null) {
+            arabicLayout.height + arabicToBodyGap
+        } else {
+            arabicToBodyGap
+        }
         val cardHeight = cardVerticalPad * 2f +
             badgeLayout.height + 16f + badgeBottomGap +
-            arabicLayout.height + arabicToBodyGap +
+            arabicBlockHeight +
             bodyLayout.height + bodyToSourceGap +
             sourceLayout.height
 
@@ -1204,6 +1367,10 @@ object DailyShareCardGenerator {
         return target.candidatePackages.firstOrNull { pkg -> isPackageInstalled(context, pkg) }
     }
 
+    fun resolveInstalledPackage(context: Context, platform: SocialSharePlatform): String? {
+        return platform.candidatePackages.firstOrNull { pkg -> isPackageInstalled(context, pkg) }
+    }
+
     fun saveCardToCacheAndGetUri(
         context: Context,
         bitmap: Bitmap,
@@ -1274,12 +1441,22 @@ object DailyShareCardGenerator {
         entry: DailyInspirationEntry,
         languageCode: String,
         format: ShareCardFormat,
-        itemType: ShareCardItemType = ShareCardItemType.HADITH
+        itemType: ShareCardItemType = ShareCardItemType.HADITH,
+        ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT,
+        reciterCreditLine: String? = null
     ): Result<Uri> {
         val saveRes = saveCardPngToGallery(context, bitmap, entry.dateKey, format, itemType)
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
         clipboard?.setPrimaryClip(
-            ClipData.newPlainText("Nur Bangla Share Caption", entry.formatShareText(itemType, languageCode))
+            ClipData.newPlainText(
+                "Nur Bangla Share Caption",
+                entry.formatShareText(
+                    itemType = itemType,
+                    lang = languageCode,
+                    reciterCreditLine = if (itemType == ShareCardItemType.AYAH) reciterCreditLine else null,
+                    ayahPassageLength = ayahPassageLength
+                )
+            )
         )
         return saveRes
     }
@@ -1290,14 +1467,18 @@ object DailyShareCardGenerator {
         entry: DailyInspirationEntry,
         isEnglish: Boolean,
         format: ShareCardFormat,
-        itemType: ShareCardItemType = ShareCardItemType.HADITH
+        itemType: ShareCardItemType = ShareCardItemType.HADITH,
+        ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT,
+        reciterCreditLine: String? = null
     ): Result<Uri> = saveCardAndCopyCaption(
         context = context,
         bitmap = bitmap,
         entry = entry,
         languageCode = if (isEnglish) LANG_EN else LANG_BN,
         format = format,
-        itemType = itemType
+        itemType = itemType,
+        ayahPassageLength = ayahPassageLength,
+        reciterCreditLine = reciterCreditLine
     )
 
     fun openFacebookAppToSwitchAccount(context: Context): Boolean {
@@ -1328,7 +1509,9 @@ object DailyShareCardGenerator {
         theme: ShareCardTheme,
         fontSize: ShareCardFontSize = ShareCardFontSize.DEFAULT,
         design: ShareCardDesign = ShareCardDesign.DEFAULT,
-        itemType: ShareCardItemType = ShareCardItemType.HADITH
+        itemType: ShareCardItemType = ShareCardItemType.HADITH,
+        ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT,
+        reciterCreditLine: String? = null
     ): Result<Unit> {
         return runCatching {
             val rendered = renderDailyCard(
@@ -1340,13 +1523,20 @@ object DailyShareCardGenerator {
                 fontSize = fontSize,
                 design = design,
                 itemType = itemType,
-                allowTallerCard = true
+                allowTallerCard = true,
+                ayahPassageLength = ayahPassageLength
             )
             val uri = saveCardToCacheAndGetUri(context, rendered.bitmap, entry.dateKey, format, itemType)
+            val caption = entry.formatShareText(
+                itemType = itemType,
+                lang = languageCode,
+                reciterCreditLine = if (itemType == ShareCardItemType.AYAH) reciterCreditLine else null,
+                ayahPassageLength = ayahPassageLength
+            )
             val shareIntent = Intent(Intent.ACTION_SEND).apply {
                 type = "image/png"
                 putExtra(Intent.EXTRA_STREAM, uri)
-                putExtra(Intent.EXTRA_TEXT, entry.formatShareText(itemType, languageCode))
+                putExtra(Intent.EXTRA_TEXT, caption)
                 clipData = ClipData.newUri(context.contentResolver, "Nur Bangla Share Card", uri)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
@@ -1379,7 +1569,9 @@ object DailyShareCardGenerator {
         theme: ShareCardTheme,
         fontSize: ShareCardFontSize = ShareCardFontSize.DEFAULT,
         design: ShareCardDesign = ShareCardDesign.DEFAULT,
-        itemType: ShareCardItemType = ShareCardItemType.HADITH
+        itemType: ShareCardItemType = ShareCardItemType.HADITH,
+        ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT,
+        reciterCreditLine: String? = null
     ): Result<Unit> = shareCardImage(
         context = context,
         entry = entry,
@@ -1388,8 +1580,102 @@ object DailyShareCardGenerator {
         theme = theme,
         fontSize = fontSize,
         design = design,
-        itemType = itemType
+        itemType = itemType,
+        ayahPassageLength = ayahPassageLength,
+        reciterCreditLine = reciterCreditLine
     )
+
+    /**
+     * Shares a rendered card image directly to [platform] via Android ACTION_SEND + EXTRA_TEXT +
+     * FileProvider Uri. If [platform] is NOT installed on the device, does NOT crash: returns
+     * [SocialShareOutcome.NotInstalledFallbackOpened] with a localized message and opens the
+     * generic Share chooser so the user can still share effortlessly.
+     */
+    fun shareImageToSocialPlatform(
+        context: Context,
+        platform: SocialSharePlatform,
+        entry: DailyInspirationEntry,
+        languageCode: String,
+        format: ShareCardFormat,
+        theme: ShareCardTheme,
+        fontSize: ShareCardFontSize = ShareCardFontSize.DEFAULT,
+        design: ShareCardDesign = ShareCardDesign.DEFAULT,
+        itemType: ShareCardItemType = ShareCardItemType.HADITH,
+        ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT,
+        reciterCreditLine: String? = null
+    ): SocialShareOutcome {
+        if (!platform.supportsImage) {
+            return SocialShareOutcome.Failed(
+                tr(
+                    languageCode,
+                    "${platform.labelEn} শুধুমাত্র ভিডিও শেয়ারের জন্য",
+                    "${platform.labelEn} supports video share only",
+                    "${platform.labelEn} केवल वीडियो शेयर के लिए है"
+                )
+            )
+        }
+        return try {
+            val rendered = renderDailyCard(
+                context = context,
+                entry = entry,
+                languageCode = languageCode,
+                format = format,
+                theme = theme,
+                fontSize = fontSize,
+                design = design,
+                itemType = itemType,
+                allowTallerCard = true,
+                ayahPassageLength = ayahPassageLength
+            )
+            val uri = saveCardToCacheAndGetUri(context, rendered.bitmap, entry.dateKey, format, itemType)
+            val caption = entry.formatShareText(
+                itemType = itemType,
+                lang = languageCode,
+                reciterCreditLine = if (itemType == ShareCardItemType.AYAH) reciterCreditLine else null,
+                ayahPassageLength = ayahPassageLength
+            )
+            val pm = context.packageManager
+            val targetPackage = resolveInstalledPackage(context, platform)
+            if (targetPackage != null) {
+                val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                    type = "image/png"
+                    setPackage(targetPackage)
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    putExtra(Intent.EXTRA_TEXT, caption)
+                    clipData = ClipData.newUri(context.contentResolver, "Nur Bangla Share Card", uri)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                if (sendIntent.resolveActivity(pm) != null) {
+                    context.startActivity(sendIntent)
+                    return SocialShareOutcome.Launched(platform, targetPackage)
+                }
+            }
+
+            // Target app is not installed (or has no image share handler) — never crash, offer generic Share chooser
+            val genericIntent = Intent(Intent.ACTION_SEND).apply {
+                type = "image/png"
+                putExtra(Intent.EXTRA_STREAM, uri)
+                putExtra(Intent.EXTRA_TEXT, caption)
+                clipData = ClipData.newUri(context.contentResolver, "Nur Bangla Share Card", uri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            val chooser = Intent.createChooser(
+                genericIntent,
+                tr(languageCode, "কার্ড শেয়ার করুন", "Share Card", "कार्ड शेयर करें")
+            ).apply {
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            runCatching { context.startActivity(chooser) }
+            SocialShareOutcome.NotInstalledFallbackOpened(
+                platform = platform,
+                message = platform.notInstalledMessage(languageCode)
+            )
+        } catch (t: Throwable) {
+            SocialShareOutcome.Failed(t.message ?: "Share failed")
+        }
+    }
 
     fun shareCardToDirectTarget(
         context: Context,
@@ -1400,7 +1686,9 @@ object DailyShareCardGenerator {
         theme: ShareCardTheme,
         fontSize: ShareCardFontSize = ShareCardFontSize.DEFAULT,
         design: ShareCardDesign = ShareCardDesign.DEFAULT,
-        itemType: ShareCardItemType = ShareCardItemType.HADITH
+        itemType: ShareCardItemType = ShareCardItemType.HADITH,
+        ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT,
+        reciterCreditLine: String? = null
     ): Result<Unit> {
         return runCatching {
             val targetPackage = resolveInstalledPackage(context, target)
@@ -1416,9 +1704,16 @@ object DailyShareCardGenerator {
                 fontSize = fontSize,
                 design = design,
                 itemType = itemType,
-                allowTallerCard = !isStoryTarget
+                allowTallerCard = !isStoryTarget,
+                ayahPassageLength = ayahPassageLength
             )
             val uri = saveCardToCacheAndGetUri(context, rendered.bitmap, entry.dateKey, effectiveFormat, itemType)
+            val caption = entry.formatShareText(
+                itemType = itemType,
+                lang = languageCode,
+                reciterCreditLine = if (itemType == ShareCardItemType.AYAH) reciterCreditLine else null,
+                ayahPassageLength = ayahPassageLength
+            )
 
             val pm = context.packageManager
 
@@ -1442,7 +1737,7 @@ object DailyShareCardGenerator {
                 type = "image/png"
                 setPackage(targetPackage)
                 putExtra(Intent.EXTRA_STREAM, uri)
-                putExtra(Intent.EXTRA_TEXT, entry.formatShareText(itemType, languageCode))
+                putExtra(Intent.EXTRA_TEXT, caption)
                 clipData = ClipData.newUri(context.contentResolver, "Nur Bangla Share Card", uri)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -1458,7 +1753,9 @@ object DailyShareCardGenerator {
                     theme = theme,
                     fontSize = fontSize,
                     design = design,
-                    itemType = itemType
+                    itemType = itemType,
+                    ayahPassageLength = ayahPassageLength,
+                    reciterCreditLine = reciterCreditLine
                 ).getOrThrow()
             }
         }
@@ -1473,7 +1770,9 @@ object DailyShareCardGenerator {
         theme: ShareCardTheme,
         fontSize: ShareCardFontSize = ShareCardFontSize.DEFAULT,
         design: ShareCardDesign = ShareCardDesign.DEFAULT,
-        itemType: ShareCardItemType = ShareCardItemType.HADITH
+        itemType: ShareCardItemType = ShareCardItemType.HADITH,
+        ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT,
+        reciterCreditLine: String? = null
     ): Result<Unit> = shareCardToDirectTarget(
         context = context,
         target = target,
@@ -1483,19 +1782,31 @@ object DailyShareCardGenerator {
         theme = theme,
         fontSize = fontSize,
         design = design,
-        itemType = itemType
+        itemType = itemType,
+        ayahPassageLength = ayahPassageLength,
+        reciterCreditLine = reciterCreditLine
     )
 
     fun sharePlainText(
         context: Context,
         entry: DailyInspirationEntry,
         languageCode: String,
-        itemType: ShareCardItemType = ShareCardItemType.HADITH
+        itemType: ShareCardItemType = ShareCardItemType.HADITH,
+        ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT,
+        reciterCreditLine: String? = null
     ): Result<Unit> {
         return runCatching {
             val sendIntent = Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
-                putExtra(Intent.EXTRA_TEXT, entry.formatShareText(itemType, languageCode))
+                putExtra(
+                    Intent.EXTRA_TEXT,
+                    entry.formatShareText(
+                        itemType = itemType,
+                        lang = languageCode,
+                        reciterCreditLine = if (itemType == ShareCardItemType.AYAH) reciterCreditLine else null,
+                        ayahPassageLength = ayahPassageLength
+                    )
+                )
             }
             val chooserTitle = when (itemType) {
                 ShareCardItemType.HADITH -> tr(
@@ -1520,11 +1831,15 @@ object DailyShareCardGenerator {
         context: Context,
         entry: DailyInspirationEntry,
         isEnglish: Boolean,
-        itemType: ShareCardItemType = ShareCardItemType.HADITH
+        itemType: ShareCardItemType = ShareCardItemType.HADITH,
+        ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT,
+        reciterCreditLine: String? = null
     ): Result<Unit> = sharePlainText(
         context = context,
         entry = entry,
         languageCode = if (isEnglish) LANG_EN else LANG_BN,
-        itemType = itemType
+        itemType = itemType,
+        ayahPassageLength = ayahPassageLength,
+        reciterCreditLine = reciterCreditLine
     )
 }

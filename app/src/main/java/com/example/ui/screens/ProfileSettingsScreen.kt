@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -57,6 +58,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -89,6 +91,7 @@ import com.example.ui.onGoogleSignInClicked
 import com.example.ui.components.DistrictPickerSheet
 import com.example.ui.theme.StatusOnTimeColor
 import com.example.util.AppLinks
+import com.example.util.AyahPassageLength
 import com.example.util.BanglaUtils
 import com.example.util.LANG_BN
 import com.example.util.LANG_EN
@@ -104,6 +107,11 @@ import com.example.widget.PrayerTimesWidgetProvider
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 
+const val SETTINGS_SECTION_LOCATION = "location"
+const val SETTINGS_SECTION_APPEARANCE = "appearance"
+private const val SETTINGS_LOCATION_ITEM_INDEX = 7
+private const val SETTINGS_APPEARANCE_ITEM_INDEX = 8
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ProfileSettingsScreen(
@@ -112,6 +120,7 @@ fun ProfileSettingsScreen(
     onHijriDayOffsetChanged: (Int) -> Unit,
     onQuranReciterChanged: (QuranReciter) -> Unit,
     onDailyQuranGoalChanged: (Int) -> Unit,
+    onAyahPassageLengthChanged: (AyahPassageLength) -> Unit = {},
     onUseGpsChanged: (Boolean) -> Unit,
     onGpsResolved: (Double, Double, String?, Boolean) -> Unit,
     onSelectDistrict: (BdDistrict) -> Unit,
@@ -124,7 +133,9 @@ fun ProfileSettingsScreen(
     onWaqtReminderMinutesChanged: (WaqtType, Int) -> Unit,
     onGuestGoogleSignInSuccess: (String) -> Unit,
     onSignOutClick: () -> Unit,
-    onStatusMessage: (String) -> Unit
+    onStatusMessage: (String) -> Unit,
+    initialScrollSection: String? = null,
+    onConsumeScrollSection: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -189,7 +200,22 @@ fun ProfileSettingsScreen(
         }
     }
 
+    val listState = rememberLazyListState()
+    LaunchedEffect(initialScrollSection) {
+        when (initialScrollSection) {
+            SETTINGS_SECTION_LOCATION -> {
+                listState.animateScrollToItem(SETTINGS_LOCATION_ITEM_INDEX)
+                onConsumeScrollSection()
+            }
+            SETTINGS_SECTION_APPEARANCE -> {
+                listState.animateScrollToItem(SETTINGS_APPEARANCE_ITEM_INDEX)
+                onConsumeScrollSection()
+            }
+        }
+    }
+
     LazyColumn(
+        state = listState,
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -642,6 +668,60 @@ fun ProfileSettingsScreen(
             }
         }
 
+        // Share Section — Ayah Count / Passage Length Control (v1.16)
+        item {
+            val selectedLength = AyahPassageLength.fromId(uiState.settings.ayahPassageLengthId)
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("settings_share_section_card"),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                shape = RoundedCornerShape(18.dp)
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        text = tr(lang, "শেয়ার সেটিংস", "Share", "शेयर सेटिंग्स"),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = tr(
+                            lang,
+                            "আয়াত সংখ্যা (দৈনিক আয়াত শেয়ার কার্ড, প্রিভিউ ও ভিডিও)",
+                            "Ayah count (Daily Ayah share card, preview & video)",
+                            "आयत संख्या (दैनिक आयत शेयर कार्ड, प्रीव्यू और वीडियो)"
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        AyahPassageLength.entries.forEach { option ->
+                            FilterChip(
+                                selected = selectedLength == option,
+                                onClick = { onAyahPassageLengthChanged(option) },
+                                label = {
+                                    Text(
+                                        text = option.label(lang),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        maxLines = 1
+                                    )
+                                },
+                                modifier = Modifier
+                                    .weight(if (option == AyahPassageLength.FULL) 1.55f else 0.85f)
+                                    .testTag("settings_ayah_count_${option.id}")
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
         // Hijri Date Moon-Sighting Adjustment (+/- 1 day)
         item {
             Card(
@@ -929,7 +1009,9 @@ fun ProfileSettingsScreen(
         // Auto Location (GPS), Manual 64-District Selector & Calculation Method Card
         item {
             Card(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("settings_location_section"),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 shape = RoundedCornerShape(18.dp)
             ) {
@@ -1013,6 +1095,42 @@ fun ProfileSettingsScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
+                    }
+
+                    // Detect GPS Location button (moved from Prayer tab top bar into Location settings)
+                    OutlinedButton(
+                        onClick = {
+                            val hasPerm = ContextCompat.checkSelfPermission(
+                                context,
+                                Manifest.permission.ACCESS_COARSE_LOCATION
+                            ) == PackageManager.PERMISSION_GRANTED
+                            if (hasPerm) {
+                                onUseGpsChanged(true)
+                                fetchGpsNow()
+                            } else {
+                                locationLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+                            }
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("settings_gps_detect_button"),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.GpsFixed,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.size(8.dp))
+                        Text(
+                            text = tr(
+                                lang,
+                                "অটো জিপিএস লোকেশন নিন",
+                                "Detect Current GPS Location",
+                                "वर्तमान जीपीएस लोकेशन पता करें"
+                            ),
+                            fontWeight = FontWeight.SemiBold
+                        )
                     }
 
                     // Manual 64-district selector below GPS toggle
@@ -1129,10 +1247,12 @@ fun ProfileSettingsScreen(
             }
         }
 
-        // Theme Engine
+        // Appearance & Theme Engine (moved quick theme action into Settings Appearance section)
         item {
             Card(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("settings_appearance_section"),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 shape = RoundedCornerShape(18.dp)
             ) {
@@ -1146,7 +1266,7 @@ fun ProfileSettingsScreen(
                     ) {
                         Icon(Icons.Default.Palette, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                         Text(
-                            text = tr(lang, "থিম ও অ্যাকসেন্ট রঙ", "Theme & Accent Colors"),
+                            text = tr(lang, "অ্যাপিয়ারেন্স ও থিম", "Appearance & Theme", "अपीयरेंस और थीम"),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
@@ -1161,7 +1281,9 @@ fun ProfileSettingsScreen(
                                 selected = uiState.settings.themeMode == mode,
                                 onClick = { onThemeModeChanged(mode) },
                                 label = { Text(mode.title(lang), style = MaterialTheme.typography.labelSmall) },
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("settings_theme_mode_${mode.name.lowercase()}")
                             )
                         }
                     }

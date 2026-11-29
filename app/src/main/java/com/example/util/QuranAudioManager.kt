@@ -5,6 +5,7 @@ import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import android.os.Build
 import com.example.data.model.Surah
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -109,7 +110,8 @@ data class QuranAudioState(
     val isOfflineError: Boolean = false,
     val errorMessageBn: String? = null,
     val errorMessageEn: String? = null,
-    val reciter: QuranReciter = QuranReciter.ALAFASY
+    val reciter: QuranReciter = QuranReciter.ALAFASY,
+    val playbackSpeed: AudioPlaybackSpeed = AudioPlaybackSpeed.DEFAULT
 ) {
     val isActive: Boolean
         get() = surahNumber != null && ayahNumber != null
@@ -142,6 +144,7 @@ class QuranAudioController(
     private var mediaPlayer: MediaPlayer? = null
     private var activeSurah: Surah? = null
     private var currentReciter: QuranReciter = QuranReciter.ALAFASY
+    private var currentPlaybackSpeed: AudioPlaybackSpeed = AudioPlaybackSpeed.DEFAULT
 
     fun isOnline(): Boolean {
         val cm = appContext.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
@@ -166,6 +169,13 @@ class QuranAudioController(
                 playAtIndex(surah, state.ayahIndex)
             }
         }
+    }
+
+    fun setPlaybackSpeed(speed: AudioPlaybackSpeed) {
+        currentPlaybackSpeed = speed
+        _audioState.update { it.copy(playbackSpeed = speed) }
+        val player = mediaPlayer ?: return
+        applySpeedToPlayer(player, speed)
     }
 
     fun playSurah(surah: Surah, reciter: QuranReciter = currentReciter) {
@@ -219,6 +229,7 @@ class QuranAudioController(
                 player.pause()
                 _audioState.update { it.copy(isPlaying = false, isLoading = false) }
             } else {
+                applySpeedToPlayer(player, currentPlaybackSpeed)
                 player.start()
                 _audioState.update { it.copy(isPlaying = true, isLoading = false) }
             }
@@ -249,7 +260,10 @@ class QuranAudioController(
     fun stop() {
         releasePlayer()
         activeSurah = null
-        _audioState.value = QuranAudioState(reciter = currentReciter)
+        _audioState.value = QuranAudioState(
+            reciter = currentReciter,
+            playbackSpeed = currentPlaybackSpeed
+        )
     }
 
     fun release() {
@@ -274,7 +288,8 @@ class QuranAudioController(
                 isOfflineError = true,
                 errorMessageBn = "অডিও তিলাওয়াতের জন্য ইন্টারনেট সংযোগ প্রয়োজন (টেক্সট পড়া অফলাইনে চালু আছে)",
                 errorMessageEn = "Internet required for audio (text reading works offline)",
-                reciter = currentReciter
+                reciter = currentReciter,
+                playbackSpeed = currentPlaybackSpeed
             )
             return
         }
@@ -292,7 +307,8 @@ class QuranAudioController(
             isOfflineError = false,
             errorMessageBn = null,
             errorMessageEn = null,
-            reciter = currentReciter
+            reciter = currentReciter,
+            playbackSpeed = currentPlaybackSpeed
         )
 
         try {
@@ -306,6 +322,7 @@ class QuranAudioController(
                 setDataSource(url)
                 setOnPreparedListener { mp ->
                     if (mediaPlayer === mp) {
+                        applySpeedToPlayer(mp, currentPlaybackSpeed)
                         mp.start()
                         _audioState.update {
                             it.copy(
@@ -370,6 +387,20 @@ class QuranAudioController(
                     errorMessageBn = if (offline) "অডিও তিলাওয়াতের জন্য ইন্টারনেট সংযোগ প্রয়োজন" else "অডিও চালু করতে সমস্যা হয়েছে।",
                     errorMessageEn = if (offline) "Internet required for audio" else "Unable to start audio playback."
                 )
+            }
+        }
+    }
+
+    private fun applySpeedToPlayer(player: MediaPlayer, speed: AudioPlaybackSpeed) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            runCatching {
+                val wasPlaying = player.isPlaying
+                val params = player.playbackParams
+                params.speed = speed.rate
+                player.playbackParams = params
+                if (!wasPlaying && player.isPlaying) {
+                    player.pause()
+                }
             }
         }
     }

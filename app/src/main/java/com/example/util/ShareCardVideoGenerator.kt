@@ -271,18 +271,29 @@ object ShareCardVideoGenerator {
     }
 
     /**
-     * Computes final video duration in seconds:
-     * - For [ShareCardItemType.AYAH]: enforces at least [MIN_AYAH_VIDEO_DURATION_SECONDS] (30s),
-     *   and auto-extends to fit the ENTIRE EveryAyah recitation with NO 90s cutoff (safety cap 300s)
-     *   so recitation is NEVER cut off mid-ayat.
-     * - For [ShareCardItemType.HADITH]: respects user's chosen 15 / 30 / 60s duration unchanged.
+     * Computes final video duration in seconds (v1.14 + v1.16):
+     * - For [ShareCardItemType.AYAH] with [AyahPassageLength.FULL]: enforces at least
+     *   [MIN_AYAH_VIDEO_DURATION_SECONDS] (30s) and auto-extends up to 300s to fit the entire recitation.
+     * - For [ShareCardItemType.AYAH] with fixed ayat count (`1`, `3`, `5`): when real recitation is
+     *   available, video duration equals the exact recitation duration (never padded to 30s, never looped,
+     *   never cut mid-ayat).
+     * - For [ShareCardItemType.HADITH]: when Bangla narration audio is available, fits the complete
+     *   narration; otherwise respects user's chosen 15 / 30 / 60s music duration unchanged.
      */
     fun computeEffectiveVideoDurationSeconds(
         requestedSeconds: Int,
         recitationDurationSeconds: Double?,
-        itemType: ShareCardItemType = ShareCardItemType.HADITH
+        itemType: ShareCardItemType = ShareCardItemType.HADITH,
+        passageLength: AyahPassageLength = AyahPassageLength.FULL
     ): Int {
         if (itemType == ShareCardItemType.AYAH) {
+            if (passageLength != AyahPassageLength.FULL) {
+                if (recitationDurationSeconds != null && recitationDurationSeconds > 0.0) {
+                    return ceil(recitationDurationSeconds + 0.8).toInt()
+                        .coerceIn(2, MAX_AYAH_VIDEO_DURATION_SECONDS)
+                }
+                return requestedSeconds.coerceIn(1, MAX_VIDEO_DURATION_SECONDS)
+            }
             val baseMin = maxOf(requestedSeconds, MIN_AYAH_VIDEO_DURATION_SECONDS)
                 .coerceAtMost(MAX_AYAH_VIDEO_DURATION_SECONDS)
             if (recitationDurationSeconds == null || recitationDurationSeconds <= 0.0) {
@@ -366,11 +377,13 @@ object ShareCardVideoGenerator {
         context: Context,
         startAyah: DailyAyahItem,
         reciter: QuranReciter = QuranReciter.ALAFASY,
-        minTargetSeconds: Double = MIN_AYAH_VIDEO_DURATION_SECONDS.toDouble()
+        minTargetSeconds: Double = MIN_AYAH_VIDEO_DURATION_SECONDS.toDouble(),
+        passageLength: AyahPassageLength = AyahPassageLength.FULL
     ): RecitationVideoBundleResult {
         var passage = DailyInspirationCatalog.buildAyahPassageForVideo(
             startAyah = startAyah,
-            minTargetSeconds = minTargetSeconds
+            minTargetSeconds = minTargetSeconds,
+            length = passageLength
         )
         if (passage.surahNumber <= 0 || passage.ayahNumbers.isEmpty()) {
             return RecitationVideoBundleResult.Failure(passage, "Invalid Surah/Ayah reference")
@@ -394,24 +407,26 @@ object ShareCardVideoGenerator {
             durationsMs.add(measureAudioFileDurationMs(file) ?: fallbackMs)
         }
 
-        // If measured real recitation duration is still shorter than ~30s, extend one real consecutive
-        // ayat at a time from the SAME surah in ayahs_catalog.json until >= minTargetSeconds.
-        fun totalSec(): Double {
-            val gaps = if (durationsMs.size > 1) (durationsMs.size - 1) * AYAH_GAP_MS.toLong() else 0L
-            return (durationsMs.sum() + gaps) / 1000.0
-        }
+        // Only auto-extend toward ~30s when user selected Full passage (v1.16).
+        // For fixed counts (1 / 3 / 5), keep the exact selected ayats without padding or extension.
+        if (passageLength == AyahPassageLength.FULL) {
+            fun totalSec(): Double {
+                val gaps = if (durationsMs.size > 1) (durationsMs.size - 1) * AYAH_GAP_MS.toLong() else 0L
+                return (durationsMs.sum() + gaps) / 1000.0
+            }
 
-        while (totalSec() < minTargetSeconds) {
-            val extended = DailyInspirationCatalog.extendPassageByOneAyah(passage) ?: break
-            val extraNum = extended.endAyahNumber
-            val dl = downloadSingleAyahRecitationFile(cacheDir, reciter, extended.surahNumber, extraNum)
-            if (dl.isFailure) break
-            val file = dl.getOrThrow()
-            val extraAyah = extended.ayahs.last()
-            val fallbackMs = (DailyInspirationCatalog.estimateAyahRecitationSeconds(extraAyah) * 1000.0).toLong()
-            passage = extended
-            files.add(file)
-            durationsMs.add(measureAudioFileDurationMs(file) ?: fallbackMs)
+            while (totalSec() < minTargetSeconds) {
+                val extended = DailyInspirationCatalog.extendPassageByOneAyah(passage) ?: break
+                val extraNum = extended.endAyahNumber
+                val dl = downloadSingleAyahRecitationFile(cacheDir, reciter, extended.surahNumber, extraNum)
+                if (dl.isFailure) break
+                val file = dl.getOrThrow()
+                val extraAyah = extended.ayahs.last()
+                val fallbackMs = (DailyInspirationCatalog.estimateAyahRecitationSeconds(extraAyah) * 1000.0).toLong()
+                passage = extended
+                files.add(file)
+                durationsMs.add(measureAudioFileDurationMs(file) ?: fallbackMs)
+            }
         }
 
         return RecitationVideoBundleResult.Success(
@@ -565,6 +580,7 @@ object ShareCardVideoGenerator {
         volumePercent: Int = DEFAULT_VOLUME_PERCENT,
         itemType: ShareCardItemType = ShareCardItemType.HADITH,
         recitationFiles: List<File> = emptyList(),
+        passageLength: AyahPassageLength = AyahPassageLength.FULL,
         scrollingRendererFactory: ((effectiveDurationSeconds: Int, decodedAyahDurationsMs: List<Long>) -> AyahScrollingVideoRenderer)? = null,
         onDurationResolved: (Int) -> Unit = {},
         onProgress: (Float) -> Unit = {}
@@ -577,8 +593,8 @@ object ShareCardVideoGenerator {
         }
         val safeVol = volumePercent.coerceIn(10, 40)
 
-        // Step 1: Decode EveryAyah recitation MP3s (if provided for Ayah videos) to canonical 44.1kHz stereo PCM
-        val decodedRecitation: DecodedRecitationSequence? = if (itemType == ShareCardItemType.AYAH && recitationFiles.isNotEmpty()) {
+        // Step 1: Decode EveryAyah recitation MP3s (Ayah) or Bangla narration Opus (Hadith) to 44.1kHz stereo PCM
+        val decodedRecitation: DecodedRecitationSequence? = if (recitationFiles.isNotEmpty()) {
             decodeRecitationSequenceToCanonicalPcm(recitationFiles)
         } else {
             null
@@ -590,12 +606,15 @@ object ShareCardVideoGenerator {
         val effectiveDurationSeconds = computeEffectiveVideoDurationSeconds(
             requestedSeconds = duration.seconds,
             recitationDurationSeconds = recitationDurationSec,
-            itemType = itemType
+            itemType = itemType,
+            passageLength = passageLength
         )
         onDurationResolved(effectiveDurationSeconds)
 
-        // Build synchronized scrolling renderer for Ayah videos using exact decoded per-ayah timings
-        val activeScrollingRenderer: AyahScrollingVideoRenderer? = if (itemType == ShareCardItemType.AYAH) {
+        // Build synchronized scrolling renderer for Ayah videos (always) or Hadith videos (when narration is present)
+        val activeScrollingRenderer: AyahScrollingVideoRenderer? = if (
+            itemType == ShareCardItemType.AYAH || (itemType == ShareCardItemType.HADITH && recitationPcm != null)
+        ) {
             scrollingRendererFactory?.invoke(
                 effectiveDurationSeconds,
                 decodedRecitation?.ayahDurationsMs.orEmpty()
@@ -1272,5 +1291,210 @@ object ShareCardVideoGenerator {
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         context.startActivity(chooser)
+    }
+
+    /**
+     * Shares a generated MP4 video directly to a v1.16 [SocialSharePlatform] (WhatsApp, Facebook,
+     * Messenger, Instagram, X, Telegram, or YouTube for Ayah video only) with the full Title +
+     * hashtags + description caption in `EXTRA_TEXT` + FileProvider Uri.
+     *
+     * If the target app is NOT installed, does NOT crash: returns
+     * [SocialShareOutcome.NotInstalledFallbackOpened] with a clear localized message and opens the
+     * standard Android Share chooser.
+     */
+    fun shareVideoToSocialPlatform(
+        context: Context,
+        platform: SocialSharePlatform,
+        videoFile: File,
+        entry: DailyInspirationEntry,
+        languageCode: String,
+        itemType: ShareCardItemType = ShareCardItemType.HADITH,
+        reciterCreditLine: String? = null,
+        ayahPassageOverride: DailyAyahPassage? = null,
+        ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT
+    ): SocialShareOutcome {
+        if (!platform.supportsVideo) {
+            return SocialShareOutcome.Failed(
+                tr(
+                    languageCode,
+                    "${platform.label(languageCode)} ভিডিও শেয়ার সমর্থন করে না",
+                    "${platform.label(languageCode)} does not support video sharing",
+                    "${platform.label(languageCode)} वीडियो शेयर का समर्थन नहीं करता"
+                )
+            )
+        }
+        return try {
+            val uri = getVideoUri(context, videoFile)
+            val caption = entry.formatShareText(
+                itemType = itemType,
+                lang = languageCode,
+                reciterCreditLine = if (itemType == ShareCardItemType.AYAH) reciterCreditLine else null,
+                ayahPassageOverride = if (itemType == ShareCardItemType.AYAH) ayahPassageOverride else null,
+                ayahPassageLength = ayahPassageLength
+            )
+            val title = entry.formatShareTitle(
+                itemType = itemType,
+                lang = languageCode,
+                ayahPassageOverride = if (itemType == ShareCardItemType.AYAH) ayahPassageOverride else null,
+                ayahPassageLength = ayahPassageLength
+            )
+            val pm = context.packageManager
+            val targetPackage = DailyShareCardGenerator.resolveInstalledPackage(context, platform)
+            if (targetPackage != null) {
+                val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                    type = "video/mp4"
+                    setPackage(targetPackage)
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    putExtra(Intent.EXTRA_SUBJECT, title)
+                    putExtra(Intent.EXTRA_TEXT, caption)
+                    clipData = ClipData.newUri(context.contentResolver, "Nur Bangla Share Video", uri)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                if (sendIntent.resolveActivity(pm) != null) {
+                    context.startActivity(sendIntent)
+                    return SocialShareOutcome.Launched(platform, targetPackage)
+                }
+            }
+
+            // Target app is not installed — show message & offer generic Share chooser without crashing
+            val genericIntent = Intent(Intent.ACTION_SEND).apply {
+                type = "video/mp4"
+                putExtra(Intent.EXTRA_STREAM, uri)
+                putExtra(Intent.EXTRA_SUBJECT, title)
+                putExtra(Intent.EXTRA_TEXT, caption)
+                clipData = ClipData.newUri(context.contentResolver, "Nur Bangla Share Video", uri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            val chooser = Intent.createChooser(
+                genericIntent,
+                tr(languageCode, "ভিডিও কার্ড শেয়ার করুন", "Share Video Card", "वीडियो कार्ड शेयर करें")
+            ).apply {
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            runCatching { context.startActivity(chooser) }
+            SocialShareOutcome.NotInstalledFallbackOpened(
+                platform = platform,
+                message = platform.notInstalledMessage(languageCode)
+            )
+        } catch (t: Throwable) {
+            SocialShareOutcome.Failed(t.message ?: "Video share failed")
+        }
+    }
+
+    /**
+     * Builds the Android `ACTION_SEND` `video/mp4` [Intent] that attaches the MP4 file via
+     * [FileProvider] (`content://...fileprovider/...`, NEVER a link) along with the exact v1.16
+     * caption (Title with Hijri date only, single-item text, hashtags, reciter credit for Ayah,
+     * and app link footer). Shared identically by Daily Share sheet and Full-Screen Video Preview.
+     */
+    fun buildVideoShareIntent(
+        context: Context,
+        videoFile: File,
+        entry: DailyInspirationEntry,
+        languageCode: String,
+        itemType: ShareCardItemType,
+        targetPackage: String? = null,
+        reciterCreditLine: String? = null,
+        ayahPassageOverride: DailyAyahPassage? = null,
+        ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT
+    ): Intent {
+        val uri = getVideoUri(context, videoFile)
+        val caption = entry.formatShareText(
+            itemType = itemType,
+            lang = languageCode,
+            reciterCreditLine = if (itemType == ShareCardItemType.AYAH) reciterCreditLine else null,
+            ayahPassageOverride = if (itemType == ShareCardItemType.AYAH) ayahPassageOverride else null,
+            ayahPassageLength = ayahPassageLength
+        )
+        val title = entry.formatShareTitle(
+            itemType = itemType,
+            lang = languageCode,
+            ayahPassageOverride = if (itemType == ShareCardItemType.AYAH) ayahPassageOverride else null,
+            ayahPassageLength = ayahPassageLength
+        )
+        return Intent(Intent.ACTION_SEND).apply {
+            type = "video/mp4"
+            if (!targetPackage.isNullOrBlank()) {
+                setPackage(targetPackage)
+            }
+            putExtra(Intent.EXTRA_STREAM, uri)
+            putExtra(Intent.EXTRA_SUBJECT, title)
+            putExtra(Intent.EXTRA_TEXT, caption)
+            clipData = ClipData.newUri(context.contentResolver, "Nur Bangla Share Video", uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+    }
+
+    /**
+     * Shares the exact previewed MP4 file from Full-Screen Video Preview to either a specific
+     * [SocialSharePlatform] (WhatsApp, Facebook, Messenger, Instagram, X, Telegram, or YouTube for
+     * both Ayah and Hadith videos) or the generic Android share chooser when [platform] is null.
+     *
+     * Always shares the MP4 file via [FileProvider] with the exact same caption as the Daily Share
+     * sheet, copies caption to clipboard for YouTube, and safely falls back to the generic chooser
+     * with a short localized message if the target app is not installed.
+     */
+    fun sharePreviewVideoFile(
+        context: Context,
+        platform: SocialSharePlatform?,
+        videoFile: File,
+        entry: DailyInspirationEntry,
+        languageCode: String,
+        itemType: ShareCardItemType,
+        reciterCreditLine: String? = null,
+        ayahPassageOverride: DailyAyahPassage? = null,
+        ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT
+    ): SocialShareOutcome {
+        if (platform != null) {
+            if (platform == SocialSharePlatform.YOUTUBE) {
+                val captionToCopy = entry.formatShareText(
+                    itemType = itemType,
+                    lang = languageCode,
+                    reciterCreditLine = if (itemType == ShareCardItemType.AYAH) reciterCreditLine else null,
+                    ayahPassageOverride = if (itemType == ShareCardItemType.AYAH) ayahPassageOverride else null,
+                    ayahPassageLength = ayahPassageLength
+                )
+                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
+                clipboard?.setPrimaryClip(ClipData.newPlainText("Nur Bangla YouTube Caption", captionToCopy))
+            }
+            return shareVideoToSocialPlatform(
+                context = context,
+                platform = platform,
+                videoFile = videoFile,
+                entry = entry,
+                languageCode = languageCode,
+                itemType = itemType,
+                reciterCreditLine = reciterCreditLine,
+                ayahPassageOverride = ayahPassageOverride,
+                ayahPassageLength = ayahPassageLength
+            )
+        }
+        return try {
+            val genericIntent = buildVideoShareIntent(
+                context = context,
+                videoFile = videoFile,
+                entry = entry,
+                languageCode = languageCode,
+                itemType = itemType,
+                targetPackage = null,
+                reciterCreditLine = reciterCreditLine,
+                ayahPassageOverride = ayahPassageOverride,
+                ayahPassageLength = ayahPassageLength
+            )
+            val chooser = Intent.createChooser(
+                genericIntent,
+                tr(languageCode, "ভিডিও কার্ড শেয়ার করুন", "Share Video Card", "वीडियो कार्ड शेयर करें")
+            ).apply {
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(chooser)
+            SocialShareOutcome.Launched(SocialSharePlatform.WHATSAPP, "chooser")
+        } catch (t: Throwable) {
+            SocialShareOutcome.Failed(t.message ?: "Video share failed")
+        }
     }
 }
