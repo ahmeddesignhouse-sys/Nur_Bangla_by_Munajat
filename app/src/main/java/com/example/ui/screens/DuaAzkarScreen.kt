@@ -307,7 +307,7 @@ fun DuaAzkarScreen(
 }
 
 @Composable
-private fun DuaCard(
+internal fun DuaCard(
     dua: DuaItem,
     languageCode: String,
     isFavorite: Boolean,
@@ -363,18 +363,20 @@ private fun DuaCard(
                     Icon(
                         imageVector = if (isFavorite) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
                         contentDescription = if (isFavorite) {
-                            tr(languageCode, "বুকমার্ক সরান", "Remove bookmark")
+                            tr(languageCode, "বুকমার্ক সরান", "Remove bookmark", "बुकमार्क हटाएं")
                         } else {
-                            tr(languageCode, "বুকমার্ক করুন", "Bookmark dua")
+                            tr(languageCode, "বুকমার্ক করুন", "Bookmark dua", "दुआ बुकमार्क करें")
                         },
                         tint = if (isFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
 
-            // Arabic text (always shown)
+            // (1) Arabic text ON TOP (always shown first)
             Surface(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("dua_arabic_${dua.id}"),
                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
                 shape = RoundedCornerShape(14.dp)
             ) {
@@ -391,26 +393,39 @@ private fun DuaCard(
                 )
             }
 
-            if (showTransliteration && dua.transliteration.isNotBlank()) {
+            // (2) Uttering / transliteration of the Arabic in the app-selected language script
+            val localizedTransliteration = dua.transliteration(languageCode)
+            if (showTransliteration && localizedTransliteration.isNotBlank()) {
                 Text(
-                    text = dua.transliteration,
+                    text = localizedTransliteration,
                     style = MaterialTheme.typography.bodyMedium,
                     fontStyle = FontStyle.Italic,
-                    color = MaterialTheme.colorScheme.secondary
+                    color = MaterialTheme.colorScheme.secondary,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("dua_transliteration_${dua.id}")
                 )
             }
 
+            // (3) Translation of the Arabic sentence in the app-selected language
             Text(
                 text = dua.meaning(languageCode),
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("dua_meaning_${dua.id}")
             )
 
+            // (4) Source / reference below
             if (dua.reference(languageCode).isNotBlank()) {
                 Text(
-                    text = "${tr(languageCode, "সূত্র", "Reference")}: ${dua.reference(languageCode)}",
+                    text = "${tr(languageCode, "সূত্র", "Reference", "संदर्भ")}: ${dua.reference(languageCode)}",
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("dua_reference_${dua.id}")
                 )
             }
 
@@ -454,9 +469,10 @@ private fun buildShareableDuaText(
         appendLine(dua.title(languageCode))
         appendLine()
         appendLine(dua.arabic)
-        if (includeTransliteration && dua.transliteration.isNotBlank()) {
+        val localizedTransliteration = dua.transliteration(languageCode)
+        if (includeTransliteration && localizedTransliteration.isNotBlank()) {
             appendLine()
-            appendLine(dua.transliteration)
+            appendLine(localizedTransliteration)
         }
         appendLine()
         appendLine(dua.meaning(languageCode))

@@ -3,6 +3,7 @@ package com.example.ui.screens
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
+import kotlinx.coroutines.launch
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
@@ -166,9 +167,15 @@ fun ProfileSettingsScreen(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
         hasNotifPermission = granted
+        if (granted) {
+            scope.launch(kotlinx.coroutines.Dispatchers.Default) {
+                com.example.alarm.AdhanAlarmScheduler.ensureNotificationChannel(context)
+                com.example.alarm.AdhanAlarmScheduler.scheduleUpcomingAlarms(context, uiState.settings)
+            }
+        }
         onStatusMessage(
-            if (granted) tr(lang, "আযান নোটিফিকেশন অনুমতি চালু হয়েছে", "Adhan notification permission enabled")
-            else tr(lang, "নোটিফিকেশন অনুমতি ছাড়া আযান অ্যালার্ট দেখানো যাবে না", "Notification permission is required for Adhan alerts")
+            if (granted) tr(lang, "আযান নোটিফিকেশন অনুমতি চালু হয়েছে", "Adhan notification permission enabled", "अज़ान नोटिफ़िकेशन अनुमति चालू हो गई है")
+            else tr(lang, "নোটিফিকেশন অনুমতি ছাড়া আযান অ্যালার্ট দেখানো যাবে না", "Notification permission is required for Adhan alerts", "नोटिफ़िकेशन अनुमति के बिना अज़ान अलर्ट नहीं दिखेंगे")
         )
     }
 
@@ -1439,13 +1446,36 @@ fun ProfileSettingsScreen(
                     }
 
                     if (!hasNotifPermission && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        Button(
-                            onClick = { notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) },
+                        Surface(
+                            color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.55f),
+                            shape = RoundedCornerShape(12.dp),
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .testTag("allow_notifications_button")
+                                .testTag("settings_notification_explanation_card")
                         ) {
-                            Text(tr(lang, "নোটিফিকেশন অনুমতি দিন", "Allow Notifications"))
+                            Column(
+                                modifier = Modifier.padding(12.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Text(
+                                    text = tr(
+                                        lang,
+                                        "নামাজ শুরু হওয়ার সাথে সাথে আযান ও শেষ সময়সহ নোটিফিকেশন পেতে অনুগ্রহ করে নোটিফিকেশন অনুমতি চালু করুন।",
+                                        "Turn on notification permission so prayer-time alerts arrive reliably with Adhan and each prayer's end time.",
+                                        "नमाज़ शुरू होते ही अज़ान और समाप्ति समय के साथ नोटिफ़िकेशन पाने के लिए कृपया नोटिफ़िकेशन अनुमति चालू करें।"
+                                    ),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onErrorContainer
+                                )
+                                Button(
+                                    onClick = { notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .testTag("allow_notifications_button")
+                                ) {
+                                    Text(tr(lang, "নোটিফিকেশন অনুমতি দিন", "Allow Notifications", "नोटिफ़िकेशन अनुमति दें"))
+                                }
+                            }
                         }
                     }
 

@@ -27,12 +27,17 @@ class DuaRepository(private val context: Context) {
                     category = DuaCategory.fromKey(obj.getString("category")),
                     titleBn = obj.getString("titleBn"),
                     titleEn = obj.getString("titleEn"),
+                    titleHi = obj.optString("titleHi", ""),
                     arabic = obj.getString("arabic"),
                     transliteration = obj.optString("transliteration", ""),
+                    transliterationBn = obj.optString("transliterationBn", ""),
+                    transliterationHi = obj.optString("transliterationHi", ""),
                     meaningBn = obj.getString("meaningBn"),
                     meaningEn = obj.getString("meaningEn"),
+                    meaningHi = obj.optString("meaningHi", ""),
                     referenceBn = obj.optString("referenceBn", ""),
-                    referenceEn = obj.optString("referenceEn", "")
+                    referenceEn = obj.optString("referenceEn", ""),
+                    referenceHi = obj.optString("referenceHi", "")
                 )
             )
         }
@@ -54,12 +59,20 @@ class DuaRepository(private val context: Context) {
             val matchesQuery = trimmed.isEmpty() ||
                 dua.titleBn.lowercase().contains(trimmed) ||
                 dua.titleEn.lowercase().contains(trimmed) ||
+                dua.titleHi.lowercase().contains(trimmed) ||
                 dua.meaningBn.lowercase().contains(trimmed) ||
                 dua.meaningEn.lowercase().contains(trimmed) ||
+                dua.meaningHi.lowercase().contains(trimmed) ||
                 dua.transliteration.lowercase().contains(trimmed) ||
+                dua.transliterationBn.lowercase().contains(trimmed) ||
+                dua.transliterationHi.lowercase().contains(trimmed) ||
+                dua.referenceBn.lowercase().contains(trimmed) ||
+                dua.referenceEn.lowercase().contains(trimmed) ||
+                dua.referenceHi.lowercase().contains(trimmed) ||
                 dua.arabic.contains(query.trim()) ||
                 dua.category.titleBn.lowercase().contains(trimmed) ||
-                dua.category.titleEn.lowercase().contains(trimmed)
+                dua.category.titleEn.lowercase().contains(trimmed) ||
+                dua.category.titleHi.lowercase().contains(trimmed)
             matchesFav && matchesCategory && matchesQuery
         }
     }

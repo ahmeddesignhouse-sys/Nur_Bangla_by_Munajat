@@ -5,6 +5,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Matrix
 import android.graphics.Paint
 import android.media.MediaCodec
@@ -611,11 +612,15 @@ object ShareCardVideoGenerator {
         )
         onDurationResolved(effectiveDurationSeconds)
 
-        // Build synchronized scrolling renderer for Ayah videos (always) or Hadith videos (when narration is present)
-        val activeScrollingRenderer: AyahScrollingVideoRenderer? = if (
-            itemType == ShareCardItemType.AYAH || (itemType == ShareCardItemType.HADITH && recitationPcm != null)
-        ) {
-            scrollingRendererFactory?.invoke(
+        // v1.18 Fix 5: Ayah videos (always) and Hadith videos with narration MUST use the scrolling
+        // renderer. Never silently fall back to a static Ken Burns card — fail loudly instead.
+        val requiresScrolling = itemType == ShareCardItemType.AYAH ||
+            (itemType == ShareCardItemType.HADITH && recitationPcm != null)
+        val activeScrollingRenderer: AyahScrollingVideoRenderer? = if (requiresScrolling) {
+            val factory = checkNotNull(scrollingRendererFactory) {
+                "Scrolling video renderer is required for ${itemType.name} video export"
+            }
+            factory.invoke(
                 effectiveDurationSeconds,
                 decodedRecitation?.ayahDurationsMs.orEmpty()
             )
@@ -630,7 +635,7 @@ object ShareCardVideoGenerator {
         )
         if (outFile.exists()) outFile.delete()
 
-        // Ensure card bitmap matches 1080x1920 vertical video aspect cleanly (used when not scrolling)
+        // Ensure card bitmap matches 1080x1920 vertical video aspect cleanly (used only for music-only Hadith video)
         val sourceBitmap = if (activeScrollingRenderer != null) {
             null
         } else if (cardBitmap.width == VIDEO_WIDTH && cardBitmap.height == VIDEO_HEIGHT) {
@@ -640,7 +645,6 @@ object ShareCardVideoGenerator {
         }
 
         val totalFrames = effectiveDurationSeconds * VIDEO_FPS
-        val frameDurationUs = 1_000_000L / VIDEO_FPS
         val targetDurationUs = effectiveDurationSeconds * 1_000_000L
 
         // Step 2: Decode only needed seconds of background music & mix with recitation (if any) into AAC
@@ -689,7 +693,16 @@ object ShareCardVideoGenerator {
             val bufferInfo = MediaCodec.BufferInfo()
             val drawPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
             val matrix = Matrix()
-            var lastVideoPtsUs = -1L
+            var outputVideoFrameIndex = 0L
+
+            // Software offscreen bitmap guarantees 100% visual parity with preview frames across all SoCs
+            // (eliminates hardware-canvas shadow/clipRect differences on Qualcomm/MediaTek/Exynos).
+            val frameBitmap: Bitmap? = if (activeScrollingRenderer != null) {
+                Bitmap.createBitmap(VIDEO_WIDTH, VIDEO_HEIGHT, Bitmap.Config.ARGB_8888)
+            } else {
+                null
+            }
+            val frameCanvas: Canvas? = frameBitmap?.let { Canvas(it) }
 
             fun drainEncoder(endOfStream: Boolean) {
                 if (endOfStream) {
@@ -718,12 +731,10 @@ object ShareCardVideoGenerator {
                             ) {
                                 encodedData.position(bufferInfo.offset)
                                 encodedData.limit(bufferInfo.offset + bufferInfo.size)
-                                val pts = if (bufferInfo.presentationTimeUs <= lastVideoPtsUs) {
-                                    lastVideoPtsUs + frameDurationUs
-                                } else {
-                                    bufferInfo.presentationTimeUs
-                                }
-                                lastVideoPtsUs = pts
+                                // v1.18 Fix 5: Always stamp deterministic 0-based monotonic PTS matching audio track!
+                                // Surface.lockCanvas/lockHardwareCanvas stamps device-uptime wall-clock PTS (thousands
+                                // of seconds, spaced by encode time ~5ms), which froze frame 0 in MP4 players/Facebook.
+                                val pts = computeVideoFramePtsUs(outputVideoFrameIndex++, VIDEO_FPS)
                                 bufferInfo.presentationTimeUs = pts
                                 muxer.writeSampleData(videoTrackIndex, encodedData, bufferInfo)
                             }
@@ -736,33 +747,39 @@ object ShareCardVideoGenerator {
                 }
             }
 
-            // Render frames: synced karaoke scrolling for Ayah videos, Ken Burns zoom for Hadith videos
-            for (frameIdx in 0 until totalFrames) {
-                val frameTimeMs = (frameIdx.toLong() * 1000L) / VIDEO_FPS.toLong()
-                val progress = if (totalFrames > 1) frameIdx.toFloat() / (totalFrames - 1).toFloat() else 0f
-                val canvas = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    inputSurface.lockHardwareCanvas()
-                } else {
-                    inputSurface.lockCanvas(null)
-                }
-                try {
-                    if (activeScrollingRenderer != null) {
-                        activeScrollingRenderer.drawFrameAt(canvas, frameTimeMs)
+            try {
+                // Render frames: synced karaoke scrolling for Ayah & narrated Hadith videos, Ken Burns for music-only Hadith
+                for (frameIdx in 0 until totalFrames) {
+                    val frameTimeMs = (frameIdx.toLong() * 1000L) / VIDEO_FPS.toLong()
+                    val progress = if (totalFrames > 1) frameIdx.toFloat() / (totalFrames - 1).toFloat() else 0f
+                    if (activeScrollingRenderer != null && frameBitmap != null && frameCanvas != null) {
+                        activeScrollingRenderer.drawFrameAt(frameCanvas, frameTimeMs)
+                        val surfaceCanvas = inputSurface.lockCanvas(null)
+                        try {
+                            surfaceCanvas.drawBitmap(frameBitmap, 0f, 0f, null)
+                        } finally {
+                            inputSurface.unlockCanvasAndPost(surfaceCanvas)
+                        }
                     } else if (sourceBitmap != null) {
-                        val zoom = kenBurnsScale(progress)
-                        matrix.reset()
-                        matrix.postScale(zoom, zoom, VIDEO_WIDTH / 2f, VIDEO_HEIGHT / 2f)
-                        canvas.drawBitmap(sourceBitmap, matrix, drawPaint)
+                        val surfaceCanvas = inputSurface.lockCanvas(null)
+                        try {
+                            val zoom = kenBurnsScale(progress)
+                            matrix.reset()
+                            matrix.postScale(zoom, zoom, VIDEO_WIDTH / 2f, VIDEO_HEIGHT / 2f)
+                            surfaceCanvas.drawBitmap(sourceBitmap, matrix, drawPaint)
+                        } finally {
+                            inputSurface.unlockCanvasAndPost(surfaceCanvas)
+                        }
                     }
-                } finally {
-                    inputSurface.unlockCanvasAndPost(canvas)
+                    drainEncoder(endOfStream = false)
+                    if (frameIdx % 10 == 0 || frameIdx == totalFrames - 1) {
+                        onProgress((frameIdx + 1).toFloat() / totalFrames.toFloat() * 0.88f)
+                    }
                 }
-                drainEncoder(endOfStream = false)
-                if (frameIdx % 10 == 0 || frameIdx == totalFrames - 1) {
-                    onProgress((frameIdx + 1).toFloat() / totalFrames.toFloat() * 0.88f)
-                }
+                drainEncoder(endOfStream = true)
+            } finally {
+                frameBitmap?.recycle()
             }
-            drainEncoder(endOfStream = true)
 
             // Write mixed AAC samples cleanly into MP4 muxer
             if (muxerStarted && audioTrackIndex >= 0 && preScaledAudio != null && preScaledAudio.samples.isNotEmpty()) {
@@ -799,6 +816,15 @@ object ShareCardVideoGenerator {
 
         check(outFile.exists() && outFile.length() > 1024L) { "Generated MP4 is empty" }
         outFile
+    }
+
+    /**
+     * Computes exact deterministic 0-based presentation timestamp (in microseconds) for encoded
+     * video frame [frameIndex] at [fps], keeping video track perfectly synchronized with AAC audio.
+     */
+    internal fun computeVideoFramePtsUs(frameIndex: Long, fps: Int = VIDEO_FPS): Long {
+        val safeFps = fps.coerceAtLeast(1).toLong()
+        return (frameIndex.coerceAtLeast(0L) * 1_000_000L) / safeFps
     }
 
     /**
@@ -1325,7 +1351,8 @@ object ShareCardVideoGenerator {
         }
         return try {
             val uri = getVideoUri(context, videoFile)
-            val caption = entry.formatShareText(
+            val caption = entry.formatPlatformShareText(
+                platform = platform.toCaptionFormat(isVideo = true),
                 itemType = itemType,
                 lang = languageCode,
                 reciterCreditLine = if (itemType == ShareCardItemType.AYAH) reciterCreditLine else null,
@@ -1385,9 +1412,10 @@ object ShareCardVideoGenerator {
 
     /**
      * Builds the Android `ACTION_SEND` `video/mp4` [Intent] that attaches the MP4 file via
-     * [FileProvider] (`content://...fileprovider/...`, NEVER a link) along with the exact v1.16
-     * caption (Title with Hijri date only, single-item text, hashtags, reciter credit for Ayah,
-     * and app link footer). Shared identically by Daily Share sheet and Full-Screen Video Preview.
+     * [FileProvider] (`content://...fileprovider/...`, NEVER a link) along with the exact
+     * platform-formatted caption (Title with Hijri date only, single-item text, hashtags, reciter
+     * credit for Ayah, and app link footer). Shared identically by Daily Share sheet and
+     * Full-Screen Video Preview.
      */
     fun buildVideoShareIntent(
         context: Context,
@@ -1398,16 +1426,28 @@ object ShareCardVideoGenerator {
         targetPackage: String? = null,
         reciterCreditLine: String? = null,
         ayahPassageOverride: DailyAyahPassage? = null,
-        ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT
+        ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT,
+        platform: SocialSharePlatform? = null
     ): Intent {
         val uri = getVideoUri(context, videoFile)
-        val caption = entry.formatShareText(
-            itemType = itemType,
-            lang = languageCode,
-            reciterCreditLine = if (itemType == ShareCardItemType.AYAH) reciterCreditLine else null,
-            ayahPassageOverride = if (itemType == ShareCardItemType.AYAH) ayahPassageOverride else null,
-            ayahPassageLength = ayahPassageLength
-        )
+        val caption = if (platform != null) {
+            entry.formatPlatformShareText(
+                platform = platform.toCaptionFormat(isVideo = true),
+                itemType = itemType,
+                lang = languageCode,
+                reciterCreditLine = if (itemType == ShareCardItemType.AYAH) reciterCreditLine else null,
+                ayahPassageOverride = if (itemType == ShareCardItemType.AYAH) ayahPassageOverride else null,
+                ayahPassageLength = ayahPassageLength
+            )
+        } else {
+            entry.formatShareText(
+                itemType = itemType,
+                lang = languageCode,
+                reciterCreditLine = if (itemType == ShareCardItemType.AYAH) reciterCreditLine else null,
+                ayahPassageOverride = if (itemType == ShareCardItemType.AYAH) ayahPassageOverride else null,
+                ayahPassageLength = ayahPassageLength
+            )
+        }
         val title = entry.formatShareTitle(
             itemType = itemType,
             lang = languageCode,
@@ -1433,9 +1473,9 @@ object ShareCardVideoGenerator {
      * [SocialSharePlatform] (WhatsApp, Facebook, Messenger, Instagram, X, Telegram, or YouTube for
      * both Ayah and Hadith videos) or the generic Android share chooser when [platform] is null.
      *
-     * Always shares the MP4 file via [FileProvider] with the exact same caption as the Daily Share
-     * sheet, copies caption to clipboard for YouTube, and safely falls back to the generic chooser
-     * with a short localized message if the target app is not installed.
+     * Always shares the MP4 file via [FileProvider] with platform-ready caption, copies the
+     * formatted YouTube Title+Description caption to clipboard for YouTube, and safely falls back
+     * to the generic chooser with a short localized message if the target app is not installed.
      */
     fun sharePreviewVideoFile(
         context: Context,
@@ -1450,7 +1490,8 @@ object ShareCardVideoGenerator {
     ): SocialShareOutcome {
         if (platform != null) {
             if (platform == SocialSharePlatform.YOUTUBE) {
-                val captionToCopy = entry.formatShareText(
+                val captionToCopy = entry.formatPlatformShareText(
+                    platform = ShareCaptionFormat.YOUTUBE,
                     itemType = itemType,
                     lang = languageCode,
                     reciterCreditLine = if (itemType == ShareCardItemType.AYAH) reciterCreditLine else null,

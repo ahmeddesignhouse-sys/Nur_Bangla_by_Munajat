@@ -390,6 +390,16 @@ enum class SocialSharePlatform(
         else -> "$labelEn is not installed — opening generic share"
     }
 
+    fun toCaptionFormat(isVideo: Boolean): ShareCaptionFormat = when (this) {
+        WHATSAPP -> ShareCaptionFormat.WHATSAPP
+        FACEBOOK -> if (isVideo) ShareCaptionFormat.FACEBOOK_REEL else ShareCaptionFormat.FACEBOOK_POST
+        MESSENGER -> ShareCaptionFormat.MESSENGER
+        INSTAGRAM -> ShareCaptionFormat.INSTAGRAM
+        X -> ShareCaptionFormat.X
+        TELEGRAM -> ShareCaptionFormat.TELEGRAM
+        YOUTUBE -> ShareCaptionFormat.YOUTUBE
+    }
+
     companion object {
         fun availableFor(
             isVideo: Boolean,
@@ -420,7 +430,11 @@ data class RenderedShareCard(
     val ayahTranslationPx: Float = 0f,
     val includesArabic: Boolean = false,
     val renderedArabicText: String = "",
-    val renderedBodyText: String = ""
+    val renderedBodyText: String = "",
+    val meaningTopY: Float = 0f,
+    val arabicTopY: Float = 0f,
+    val shortenedPassageNote: String? = null,
+    val ayahCountIndicator: String? = null
 )
 
 /**
@@ -782,6 +796,8 @@ object DailyShareCardGenerator {
         val itemArabic: String
         val itemBody: String
         val itemSource: String
+        var shortenedPassageNote: String? = null
+        var ayahCountIndicator: String? = null
         when (itemType) {
             ShareCardItemType.HADITH -> {
                 itemHeader = when (lang) {
@@ -790,7 +806,7 @@ object DailyShareCardGenerator {
                     else -> "HADITH OF THE DAY"
                 }
                 // v1.16: Hadith share card shows ONLY selected-language text (NO Arabic matn).
-                // Ayah share cards below remain unchanged with full Quran Arabic.
+                // Ayah share cards below keep full Quran Arabic (placed below translation per v1.18).
                 itemArabic = ""
                 itemBody = entry.hadith.meaning(lang)
                 val fallbackNote = if (entry.hadith.isHindiFallbackToEnglish(lang)) {
@@ -814,7 +830,19 @@ object DailyShareCardGenerator {
                 } else {
                     ""
                 }
-                itemSource = "— ${passage.formattedSource(lang)}$fallbackNote"
+                val countIndicator = passage.ayahCountIndicator(lang)
+                ayahCountIndicator = countIndicator
+                val shortNote = passage.shortenedNotice(lang)
+                shortenedPassageNote = shortNote
+                itemSource = buildString {
+                    append("— ${passage.formattedSource(lang)}$fallbackNote")
+                    append("\n")
+                    append(countIndicator)
+                    if (!shortNote.isNullOrBlank()) {
+                        append("  •  ")
+                        append(shortNote)
+                    }
+                }
             }
         }
 
@@ -1012,9 +1040,15 @@ object DailyShareCardGenerator {
         y += layouts.badgeLayout.height + 16f + layouts.badgeBottomGap
 
         val arabicLayout = layouts.arabicLayout
+        val drawnMeaningTopY: Float
+        val drawnArabicTopY: Float
         if (arabicLayout != null) {
-            drawLayoutAt(canvas, arabicLayout, outerLeft + innerPad, y)
-            y += arabicLayout.height + (layouts.arabicToBodyGap * 0.5f)
+            // v1.18 Fix 2: Ayah IMAGE cards place Bangla/selected-language translation FIRST (top),
+            // ornamental divider in between, and Quran Arabic SECOND (below).
+            // Video frames (AyahScrollingVideoRenderer) are unaffected and keep Arabic on top.
+            drawnMeaningTopY = y
+            drawLayoutAt(canvas, layouts.bodyLayout, outerLeft + innerPad, y)
+            y += layouts.bodyLayout.height + (layouts.arabicToBodyGap * 0.5f)
             if (isPremium) {
                 ShareCardPremiumDesigns.drawPremiumDivider(
                     canvas = canvas,
@@ -1034,6 +1068,9 @@ object DailyShareCardGenerator {
                 )
             }
             y += (layouts.arabicToBodyGap * 0.5f)
+            drawnArabicTopY = y
+            drawLayoutAt(canvas, arabicLayout, outerLeft + innerPad, y)
+            y += arabicLayout.height + layouts.bodyToSourceGap
         } else {
             // Subtle divider below the Hadith header badge when rendering selected-language text only
             val divY = y - (layouts.badgeBottomGap * 0.35f)
@@ -1056,10 +1093,11 @@ object DailyShareCardGenerator {
                 )
             }
             y += layouts.arabicToBodyGap
+            drawnMeaningTopY = y
+            drawnArabicTopY = 0f
+            drawLayoutAt(canvas, layouts.bodyLayout, outerLeft + innerPad, y)
+            y += layouts.bodyLayout.height + layouts.bodyToSourceGap
         }
-
-        drawLayoutAt(canvas, layouts.bodyLayout, outerLeft + innerPad, y)
-        y += layouts.bodyLayout.height + layouts.bodyToSourceGap
 
         drawLayoutAt(canvas, layouts.sourceLayout, outerLeft + innerPad, y)
 
@@ -1076,7 +1114,11 @@ object DailyShareCardGenerator {
             ayahTranslationPx = layouts.bodySizePx,
             includesArabic = hasArabicRendered,
             renderedArabicText = if (hasArabicRendered) itemArabic else "",
-            renderedBodyText = itemBody
+            renderedBodyText = itemBody,
+            meaningTopY = drawnMeaningTopY,
+            arabicTopY = drawnArabicTopY,
+            shortenedPassageNote = shortenedPassageNote,
+            ayahCountIndicator = ayahCountIndicator
         )
     }
 
@@ -1628,7 +1670,8 @@ object DailyShareCardGenerator {
                 ayahPassageLength = ayahPassageLength
             )
             val uri = saveCardToCacheAndGetUri(context, rendered.bitmap, entry.dateKey, format, itemType)
-            val caption = entry.formatShareText(
+            val caption = entry.formatPlatformShareText(
+                platform = platform.toCaptionFormat(isVideo = false),
                 itemType = itemType,
                 lang = languageCode,
                 reciterCreditLine = if (itemType == ShareCardItemType.AYAH) reciterCreditLine else null,

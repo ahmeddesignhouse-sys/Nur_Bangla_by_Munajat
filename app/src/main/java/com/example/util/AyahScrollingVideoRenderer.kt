@@ -443,8 +443,9 @@ class AyahScrollingVideoRenderer private constructor(
                 typeface = typefaces.bodyBold
                 textSize = 26f
             }
+            val surahSubtitleText = "${passage.formattedSource(lang)}  •  ${passage.ayahCountIndicator(lang)}"
             val surahSubtitleLayout = DailyShareCardGenerator.buildStaticLayout(
-                passage.formattedSource(lang),
+                surahSubtitleText,
                 surahTitlePaint,
                 contentWidth,
                 if (metrics.badgeCentered) Layout.Alignment.ALIGN_CENTER else Layout.Alignment.ALIGN_NORMAL,

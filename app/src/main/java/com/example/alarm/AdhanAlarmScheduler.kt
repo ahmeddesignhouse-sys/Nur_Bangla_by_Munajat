@@ -22,17 +22,20 @@ data class ScheduledPrayerAlarm(
     val triggerAtMillis: Long,
     val voice: AdhanVoice,
     val isPreReminder: Boolean,
-    val preMinutes: Int
+    val preMinutes: Int,
+    val endMinuteOfDay: Int = -1
 )
 
 object AdhanAlarmScheduler {
-    const val CHANNEL_ID = "adhan_alerts_channel"
+    const val CHANNEL_ID = "adhan_alerts_channel_v2"
+    const val VIBRATE_CHANNEL_ID = "adhan_alerts_vibrate_v2"
     const val EXTRA_WAQT_KEY = "extra_waqt_key"
     const val EXTRA_ALERT_MODE = "extra_alert_mode"
     const val EXTRA_ADHAN_VOICE = "extra_adhan_voice"
     const val EXTRA_IS_PRE_REMINDER = "extra_is_pre_reminder"
     const val EXTRA_PRE_MINUTES = "extra_pre_minutes"
     const val EXTRA_LANGUAGE_CODE = "extra_language_code"
+    const val EXTRA_WAQT_END_MINUTE = "extra_waqt_end_minute"
 
     fun ensureNotificationChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -44,12 +47,42 @@ object AdhanAlarmScheduler {
                     NotificationManager.IMPORTANCE_HIGH
                 ).apply {
                     description = context.getString(R.string.adhan_channel_desc)
-                    setSound(null, null)
-                    enableVibration(false)
+                    enableVibration(true)
+                    vibrationPattern = longArrayOf(0, 300, 150, 300)
+                    lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
+                    setShowBadge(true)
                 }
                 nm.createNotificationChannel(channel)
             }
+            if (nm.getNotificationChannel(VIBRATE_CHANNEL_ID) == null) {
+                val vibChannel = NotificationChannel(
+                    VIBRATE_CHANNEL_ID,
+                    "${context.getString(R.string.adhan_channel_name)} (Vibrate)",
+                    NotificationManager.IMPORTANCE_HIGH
+                ).apply {
+                    description = context.getString(R.string.adhan_channel_desc)
+                    setSound(null, null)
+                    enableVibration(true)
+                    vibrationPattern = longArrayOf(0, 350, 150, 350)
+                    lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
+                    setShowBadge(true)
+                }
+                nm.createNotificationChannel(vibChannel)
+            }
         }
+    }
+
+    /**
+     * Pure helper returning the single soonest enabled prayer-start alarm (never pre-reminder)
+     * with its exact start trigger epoch and prayer end minute of day.
+     */
+    fun computeNextPrayerAlarm(
+        settings: LocalAppSettings,
+        nowEpoch: Long = System.currentTimeMillis()
+    ): ScheduledPrayerAlarm? {
+        return planUpcomingAlarms(settings, nowEpoch)
+            .filter { !it.isPreReminder }
+            .minByOrNull { it.triggerAtMillis }
     }
 
     /**
@@ -99,10 +132,16 @@ object AdhanAlarmScheduler {
             if (!setting.enabled) return@forEach
 
             val todayTarget = triggerCalendar(now, todaySchedule.minuteFor(waqt))
-            val mainTrigger = if (todayTarget.after(now)) {
+            val isToday = todayTarget.after(now)
+            val mainTrigger = if (isToday) {
                 todayTarget
             } else {
                 triggerCalendar(tomorrow, tomorrowSchedule.minuteFor(waqt))
+            }
+            val endMinute = if (isToday) {
+                todaySchedule.endMinuteFor(waqt)
+            } else {
+                tomorrowSchedule.endMinuteFor(waqt)
             }
 
             planned.add(
@@ -111,7 +150,8 @@ object AdhanAlarmScheduler {
                     triggerAtMillis = mainTrigger.timeInMillis,
                     voice = setting.voice,
                     isPreReminder = false,
-                    preMinutes = 0
+                    preMinutes = 0,
+                    endMinuteOfDay = endMinute
                 )
             )
 
@@ -129,7 +169,8 @@ object AdhanAlarmScheduler {
                                 AdhanVoice.SHORT_BEEP
                             },
                             isPreReminder = true,
-                            preMinutes = preMin
+                            preMinutes = preMin,
+                            endMinuteOfDay = endMinute
                         )
                     )
                 }
@@ -161,7 +202,8 @@ object AdhanAlarmScheduler {
                 voice = item.voice,
                 isPreReminder = item.isPreReminder,
                 preMinutes = item.preMinutes,
-                languageCode = settings.languageCode
+                languageCode = settings.languageCode,
+                endMinuteOfDay = item.endMinuteOfDay
             )
         }
         com.example.widget.PrayerTimesWidgetProvider.requestWidgetUpdate(context, settings)
@@ -186,7 +228,8 @@ object AdhanAlarmScheduler {
         voice: AdhanVoice,
         isPreReminder: Boolean,
         preMinutes: Int,
-        languageCode: String
+        languageCode: String,
+        endMinuteOfDay: Int
     ) {
         val intent = Intent(context, AdhanAlarmReceiver::class.java).apply {
             putExtra(EXTRA_WAQT_KEY, waqt.key)
@@ -195,6 +238,7 @@ object AdhanAlarmScheduler {
             putExtra(EXTRA_IS_PRE_REMINDER, isPreReminder)
             putExtra(EXTRA_PRE_MINUTES, preMinutes)
             putExtra(EXTRA_LANGUAGE_CODE, languageCode)
+            putExtra(EXTRA_WAQT_END_MINUTE, endMinuteOfDay)
         }
         val pi = PendingIntent.getBroadcast(
             context,

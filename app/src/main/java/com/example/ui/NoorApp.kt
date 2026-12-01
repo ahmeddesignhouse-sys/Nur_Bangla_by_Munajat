@@ -1,5 +1,10 @@
 package com.example.ui
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -19,11 +24,13 @@ import androidx.compose.material.icons.filled.AccessTimeFilled
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.LibraryBooks
+import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.AccessTime
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.LibraryBooks
 import androidx.compose.material.icons.outlined.Settings
+import androidx.core.content.ContextCompat
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -483,6 +490,103 @@ private fun MainNoorContent(
             AdhanAlarmScheduler.scheduleUpcomingAlarms(context, uiState.settings)
             PrayerTimesWidgetProvider.requestWidgetUpdate(context, uiState.settings)
         }
+    }
+
+    // First-run prayer-time notification permission prompt (Android 13+) with clear explanation
+    val notifScope = rememberCoroutineScope()
+    val prefsForNotif = remember(context) { PreferencesDataStore(context) }
+    var showFirstRunNotifDialog by remember { mutableStateOf(false) }
+    val firstRunNotifLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        notifScope.launch {
+            prefsForNotif.markNotificationPromptShown()
+            if (granted) {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                    AdhanAlarmScheduler.ensureNotificationChannel(context)
+                    AdhanAlarmScheduler.scheduleUpcomingAlarms(context, uiState.settings)
+                }
+            }
+        }
+    }
+
+    LaunchedEffect(uiState.settings.notificationPromptShown, uiState.settings.languagePickerCompleted) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            uiState.settings.languagePickerCompleted &&
+            !uiState.settings.notificationPromptShown
+        ) {
+            val granted = ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+            if (granted) {
+                prefsForNotif.markNotificationPromptShown()
+            } else {
+                showFirstRunNotifDialog = true
+            }
+        }
+    }
+
+    if (showFirstRunNotifDialog) {
+        AlertDialog(
+            onDismissRequest = {
+                showFirstRunNotifDialog = false
+                notifScope.launch { prefsForNotif.markNotificationPromptShown() }
+            },
+            icon = {
+                Icon(
+                    imageVector = Icons.Default.NotificationsActive,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            },
+            title = {
+                Text(
+                    text = tr(
+                        lang,
+                        "নামাজের সময়ের নোটিফিকেশন চালু করুন",
+                        "Enable Prayer-Time Notifications",
+                        "नमाज़ के समय के नोटिफ़िकेशन चालू करें"
+                    ),
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Text(
+                    text = tr(
+                        lang,
+                        "প্রতি ওয়াক্তের নামাজ শুরু হলেই আযান ও শেষ সময়সহ নোটিফিকেশন পেতে অনুমতি দিন। আপনি চাইলে যেকোনো সময় Settings থেকে প্রতিটি ওয়াক্ত আলাদাভাবে চালু বা বন্ধ করতে পারবেন।",
+                        "Allow notifications so you receive prayer-time alerts with Adhan and each prayer's end time as soon as a prayer starts. You can customize or turn off any prayer anytime in Settings.",
+                        "हर वक़्त की नमाज़ शुरू होते ही अज़ान और समाप्ति समय के साथ नोटिफ़िकेशन पाने के लिए अनुमति दें। आप सेटिंग्स से किसी भी नमाज़ का अलर्ट कभी भी बदल सकते हैं।"
+                    )
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showFirstRunNotifDialog = false
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            firstRunNotifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        }
+                    },
+                    modifier = Modifier.testTag("first_run_allow_notifications_button")
+                ) {
+                    Text(tr(lang, "অনুমতি দিন", "Allow Notifications", "अनुमति दें"))
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        showFirstRunNotifDialog = false
+                        notifScope.launch { prefsForNotif.markNotificationPromptShown() }
+                    },
+                    modifier = Modifier.testTag("first_run_skip_notifications_button")
+                ) {
+                    Text(tr(lang, "পরে করব", "Not Now", "बाद में"))
+                }
+            },
+            modifier = Modifier.testTag("first_run_notification_permission_dialog")
+        )
     }
 
     val navController = rememberNavController()

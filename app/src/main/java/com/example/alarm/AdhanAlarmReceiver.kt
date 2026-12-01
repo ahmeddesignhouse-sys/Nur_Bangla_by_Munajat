@@ -38,6 +38,7 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
         val voiceName = intent.getStringExtra(AdhanAlarmScheduler.EXTRA_ADHAN_VOICE)
         val isPreReminder = intent.getBooleanExtra(AdhanAlarmScheduler.EXTRA_IS_PRE_REMINDER, false)
         val preMinutes = intent.getIntExtra(AdhanAlarmScheduler.EXTRA_PRE_MINUTES, 15)
+        val endMinuteOfDay = intent.getIntExtra(AdhanAlarmScheduler.EXTRA_WAQT_END_MINUTE, -1)
         val languageCode = normalizeLanguageCode(
             intent.getStringExtra(AdhanAlarmScheduler.EXTRA_LANGUAGE_CODE) ?: DEFAULT_LANGUAGE_CODE
         )
@@ -52,7 +53,8 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
             voice = voice,
             isPreReminder = isPreReminder,
             preMinutes = preMinutes,
-            languageCode = languageCode
+            languageCode = languageCode,
+            endMinuteOfDay = endMinuteOfDay
         )
 
         val pendingResult = goAsync()
@@ -69,6 +71,53 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
     companion object {
         @Volatile
         private var activeRingtone: Ringtone? = null
+
+        /**
+         * Formats prayer end time as localized 12-hour clock with AM/PM (e.g., "৫:৩৫ PM", "5:35 PM", "५:३५ PM").
+         */
+        fun formatEndTimeShort(minuteOfDay: Int, languageCode: String): String {
+            val total = ((minuteOfDay % 1440) + 1440) % 1440
+            val hour24 = total / 60
+            val minute = total % 60
+            val hour12 = when {
+                hour24 == 0 -> 12
+                hour24 > 12 -> hour24 - 12
+                else -> hour24
+            }
+            val amPm = if (hour24 < 12) "AM" else "PM"
+            val raw = String.format(java.util.Locale.US, "%d:%02d %s", hour12, minute, amPm)
+            return BanglaUtils.formatDigits(raw, normalizeLanguageCode(languageCode))
+        }
+
+        /**
+         * Exact v1.18 prayer-start notification message in the app language:
+         * - BN: "{Prayer name} শুরু হয়েছে — নামাজ পড়ুন, শেষ সময় {end time}"
+         * - EN: "{Prayer name} has started — pray now, ends at {end time}"
+         * - HI: "{Prayer name} शुरू हो गई है — नमाज़ पढ़ें, समाप्ति समय {end time}"
+         */
+        fun formatPrayerStartNotificationText(
+            waqt: WaqtType,
+            endMinuteOfDay: Int,
+            languageCode: String
+        ): String {
+            val lang = normalizeLanguageCode(languageCode)
+            val endStr = if (endMinuteOfDay >= 0) formatEndTimeShort(endMinuteOfDay, lang) else null
+            return if (endStr != null) {
+                tr(
+                    lang,
+                    "${waqt.titleBn} শুরু হয়েছে — নামাজ পড়ুন, শেষ সময় $endStr",
+                    "${waqt.titleEn} has started — pray now, ends at $endStr",
+                    "${waqt.titleHi} शुरू हो गई है — नमाज़ पढ़ें, समाप्ति समय $endStr"
+                )
+            } else {
+                tr(
+                    lang,
+                    "${waqt.titleBn} শুরু হয়েছে — নামাজ পড়ুন",
+                    "${waqt.titleEn} has started — pray now",
+                    "${waqt.titleHi} शुरू हो गई है — नमाज़ पढ़ें"
+                )
+            }
+        }
 
         private fun stopLocalRingtone() {
             try {
@@ -131,26 +180,10 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
             isPreReminder: Boolean = false,
             preMinutes: Int = 15,
             languageCode: String = DEFAULT_LANGUAGE_CODE,
-            isTestMode: Boolean = false
+            isTestMode: Boolean = false,
+            endMinuteOfDay: Int = -1
         ) {
             val lang = normalizeLanguageCode(languageCode)
-
-            // Full offline Azan MP3 via dedicated mediaPlayback Foreground Service on USAGE_ALARM.
-            // Only stop any local beep ringtone here — AdhanPlaybackService cleanly replaces
-            // any previous Adhan playback internally without racing ACTION_STOP vs ACTION_PLAY.
-            if (!isPreReminder && voice.isFullAdhan) {
-                stopLocalRingtone()
-                AdhanPlaybackService.startPlayback(
-                    context = context,
-                    waqt = waqt,
-                    voice = voice,
-                    languageCode = lang,
-                    isTestMode = isTestMode
-                )
-                return
-            }
-
-            // Pre-prayer reminder (5/10/15m) or Short Beep / Silent Vibrate -> concise notification + short tone/vibrate
             AdhanAlarmScheduler.ensureNotificationChannel(context)
 
             val prefix = if (isTestMode) {
@@ -171,7 +204,7 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
                 tr(
                     lang,
                     "${waqt.titleBn} নামাজের ওয়াক্ত শুরু হয়েছে",
-                    "${waqt.titleEn} prayer time has begun",
+                    "${waqt.titleEn} prayer time has started",
                     "${waqt.titleHi} की नमाज़ का समय शुरू हो गया है"
                 )
             }
@@ -184,12 +217,7 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
                     "नमाज़ की तैयारी करें और वुज़ू कर लें।"
                 )
             } else {
-                tr(
-                    lang,
-                    "হাইয়্যা আলাস সালাহ — ${voice.titleBn} (${waqt.rakatInfoBn})।",
-                    "Hayya 'alas-Salah — ${voice.titleEn} (${waqt.rakatInfoEn}).",
-                    "हय्या अलस-सलाह — ${voice.titleHi} (${waqt.rakatInfoHi})।"
-                )
+                formatPrayerStartNotificationText(waqt, endMinuteOfDay, lang)
             }
 
             val canNotify = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -201,13 +229,33 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
                 true
             }
 
+            // ALWAYS post a visible status-bar & shade notification with tap-to-open MainActivity
+            // so prayer-time notifications ALWAYS arrive even if Android restricts background FGS start.
             if (canNotify) {
                 try {
-                    val notification = NotificationCompat.Builder(context, AdhanAlarmScheduler.CHANNEL_ID)
+                    val openAppIntent = Intent(context, com.example.MainActivity::class.java).apply {
+                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                    }
+                    val openAppPendingIntent = android.app.PendingIntent.getActivity(
+                        context,
+                        3000 + waqt.ordinal,
+                        openAppIntent,
+                        android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
+                    )
+                    val channelId = if (voice == AdhanVoice.SILENT_VIBRATE || (!isPreReminder && voice.isFullAdhan)) {
+                        AdhanAlarmScheduler.VIBRATE_CHANNEL_ID
+                    } else {
+                        AdhanAlarmScheduler.CHANNEL_ID
+                    }
+                    val notification = NotificationCompat.Builder(context, channelId)
                         .setSmallIcon(R.mipmap.ic_launcher)
                         .setContentTitle(title)
                         .setContentText(body)
+                        .setStyle(NotificationCompat.BigTextStyle().bigText(body))
                         .setPriority(NotificationCompat.PRIORITY_HIGH)
+                        .setCategory(NotificationCompat.CATEGORY_REMINDER)
+                        .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                        .setContentIntent(openAppPendingIntent)
                         .setAutoCancel(true)
                         .build()
                     NotificationManagerCompat.from(context).notify(
@@ -216,6 +264,20 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
                     )
                 } catch (_: SecurityException) {
                 }
+            }
+
+            // Full offline Azan MP3 via dedicated mediaPlayback Foreground Service on USAGE_ALARM.
+            if (!isPreReminder && voice.isFullAdhan) {
+                stopLocalRingtone()
+                AdhanPlaybackService.startPlayback(
+                    context = context,
+                    waqt = waqt,
+                    voice = voice,
+                    languageCode = lang,
+                    isTestMode = isTestMode,
+                    endMinuteOfDay = endMinuteOfDay
+                )
+                return
             }
 
             when {

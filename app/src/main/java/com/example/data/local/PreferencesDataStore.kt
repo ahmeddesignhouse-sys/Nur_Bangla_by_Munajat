@@ -71,7 +71,8 @@ data class LocalAppSettings(
     val dailyQuranReadAyahKeys: Set<String> = emptySet(),
     val hajjCompletedStepIds: Set<String> = emptySet(),
     val isGuestMode: Boolean = false,
-    val guestUserId: String = ""
+    val guestUserId: String = "",
+    val notificationPromptShown: Boolean = false
 ) {
     fun todayReadAyahKeys(todayDateKey: String): Set<String> =
         if (dailyQuranDateKey == todayDateKey) dailyQuranReadAyahKeys else emptySet()
@@ -130,6 +131,7 @@ class PreferencesDataStore(context: Context) {
         val HAJJ_COMPLETED_STEPS = stringSetPreferencesKey("hajj_completed_steps")
         val IS_GUEST_MODE = booleanPreferencesKey("is_guest_mode")
         val GUEST_USER_ID = stringPreferencesKey("guest_user_id")
+        val NOTIFICATION_PROMPT_SHOWN = booleanPreferencesKey("notification_prompt_shown")
 
         fun waqtEnabledKey(waqt: WaqtType) = booleanPreferencesKey("waqt_${waqt.key}_enabled")
         fun waqtVoiceKey(waqt: WaqtType) = stringPreferencesKey("waqt_${waqt.key}_voice")
@@ -202,7 +204,8 @@ class PreferencesDataStore(context: Context) {
             dailyQuranReadAyahKeys = prefs[Keys.DAILY_QURAN_READ_KEYS] ?: emptySet(),
             hajjCompletedStepIds = prefs[Keys.HAJJ_COMPLETED_STEPS] ?: emptySet(),
             isGuestMode = prefs[Keys.IS_GUEST_MODE] ?: false,
-            guestUserId = prefs[Keys.GUEST_USER_ID] ?: ""
+            guestUserId = prefs[Keys.GUEST_USER_ID] ?: "",
+            notificationPromptShown = prefs[Keys.NOTIFICATION_PROMPT_SHOWN] ?: false
         )
     }
 
@@ -243,6 +246,12 @@ class PreferencesDataStore(context: Context) {
         dataStore.edit {
             it[Keys.LANGUAGE_CODE] = normalized
             it[Keys.LANGUAGE_PICKER_COMPLETED] = true
+        }
+    }
+
+    suspend fun markNotificationPromptShown() {
+        dataStore.edit {
+            it[Keys.NOTIFICATION_PROMPT_SHOWN] = true
         }
     }
 

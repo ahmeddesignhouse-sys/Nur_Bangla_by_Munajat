@@ -100,9 +100,10 @@ class AdhanPlaybackService : Service() {
                 val voice = AdhanVoice.safeValueOf(intent.getStringExtra(EXTRA_VOICE_NAME))
                 val languageCode = resolveLanguageCode(intent)
                 val isTestMode = intent.getBooleanExtra(EXTRA_IS_TEST_MODE, false)
+                val endMinuteOfDay = intent.getIntExtra(EXTRA_WAQT_END_MINUTE, -1)
 
                 // Always promote to foreground IMMEDIATELY before any media/audio work
-                promoteToForeground(buildOngoingNotification(waqt, voice, languageCode, isTestMode))
+                promoteToForeground(buildOngoingNotification(waqt, voice, languageCode, isTestMode, endMinuteOfDay))
 
                 if (pendingStopRequested) {
                     pendingStopRequested = false
@@ -227,7 +228,8 @@ class AdhanPlaybackService : Service() {
         waqt: WaqtType,
         voice: AdhanVoice,
         languageCode: String,
-        isTestMode: Boolean
+        isTestMode: Boolean,
+        endMinuteOfDay: Int = -1
     ): Notification {
         val lang = normalizeLanguageCode(languageCode)
         val prefix = if (isTestMode) {
@@ -241,12 +243,7 @@ class AdhanPlaybackService : Service() {
             "${waqt.titleEn} Adhan — ${voice.titleEn}",
             "${waqt.titleHi} अज़ान — ${voice.titleHi}"
         )
-        val body = tr(
-            lang,
-            "হাইয়্যা আলাস সালাহ • আযান বন্ধ করতে 'বন্ধ করুন' ট্যাপ করুন",
-            "Hayya 'alas-Salah • Tap Stop to silence Adhan",
-            "हय्या अलस-सलाह • अज़ान बंद करने के लिए 'बंद करें' टैप करें"
-        )
+        val body = AdhanAlarmReceiver.formatPrayerStartNotificationText(waqt, endMinuteOfDay, lang)
 
         val stopIntent = Intent(this, AdhanPlaybackService::class.java).apply {
             action = ACTION_STOP
@@ -399,6 +396,7 @@ class AdhanPlaybackService : Service() {
         const val EXTRA_IS_ENGLISH = "extra_is_english"
         const val EXTRA_LANGUAGE_CODE = "extra_language_code"
         const val EXTRA_IS_TEST_MODE = "extra_is_test_mode"
+        const val EXTRA_WAQT_END_MINUTE = "extra_waqt_end_minute"
 
         const val PLAYBACK_CHANNEL_ID = "noor_bangla_full_adhan_alarm_v17"
         private const val NOTIFICATION_ID = 4401
@@ -460,7 +458,8 @@ class AdhanPlaybackService : Service() {
             waqt: WaqtType,
             voice: AdhanVoice,
             languageCode: String = DEFAULT_LANGUAGE_CODE,
-            isTestMode: Boolean = false
+            isTestMode: Boolean = false,
+            endMinuteOfDay: Int = -1
         ) {
             val lang = normalizeLanguageCode(languageCode)
             pendingStopRequested = false
@@ -472,6 +471,7 @@ class AdhanPlaybackService : Service() {
                 putExtra(EXTRA_LANGUAGE_CODE, lang)
                 putExtra(EXTRA_IS_ENGLISH, isEnglishLang(lang))
                 putExtra(EXTRA_IS_TEST_MODE, isTestMode)
+                putExtra(EXTRA_WAQT_END_MINUTE, endMinuteOfDay)
             }
             try {
                 ContextCompat.startForegroundService(appContext, intent)

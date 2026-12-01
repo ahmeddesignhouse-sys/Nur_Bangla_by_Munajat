@@ -202,10 +202,74 @@ data class DailyAyahPassage(
     val endAyahNumber: Int,
     val surahNameBn: String,
     val surahNameEn: String,
-    val surahNameHi: String
+    val surahNameHi: String,
+    val requestedCount: Int? = null
 ) {
     val isMultiAyah: Boolean
         get() = ayahs.size > 1
+
+    val isShortenedFromRequest: Boolean
+        get() = requestedCount != null && ayahs.size < requestedCount
+
+    /**
+     * Honest note shown on the card & preview ONLY when the user requested 3 or 5 ayats
+     * and the surah ended before that count could be reached.
+     */
+    fun shortenedNotice(lang: String): String? {
+        val req = requestedCount ?: return null
+        if (ayahs.size >= req) return null
+        val extraFollowing = (ayahs.size - 1).coerceAtLeast(0)
+        val normLang = normalizeLanguageCode(lang)
+        return if (extraFollowing == 0) {
+            when (normLang) {
+                LANG_BN -> "এটি এই সূরার শেষ আয়াত"
+                LANG_HI -> "यह इस सूरह की अंतिम आयत है"
+                else -> "This is the last ayat of this surah"
+            }
+        } else {
+            when (normLang) {
+                LANG_BN -> "এই অংশে আর ${BanglaUtils.toBanglaNumber(extraFollowing)}টি আয়াত আছে"
+                LANG_HI -> "इस भाग में केवल ${BanglaUtils.toHindiNumber(extraFollowing)} और आयत है"
+                else -> "Only $extraFollowing more ayat${if (extraFollowing == 1) "" else "s"} remain${if (extraFollowing == 1) "s" else ""} in this surah"
+            }
+        }
+    }
+
+    /**
+     * Concise localized ayah count indicator shown on the Ayah share card and preview so the user
+     * always sees how many ayats are shown out of the selected count (v1.18 Follow-up 2).
+     * Examples:
+     * - BN: "১টি আয়াত দেখাচ্ছে", "৩টি আয়াত দেখাচ্ছে", "৩টির মধ্যে ২টি আয়াত দেখাচ্ছে"
+     * - EN: "Showing 1 ayat", "Showing 3 of 3 ayats", "Showing 2 of 3 ayats", "Showing 4 ayats"
+     * - HI: "१ आयत दिखा रहा है", "३ में से २ आयत दिखा रहा है"
+     */
+    fun ayahCountIndicator(lang: String): String {
+        val shown = ayahs.size.coerceAtLeast(1)
+        val req = requestedCount
+        val normLang = normalizeLanguageCode(lang)
+        return when {
+            req != null && shown < req -> when (normLang) {
+                LANG_BN -> "${BanglaUtils.toBanglaNumber(req)}টির মধ্যে ${BanglaUtils.toBanglaNumber(shown)}টি আয়াত দেখাচ্ছে"
+                LANG_HI -> "${BanglaUtils.toHindiNumber(req)} में से ${BanglaUtils.toHindiNumber(shown)} आयत दिखा रहा है"
+                else -> "Showing $shown of $req ayats"
+            }
+            req != null && req > 1 -> when (normLang) {
+                LANG_BN -> "${BanglaUtils.toBanglaNumber(shown)}টি আয়াত দেখাচ্ছে"
+                LANG_HI -> "${BanglaUtils.toHindiNumber(shown)} आयतें दिखा रहा है"
+                else -> "Showing $shown of $req ayats"
+            }
+            shown == 1 -> when (normLang) {
+                LANG_BN -> "১টি আয়াত দেখাচ্ছে"
+                LANG_HI -> "१ आयत दिखा रहा है"
+                else -> "Showing 1 ayat"
+            }
+            else -> when (normLang) {
+                LANG_BN -> "${BanglaUtils.toBanglaNumber(shown)}টি আয়াত দেখাচ্ছে"
+                LANG_HI -> "${BanglaUtils.toHindiNumber(shown)} आयतें दिखा रहा है"
+                else -> "Showing $shown ayats"
+            }
+        }
+    }
 
     /** Exact ordered list of ayah numbers in this contiguous passage (e.g. [255, 256, 257]). */
     val ayahNumbers: List<Int>
@@ -523,26 +587,26 @@ data class DailyInspirationEntry(
             when (itemType) {
                 ShareCardItemType.HADITH -> {
                     appendLine("हदीस (${hadith.source(LANG_HI)}):")
-                    appendLine(hadith.arabic)
                     if (hadith.hasHindiTranslation) {
                         appendLine("हिन्दी: ${hadith.hindi}")
                     } else {
                         appendLine(DailyInspirationCatalog.HINDI_FALLBACK_NOTE)
                     }
                     appendLine("English: ${hadith.english}")
+                    appendLine(hadith.arabic)
                     appendLine()
                     appendLine(HADITH_SHARE_HASHTAGS)
                 }
                 ShareCardItemType.AYAH -> {
                     val passage = resolvedPassage!!
                     appendLine("${passage.formattedSource(LANG_HI)}:")
-                    appendLine(passage.combinedArabic())
                     if (passage.hasCompleteHindiTranslation) {
                         appendLine("हिन्दी: ${passage.combinedMeaning(LANG_HI)}")
                     } else {
                         appendLine(DailyInspirationCatalog.HINDI_FALLBACK_NOTE)
                     }
                     appendLine("English: ${passage.combinedMeaning(LANG_EN)}")
+                    appendLine(passage.combinedArabic())
                     appendLine()
                     appendLine(AYAH_SHARE_HASHTAGS)
                     if (!reciterCreditLine.isNullOrBlank()) {
@@ -590,18 +654,18 @@ data class DailyInspirationEntry(
             when (itemType) {
                 ShareCardItemType.HADITH -> {
                     appendLine("Hadith (${hadith.sourceEn}):")
-                    appendLine(hadith.arabic)
                     appendLine("English: ${hadith.english}")
                     appendLine("Bangla: ${hadith.bangla}")
+                    appendLine(hadith.arabic)
                     appendLine()
                     appendLine(HADITH_SHARE_HASHTAGS)
                 }
                 ShareCardItemType.AYAH -> {
                     val passage = resolvedPassage!!
                     appendLine("${passage.formattedSource(LANG_EN)}:")
-                    appendLine(passage.combinedArabic())
                     appendLine("English: ${passage.combinedMeaning(LANG_EN)}")
                     appendLine("Bangla: ${passage.combinedMeaning(LANG_BN)}")
+                    appendLine(passage.combinedArabic())
                     appendLine()
                     appendLine(AYAH_SHARE_HASHTAGS)
                     if (!reciterCreditLine.isNullOrBlank()) {
@@ -617,18 +681,18 @@ data class DailyInspirationEntry(
             when (itemType) {
                 ShareCardItemType.HADITH -> {
                     appendLine("হাদিস (${hadith.sourceBn}):")
-                    appendLine(hadith.arabic)
                     appendLine("বাংলা: ${hadith.bangla}")
                     appendLine("English: ${hadith.english}")
+                    appendLine(hadith.arabic)
                     appendLine()
                     appendLine(HADITH_SHARE_HASHTAGS)
                 }
                 ShareCardItemType.AYAH -> {
                     val passage = resolvedPassage!!
                     appendLine("${passage.formattedSource(LANG_BN)}:")
-                    appendLine(passage.combinedArabic())
                     appendLine("বাংলা: ${passage.combinedMeaning(LANG_BN)}")
                     appendLine("English: ${passage.combinedMeaning(LANG_EN)}")
+                    appendLine(passage.combinedArabic())
                     appendLine()
                     appendLine(AYAH_SHARE_HASHTAGS)
                     if (!reciterCreditLine.isNullOrBlank()) {
@@ -641,6 +705,166 @@ data class DailyInspirationEntry(
         }
     }.trim()
 
+    /**
+     * Platform-specific ready-to-post caption (v1.18 Feature 8):
+     * - Single-item rule (1 Ayah OR 1 Hadith, never both)
+     * - Title rule (App name first + reference + Hijri date ONLY, never Gregorian)
+     * - For Ayah text shares: translation first (top), Arabic below
+     * - Platform-appropriate structure, hashtags, reciter credit (Ayah), and app download link
+     * - X strictly capped at <= 280 characters
+     */
+    fun formatPlatformShareText(
+        platform: ShareCaptionFormat,
+        itemType: ShareCardItemType,
+        lang: String,
+        reciterCreditLine: String? = null,
+        ayahPassageOverride: DailyAyahPassage? = null,
+        ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT
+    ): String {
+        val normLang = normalizeLanguageCode(lang)
+        val passage = if (itemType == ShareCardItemType.AYAH) {
+            ayahPassageOverride ?: DailyInspirationCatalog.buildAyahPassage(ayah, ayahPassageLength)
+        } else {
+            null
+        }
+        val title = formatShareTitle(itemType, normLang, passage, ayahPassageLength)
+        val mainTranslation = when (itemType) {
+            ShareCardItemType.AYAH -> passage!!.combinedMeaning(normLang)
+            ShareCardItemType.HADITH -> hadith.meaning(normLang)
+        }
+        val sourceLine = when (itemType) {
+            ShareCardItemType.AYAH -> "— ${passage!!.formattedSource(normLang)}"
+            ShareCardItemType.HADITH -> "— ${hadith.source(normLang)}"
+        }
+        val arabicBlock = if (itemType == ShareCardItemType.AYAH) passage!!.combinedArabic() else ""
+        val reciterLine = if (itemType == ShareCardItemType.AYAH && !reciterCreditLine.isNullOrBlank()) {
+            reciterCreditLine
+        } else {
+            null
+        }
+        val baseTags = if (itemType == ShareCardItemType.AYAH) AYAH_SHARE_HASHTAGS else HADITH_SHARE_HASHTAGS
+        val footer = AppLinks.shareCaptionFooter(normLang)
+
+        return when (platform) {
+            ShareCaptionFormat.FACEBOOK_POST -> buildString {
+                appendLine(title)
+                specialDay?.let { appendLine(it.label(normLang)) }
+                appendLine()
+                appendLine(mainTranslation)
+                if (arabicBlock.isNotBlank()) {
+                    appendLine()
+                    appendLine(arabicBlock)
+                }
+                appendLine(sourceLine)
+                reciterLine?.let {
+                    appendLine()
+                    appendLine(it)
+                }
+                appendLine()
+                appendLine("$baseTags #DailyIslam #IslamicPost")
+                appendLine()
+                append(footer)
+            }.trim()
+
+            ShareCaptionFormat.FACEBOOK_REEL -> buildString {
+                appendLine(title)
+                appendLine()
+                val shortQuote = mainTranslation.replace("\n", " ").trim().let {
+                    if (it.length > 220) it.take(217).trimEnd() + "…" else it
+                }
+                appendLine(shortQuote)
+                appendLine(sourceLine)
+                reciterLine?.let { appendLine(it) }
+                appendLine()
+                appendLine("$baseTags #Reels #IslamicReels #Shorts")
+                appendLine()
+                append(footer)
+            }.trim()
+
+            ShareCaptionFormat.YOUTUBE -> buildString {
+                val titlePrefix = tr(normLang, "শিরোনাম", "Title", "शीर्षक")
+                val descPrefix = tr(normLang, "বিবরণ", "Description", "विवरण")
+                appendLine("$titlePrefix: $title")
+                appendLine()
+                appendLine("$descPrefix:")
+                appendLine(mainTranslation)
+                if (arabicBlock.isNotBlank()) {
+                    appendLine()
+                    appendLine(arabicBlock)
+                }
+                appendLine(sourceLine)
+                reciterLine?.let {
+                    appendLine()
+                    appendLine(it)
+                }
+                appendLine()
+                appendLine("$baseTags #Shorts #YouTubeShorts #IslamicVideo")
+                appendLine()
+                append(footer)
+            }.trim()
+
+            ShareCaptionFormat.INSTAGRAM -> buildString {
+                appendLine(title)
+                appendLine("•")
+                appendLine(mainTranslation)
+                if (arabicBlock.isNotBlank()) {
+                    appendLine()
+                    appendLine(arabicBlock)
+                }
+                appendLine(sourceLine)
+                reciterLine?.let { appendLine(it) }
+                appendLine("•")
+                appendLine("$baseTags #InstagramIslam #DailyReminder #Deen")
+                appendLine()
+                append(footer)
+            }.trim()
+
+            ShareCaptionFormat.X -> {
+                val xTags = if (itemType == ShareCardItemType.AYAH) {
+                    "#NurBangla #Quran #IslamicReminder"
+                } else {
+                    "#NurBangla #Hadith #IslamicReminder"
+                }
+                val link = AppLinks.APP_DOWNLOAD_URL
+                val fixedTail = "\n$xTags\n$link"
+                val maxPrefixLen = (280 - fixedTail.length).coerceAtLeast(24)
+                val cleanTitle = title.trim()
+                val cleanQuote = mainTranslation.replace("\n", " ").trim()
+                val combinedHead = "$cleanTitle\n$cleanQuote"
+                val fittedHead = if (combinedHead.length <= maxPrefixLen) {
+                    combinedHead
+                } else if (cleanTitle.length + 12 < maxPrefixLen) {
+                    val quoteBudget = maxPrefixLen - cleanTitle.length - 2
+                    "$cleanTitle\n${cleanQuote.take((quoteBudget - 1).coerceAtLeast(1)).trimEnd()}…"
+                } else {
+                    cleanTitle.take((maxPrefixLen - 1).coerceAtLeast(1)).trimEnd() + "…"
+                }
+                (fittedHead + fixedTail).take(280)
+            }
+
+            ShareCaptionFormat.WHATSAPP,
+            ShareCaptionFormat.TELEGRAM,
+            ShareCaptionFormat.MESSENGER -> buildString {
+                appendLine("*$title*")
+                appendLine()
+                appendLine(mainTranslation)
+                if (arabicBlock.isNotBlank()) {
+                    appendLine()
+                    appendLine(arabicBlock)
+                }
+                appendLine(sourceLine)
+                reciterLine?.let {
+                    appendLine()
+                    appendLine(it)
+                }
+                appendLine()
+                appendLine(baseTags)
+                appendLine()
+                append(footer)
+            }.trim()
+        }
+    }
+
     fun formatShareText(lang: String): String = formatShareText(ShareCardItemType.HADITH, lang)
 
     fun formatShareText(isEnglish: Boolean): String = formatShareText(ShareCardItemType.HADITH, isEnglish)
@@ -650,6 +874,31 @@ data class DailyInspirationEntry(
             "#নূরবাংলা #NurBangla #আজকেরআয়াত #Quran #IslamicReminder"
         const val HADITH_SHARE_HASHTAGS: String =
             "#নূরবাংলা #NurBangla #আজকেরহাদিস #Hadith #IslamicReminder"
+    }
+}
+
+/**
+ * Platform-ready share caption formats (v1.18 Feature 8).
+ */
+enum class ShareCaptionFormat(
+    val id: String,
+    val labelBn: String,
+    val labelEn: String,
+    val labelHi: String
+) {
+    FACEBOOK_POST("fb_post", "Facebook পোস্ট", "Facebook Post", "Facebook पोस्ट"),
+    FACEBOOK_REEL("fb_reel", "Facebook রিল", "Facebook Reel", "Facebook रील"),
+    YOUTUBE("youtube", "YouTube", "YouTube", "YouTube"),
+    INSTAGRAM("instagram", "Instagram", "Instagram", "Instagram"),
+    X("x", "X", "X", "X"),
+    WHATSAPP("whatsapp", "WhatsApp", "WhatsApp", "WhatsApp"),
+    TELEGRAM("telegram", "Telegram", "Telegram", "Telegram"),
+    MESSENGER("messenger", "Messenger", "Messenger", "Messenger");
+
+    fun label(lang: String): String = when (normalizeLanguageCode(lang)) {
+        LANG_BN -> labelBn
+        LANG_HI -> labelHi
+        else -> labelEn
     }
 }
 
@@ -669,6 +918,7 @@ object DailyInspirationCatalog {
 
     const val HADITHS_ASSET_FILE = "hadiths_catalog.json"
     const val AYAHS_ASSET_FILE = "ayahs_catalog.json"
+    const val QURAN_PASSAGE_EXPANSION_ASSET_FILE = "quran_passage_expansion.json"
     const val HINDI_FALLBACK_NOTE = "हिंदी अनुवाद जल्द आ रहा है / Hindi translation coming soon"
     val DHAKA_TIMEZONE: TimeZone = TimeZone.getTimeZone("Asia/Dhaka")
 
@@ -838,7 +1088,8 @@ object DailyInspirationCatalog {
                 endAyahNumber = ref.ayahNumber,
                 surahNameBn = ref.surahNameBn,
                 surahNameEn = ref.surahNameEn,
-                surahNameHi = ref.surahNameHi
+                surahNameHi = ref.surahNameHi,
+                requestedCount = 1
             )
         }
 
@@ -863,7 +1114,8 @@ object DailyInspirationCatalog {
             endAyahNumber = currentNum,
             surahNameBn = ref.surahNameBn,
             surahNameEn = ref.surahNameEn,
-            surahNameHi = ref.surahNameHi
+            surahNameHi = ref.surahNameHi,
+            requestedCount = targetCount
         )
     }
 
@@ -943,7 +1195,7 @@ object DailyInspirationCatalog {
         get() = cachedAyahs ?: loadFromJvmFallbackOrEmptyAyahs()
 
     fun initialize(context: Context) {
-        if (cachedHadiths != null && cachedAyahs != null) return
+        if (cachedHadiths != null && cachedAyahs != null && expansionLoaded) return
         synchronized(this) {
             if (cachedHadiths == null) {
                 val parsed = context.assets.open(HADITHS_ASSET_FILE).use { parseHadithsJson(it) }
@@ -953,8 +1205,17 @@ object DailyInspirationCatalog {
                 val parsed = context.assets.open(AYAHS_ASSET_FILE).use { parseAyahsJson(it) }
                 setAyahsInternal(parsed)
             }
+            if (!expansionLoaded) {
+                val expansion = runCatching {
+                    context.assets.open(QURAN_PASSAGE_EXPANSION_ASSET_FILE).use { parseAyahsJson(it) }
+                }.getOrDefault(emptyList())
+                mergeExpansionAyahsIntoIndex(expansion)
+            }
         }
     }
+
+    @Volatile
+    private var expansionLoaded: Boolean = false
 
     private fun setHadithsInternal(list: List<DailyHadithItem>) {
         cachedHadiths = list
@@ -976,6 +1237,23 @@ object DailyInspirationCatalog {
         ayahsBySurahAndNumber = index
     }
 
+    private fun mergeExpansionAyahsIntoIndex(expansion: List<DailyAyahItem>) {
+        if (expansion.isEmpty()) {
+            expansionLoaded = true
+            return
+        }
+        val merged = HashMap<Int, HashMap<Int, DailyAyahItem>>(ayahsBySurahAndNumber.size + 16)
+        ayahsBySurahAndNumber.forEach { (surah, map) ->
+            merged[surah] = HashMap(map)
+        }
+        for (item in expansion) {
+            val ref = parseAyahReference(item) ?: continue
+            merged.getOrPut(ref.surahNumber) { HashMap() }.putIfAbsent(ref.ayahNumber, item)
+        }
+        ayahsBySurahAndNumber = merged
+        expansionLoaded = true
+    }
+
     private fun loadFromJvmFallbackOrEmptyHadiths(): List<DailyHadithItem> {
         synchronized(this) {
             cachedHadiths?.let { return it }
@@ -995,18 +1273,32 @@ object DailyInspirationCatalog {
 
     private fun loadFromJvmFallbackOrEmptyAyahs(): List<DailyAyahItem> {
         synchronized(this) {
-            cachedAyahs?.let { return it }
-            val candidates = listOf(
-                File("app/src/main/assets/$AYAHS_ASSET_FILE"),
-                File("src/main/assets/$AYAHS_ASSET_FILE")
-            )
-            val file = candidates.firstOrNull { it.exists() }
-            if (file != null) {
-                val parsed = file.inputStream().use { parseAyahsJson(it) }
-                setAyahsInternal(parsed)
-                return parsed
+            if (cachedAyahs != null && expansionLoaded) return cachedAyahs!!
+            if (cachedAyahs == null) {
+                val candidates = listOf(
+                    File("app/src/main/assets/$AYAHS_ASSET_FILE"),
+                    File("src/main/assets/$AYAHS_ASSET_FILE")
+                )
+                val file = candidates.firstOrNull { it.exists() }
+                if (file != null) {
+                    val parsed = file.inputStream().use { parseAyahsJson(it) }
+                    setAyahsInternal(parsed)
+                }
             }
-            return emptyList()
+            if (!expansionLoaded) {
+                val expCandidates = listOf(
+                    File("app/src/main/assets/$QURAN_PASSAGE_EXPANSION_ASSET_FILE"),
+                    File("src/main/assets/$QURAN_PASSAGE_EXPANSION_ASSET_FILE")
+                )
+                val expFile = expCandidates.firstOrNull { it.exists() }
+                val expansion = if (expFile != null) {
+                    runCatching { expFile.inputStream().use { parseAyahsJson(it) } }.getOrDefault(emptyList())
+                } else {
+                    emptyList()
+                }
+                mergeExpansionAyahsIntoIndex(expansion)
+            }
+            return cachedAyahs ?: emptyList()
         }
     }
 
