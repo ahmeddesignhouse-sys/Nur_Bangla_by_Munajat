@@ -343,25 +343,20 @@ fun HadithTabScreen(
                                     modifier = Modifier.fillMaxWidth()
                                 )
 
-                                Text(
-                                    text = todayHadith.meaning(normLang),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-
-                                if (normLang != LANG_BN) {
+                                if (normLang == LANG_HI && !todayHadith.hasHindiTranslation) {
                                     Text(
-                                        text = todayHadith.bangla,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                } else {
-                                    Text(
-                                        text = todayHadith.english,
-                                        style = MaterialTheme.typography.bodySmall,
+                                        text = DailyInspirationCatalog.HINDI_FALLBACK_NOTE,
+                                        style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
+
+                                Text(
+                                    text = todayHadith.meaning(normLang),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.testTag("hadith_tab_today_meaning")
+                                )
 
                                 Text(
                                     text = "— ${todayHadith.source(normLang)} • ${todayHadith.narrator(normLang)}",
@@ -714,30 +709,21 @@ private fun HadithRowCard(
                 modifier = Modifier.fillMaxWidth()
             )
 
-            // Bangla translation
-            Text(
-                text = item.bangla,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = if (languageCode == LANG_BN) FontWeight.Medium else FontWeight.Normal,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-
-            // English translation
-            Text(
-                text = item.english,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-
-            // Hindi translation (when present)
-            if (item.hasHindiTranslation) {
+            // Translation strictly in the selected app language ONLY (Feature 2)
+            if (languageCode == LANG_HI && !item.hasHindiTranslation) {
                 Text(
-                    text = item.hindi,
-                    style = MaterialTheme.typography.bodySmall,
-                    fontWeight = if (languageCode == LANG_HI) FontWeight.Medium else FontWeight.Normal,
-                    color = if (languageCode == LANG_HI) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
+                    text = DailyInspirationCatalog.HINDI_FALLBACK_NOTE,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+            Text(
+                text = item.meaning(languageCode),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.testTag("hadith_row_meaning_${item.id}")
+            )
 
             if (isCached || isComingSoon) {
                 Row(

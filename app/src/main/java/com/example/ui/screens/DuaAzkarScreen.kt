@@ -417,7 +417,50 @@ internal fun DuaCard(
                     .testTag("dua_meaning_${dua.id}")
             )
 
-            // (4) Source / reference below
+            // (4) Verified Practical Guidance (When + How + Benefit/ফজিলত) — only renders non-blank verified fields
+            if (dua.hasGuidance(languageCode)) {
+                val whenText = dua.whenToRead(languageCode)
+                val howText = dua.howToDo(languageCode)
+                val benefitText = dua.benefit(languageCode)
+                Surface(
+                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.35f),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("dua_guidance_${dua.id}")
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        if (whenText.isNotBlank()) {
+                            DuaGuidanceLine(
+                                label = tr(languageCode, "কখন পড়বেন", "When", "कब पढ़ें"),
+                                body = whenText,
+                                modifier = Modifier.testTag("dua_when_${dua.id}")
+                            )
+                        }
+                        if (howText.isNotBlank()) {
+                            DuaGuidanceLine(
+                                label = tr(languageCode, "কীভাবে আমল করবেন", "How", "कैसे अमल करें"),
+                                body = howText,
+                                modifier = Modifier.testTag("dua_how_${dua.id}")
+                            )
+                        }
+                        if (benefitText.isNotBlank()) {
+                            DuaGuidanceLine(
+                                label = tr(languageCode, "ফজিলত", "Benefit", "फ़ज़ीलत"),
+                                body = benefitText,
+                                modifier = Modifier.testTag("dua_benefit_${dua.id}")
+                            )
+                        }
+                    }
+                }
+            }
+
+            // (5) Source / reference below
             if (dua.reference(languageCode).isNotBlank()) {
                 Text(
                     text = "${tr(languageCode, "সূত্র", "Reference", "संदर्भ")}: ${dua.reference(languageCode)}",
@@ -460,6 +503,30 @@ internal fun DuaCard(
     }
 }
 
+@Composable
+private fun DuaGuidanceLine(
+    label: String,
+    body: String,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary
+        )
+        Text(
+            text = body,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+    }
+}
+
 private fun buildShareableDuaText(
     dua: DuaItem,
     languageCode: String,
@@ -476,6 +543,21 @@ private fun buildShareableDuaText(
         }
         appendLine()
         appendLine(dua.meaning(languageCode))
+        val whenText = dua.whenToRead(languageCode)
+        val howText = dua.howToDo(languageCode)
+        val benefitText = dua.benefit(languageCode)
+        if (whenText.isNotBlank() || howText.isNotBlank() || benefitText.isNotBlank()) {
+            appendLine()
+            if (whenText.isNotBlank()) {
+                appendLine("${tr(languageCode, "কখন পড়বেন", "When", "कब पढ़ें")}: $whenText")
+            }
+            if (howText.isNotBlank()) {
+                appendLine("${tr(languageCode, "কীভাবে আমল করবেন", "How", "कैसे अमल करें")}: $howText")
+            }
+            if (benefitText.isNotBlank()) {
+                appendLine("${tr(languageCode, "ফজিলত", "Benefit", "फ़ज़ीलत")}: $benefitText")
+            }
+        }
         if (dua.reference(languageCode).isNotBlank()) {
             appendLine()
             append("(${dua.reference(languageCode)})")

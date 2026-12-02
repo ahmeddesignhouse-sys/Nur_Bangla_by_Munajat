@@ -14,7 +14,16 @@
     "meaningHi": "हम सुबह में पहुँच गए और सारा राज्य अल्लाह ही का है। सारी प्रशंसा अल्लाह के लिए है। अल्लाह के सिवा कोई सत्य पूज्य नहीं, वह अकेला है, उसका कोई साझी नहीं। उसी की बादशाहत और उसी की प्रशंसा है और वह हर चीज़ पर सर्वशक्तिमान है।",
     "referenceBn": "সহীহ মুসলিম: ২৭২৩",
     "referenceEn": "Sahih Muslim 2723",
-    "referenceHi": "सहीह मुस्लिम: 2723"
+    "referenceHi": "सहीह मुस्लिम: 2723",
+    "whenToReadBn": "ফজরের নামাজের পর থেকে সূর্যোদয় ও সকালের শুরুতে।",
+    "whenToReadEn": "After Fajr prayer at the start of the morning.",
+    "whenToReadHi": "फ़ज्र की नमाज़ के बाद सुबह के समय।",
+    "howToDoBn": "প্রত্যেক সকালে মনোযোগসহকারে একবার পড়ুন।",
+    "howToDoEn": "Recite once each morning with presence of heart.",
+    "howToDoHi": "हर सुबह एकाग्रता से एक बार पढ़ें।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "morning_2",
@@ -31,7 +40,16 @@
     "meaningHi": "ऐ अल्लाह! तू ही मेरा रब है, तेरे सिवा कोई पूज्य नहीं। तूने मुझे पैदा किया और मैं तेरा बंदा हूँ। मैं अपनी शक्ति के अनुसार तेरे वादे पर क़ायम हूँ। अपने बुरे कर्मों से तेरी पनाह माँगता हूँ। मुझ पर तेरी नेमतों और अपने गुनाहों को स्वीकार करता हूँ, अतः मुझे क्षमा कर दे, क्योंकि तेरे सिवा कोई गुनाह क्षमा नहीं कर सकता।",
     "referenceBn": "সহীহ বুখারী: ৬৩০৬",
     "referenceEn": "Sahih al-Bukhari 6306",
-    "referenceHi": "सहीह अल-बुख़ारी: 6306"
+    "referenceHi": "सहीह अल-बुख़ारी: 6306",
+    "whenToReadBn": "প্রতিদিন সকালে (ফজরের পর) এবং সন্ধ্যায় (আসরের পর)।",
+    "whenToReadEn": "Every morning (after Fajr) and every evening (after Asr).",
+    "whenToReadHi": "हर सुबह (फ़ज्र के बाद) और हर शाम (अस्र के बाद)।",
+    "howToDoBn": "অন্তরের পূর্ণ দৃঢ় বিশ্বাসসহ সকালে একবার ও সন্ধ্যায় একবার পড়ুন।",
+    "howToDoEn": "Recite once in the morning and once in the evening with firm conviction of heart.",
+    "howToDoHi": "दिल के पूर्ण विश्वास के साथ सुबह एक बार और शाम को एक बार पढ़ें।",
+    "benefitBn": "যে ব্যক্তি দৃঢ় বিশ্বাসের সাথে সকালে এটি পড়ে সন্ধ্যা হওয়ার আগে মারা যায়, সে জান্নাতবাসী হবে; আর সন্ধ্যায় পড়ে সকাল হওয়ার আগে মারা গেলে জান্নাতবাসী হবে (সহীহ বুখারী: ৬৩০৬)।",
+    "benefitEn": "Whoever recites it in the morning with firm conviction and dies before evening enters Paradise; and whoever recites it in the evening with conviction and dies before morning enters Paradise (Sahih al-Bukhari 6306).",
+    "benefitHi": "जो व्यक्ति पूर्ण विश्वास के साथ इसे सुबह पढ़कर शाम से पहले मृत्यु को प्राप्त हो, या शाम को पढ़कर सुबह से पहले मृत्यु को प्राप्त हो, वह जन्नत में प्रवेश करेगा (सहीह अल-बुख़ारी: 6306)।"
   },
   {
     "id": "morning_3",
@@ -48,7 +66,16 @@
     "meaningHi": "ऐ अल्लाह! मैं तुझसे लाभकारी ज्ञान, पवित्र रोज़ी और स्वीकार्य नेक कर्म माँगता हूँ।",
     "referenceBn": "সুনানে ইবনে মাজাহ: ৯২৫",
     "referenceEn": "Sunan Ibn Majah 925",
-    "referenceHi": "सुनन इब्न माजा: 925"
+    "referenceHi": "सुनन इब्न माजा: 925",
+    "whenToReadBn": "প্রতিদিন ফজরের নামাজে সালাম ফেরানোর পরপরই।",
+    "whenToReadEn": "Immediately after giving Salam at the end of Fajr prayer.",
+    "whenToReadHi": "हर दिन फ़ज्र की नमाज़ में सलाम फेरने के तुरंत बाद।",
+    "howToDoBn": "ফজরের ফরজ নামাজের সালাম ফিরিয়ে একবার পড়ুন।",
+    "howToDoEn": "Recite once right after concluding the obligatory Fajr prayer.",
+    "howToDoHi": "फ़ज्र की फ़र्ज़ नमाज़ का सलाम फेरकर एक बार पढ़ें।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "evening_1",
@@ -65,7 +92,16 @@
     "meaningHi": "हम शाम में पहुँच गए और सारा राज्य अल्लाह ही का है। सारी प्रशंसा अल्लाह के लिए है। अल्लाह के सिवा कोई सत्य पूज्य नहीं, वह अकेला है, उसका कोई साझी नहीं। उसी की बादशाहत और उसी की प्रशंसा है और वह हर चीज़ पर सर्वशक्तिमान है।",
     "referenceBn": "সহীহ মুসলিম: ২৭২৩",
     "referenceEn": "Sahih Muslim 2723",
-    "referenceHi": "सहीह मुस्लिम: 2723"
+    "referenceHi": "सहीह मुस्लिम: 2723",
+    "whenToReadBn": "আসরের নামাজের পর থেকে মাগরিব ও সন্ধ্যার শুরুতে।",
+    "whenToReadEn": "After Asr prayer into the evening.",
+    "whenToReadHi": "अस्र की नमाज़ के बाद शाम के समय।",
+    "howToDoBn": "প্রত্যেক সন্ধ্যায় মনোযোগসহকারে একবার পড়ুন।",
+    "howToDoEn": "Recite once each evening with reflection.",
+    "howToDoHi": "हर शाम एकाग्रता से एक बार पढ़ें।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "evening_2",
@@ -82,7 +118,16 @@
     "meaningHi": "अल्लाह के नाम से, जिसके नाम के साथ धरती और आकाश की कोई चीज़ नुकसान नहीं पहुँचा सकती, और वह सब कुछ सुनने वाला, सब कुछ जानने वाला है।",
     "referenceBn": "সুনানে আবু দাউদ: ৫০৮৮, তিরমিযী: ৩৩৮৮",
     "referenceEn": "Sunan Abi Dawud 5088, Tirmidhi 3388",
-    "referenceHi": "सुनन अबी दाऊद: 5088, तिर्मिज़ी: 3388"
+    "referenceHi": "सुनन अबी दाऊद: 5088, तिर्मिज़ी: 3388",
+    "whenToReadBn": "প্রতিদিন সকালে ও সন্ধ্যায়।",
+    "whenToReadEn": "Every morning and every evening.",
+    "whenToReadHi": "हर सुबह और हर शाम।",
+    "howToDoBn": "সকালে ৩ বার এবং সন্ধ্যায় ৩ বার পড়ুন।",
+    "howToDoEn": "Recite 3 times in the morning and 3 times in the evening.",
+    "howToDoHi": "सुबह 3 बार और शाम को 3 बार पढ़ें।",
+    "benefitBn": "যে ব্যক্তি প্রতিদিন সকালে ৩ বার ও সন্ধ্যায় ৩ বার এটি পড়বে, কোনো কিছুই তার ক্ষতি করতে পারবে না (আবু দাউদ: ৫০৮৮, তিরমিযী: ৩৩৮৮)।",
+    "benefitEn": "Whoever recites it 3 times every morning and 3 times every evening, nothing will harm them (Sunan Abi Dawud 5088, Tirmidhi 3388).",
+    "benefitHi": "जो इसे सुबह 3 बार और शाम को 3 बार पढ़ेगा, उसे कोई चीज़ नुकसान नहीं पहुँचा सकेगी (अबी दाऊद: 5088, तिर्मिज़ी: 3388)।"
   },
   {
     "id": "evening_3",
@@ -99,7 +144,16 @@
     "meaningHi": "मैं अल्लाह के पूर्ण वचनों के माध्यम से उसकी सृष्टि की हर बुराई से पनाह माँगता हूँ।",
     "referenceBn": "সহীহ মুসলিম: ২৭০৯",
     "referenceEn": "Sahih Muslim 2709",
-    "referenceHi": "सहीह मुस्लिम: 2709"
+    "referenceHi": "सहीह मुस्लिम: 2709",
+    "whenToReadBn": "প্রতিদিন সন্ধ্যায় এবং কোনো নতুন স্থানে বা সফরে অবতরণের সময়।",
+    "whenToReadEn": "Every evening and whenever stopping at a new place.",
+    "whenToReadHi": "हर शाम को और किसी नए स्थान पर ठहरते समय।",
+    "howToDoBn": "সন্ধ্যায় ৩ বার এবং কোনো স্থানে নামলে একবার পড়ুন।",
+    "howToDoEn": "Recite 3 times in the evening and upon stopping at any place.",
+    "howToDoHi": "शाम को 3 बार और किसी नए स्थान पर ठहरने पर पढ़ें।",
+    "benefitBn": "যে ব্যক্তি সন্ধ্যায় এটি ৩ বার পড়বে, সেই রাতে কোনো বিষাক্ত প্রাণী বা অনিষ্ট তার ক্ষতি করতে পারবে না (সহীহ মুসলিম: ২৭০৯)।",
+    "benefitEn": "Whoever recites it 3 times in the evening will not be harmed by any venomous sting or harm that night (Sahih Muslim 2709).",
+    "benefitHi": "जो इसे शाम को 3 बार पढ़ेगा, उस रात कोई ज़हरीला जीव या बुराई उसे नुकसान नहीं पहुँचा सकेगी (सहीह मुस्लिम: 2709)।"
   },
   {
     "id": "after_prayer_1",
@@ -116,7 +170,16 @@
     "meaningHi": "मैं अल्लाह से क्षमा माँगता हूँ (3 बार)। ऐ अल्लाह! तू ही शांति है और तुझी से शांति मिलती है। ऐ महिमा और सम्मान के स्वामी, तू अत्यंत बरकत वाला है।",
     "referenceBn": "সহীহ মুসলিম: ৫৯১",
     "referenceEn": "Sahih Muslim 591",
-    "referenceHi": "सहीह मुस्लिम: 591"
+    "referenceHi": "सहीह मुस्लिम: 591",
+    "whenToReadBn": "প্রতিটি ফরজ নামাজের সালাম ফেরানোর সাথে সাথে।",
+    "whenToReadEn": "Immediately after finishing every obligatory prayer with Salam.",
+    "whenToReadHi": "हर फ़र्ज़ नमाज़ में सलाम फेरने के तुरंत बाद।",
+    "howToDoBn": "সালাম ফেরানোর পর প্রথমে ৩ বার 'আস্তাগফিরুল্লাহ' বলুন, তারপর 'আল্লাহুম্মা আনতাস সালাম...' পড়ুন।",
+    "howToDoEn": "Say 'Astaghfirullah' 3 times right after Salam, then recite 'Allahumma Antas-Salam...'",
+    "howToDoHi": "सलाम फेरने के बाद पहले 3 बार 'अस्तग़फ़िरुल्लाह' कहें, फिर 'अल्लाहुम्मा अन्तस सलाम...' पढ़ें।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "after_prayer_2",
@@ -133,7 +196,16 @@
     "meaningHi": "ऐ अल्लाह! तेरा ज़िक्र करने, तेरा शुक्र अदा करने और उत्तम रीति से तेरी इबादत करने में मेरी मदद कर।",
     "referenceBn": "সুনানে আবু দাউদ: ১৫২২",
     "referenceEn": "Sunan Abi Dawud 1522",
-    "referenceHi": "सुनन अबी दाऊद: 1522"
+    "referenceHi": "सुनन अबी दाऊद: 1522",
+    "whenToReadBn": "প্রতিটি ফরজ নামাজের শেষে (তাশাহহুদের পর বা সালামের পর)।",
+    "whenToReadEn": "At the end of every obligatory prayer.",
+    "whenToReadHi": "हर फ़र्ज़ नमाज़ के अंत में।",
+    "howToDoBn": "নবী (সা.) মুআয (রা.)-কে প্রতি নামাজের শেষে কখনো এই দোয়া ছাড়তে নিষেধ করেছেন; প্রতি নামাজের পর একবার পড়ুন।",
+    "howToDoEn": "The Prophet (SAW) advised Mu'adh (RA) never to leave this supplication after every prayer; recite once after each Salah.",
+    "howToDoHi": "नबी (स.) ने मुआज़ (रज़ि.) को हर नमाज़ के बाद इसे कभी न छोड़ने की वसीयत की; हर नमाज़ के बाद एक बार पढ़ें।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "after_prayer_3",
@@ -150,7 +222,16 @@
     "meaningHi": "अल्लाह — उसके सिवा कोई पूज्य नहीं, वह चिरंजीव और सबका पालनहार है। उसे न ऊँघ आती है और न नींद। आकाशों और धरती में जो कुछ है सब उसी का है। उसकी अनुमति के बिना कौन उसके पास सिफ़ारिश कर सकता है? उसकी कुर्सी आकाशों और धरती को घेरे हुए है और उनकी रक्षा उसे थकाती नहीं। वही सर्वोच्च और महान है।",
     "referenceBn": "সূরা আল-বাকারা: ২৫৫ • নাসাঈ",
     "referenceEn": "Surah Al-Baqarah 2:255 • An-Nasa'i",
-    "referenceHi": "सूरह अल-बक़रा 2:255 • नसई"
+    "referenceHi": "सूरह अल-बक़रा 2:255 • नसई",
+    "whenToReadBn": "প্রতিটি ফরজ নামাজের পর, সকাল-সন্ধ্যায় এবং রাতে ঘুমানোর আগে।",
+    "whenToReadEn": "After every obligatory prayer, morning & evening, and before sleeping.",
+    "whenToReadHi": "हर फ़र्ज़ नमाज़ के बाद, सुबह-शाम और सोने से पहले।",
+    "howToDoBn": "প্রতি ওয়াক্ত ফরজ নামাজের সালামের পর স্থির হয়ে বসে আয়াতুল কুরসি একবার তেলাওয়াত করুন।",
+    "howToDoEn": "Remain seated after each Fard prayer and recite Ayat al-Kursi once with reflection.",
+    "howToDoHi": "हर फ़र्ज़ नमाज़ के बाद बैठकर आयतुल कुर्सी एक बार पढ़ें।",
+    "benefitBn": "যে ব্যক্তি প্রতি ফরজ নামাজের পর আয়াতুল কুরসি পড়বে, মৃত্যু ছাড়া অন্য কোনো কিছু তাকে জান্নাতে প্রবেশ করতে বাধা দেবে না (সুনানে নাসাঈ আল-কুবরা: ৯৯২৮, সহীহ)।",
+    "benefitEn": "Whoever recites Ayat al-Kursi after every obligatory prayer, nothing prevents them from entering Paradise except death (An-Nasa'i al-Kubra 9928, Sahih).",
+    "benefitHi": "जो हर फ़र्ज़ नमाज़ के बाद आयतुल कुर्सी पढ़ेगा, मृत्यु के सिवा कोई चीज़ उसे जन्नत में जाने से नहीं रोकेगी (नसई अल-कुबरा: 9928, सहीह)।"
   },
   {
     "id": "sleep_1",
@@ -167,7 +248,16 @@
     "meaningHi": "ऐ अल्लाह! तेरे ही नाम से मैं मरता हूँ (सोता हूँ) और तेरे ही नाम से जीवित होता हूँ (जागता हूँ)।",
     "referenceBn": "সহীহ বুখারী: ৬৩২৪",
     "referenceEn": "Sahih al-Bukhari 6324",
-    "referenceHi": "सहीह अल-बुख़ारी: 6324"
+    "referenceHi": "सहीह अल-बुख़ारी: 6324",
+    "whenToReadBn": "রাতে বিছানায় শুয়ে ঘুমানোর ঠিক আগে।",
+    "whenToReadEn": "Right before going to sleep after lying down in bed.",
+    "whenToReadHi": "रात को बिस्तर पर लेटकर सोने से ठीक पहले।",
+    "howToDoBn": "ওযু করে ডান কাতে শুয়ে একবার পড়ুন।",
+    "howToDoEn": "Perform wudu, lie on your right side, and recite once.",
+    "howToDoHi": "वुज़ू करके दाईं करवट लेटें और एक बार पढ़ें।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "sleep_2",
@@ -184,7 +274,16 @@
     "meaningHi": "ऐ अल्लाह! जिस दिन तू अपने बंदों को फिर से जीवित करेगा, उस दिन मुझे अपने अज़ाब से बचा लेना।",
     "referenceBn": "সুনানে আবু দাউদ: ৫০৪৫",
     "referenceEn": "Sunan Abi Dawud 5045",
-    "referenceHi": "सुनन अबी दाऊद: 5045"
+    "referenceHi": "सुनन अबी दाऊद: 5045",
+    "whenToReadBn": "রাতে ঘুমানোর জন্য বিছানায় ডান কাতে শোয়ার পর।",
+    "whenToReadEn": "When lying down on the right side to go to sleep.",
+    "whenToReadHi": "सोने के लिए दाईं करवट लेटने के बाद।",
+    "howToDoBn": "ডান হাত ডান গালের নিচে রেখে ৩ বার পড়ুন (আবু দাউদ: ৫০৪৫)।",
+    "howToDoEn": "Place your right hand under your right cheek and recite 3 times (Abu Dawud 5045).",
+    "howToDoHi": "दायाँ हाथ दाएँ गाल के नीचे रखकर 3 बार पढ़ें (अबी दाऊद: 5045)।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "sleep_3",
@@ -201,7 +300,16 @@
     "meaningHi": "सारी प्रशंसा उस अल्लाह के लिए है जिसने हमें मृत्यु (नींद) देने के बाद फिर से जीवन दिया और उसी की ओर लौटकर जाना है।",
     "referenceBn": "সহীহ বুখারী: ৬৩১২",
     "referenceEn": "Sahih al-Bukhari 6312",
-    "referenceHi": "सहीह अल-बुख़ारी: 6312"
+    "referenceHi": "सहीह अल-बुख़ारी: 6312",
+    "whenToReadBn": "ঘুম থেকে জেগে ওঠার সাথে সাথেই।",
+    "whenToReadEn": "Immediately upon waking up from sleep.",
+    "whenToReadHi": "नींद से जागते ही तुरंत।",
+    "howToDoBn": "চোখ খুলে বিছানায় বসে একবার পড়ুন।",
+    "howToDoEn": "Recite once as soon as you wake up.",
+    "howToDoHi": "आँख खुलते ही एक बार पढ़ें।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "travel_1",
@@ -218,7 +326,16 @@
     "meaningHi": "पवित्र है वह जिसने इसे हमारे वश में कर दिया, जबकि हम इसे वश में करने में समर्थ न थे। और निश्चय ही हम अपने रब की ओर लौटने वाले हैं।",
     "referenceBn": "সূরা যুখরুফ: ১৩-১৪ • সহীহ মুসলিম: ১৩৪২",
     "referenceEn": "Surah Az-Zukhruf 43:13-14 • Sahih Muslim 1342",
-    "referenceHi": "सूरह अज़-ज़ुख़रुफ़ 43:13-14 • सहीह मुस्लिम: 1342"
+    "referenceHi": "सूरह अज़-ज़ुख़रुफ़ 43:13-14 • सहीह मुस्लिम: 1342",
+    "whenToReadBn": "যানবাহনে (গাড়ি, ট্রেন, বিমান বা নৌযানে) ওঠার পর যাত্রা শুরুর সময়।",
+    "whenToReadEn": "Upon boarding a vehicle and setting out on a journey.",
+    "whenToReadHi": "वाहन में बैठकर सफ़र शुरू करते समय।",
+    "howToDoBn": "প্রথমে ৩ বার 'আল্লাহু আকবার' বলুন, তারপর এই কুরআনের দোয়াটি পড়ুন (সহীহ মুসলিম: ১৩৪২)।",
+    "howToDoEn": "Say 'Allahu Akbar' 3 times, then recite this Quranic supplication (Sahih Muslim 1342).",
+    "howToDoHi": "पहले 3 बार 'अल्लाहु अकबर' कहें, फिर यह क़ुरआनी दुआ पढ़ें (सहीह मुस्लिम: 1342)।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "travel_2",
@@ -235,7 +352,16 @@
     "meaningHi": "ऐ अल्लाह! हम अपने इस सफ़र में तुझसे नेकी, तक़्वा और ऐसे कर्म माँगते हैं जिनसे तू प्रसन्न हो। ऐ अल्लाह! हमारे इस सफ़र को आसान कर दे और इसकी दूरी समेट दे।",
     "referenceBn": "সহীহ মুসলিম: ১৩৪২",
     "referenceEn": "Sahih Muslim 1342",
-    "referenceHi": "सहीह मुस्लिम: 1342"
+    "referenceHi": "सहीह मुस्लिम: 1342",
+    "whenToReadBn": "দীর্ঘ সফর শুরু করার সময় যানবাহনে বসে।",
+    "whenToReadEn": "When setting off on a journey after reciting the boarding dua.",
+    "whenToReadHi": "सफ़र शुरू करते समय वाहन में बैठकर।",
+    "howToDoBn": "সফরের প্রথম দোয়ার পরপরই আল্লাহর কাছে নিরাপদ ও সহজ সফরের নিয়তে পড়ুন।",
+    "howToDoEn": "Recite immediately after the boarding dua, asking Allah for ease and safety on the journey.",
+    "howToDoHi": "सवारी की दुआ के तुरंत बाद सफ़र की आसानी और सुरक्षा की नीयत से पढ़ें।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "travel_3",
@@ -252,7 +378,16 @@
     "meaningHi": "हम लौटने वाले, तौबा करने वाले, इबादत करने वाले और अपने रब की प्रशंसा करने वाले हैं।",
     "referenceBn": "সহীহ বুখারী: ১৭৯৭",
     "referenceEn": "Sahih al-Bukhari 1797",
-    "referenceHi": "सहीह अल-बुख़ारी: 1797"
+    "referenceHi": "सहीह अल-बुख़ारी: 1797",
+    "whenToReadBn": "সফর শেষ করে নিরাপদে নিজ শহর বা বাড়িতে ফিরে আসার সময়।",
+    "whenToReadEn": "When returning home safely from a journey.",
+    "whenToReadHi": "सफ़र से सुरक्षित घर लौटते समय।",
+    "howToDoBn": "বাড়ির পথে ফেরার সময় ৩ বার 'আল্লাহু আকবার' বলে এটি পড়ুন।",
+    "howToDoEn": "Say 'Allahu Akbar' 3 times and recite this upon returning home.",
+    "howToDoHi": "लौटते समय 3 बार 'अल्लाहु अकबर' कहकर इसे पढ़ें।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "eating_1",
@@ -269,7 +404,16 @@
     "meaningHi": "अल्लाह के नाम से और अल्लाह की बरकत के साथ।",
     "referenceBn": "হিসনুল মুসলিম • আবু দাউদ ও তিরমিযী",
     "referenceEn": "Hisn al-Muslim • Abu Dawud & Tirmidhi",
-    "referenceHi": "हिस्नुल मुस्लिम • अबी दाऊद व तिर्मिज़ी"
+    "referenceHi": "हिस्नुल मुस्लिम • अबी दाऊद व तिर्मिज़ी",
+    "whenToReadBn": "যেকোনো খাবার খাওয়া বা পানীয় পান শুরু করার ঠিক আগে।",
+    "whenToReadEn": "Right before starting to eat or drink.",
+    "whenToReadHi": "कोई भी खाना खाने या पीने से ठीक पहले।",
+    "howToDoBn": "ডান হাতে খাবার শুরু করার আগে স্পষ্টভাবে 'বিসমিল্লাহ' বা এই দোয়া বলুন।",
+    "howToDoEn": "Say Bismillah before eating with your right hand.",
+    "howToDoHi": "दाएँ हाथ से खाना शुरू करने से पहले यह दुआ पढ़ें।",
+    "benefitBn": "বিসমিল্লাহ বলে খাবার শুরু করলে খাবারে বরকত হয় এবং শয়তান খাবারে অংশীদার হতে পারে না (সহীহ মুসলিম: ২০১৮)।",
+    "benefitEn": "Mentioning Allah's Name brings blessing to the meal and prevents Shaytan from sharing in it (Sahih Muslim 2018).",
+    "benefitHi": "बिस्मिल्लाह कहकर खाने से भोजन में बरकत होती है और शैतान उसमें शरीक नहीं हो पाता (सहीह मुस्लिम: 2018)।"
   },
   {
     "id": "eating_2",
@@ -286,7 +430,16 @@
     "meaningHi": "इसके शुरू में भी और इसके अंत में भी अल्लाह के नाम से।",
     "referenceBn": "সুনানে আবু দাউদ: ৩৭৬৭",
     "referenceEn": "Sunan Abi Dawud 3767",
-    "referenceHi": "सुनन अबी दाऊद: 3767"
+    "referenceHi": "सुनन अबी दाऊद: 3767",
+    "whenToReadBn": "খাবার শুরুতে বিসমিল্লাহ বলতে ভুলে গিয়ে মাঝপথে মনে পড়লে।",
+    "whenToReadEn": "During a meal if you forgot to say Bismillah at the start.",
+    "whenToReadHi": "खाते समय बीच में याद आने पर यदि शुरू में बिस्मिल्लाह भूल गए हों।",
+    "howToDoBn": "যখনই মনে পড়বে, সাথে সাথে একবার এই দোয়া পড়ে নিন।",
+    "howToDoEn": "Recite once as soon as you remember while eating.",
+    "howToDoHi": "जैसे ही याद आए, तुरंत एक बार पढ़ें।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "eating_3",
@@ -303,7 +456,16 @@
     "meaningHi": "सारी प्रशंसा उस अल्लाह के लिए है जिसने हमें खिलाया, पिलाया और हमें मुसलमानों में से बनाया।",
     "referenceBn": "সুনানে আবু দাউদ: ৩৮৫০, তিরমিযী: ৩৪৫৭",
     "referenceEn": "Sunan Abi Dawud 3850, Tirmidhi 3457",
-    "referenceHi": "सुनन अबी दाऊद: 3850, तिर्मिज़ी: 3457"
+    "referenceHi": "सुनन अबी दाऊद: 3850, तिर्मिज़ी: 3457",
+    "whenToReadBn": "খাওয়া ও পান করা শেষ করার পরপরই।",
+    "whenToReadEn": "Immediately after finishing a meal.",
+    "whenToReadHi": "खाना खाने के तुरंत बाद।",
+    "howToDoBn": "খাবার শেষ করে আল্লাহর শোকরিয়া আদায় করে একবার পড়ুন।",
+    "howToDoEn": "Recite once after finishing your meal with gratitude to Allah.",
+    "howToDoHi": "खाना ख़त्म करने के बाद अल्लाह का शुक्र अदा करते हुए एक बार पढ़ें।",
+    "benefitBn": "খাওয়া শেষে আল্লাহর প্রশংসা (হামদ) করলে পূর্ববর্তী সগীরা গুনাহ ক্ষমা করা হয় (সুনানে আবু দাউদ: ৪০২৩, তিরমিযী: ৩৪৫৮)।",
+    "benefitEn": "Praising Allah after eating leads to forgiveness of past minor sins (Sunan Abi Dawud 4023, Tirmidhi 3458).",
+    "benefitHi": "खाना खाने के बाद अल्लाह की प्रशंसा करने से पिछले छोटे गुनाह माफ़ होते हैं (अबी दाऊद: 4023, तिर्मिज़ी: 3458)।"
   },
   {
     "id": "eating_4",
@@ -320,7 +482,16 @@
     "meaningHi": "ऐ अल्लाह! तूने उन्हें जो रोज़ी दी है उसमें बरकत दे, उन्हें क्षमा कर और उन पर दया कर।",
     "referenceBn": "সহীহ মুসলিম: ২০৪২",
     "referenceEn": "Sahih Muslim 2042",
-    "referenceHi": "सहीह मुस्लिम: 2042"
+    "referenceHi": "सहीह मुस्लिम: 2042",
+    "whenToReadBn": "কারও বাড়িতে দাওয়াত বা আপ্যায়ন গ্রহণ করার পর।",
+    "whenToReadEn": "After eating a meal hosted by someone else.",
+    "whenToReadHi": "किसी के घर दावत या भोजन करने के बाद।",
+    "howToDoBn": "খাওয়া শেষে মেজবানের কল্যাণ কামনা করে একবার পড়ুন।",
+    "howToDoEn": "Recite once for the host after finishing the meal.",
+    "howToDoHi": "भोजन के बाद मेज़बान की भलाई के लिए एक बार पढ़ें।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "hardship_1",
@@ -337,7 +508,16 @@
     "meaningHi": "ऐ अल्लाह! मैं चिंता और ग़म, असमर्थता और आलस्य, कंजूसी और कायरता, क़र्ज़ के बोझ और लोगों के दबदबे से तेरी पनाह माँगता हूँ।",
     "referenceBn": "সহীহ বুখারী: ৬৩৬৯",
     "referenceEn": "Sahih al-Bukhari 6369",
-    "referenceHi": "सहीह अल-बुख़ारी: 6369"
+    "referenceHi": "सहीह अल-बुख़ारी: 6369",
+    "whenToReadBn": "দুশ্চিন্তা, মানসিক চাপ, ঋণের বোঝা বা অলসতা অনুভব করলে — বিশেষত সকাল ও সন্ধ্যায়।",
+    "whenToReadEn": "When feeling anxiety, sorrow, debt, or helplessness — especially morning and evening.",
+    "whenToReadHi": "चिंता, दुःख, क़र्ज़ या कमज़ोरी महसूस होने पर — विशेषकर सुबह और शाम।",
+    "howToDoBn": "সকালে একবার ও সন্ধ্যায় একবার মনোযোগসহকারে পড়ুন (আবু দাউদ: ১৫৫৫)।",
+    "howToDoEn": "Recite with sincerity in the morning and evening (Sunan Abi Dawud 1555).",
+    "howToDoHi": "सच्चे दिल से सुबह और शाम एक-एक बार पढ़ें (सुनन अबी दाऊद: 1555)।",
+    "benefitBn": "নবী (সা.) ঋণগ্রস্ত ও দুশ্চিন্তাগ্রস্ত সাহাবিকে সকাল-সন্ধ্যায় এটি পড়ার শিক্ষা দিয়েছিলেন; আল্লাহর রহমতে তাঁর দুশ্চিন্তা দূর হয় ও ঋণ পরিশোধ হয় (আবু দাউদ: ১৫৫৫)।",
+    "benefitEn": "The Prophet (SAW) taught this morning and evening to a distressed companion in debt, and Allah removed his anxiety and settled his debt (Sunan Abi Dawud 1555).",
+    "benefitHi": "नबी (स.) ने चिंता व क़र्ज़ में डूबे सहाबी को सुबह-शाम यह दुआ सिखाई, जिससे अल्लाह ने उनकी चिंता दूर कर दी और क़र्ज़ अदा हो गया (अबी दाऊद: 1555)।"
   },
   {
     "id": "hardship_2",
@@ -354,7 +534,16 @@
     "meaningHi": "तेरे सिवा कोई पूज्य नहीं, तू पवित्र है। निश्चय ही मैं स्वयं पर अत्याचार करने वालों में से था।",
     "referenceBn": "সূরা আল-আম্বিয়া: ৮৭ • তিরমিযী: ৩৫০৫",
     "referenceEn": "Surah Al-Anbiya 21:87 • Tirmidhi 3505",
-    "referenceHi": "सूरह अल-अंबिया 21:87 • तिर्मिज़ी: 3505"
+    "referenceHi": "सूरह अल-अंबिया 21:87 • तिर्मिज़ी: 3505",
+    "whenToReadBn": "যেকোনো কঠিন বিপদ, সংকট বা মানসিক পেরেশানির সময়।",
+    "whenToReadEn": "During any severe hardship, distress, or personal trial.",
+    "whenToReadHi": "किसी भी कठिन विपत्ति, संकट या परेशानी के समय।",
+    "howToDoBn": "বিনয় ও তাওবাহর সাথে একাগ্রচিত্তে এই দোয়া বেশি বেশি পড়ুন।",
+    "howToDoEn": "Recite repeatedly with humility and repentance during distress.",
+    "howToDoHi": "विनम्रता और तौबा के साथ संकट के समय बार-बार पढ़ें।",
+    "benefitBn": "কোনো মুসলিম যেকোনো বিষয়ে এই দোয়া করে প্রার্থনা করলে আল্লাহ অবশ্যই তার দোয়া কবুল করেন (জামে তিরমিযী: ৩৫০৫, সহীহ)।",
+    "benefitEn": "No Muslim supplicates with this dua for any matter except that Allah responds to them (Jami' at-Tirmidhi 3505, Sahih).",
+    "benefitHi": "कोई भी मुसलमान किसी भी विषय में इस दुआ से प्रार्थना करे तो अल्लाह अवश्य स्वीकार करता है (तिर्मिज़ी: 3505, सहीह)।"
   },
   {
     "id": "hardship_3",
@@ -371,7 +560,16 @@
     "meaningHi": "ऐ अल्लाह! उसके सिवा कुछ आसान नहीं जिसे तू आसान बना दे, और तू जब चाहे कठिन कार्य को भी आसान बना देता है।",
     "referenceBn": "সহীহ ইবনে হিব্বান: ৯৭৪",
     "referenceEn": "Sahih Ibn Hibban 974",
-    "referenceHi": "सहीह इब्न हिब्बान: 974"
+    "referenceHi": "सहीह इब्न हिब्बान: 974",
+    "whenToReadBn": "যেকোনো কাজ কঠিন মনে হলে বা বাধার সম্মুখীন হলে।",
+    "whenToReadEn": "Whenever facing a difficult task or obstacle.",
+    "whenToReadHi": "जब कोई काम कठिन लगे या बाधा आए।",
+    "howToDoBn": "কাজ শুরুর আগে বা কঠিন মুহূর্তে আল্লাহর ওপর ভরসা রেখে পড়ুন।",
+    "howToDoEn": "Recite with reliance on Allah before or during any difficult matter.",
+    "howToDoHi": "कठिन कार्य के समय अल्लाह पर भरोसा रखते हुए पढ़ें।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "hardship_4",
@@ -388,7 +586,16 @@
     "meaningHi": "निश्चय ही हम अल्लाह के हैं और उसी की ओर लौटने वाले हैं। ऐ अल्लाह! मुझे मेरी इस मुसीबत में उत्तम प्रतिफल दे और इसके बदले मुझे इससे बेहतर प्रदान कर।",
     "referenceBn": "সহীহ মুসলিম: ৯১৮",
     "referenceEn": "Sahih Muslim 918",
-    "referenceHi": "सहीह मुस्लिम: 918"
+    "referenceHi": "सहीह मुस्लिम: 918",
+    "whenToReadBn": "যেকোনো মুসিবত, ক্ষতি বা প্রিয়জনের মৃত্যুসংবাদ শোনার সাথে সাথে।",
+    "whenToReadEn": "Immediately upon facing any calamity, loss, or bereavement.",
+    "whenToReadHi": "किसी भी मुसीबत, नुकसान या दुखद समाचार के समय।",
+    "howToDoBn": "ধৈর্য ধারণ করে সাথে সাথে এই দোয়া পড়ুন।",
+    "howToDoEn": "Exercise patience and recite immediately when afflicted by loss.",
+    "howToDoHi": "धैर्य रखते हुए मुसीबत के समय तुरंत पढ़ें।",
+    "benefitBn": "যে বান্দা মুসিবতে পড়ে এই দোয়া পড়ে, আল্লাহ তাকে মুসিবতের প্রতিদান দেন এবং হারানো জিনিসের চেয়ে উত্তম বিকল্প দান করেন (সহীহ মুসলিম: ৯১৮)।",
+    "benefitEn": "Whoever recites this when afflicted with a calamity, Allah rewards them in their affliction and replaces it with something better (Sahih Muslim 918).",
+    "benefitHi": "जो बंदा मुसीबत के समय यह दुआ पढ़ता है, अल्लाह उसे इसका प्रतिफल देता है और खोई हुई चीज़ से बेहतर बदल प्रदान करता है (सहीह मुस्लिम: 918)।"
   },
   {
     "id": "home_1",
@@ -405,7 +612,16 @@
     "meaningHi": "अल्लाह के नाम से, मैंने अल्लाह पर भरोसा किया, और अल्लाह की मदद के बिना कोई शक्ति व सामर्थ्य नहीं।",
     "referenceBn": "সুনানে আবু দাউদ: ৫০৯৫, তিরমিযী: ৩৪২৬",
     "referenceEn": "Sunan Abi Dawud 5095, Tirmidhi 3426",
-    "referenceHi": "सुनन अबी दाऊद: 5095, तिर्मिज़ी: 3426"
+    "referenceHi": "सुनन अबी दाऊद: 5095, तिर्मिज़ी: 3426",
+    "whenToReadBn": "যেকোনো কাজে ঘর থেকে বের হওয়ার সময়।",
+    "whenToReadEn": "Every time you step out of your home.",
+    "whenToReadHi": "हर बार घर से बाहर निकलते समय।",
+    "howToDoBn": "ঘরের দরজা অতিক্রম করার সময় একবার পড়ুন।",
+    "howToDoEn": "Recite once as you step out of the door.",
+    "howToDoHi": "घर से बाहर कदम रखते समय एक बार पढ़ें।",
+    "benefitBn": "এটি পড়লে ফেরেশতা বলেন: তোমাকে হেদায়েত, যথেষ্টতা ও নিরাপত্তা দেওয়া হয়েছে; এবং শয়তান তার কাছ থেকে দূরে সরে যায় (আবু দাউদ: ৫০৯৫, তিরমিযী: ৩৪২৬)।",
+    "benefitEn": "It is said to the one who recites it: 'You are guided, sufficed, and protected,' and Shaytan turns away from them (Abu Dawud 5095, Tirmidhi 3426).",
+    "benefitHi": "इसे पढ़ने वाले से कहा जाता है: तुम्हें मार्गदर्शन, पर्याप्तता और सुरक्षा दे दी गई, और शैतान उससे दूर हट जाता है (अबी दाऊद: 5095, तिर्मिज़ी: 3426)।"
   },
   {
     "id": "home_2",
@@ -422,7 +638,16 @@
     "meaningHi": "ऐ अल्लाह! मैं तेरी पनाह माँगता हूँ कि मैं भटक जाऊँ या भटकाया जाऊँ, फिसलूँ या फिसलाया जाऊँ, ज़ुल्म करूँ या मुझ पर ज़ुल्म हो, या मैं अज्ञानता करूँ या मेरे साथ अज्ञानता की जाए।",
     "referenceBn": "সুনানে আবু দাউদ: ৫০৯৪",
     "referenceEn": "Sunan Abi Dawud 5094",
-    "referenceHi": "सुनन अबी दाऊद: 5094"
+    "referenceHi": "सुनन अबी दाऊद: 5094",
+    "whenToReadBn": "ঘর থেকে বাইরে যাওয়ার সময়।",
+    "whenToReadEn": "Upon leaving the house.",
+    "whenToReadHi": "घर से बाहर निकलते समय।",
+    "howToDoBn": "ঘর থেকে বের হওয়ার আগে একবার এই দোয়া পড়ে বের হোন।",
+    "howToDoEn": "Recite once upon stepping outside your home.",
+    "howToDoHi": "घर से निकलते समय एक बार पढ़ें।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "home_3",
@@ -439,7 +664,16 @@
     "meaningHi": "अल्लाह के नाम से हम दाखिल हुए, अल्लाह के नाम से हम बाहर निकले और अपने रब पर हमने भरोसा किया। (फिर घर वालों को सलाम करें।)",
     "referenceBn": "সুনানে আবু দাউদ: ৫০৯৬",
     "referenceEn": "Sunan Abi Dawud 5096",
-    "referenceHi": "सुनन अबी दाऊद: 5096"
+    "referenceHi": "सुनन अबी दाऊद: 5096",
+    "whenToReadBn": "বাইরে থেকে ঘরে প্রবেশ করার সময়।",
+    "whenToReadEn": "Upon entering your home.",
+    "whenToReadHi": "बाहर से घर में प्रवेश करते समय।",
+    "howToDoBn": "এই দোয়া পড়ে ঘরের সদস্যদের 'আসসালামু আলাইকুম' বলে সালাম দিন।",
+    "howToDoEn": "Recite this dua and then greet the people inside your home with Salam.",
+    "howToDoHi": "यह दुआ पढ़कर घर वालों को सलाम करें।",
+    "benefitBn": "ঘরে প্রবেশের সময় আল্লাহর নাম নিলে শয়তান সেই ঘরে রাত্রিযাপন করতে পারে না (সহীহ মুসলিম: ২০১৮)।",
+    "benefitEn": "Mentioning Allah upon entering the home prevents Shaytan from finding lodging there (Sahih Muslim 2018).",
+    "benefitHi": "घर में प्रवेश करते समय अल्लाह का नाम लेने से शैतान को वहाँ ठहरने की जगह नहीं मिलती (सहीह मुस्लिम: 2018)।"
   },
   {
     "id": "wudu_1",
@@ -456,7 +690,16 @@
     "meaningHi": "अल्लाह के नाम से (वुज़ू शुरू करता हूँ)।",
     "referenceBn": "সুনানে আবু দাউদ: ১০১, তিরমিযী: ২৫",
     "referenceEn": "Sunan Abi Dawud 101, Tirmidhi 25",
-    "referenceHi": "सुनन अबी दाऊद: 101, तिर्मिज़ी: 25"
+    "referenceHi": "सुनन अबी दाऊद: 101, तिर्मिज़ी: 25",
+    "whenToReadBn": "ওযু শুরু করার ঠিক আগে।",
+    "whenToReadEn": "Right before beginning Wudu (ablution).",
+    "whenToReadHi": "वुज़ू शुरू करने से ठीक पहले।",
+    "howToDoBn": "ওযু শুরু করার সময় স্পষ্টভাবে 'বিসমিল্লাহ' বলুন।",
+    "howToDoEn": "Say 'Bismillah' aloud or softly before washing the hands.",
+    "howToDoHi": "वुज़ू शुरू करते समय 'बिस्मिल्लाह' कहें।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "wudu_2",
@@ -473,7 +716,16 @@
     "meaningHi": "मैं गवाही देता हूँ कि अल्लाह के सिवा कोई सत्य पूज्य नहीं, वह अकेला है, उसका कोई साझी नहीं, और मैं गवाही देता हूँ कि मुहम्मद (ﷺ) उसके बंदे और रसूल हैं।",
     "referenceBn": "সহীহ মুসলিম: ২৩৪",
     "referenceEn": "Sahih Muslim 234",
-    "referenceHi": "सहीह मुस्लिम: 234"
+    "referenceHi": "सहीह मुस्लिम: 234",
+    "whenToReadBn": "ওযু সম্পূর্ণ করার সাথে সাথে।",
+    "whenToReadEn": "Immediately upon completing Wudu.",
+    "whenToReadHi": "वुज़ू पूरा करने के तुरंत बाद।",
+    "howToDoBn": "সুন্দরভাবে ওযু শেষ করে কিবলামুখী হয়ে একবার পড়ুন।",
+    "howToDoEn": "Recite once right after perfecting your ablution.",
+    "howToDoHi": "अच्छी तरह वुज़ू पूरा करके एक बार पढ़ें।",
+    "benefitBn": "যে ব্যক্তি উত্তমরূপে ওযু করে এটি পড়বে, তার জন্য জান্নাতের আটটি দরজাই খুলে দেওয়া হবে — সে যে দরজা দিয়ে ইচ্ছা প্রবেশ করতে পারবে (সহীহ মুসলিম: ২৩৪)।",
+    "benefitEn": "Whoever performs Wudu thoroughly and recites this, all eight gates of Paradise will be opened for them to enter by whichever they wish (Sahih Muslim 234).",
+    "benefitHi": "जो अच्छी तरह वुज़ू करके इसे पढ़ेगा, उसके लिए जन्नत के आठों दरवाज़े खोल दिए जाएँगे (सहीह मुस्लिम: 234)।"
   },
   {
     "id": "wudu_3",
@@ -490,7 +742,16 @@
     "meaningHi": "ऐ अल्लाह! मुझे अधिक तौबा करने वालों और पवित्रता रखने वालों में शामिल कर दे।",
     "referenceBn": "সুনানে তিরমিযী: ৫৫",
     "referenceEn": "Jami' at-Tirmidhi 55",
-    "referenceHi": "जामे तिर्मिज़ी: 55"
+    "referenceHi": "जामे तिर्मिज़ी: 55",
+    "whenToReadBn": "ওযু শেষে শাহাদাতের দোয়ার পরপরই।",
+    "whenToReadEn": "Right after the Shahadah upon completing Wudu.",
+    "whenToReadHi": "वुज़ू के बाद शहादत की दुआ के तुरंत बाद।",
+    "howToDoBn": "ওযুর পর শাহাদাত পড়ে সাথে সাথে এটি যোগ করে পড়ুন।",
+    "howToDoEn": "Recite immediately after the post-Wudu Shahadah.",
+    "howToDoHi": "वुज़ू के बाद शहादत पढ़कर इसे साथ में पढ़ें।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "jumuah_1",
@@ -507,7 +768,16 @@
     "meaningHi": "ऐ अल्लाह! मुहम्मद (ﷺ) और उनके परिवार पर रहमत भेज जैसे तूने इब्राहीम और उनके परिवार पर रहमत भेजी, निश्चय तू प्रशंसनीय और गौरवशाली है। ऐ अल्लाह! मुहम्मद (ﷺ) और उनके परिवार पर बरकत दे जैसे तूने इब्राहीम और उनके परिवार पर बरकत दी।",
     "referenceBn": "সহীহ বুখারী: ৩৩৭০ • আবু দাউদ: ১০৪৭",
     "referenceEn": "Sahih al-Bukhari 3370 • Abu Dawud 1047",
-    "referenceHi": "सहीह अल-बुख़ारी: 3370 • अबी दाऊद: 1047"
+    "referenceHi": "सहीह अल-बुख़ारी: 3370 • अबी दाऊद: 1047",
+    "whenToReadBn": "শুক্রবার (বৃহস্পতিবার সূর্যাস্ত থেকে শুক্রবার সূর্যাস্ত পর্যন্ত) এবং প্রতি নামাজের শেষ বৈঠকে।",
+    "whenToReadEn": "Abundantly on Friday (from Thursday sunset to Friday sunset) and in every final Tashahhud.",
+    "whenToReadHi": "शुक्रवार (गुरुवार सूर्यास्त से शुक्रवार सूर्यास्त तक) और हर नमाज़ के आख़िरी क़अदा में।",
+    "howToDoBn": "জুমার দিন ও রাতে যত বেশি সম্ভব দরূদ শরীফ পাঠ করুন।",
+    "howToDoEn": "Send abundant Salawat upon the Prophet (SAW) throughout Friday day and night.",
+    "howToDoHi": "जुमा के दिन और रात अधिक से अधिक दरूद शरीफ़ पढ़ें।",
+    "benefitBn": "যে ব্যক্তি নবী (সা.)-এর ওপর একবার দরূদ পড়ে, আল্লাহ তার ওপর দশবার রহমত বর্ষণ করেন (সহীহ মুসলিম: ৪০৮); আর জুমার দিনের দরূদ সরাসরি নবী (সা.)-এর কাছে পেশ করা হয় (আবু দাউদ: ১০৪৭)।",
+    "benefitEn": "Whoever sends blessings upon the Prophet (SAW) once, Allah sends blessings upon them tenfold (Sahih Muslim 408), and Friday Salawat is presented directly to him (Abu Dawud 1047).",
+    "benefitHi": "जो नबी (स.) पर एक बार दरूद भेजता है, अल्लाह उस पर दस रहमतें भेजता है (सहीह मुस्लिम: 408), और जुमा का दरूद आप पर पेश किया जाता है (अबी दाऊद: 1047)।"
   },
   {
     "id": "jumuah_2",
@@ -524,7 +794,16 @@
     "meaningHi": "ऐ अल्लाह! मैं तुझसे हिदायत, तक़्वा, पवित्रता और आत्मनिर्भरता माँगता हूँ।",
     "referenceBn": "সহীহ মুসলিম: ২৭২১ • জুমার কবুলের সময়: বুখারী ৯৩৫",
     "referenceEn": "Sahih Muslim 2721 • Jumu'ah Hour: Bukhari 935",
-    "referenceHi": "सहीह मुस्लिम: 2721 • जुमा की घड़ी: बुख़ारी 935"
+    "referenceHi": "सहीह मुस्लिम: 2721 • जुमा की घड़ी: बुख़ारी 935",
+    "whenToReadBn": "শুক্রবার জুমার দিন — বিশেষ করে আসর থেকে মাগরিবের মধ্যবর্তী শেষ প্রহরে।",
+    "whenToReadEn": "On Friday — especially in the final hour between Asr and Maghrib.",
+    "whenToReadHi": "शुक्रवार (जुमा) को — विशेषकर अस्र से मग़रिब के बीच के अंतिम समय में।",
+    "howToDoBn": "আসরের পর সূর্যাস্তের আগে কিবলামুখী হয়ে বিনয় ও একাগ্রতার সাথে দুনিয়া ও আখিরাতের কল্যাণ চেয়ে দোয়া করুন।",
+    "howToDoEn": "Turn sincerely to Allah in supplication between Asr and sunset, asking for good in this life and the Hereafter.",
+    "howToDoHi": "अस्र के बाद सूर्यास्त से पहले एकाग्रता से दुनिया और आख़िरत की भलाई के लिए दुआ करें।",
+    "benefitBn": "জুমার দিনে এমন একটি বিশেষ মুহূর্ত রয়েছে, কোনো মুসলিম বান্দা সেই সময় নামাজরত অবস্থায় আল্লাহর কাছে যা চায়, আল্লাহ তাকে তা দান করেন (সহীহ বুখারী: ৯৩৫)।",
+    "benefitEn": "On Friday there is a blessed hour in which no Muslim servant asks Allah for good except that He grants it to them (Sahih al-Bukhari 935).",
+    "benefitHi": "जुमा के दिन एक ऐसी घड़ी है जिसमें कोई मुसलमान अल्लाह से जो भी भलाई माँगता है, अल्लाह उसे अता फ़रमाता है (सहीह अल-बुख़ारी: 935)।"
   },
   {
     "id": "jumuah_3",
@@ -541,7 +820,16 @@
     "meaningHi": "ऐ हमारे रब! हमें अपने पास से रहमत प्रदान कर और हमारे काम में हमारे लिए सही मार्गदर्शन तैयार कर दे।",
     "referenceBn": "সূরা আল-কাহফ: ১০ • জুমার ফজিলত: সহীহ মুসলিম ৮০৯",
     "referenceEn": "Surah Al-Kahf 18:10 • Sahih Muslim 809",
-    "referenceHi": "सूरह अल-कहफ़ 18:10 • सहीह मुस्लिम: 809"
+    "referenceHi": "सूरह अल-कहफ़ 18:10 • सहीह मुस्लिम: 809",
+    "whenToReadBn": "শুক্রবার (বৃহস্পতিবার মাগরিব থেকে শুক্রবার সূর্যাস্তের আগে)।",
+    "whenToReadEn": "On Friday (anytime from Thursday Maghrib until Friday sunset).",
+    "whenToReadHi": "शुक्रवार को (गुरुवार मग़रिब से शुक्रवार सूर्यास्त तक)।",
+    "howToDoBn": "জুমার দিনে সম্পূর্ণ সূরা আল-কাহফ (অথবা অন্তত প্রথম ১০ আয়াত) তেলাওয়াত করুন এবং এই দোয়াটি পড়ুন।",
+    "howToDoEn": "Recite Surah Al-Kahf on Friday and memorize its first 10 verses along with this dua.",
+    "howToDoHi": "जुमा के दिन सूरह अल-कहफ़ पढ़ें और इसकी पहली 10 आयतें याद करें।",
+    "benefitBn": "যে ব্যক্তি জুমার দিনে সূরা আল-কাহফ তেলাওয়াত করবে, তার জন্য দুই জুমার মধ্যবর্তী সময় নূরে আলোকিত থাকবে (হাকিম/বায়হাকী, সহীহ); আর প্রথম ১০ আয়াত মুখস্থ রাখলে দাজ্জালের ফিতনা থেকে নিরাপদ থাকবে (সহীহ মুসলিম: ৮০৯)।",
+    "benefitEn": "Reciting Surah Al-Kahf on Friday illuminates one with light between the two Fridays (Al-Hakim/Bayhaqi, Sahih), and memorizing its first ten verses protects from the trial of Dajjal (Sahih Muslim 809).",
+    "benefitHi": "जुमा को सूरह अल-कहफ़ पढ़ने से दो जुमा के बीच नूर (प्रकाश) मिलता है और पहली 10 आयतें याद रखने से दज्जाल के फ़ितने से सुरक्षा मिलती है (सहीह मुस्लिम: 809)।"
   },
   {
     "id": "jumuah_4",
@@ -558,7 +846,16 @@
     "meaningHi": "मैं महान अल्लाह से क्षमा माँगता हूँ जिसके सिवा कोई सत्य पूज्य नहीं, जो सदैव जीवित और सबका पालनहार है, और मैं उसी की ओर तौबा करता हूँ।",
     "referenceBn": "সুনানে আবু দাউদ: ১৫১৭, তিরমিযী: ৩৫৭৭",
     "referenceEn": "Sunan Abi Dawud 1517, Tirmidhi 3577",
-    "referenceHi": "सुनन अबी दाऊद: 1517, तिर्मिज़ी: 3577"
+    "referenceHi": "सुनन अबी दाऊद: 1517, तिर्मिज़ी: 3577",
+    "whenToReadBn": "শুক্রবার ফজরের পর ও দিনের যেকোনো সময়।",
+    "whenToReadEn": "Friday morning after Fajr and throughout the day.",
+    "whenToReadHi": "शुक्रवार सुबह फ़ज्र के बाद और पूरे दिन।",
+    "howToDoBn": "জুমার দিন তওবার নিয়তে মনোযোগসহকারে ৩ বার বা বেশি পড়ুন।",
+    "howToDoEn": "Recite sincerely with repentance 3 times or more.",
+    "howToDoHi": "सच्ची तौबा की नीयत से 3 बार या अधिक पढ़ें।",
+    "benefitBn": "যে ব্যক্তি এই ইস্তিগফার পাঠ করবে, তার গুনাহ ক্ষমা করে দেওয়া হবে যদিও সে যুদ্ধক্ষেত্র থেকে পলায়নকারী হয় (আবু দাউদ: ১৫১৭, তিরমিযী: ৩৫৭৭)।",
+    "benefitEn": "Whoever recites this Istighfar will be forgiven even if they had fled from the battlefield (Abu Dawud 1517, Tirmidhi 3577).",
+    "benefitHi": "जो यह इस्तिग़फ़ार पढ़ेगा उसके गुनाह माफ़ कर दिए जाएँगे (अबी दाऊद: 1517, तिर्मिज़ी: 3577)।"
   },
   {
     "id": "jumuah_5",
@@ -575,7 +872,16 @@
     "meaningHi": "ऐ अल्लाह! मेरे गुनाह क्षमा कर दे और मेरे लिए अपनी रहमत के दरवाज़े खोल दे।",
     "referenceBn": "সহীহ মুসলিম: ৭১৩ • জুমার ফজিলত: বুখারী ৮৮১",
     "referenceEn": "Sahih Muslim 713 • Early Jumu'ah: Bukhari 881",
-    "referenceHi": "सहीह मुस्लिम: 713 • जुमा की फ़ज़ीलत: बुख़ारी 881"
+    "referenceHi": "सहीह मुस्लिम: 713 • जुमा की फ़ज़ीलत: बुख़ारी 881",
+    "whenToReadBn": "শুক্রবার জুমার নামাজের জন্য গোসল করে আগেভাগে মসজিদে প্রবেশ করার সময়।",
+    "whenToReadEn": "On Friday after bathing (Ghusl) when entering the mosque early for Jumu'ah prayer.",
+    "whenToReadHi": "शुक्रवार को ग़ुस्ल करके जुमा की नमाज़ के लिए जल्दी मस्जिद में प्रवेश करते समय।",
+    "howToDoBn": "গোসল করে, উত্তম পোশাক পরে ও সুগন্ধি মেখে আগেভাগে মসজিদে ডান পা দিয়ে প্রবেশের সময় এই দোয়া পড়ুন এবং মনোযোগ দিয়ে খুতবা শুনুন।",
+    "howToDoEn": "Perform Ghusl, wear clean clothes, enter the mosque early with the right foot reciting this dua, and listen attentively to the Khutbah.",
+    "howToDoHi": "ग़ुस्ल करके, साफ़ कपड़े पहनकर, दाएँ पैर से मस्जिद में प्रवेश करते समय यह दुआ पढ़ें और ध्यान से ख़ुत्बा सुनें।",
+    "benefitBn": "যে ব্যক্তি জুমার দিন প্রথম প্রহরে আগেভাগে মসজিদে যায়, সে যেন একটি উট কুরবানী করার সওয়াব পায় (সহীহ বুখারী: ৮৮১)।",
+    "benefitEn": "Whoever arrives earliest to Jumu'ah prayer receives the reward like one who offered a camel in charity (Sahih al-Bukhari 881).",
+    "benefitHi": "जो जुमा की नमाज़ के लिए सबसे पहले मस्जिद पहुँचता है, उसे ऊँट सदक़ा करने जैसा सवाब मिलता है (सहीह अल-बुख़ारी: 881)।"
   },
   {
     "id": "jumuah_6",
@@ -592,7 +898,16 @@
     "meaningHi": "ऐ अल्लाह! मैं तुझसे तेरे फ़ज़्ल और तेरी रहमत की प्रार्थना करता हूँ, क्योंकि तेरे सिवा इनका कोई मालिक नहीं।",
     "referenceBn": "সূরা আল-জুমুআ: ১০ • তাবারানী (সহীহ সনদ)",
     "referenceEn": "Surah Al-Jumu'ah 62:10 • At-Tabarani (Sahih)",
-    "referenceHi": "सूरह अल-जुमुआ 62:10 • तबरानी (सहीह)"
+    "referenceHi": "सूरह अल-जुमुआ 62:10 • तबरानी (सहीह)",
+    "whenToReadBn": "জুমার নামাজ শেষ করে মসজিদ থেকে বের হয়ে জীবিকার কাজে যাওয়ার সময়।",
+    "whenToReadEn": "After finishing Jumu'ah prayer upon leaving the mosque.",
+    "whenToReadHi": "जुमा की नमाज़ के बाद मस्जिद से बाहर निकलते समय।",
+    "howToDoBn": "বাম পা দিয়ে মসজিদ থেকে বের হওয়ার সময় এটি পড়ুন এবং আল্লাহর বেশি বেশি জিকির করুন।",
+    "howToDoEn": "Step out with the left foot reciting this dua and continue remembering Allah.",
+    "howToDoHi": "बाएँ पैर से मस्जिद से बाहर निकलते समय यह दुआ पढ़ें और अल्लाह का ज़िक्र करें।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "ramadan_4",
@@ -609,7 +924,16 @@
     "meaningHi": "अल्लाह सबसे महान है। ऐ अल्लाह! इस नए चाँद को हम पर शांति, ईमान, सलामती और इस्लाम के साथ उदित कर। (ऐ चाँद) मेरा और तेरा रब अल्लाह है।",
     "referenceBn": "সুনানে তিরমিযী: ৩৪৫১, দারেমী",
     "referenceEn": "Jami' at-Tirmidhi 3451",
-    "referenceHi": "जामे तिर्मिज़ी: 3451"
+    "referenceHi": "जामे तिर्मिज़ी: 3451",
+    "whenToReadBn": "রমজানসহ যেকোনো নতুন আরবি মাসের চাঁদ দেখার সময়।",
+    "whenToReadEn": "Upon sighting the crescent moon of Ramadan or any new Hijri month.",
+    "whenToReadHi": "रमज़ान या किसी भी नए हिजरी महीने का चाँद देखने पर।",
+    "howToDoBn": "নতুন চাঁদ দেখে আল্লাহর কাছে বরকত, নিরাপত্তা ও ইমানের দৃঢ়তা কামনা করে একবার পড়ুন।",
+    "howToDoEn": "Recite once upon sighting the new crescent, asking Allah for blessing, safety, and steadfast faith.",
+    "howToDoHi": "नया चाँद देखकर बरकत, शांति और ईमान की मज़बूती की दुआ करते हुए एक बार पढ़ें।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "ramadan_5",
@@ -626,7 +950,16 @@
     "meaningHi": "मैं ईमान और सवाब की उम्मीद के साथ केवल अल्लाह के लिए रमज़ान का कल का रोज़ा रखने की नियत करता हूँ। (नियत दिल के इरादे का नाम है; फ़ज्र से पहले नियत करना और सहरी खाना बरकत का स्रोत है।)",
     "referenceBn": "সহীহ বুখারী: ১৯২৩, ১৯০১ • আবু দাউদ: ২৪৫৪",
     "referenceEn": "Sahih al-Bukhari 1923, 1901 • Abu Dawud 2454",
-    "referenceHi": "सहीह अल-बुख़ारी: 1923, 1901 • अबी दाऊद: 2454"
+    "referenceHi": "सहीह अल-बुख़ारी: 1923, 1901 • अबी दाऊद: 2454",
+    "whenToReadBn": "রমজানের রাতে সাহরি খাওয়ার পর ফজরের ওয়াক্ত শুরু হওয়ার আগে।",
+    "whenToReadEn": "At night during Suhoor before the start of Fajr.",
+    "whenToReadHi": "रमज़ान की रात में सहरी के समय फ़ज्र से पहले।",
+    "howToDoBn": "রোজার মূল নিয়ত হলো অন্তরের দৃঢ় সংকল্প (ফজরের আগেই অন্তরে রোজার নিয়ত করা ফরজ); পাশাপাশি সাহরি খাওয়া সুন্নত।",
+    "howToDoEn": "Make a firm intention in the heart before Fajr to fast the coming day, and partake in Suhoor.",
+    "howToDoHi": "फ़ज्र से पहले दिल से रोज़े की पक्की नीयत करें और सहरी ज़रूर खाएँ।",
+    "benefitBn": "নবী (সা.) বলেছেন: তোমরা সাহরি খাও, কেননা সাহরিতে বরকত রয়েছে (সহীহ বুখারী: ১৯২৩)।",
+    "benefitEn": "The Prophet (SAW) said: 'Take Suhoor, for indeed there is blessing in Suhoor' (Sahih al-Bukhari 1923).",
+    "benefitHi": "नबी (स.) ने फ़रमाया: सहरी खाओ, क्योंकि सहरी में बरकत है (सहीह अल-बुख़ारी: 1923)।"
   },
   {
     "id": "ramadan_1",
@@ -643,7 +976,16 @@
     "meaningHi": "प्यास बुझ गई, नसें तर हो गईं और इन्शाअल्लाह इसका सवाब तय हो गया।",
     "referenceBn": "সুনানে আবু দাউদ: ২৩৫৭",
     "referenceEn": "Sunan Abi Dawud 2357",
-    "referenceHi": "सुनन अबी दाऊद: 2357"
+    "referenceHi": "सुनन अबी दाऊद: 2357",
+    "whenToReadBn": "সূর্যাস্তের পর খেজুর বা পানি দিয়ে ইফতার শুরু করার পরপরই।",
+    "whenToReadEn": "Right after breaking the fast with dates or water at sunset.",
+    "whenToReadHi": "सूर्यास्त के बाद खजूर या पानी से इफ़्तार करने के तुरंत बाद।",
+    "howToDoBn": "সূর্যাস্ত নিশ্চিত হলে বিসমিল্লাহ বলে ইফতার মুখে দিন এবং গলা ভেজার পরপরই এই সহীহ দোয়াটি পড়ুন।",
+    "howToDoEn": "Say Bismillah, break your fast with dates or water, and immediately recite this authentic supplication.",
+    "howToDoHi": "सूर्यास्त पर बिस्मिल्लाह कहकर इफ़्तार करें और तुरंत यह सहीह दुआ पढ़ें।",
+    "benefitBn": "ইফতারের মুহূর্ত রোজাদারের দোয়া কবুলের বিশেষ সময় (ইবনে মাজাহ: ১৭৫৩)।",
+    "benefitEn": "The fasting person has a supplication at the time of breaking the fast that is not rejected (Sunan Ibn Majah 1753).",
+    "benefitHi": "रोज़ेदार की इफ़्तार के समय की गई दुआ रद्द नहीं होती (सुनन इब्न माजा: 1753)।"
   },
   {
     "id": "ramadan_2",
@@ -660,7 +1002,16 @@
     "meaningHi": "ऐ अल्लाह! मैंने तेरे लिए रोज़ा रखा और तेरी दी हुई रोज़ी से इफ़्तार किया।",
     "referenceBn": "সুনানে আবু দাউদ: ২৩৫৮",
     "referenceEn": "Sunan Abi Dawud 2358",
-    "referenceHi": "सुनन अबी दाऊद: 2358"
+    "referenceHi": "सुनन अबी दाऊद: 2358",
+    "whenToReadBn": "সূর্যাস্তে ইফতার করার সময়।",
+    "whenToReadEn": "At sunset when breaking the fast (Iftar).",
+    "whenToReadHi": "सूर्यास्त के समय इफ़्तार करते वक्त।",
+    "howToDoBn": "ইফতারের সময় বিনয়ের সাথে পড়ুন এবং সাথে 'যাহাবায যামাউ...' সহীহ দোয়াটিও পড়ুন।",
+    "howToDoEn": "Recite with gratitude at Iftar alongside the Sahih dua 'Dhahabaz-zama'u...'",
+    "howToDoHi": "इफ़्तार के समय शुक्रगुज़ारी से पढ़ें और सहीह दुआ 'ज़हबज़् ज़मउ...' भी साथ पढ़ें।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "ramadan_7",
@@ -677,7 +1028,16 @@
     "meaningHi": "तुम्हारे यहाँ रोज़ेदार इफ़्तार करें, नेक लोग तुम्हारा खाना खाएँ और फ़रिश्ते तुम्हारे लिए रहमत की दुआ करें।",
     "referenceBn": "সুনানে আবু দাউদ: ৩৮৫৪, ইবনে মাজাহ: ১৭৪৭",
     "referenceEn": "Sunan Abi Dawud 3854, Ibn Majah 1747",
-    "referenceHi": "सुनन अबी दाऊद: 3854, इब्न माजा: 1747"
+    "referenceHi": "सुनन अबी दाऊद: 3854, इब्न माजा: 1747",
+    "whenToReadBn": "কারও বাড়িতে বা দাওয়াতে ইফতার করার পর।",
+    "whenToReadEn": "After breaking your fast at someone else's home.",
+    "whenToReadHi": "किसी के घर इफ़्तार करने के बाद।",
+    "howToDoBn": "মেজবানের জন্য এই দোয়া পড়ে তাঁর প্রতি কৃতজ্ঞতা প্রকাশ করুন।",
+    "howToDoEn": "Recite once for the host after breaking the fast.",
+    "howToDoHi": "मेज़बान के लिए एक बार यह दुआ पढ़ें।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "ramadan_6",
@@ -694,7 +1054,16 @@
     "meaningHi": "ऐ अल्लाह! जिन्हें तूने हिदायत दी उनमें मुझे भी हिदायत दे, जिन्हें तूने आफ़ियत दी उनमें मुझे भी आफ़ियत दे, जिनका तू सरपरस्त बना उनमें मेरा भी सरपरस्त बन, जो तूने मुझे दिया उसमें बरकत दे और अपने फ़ैसले के बुरे परिणाम से मुझे बचा।",
     "referenceBn": "সুনানে আবু দাউদ: ১৪২৫, তিরমিযী: ৪৬৪",
     "referenceEn": "Sunan Abi Dawud 1425, Tirmidhi 464",
-    "referenceHi": "सुनन अबी दाऊद: 1425, तिर्मिज़ी: 464"
+    "referenceHi": "सुनन अबी दाऊद: 1425, तिर्मिज़ी: 464",
+    "whenToReadBn": "রমজানের তারাবীহ ও সারা বছরের বিতর নামাজের শেষ রাকাতে।",
+    "whenToReadEn": "In the final rak'ah of Witr prayer during Taraweeh and throughout the year.",
+    "whenToReadHi": "रमज़ान की तरावीह और साल भर की वित्र नमाज़ की आख़िरी रकअत में।",
+    "howToDoBn": "বিতরের শেষ রাকাতে কুনূতের স্থানে (রুকুর আগে বা পরে, মাজহাব অনুযায়ী) মনোযোগসহকারে পড়ুন।",
+    "howToDoEn": "Recite during Qunoot in the final rak'ah of Witr prayer with humility.",
+    "howToDoHi": "वित्र की आख़िरी रकअत में क़ुनूत के समय एकाग्रता से पढ़ें।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "ramadan_8",
@@ -711,7 +1080,16 @@
     "meaningHi": "पवित्र है वह बादशाह जो अत्यंत पाक-पवित्र है।",
     "referenceBn": "সুনানে নাসাঈ: ১৭৩২, আবু দাউদ: ১৪৩০",
     "referenceEn": "Sunan an-Nasa'i 1732, Sunan Abi Dawud 1430",
-    "referenceHi": "सुनन अन-नसाई: 1732, सुनन अबी दाऊद: 1430"
+    "referenceHi": "सुनन अन-नसाई: 1732, सुनन अबी दाऊद: 1430",
+    "whenToReadBn": "তারাবীহ ও বিতর নামাজের সালাম ফেরানোর সাথে সাথে।",
+    "whenToReadEn": "Immediately after giving Salam at the end of Witr prayer.",
+    "whenToReadHi": "तरावीह और वित्र नमाज़ में सलाम फेरने के तुरंत बाद।",
+    "howToDoBn": "সালাম ফেরানোর পর ৩ বার পড়ুন এবং তৃতীয়বারে কণ্ঠ কিছুটা দীর্ঘ ও উঁচু করুন (সুনানে নাসাঈ: ১৭৩২)।",
+    "howToDoEn": "Recite 3 times right after Salam of Witr, raising and elongating the voice on the third time (An-Nasa'i 1732).",
+    "howToDoHi": "सलाम फेरकर 3 बार पढ़ें और तीसरी बार आवाज़ कुछ लंबी करें (सुनन नसई: 1732)।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "ramadan_9",
@@ -728,7 +1106,16 @@
     "meaningHi": "ऐ अल्लाह! मैं तुझसे जन्नत माँगता हूँ और जहन्नम की आग से तेरी पनाह चाहता हूँ।",
     "referenceBn": "সুনানে আবু দাউদ: ৭৯২ • রমজানের শেষ দশক: সহীহ বুখারী ২০২৪",
     "referenceEn": "Sunan Abi Dawud 792 • Last 10 Nights: Sahih al-Bukhari 2024",
-    "referenceHi": "सुनन अबी दाऊद: 792 • आख़िरी 10 रातें: सहीह बुख़ारी 2024"
+    "referenceHi": "सुनन अबी दाऊद: 792 • आख़िरी 10 रातें: सहीह बुख़ारी 2024",
+    "whenToReadBn": "রমজানের শেষ দশ রাত ও ইতিকাফে — বিশেষত রাতের নফল নামাজ ও সিজদায়।",
+    "whenToReadEn": "During the last 10 nights of Ramadan and I'tikaf, especially in night prayers.",
+    "whenToReadHi": "रमज़ान की आख़िरी 10 रातों और एतिकाफ़ में, विशेषकर रात की नमाज़ों में।",
+    "howToDoBn": "রমজানের শেষ দশ রাতে রাত জেগে ইবাদত করুন, পরিবারকেও জাগান এবং জান্নাত কামনা ও জাহান্নাম থেকে পানাহ চেয়ে বেশি করে এই দোয়া পড়ুন।",
+    "howToDoEn": "Strive in worship during the last 10 nights, wake your family, and supplicate earnestly for Paradise and refuge from Hellfire.",
+    "howToDoHi": "रमज़ान की आख़िरी 10 रातों में इबादत में मेहनत करें और जन्नत की तलब व जहन्नम से पनाह की यह दुआ पढ़ें।",
+    "benefitBn": "নবী (সা.) রমজানের শেষ দশ দিনে অন্য যেকোনো সময়ের চেয়ে বেশি ইবাদতে মগ্ন থাকতেন (সহীহ বুখারী: ২০২৪)।",
+    "benefitEn": "During the last ten nights of Ramadan, the Prophet (SAW) tightened his waist belt, spent the night in worship, and woke his family (Sahih al-Bukhari 2024).",
+    "benefitHi": "रमज़ान की आख़िरी दस रातों में नबी (स.) इबादत के लिए कमर कस लेते, रात जागते और घरवालों को भी जगाते (सहीह अल-बुख़ारी: 2024)।"
   },
   {
     "id": "ramadan_3",
@@ -745,7 +1132,16 @@
     "meaningHi": "ऐ अल्लाह! निश्चय ही तू अत्यंत क्षमाशील है और क्षमा करना पसंद करता है, अतः मुझे क्षमा कर दे।",
     "referenceBn": "সুনানে তিরমিযী: ৩৫১৩, ইবনে মাজাহ: ৩৮৫০",
     "referenceEn": "Jami' at-Tirmidhi 3513, Ibn Majah 3850",
-    "referenceHi": "जामे तिर्मिज़ी: 3513, इब्न माजा: 3850"
+    "referenceHi": "जामे तिर्मिज़ी: 3513, इब्न माजा: 3850",
+    "whenToReadBn": "রমজানের শেষ দশকের রাতগুলোতে — বিশেষত বিজোড় রাতগুলোতে (২১, ২৩, ২৫, ২৭, ২৯ রমজান)।",
+    "whenToReadEn": "Throughout the last 10 nights of Ramadan — especially the odd nights (21st, 23rd, 25th, 27th, 29th).",
+    "whenToReadHi": "रमज़ान के आख़िरी अशरे की रातों में — विशेषकर ताक़ रातों (21, 23, 25, 27, 29 रमज़ान) में।",
+    "howToDoBn": "রাতের কিয়াম, সিজদা ও একান্ত মুনাজাতে হৃদয় থেকে ক্ষমা চেয়ে এই দোয়াটি বারবার পাঠ করুন।",
+    "howToDoEn": "Recite frequently throughout night prayers, prostrations, and quiet supplication, sincerely asking Allah for pardon.",
+    "howToDoHi": "रात की नमाज़, सजदों और दुआ में सच्चे दिल से बार-बार यह दुआ पढ़ें।",
+    "benefitBn": "লাইলাতুল কদর হাজার মাসের চেয়েও উত্তম (সূরা আল-কদর: ৩); যে ব্যক্তি ইমান ও সওয়াবের আশায় এ রাতে কিয়াম করে, তার পূর্ববর্তী সকল গুনাহ ক্ষমা করা হয় (সহীহ বুখারী: ১৯০১)।",
+    "benefitEn": "Laylatul Qadr is better than a thousand months (Surah Al-Qadr 97:3); whoever stands in prayer on it out of faith and seeking reward has their past sins forgiven (Sahih al-Bukhari 1901).",
+    "benefitHi": "लैलतुल क़द्र हज़ार महीनों से बेहतर है (सूरह अल-क़द्र 97:3); जो ईमान व सवाब की उम्मीद से इसमें क़ियाम करे उसके पिछले गुनाह माफ़ होते हैं (सहीह अल-बुख़ारी: 1901)।"
   },
   {
     "id": "qadr_2",
@@ -762,7 +1158,16 @@
     "meaningHi": "ऐ अल्लाह! मेरे सभी छोटे-बड़े, पहले-बाद के, प्रकट और गुप्त गुनाह माफ़ कर दे।",
     "referenceBn": "সহীহ মুসলিম: ৪৮৩ (সিজদার দোয়া)",
     "referenceEn": "Sahih Muslim 483 (Supplication in Sujood)",
-    "referenceHi": "सहीह मुस्लिम: 483 (सजदे की दुआ)"
+    "referenceHi": "सहीह मुस्लिम: 483 (सजदे की दुआ)",
+    "whenToReadBn": "লাইলাতুল কদর ও রাতের নফল নামাজের সিজদায়।",
+    "whenToReadEn": "In prostration (Sujud) during Laylatul Qadr and night prayers.",
+    "whenToReadHi": "लैलतुल क़द्र और रात की नफ़्ल नमाज़ के सजदे में।",
+    "howToDoBn": "তাহাজ্জুদ ও কিয়ামুল লাইলের দীর্ঘ সিজদায় 'সুবহানা রাব্বিয়াল আলা' বলার পর এই দোয়া পড়ুন।",
+    "howToDoEn": "Recite during long prostrations of Tahajjud and Qiyam al-Layl after Subhana Rabbiyal-A'la.",
+    "howToDoHi": "तहज्जुद और क़ियामुल लैल के सजदे में सुबहान रब्बियल आला के बाद पढ़ें।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "qadr_3",
@@ -779,7 +1184,16 @@
     "meaningHi": "ऐ अल्लाह! सारी प्रशंसा तेरी ही है, तू आकाशों और धरती तथा उनमें मौजूद सबका पालनहार है; सारी प्रशंसा तेरी ही है, तू आकाशों और धरती का नूर है; अतः मेरे पहले और बाद के गुनाह क्षमा कर दे।",
     "referenceBn": "সহীহ বুখারী: ১১২০, সহীহ মুসলিম: ৭৬৯",
     "referenceEn": "Sahih al-Bukhari 1120, Sahih Muslim 769",
-    "referenceHi": "सहीह अल-बुख़ारी: 1120, सहीह मुस्लिम: 769"
+    "referenceHi": "सहीह अल-बुख़ारी: 1120, सहीह मुस्लिम: 769",
+    "whenToReadBn": "রাতের শেষ প্রহরে তাহাজ্জুদ ও লাইলাতুল কদরের কিয়াম শুরু করার সময়।",
+    "whenToReadEn": "When rising for Tahajjud and night vigil on Laylatul Qadr.",
+    "whenToReadHi": "तहज्जुद और लैलतुल क़द्र के क़ियाम के लिए उठने पर।",
+    "howToDoBn": "রাতের নফল নামাজের শুরুতে আল্লাহর প্রশংসা ও সত্যতার ঘোষণা দিয়ে একবার পড়ুন।",
+    "howToDoEn": "Recite at the start of night prayer, praising Allah with humility.",
+    "howToDoHi": "रात की नफ़्ल नमाज़ की शुरुआत में अल्लाह की प्रशंसा करते हुए पढ़ें।",
+    "benefitBn": "রাতের শেষ তৃতীয়াংশে আল্লাহ দুনিয়ার আসমানে অবতরণ করে বলেন: কে আমাকে ডাকবে যে আমি সাড়া দেব? কে ক্ষমা চাইবে যে আমি ক্ষমা করব? (সহীহ বুখারী: ১১৪৫)।",
+    "benefitEn": "In the last third of the night, Allah descends to the lowest heaven and asks: 'Who calls upon Me that I may answer? Who seeks My forgiveness that I may forgive?' (Sahih al-Bukhari 1145).",
+    "benefitHi": "रात के अंतिम तिहाई भाग में अल्लाह पुकारता है: कौन है जो मुझसे दुआ करे कि मैं क़बूल करूँ, कौन क्षमा माँगे कि मैं क्षमा करूँ? (सहीह अल-बुख़ारी: 1145)।"
   },
   {
     "id": "qadr_4",
@@ -796,7 +1210,16 @@
     "meaningHi": "ऐ दिलों को पलटने वाले! मेरे दिल को अपने दीन पर दृढ़ रख।",
     "referenceBn": "সুনানে তিরমিযী: ২১৪০, মুসনাদে আহমাদ",
     "referenceEn": "Jami' at-Tirmidhi 2140",
-    "referenceHi": "जामे तिर्मिज़ी: 2140"
+    "referenceHi": "जामे तिर्मिज़ी: 2140",
+    "whenToReadBn": "লাইলাতুল কদর, তাহাজ্জুদ ও প্রতিদিনের দোয়ায়।",
+    "whenToReadEn": "On Laylatul Qadr, in Tahajjud, and in daily supplications.",
+    "whenToReadHi": "लैलतुल क़द्र, तहज्जुद और दैनिक दुआओं में।",
+    "howToDoBn": "দ্বীনের ওপর অবিচল থাকার নিয়তে বেশি বেশি এই দোয়া পাঠ করুন; এটি নবী (সা.)-এর সর্বাধিক পঠিত দোয়া ছিল।",
+    "howToDoEn": "Recite frequently asking for steadfastness in faith; this was the most frequent supplication of the Prophet (SAW).",
+    "howToDoHi": "दीन पर स्थिरता के लिए बार-बार पढ़ें; यह नबी (स.) की सबसे अधिक पढ़ी जाने वाली दुआ थी।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "eid_1",
@@ -813,7 +1236,16 @@
     "meaningHi": "अल्लाह सबसे महान है, अल्लाह सबसे महान है। अल्लाह के सिवा कोई सत्य पूज्य नहीं। अल्लाह सबसे महान है, अल्लाह सबसे महान है और सारी प्रशंसा अल्लाह के लिए है।",
     "referenceBn": "সূরা আল-বাকারা: ১৮৫ • মুসান্নাফ ইবনে আবী শাইবাহ: ৫৬৫০",
     "referenceEn": "Surah Al-Baqarah 2:185 • Musannaf Ibn Abi Shaybah 5650",
-    "referenceHi": "सूरह अल-बक़रा 2:185 • मुसन्नफ़ इब्न अबी शैबा: 5650"
+    "referenceHi": "सूरह अल-बक़रा 2:185 • मुसन्नफ़ इब्न अबी शैबा: 5650",
+    "whenToReadBn": "শাওয়ালের চাঁদ দেখা (ঈদের রাত) থেকে ঈদুল ফিতরের নামাজ শুরু হওয়া পর্যন্ত।",
+    "whenToReadEn": "From sighting the Shawwal crescent (Eve of Eid) until the Eid al-Fitr prayer begins.",
+    "whenToReadHi": "शव्वाल का चाँद दिखने (ईद की रात) से ईद-उल-फ़ित्र की नमाज़ शुरू होने तक।",
+    "howToDoBn": "বাড়িতে, রাস্তায় ও ঈদগাহে যাওয়ার পথে তাকবীর পাঠ করুন (পুরুষেরা উচ্চস্বরে এবং নারীরা নিচু স্বরে)।",
+    "howToDoEn": "Recite the Takbeer at home and on the way to the Eid prayer ground (men audibly, women softly).",
+    "howToDoHi": "घर में और ईदगाह जाते समय तकबीर पढ़ें (पुरुष ऊँची आवाज़ में और स्त्रियाँ धीमी आवाज़ में)।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "eid_2",
@@ -830,7 +1262,16 @@
     "meaningHi": "अल्लाह हमारी और आपकी ओर से (रोज़े और नेक अमल) क़ुबूल फ़रमाए।",
     "referenceBn": "ফাতহুল বারী ২/৪৪৬ (সহীহ সনদ)",
     "referenceEn": "Fath al-Bari 2/446 (Sahih chain)",
-    "referenceHi": "फ़त्हुल बारी 2/446 (सहीह सनद)"
+    "referenceHi": "फ़त्हुल बारी 2/446 (सहीह सनद)",
+    "whenToReadBn": "ঈদুল ফিতরের দিন নামাজের পর মুসলিম ভাই-বোনদের সাথে দেখা হলে।",
+    "whenToReadEn": "When meeting fellow Muslims on the day of Eid al-Fitr.",
+    "whenToReadHi": "ईद-उल-फ़ित्र के दिन नमाज़ के बाद मुसलमानों से मिलने पर।",
+    "howToDoBn": "ঈদের শুভেচ্ছা বিনিময়ের সময় পরস্পরকে এই মাসনুন দোয়াটি বলুন।",
+    "howToDoEn": "Greet one another with this authentic supplication of the Companions on Eid.",
+    "howToDoHi": "ईद की मुबारकबाद देते समय सहाबा की इस सुन्नत दुआ से मिलें।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "eid_fitr_3",
@@ -847,7 +1288,16 @@
     "meaningHi": "ऐ हमारे रब! हमारी ओर से यह क़ुबूल फ़रमा; निश्चय ही तू सब कुछ सुनने और जानने वाला है।",
     "referenceBn": "সূরা আল-বাকারা: ১২৭",
     "referenceEn": "Surah Al-Baqarah 2:127",
-    "referenceHi": "सूरह अल-बक़रा 2:127"
+    "referenceHi": "सूरह अल-बक़रा 2:127",
+    "whenToReadBn": "রমজানের রোজা ও সদকাতুল ফিতর আদায়ের পর ঈদের দিনে।",
+    "whenToReadEn": "On Eid al-Fitr after completing Ramadan fasting and paying Zakat al-Fitr.",
+    "whenToReadHi": "रमज़ान के रोज़े और सदक़तुल फ़ित्र अदा करने के बाद ईद के दिन।",
+    "howToDoBn": "ঈদের নামাজের আগেই ফিতরা আদায় করুন এবং আমল কবুলের জন্য এই কুরআনী দোয়া পড়ুন।",
+    "howToDoEn": "Pay Zakat al-Fitr before the Eid prayer and recite this Quranic supplication for acceptance.",
+    "howToDoHi": "ईद की नमाज़ से पहले ज़कातुल फ़ित्र अदा करें और क़बूलियत की यह क़ुरआनी दुआ पढ़ें।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "eid_fitr_4",
@@ -864,7 +1314,16 @@
     "meaningHi": "सारी प्रशंसा उस अल्लाह के लिए है जिसने मुझे यह वस्त्र पहनाया और बिना मेरी किसी शक्ति व सामर्थ्य के मुझे यह प्रदान किया।",
     "referenceBn": "সুনানে আবু দাউদ: ৪০২৩, তিরমিযী: ৩৪৫৮",
     "referenceEn": "Sunan Abi Dawud 4023, Tirmidhi 3458",
-    "referenceHi": "सुनन अबी दाऊद: 4023, तिर्मिज़ी: 3458"
+    "referenceHi": "सुनन अबी दाऊद: 4023, तिर्मिज़ी: 3458",
+    "whenToReadBn": "ঈদের দিন বা যেকোনো সময় নতুন পোশাক পরিধান করার সময়।",
+    "whenToReadEn": "When putting on new clothes on Eid or any occasion.",
+    "whenToReadHi": "ईद के दिन या कभी भी नए कपड़े पहनते समय।",
+    "howToDoBn": "নতুন পোশাক পরার সময় ডান দিক থেকে পরুন এবং আল্লাহর শোকরিয়া আদায় করে এই দোয়া পড়ুন।",
+    "howToDoEn": "Begin with the right side when dressing and recite this supplication in gratitude to Allah.",
+    "howToDoHi": "दाईं ओर से कपड़े पहनें और अल्लाह का शुक्र अदा करते हुए यह दुआ पढ़ें।",
+    "benefitBn": "যে ব্যক্তি নতুন পোশাক পরে এই দোয়া পড়বে, তার পূর্ববর্তী গুনাহ ক্ষমা করা হয় (সুনানে আবু দাউদ: ৪০২৩)।",
+    "benefitEn": "Whoever wears a new garment and recites this supplication has their past minor sins forgiven (Sunan Abi Dawud 4023).",
+    "benefitHi": "जो नए कपड़े पहनकर यह दुआ पढ़ता है उसके पिछले गुनाह माफ़ किए जाते हैं (अबी दाऊद: 4023)।"
   },
   {
     "id": "eid_adha_1",
@@ -881,7 +1340,16 @@
     "meaningHi": "अल्लाह सबसे महान है, अल्लाह सबसे महान है। अल्लाह के सिवा कोई सत्य पूज्य नहीं। अल्लाह सबसे महान है, अल्लाह सबसे महान है और सारी प्रशंसा अल्लाह के लिए है। (9 ज़िलहिज्जा फ़ज्र से 13 ज़िलहिज्जा अस्र तक हर फ़र्ज़ नमाज़ के बाद पढ़ें।)",
     "referenceBn": "সহীহ বুখারী (অধ্যায় ঈদাইন) • বায়হাকী ৩/৩১৪",
     "referenceEn": "Sahih al-Bukhari (Book of Two Eids) • Al-Bayhaqi 3/314",
-    "referenceHi": "सहीह अल-बुख़ारी • बैहक़ी 3/314"
+    "referenceHi": "सहीह अल-बुख़ारी • बैहक़ी 3/314",
+    "whenToReadBn": "৯ যিলহজ্জ ফজর থেকে ১৩ যিলহজ্জ আসর পর্যন্ত (আইয়্যামে তাশরীক)।",
+    "whenToReadEn": "From Fajr of 9th Dhul-Hijjah until Asr of 13th Dhul-Hijjah (Ayyam al-Tashriq).",
+    "whenToReadHi": "9 ज़िलहिज्जा की फ़ज्र से 13 ज़िलहिज्जा की अस्र तक (अय्यामे तशरीक़)।",
+    "howToDoBn": "প্রতিটি ফরজ নামাজের সালাম ফেরানোর পরপরই (পুরুষেরা মধ্যম উচ্চস্বরে, নারীরা নিচু স্বরে) একবার তাকবীরে তাশরীক পাঠ করুন।",
+    "howToDoEn": "Recite once immediately after every obligatory prayer from 9th Dhul-Hijjah Fajr through 13th Dhul-Hijjah Asr.",
+    "howToDoHi": "9 ज़िलहिज्जा फ़ज्र से 13 ज़िलहिज्जा अस्र तक हर फ़र्ज़ नमाज़ के तुरंत बाद एक बार पढ़ें।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "eid_3",
@@ -898,7 +1366,16 @@
     "meaningHi": "अल्लाह के नाम से और अल्लाह सबसे महान है। ऐ अल्लाह! यह तेरी ही ओर से है और तेरे ही लिए है। ऐ अल्लाह! मेरी ओर से इसे क़ुबूल फ़रमा।",
     "referenceBn": "সহীহ মুসলিম: ১৯৬৭ • সুনানে আবু দাউদ: ২৭৯৫",
     "referenceEn": "Sahih Muslim 1967 • Sunan Abi Dawud 2795",
-    "referenceHi": "सहीह मुस्लिम: 1967 • सुनन अबी दाऊद: 2795"
+    "referenceHi": "सहीह मुस्लिम: 1967 • सुनन अबी दाऊद: 2795",
+    "whenToReadBn": "ঈদুল আযহার নামাজের পর কুরবানীর পশু জবেহ করার ঠিক মুহূর্তে।",
+    "whenToReadEn": "At the exact moment of slaughtering the Qurbani (Udhiyah) animal after Eid prayer.",
+    "whenToReadHi": "ईद-उल-अज़हा की नमाज़ के बाद क़ुरबानी ज़बह करते समय।",
+    "howToDoBn": "পশুকে কিবলামুখী করে শুইয়ে ধারালো ছুরি দিয়ে জবেহ করার সময় স্পষ্টভাবে 'বিসমিল্লাহি আল্লাহু আকবার' বলে এই দোয়া পড়ুন।",
+    "howToDoEn": "Lay the animal facing Qiblah gently, and say 'Bismillahi Allahu Akbar' followed by this supplication of acceptance.",
+    "howToDoHi": "क़िब्ला रुख़ लिटाकर 'बिस्मिल्लाहि अल्लाहु अकबर' कहते हुए क़बूलियत की यह दुआ पढ़ें।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "eid_adha_3",
@@ -915,7 +1392,16 @@
     "meaningHi": "मैंने एकनिष्ठ होकर अपना मुख उस अल्लाह की ओर किया जिसने आकाशों और धरती को रचा और मैं मुशरिकों में से नहीं हूँ। निश्चय मेरी नमाज़, मेरी क़ुर्बानी, मेरा जीना और मेरा मरना सब संसारों के रब अल्लाह के लिए है।",
     "referenceBn": "সূরা আল-আনআম: ৭৯, ১৬২–১৬৩ • আবু দাউদ: ২৭৯৫",
     "referenceEn": "Surah Al-An'am 6:79, 162-163 • Sunan Abi Dawud 2795",
-    "referenceHi": "सूरह अल-अनआम 6:79, 162-163 • सुनन अबी दाऊद: 2795"
+    "referenceHi": "सूरह अल-अनआम 6:79, 162-163 • सुनन अबी दाऊद: 2795",
+    "whenToReadBn": "কুরবানীর পশু জবেহ করার ঠিক আগে (বিসমিল্লাহি আল্লাহু আকবার বলার পূর্বে)।",
+    "whenToReadEn": "Just before saying Bismillahi Allahu Akbar when offering Qurbani.",
+    "whenToReadHi": "क़ुरबानी ज़बह करने से ठीक पहले।",
+    "howToDoBn": "কেবল আল্লাহর সন্তুষ্টির নিয়ত নবায়ন করে এই কুরআনের আয়াতগুলো পড়ুন, তারপর বিসমিল্লাহি আল্লাহু আকবার বলে জবেহ করুন।",
+    "howToDoEn": "Recite these Quranic verses renewing pure sincerity for Allah alone before saying Bismillahi Allahu Akbar.",
+    "howToDoHi": "केवल अल्लाह की प्रसन्नता की नीयत से ये क़ुरआनी आयतें पढ़ें, फिर बिस्मिल्लाहि अल्लाहु अकबर कहें।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "eid_adha_4",
@@ -932,7 +1418,16 @@
     "meaningHi": "अल्लाह हमारी और आपकी नेक इबादतें और क़ुर्बानी क़ुबूल फ़रमाए।",
     "referenceBn": "ফাতহুল বারী ২/৪৪৬ • সাহাবায়ে কেরামের আমল",
     "referenceEn": "Fath al-Bari 2/446 • Practice of the Companions",
-    "referenceHi": "फ़त्हुल बारी 2/446 • सहाबा का अमल"
+    "referenceHi": "फ़त्हुल बारी 2/446 • सहाबा का अमल",
+    "whenToReadBn": "ঈদুল আযহার দিন নামাজ ও কুরবানীর পর শুভেচ্ছা বিনিময়ের সময়।",
+    "whenToReadEn": "When greeting others on Eid al-Adha after prayer and sacrifice.",
+    "whenToReadHi": "ईद-उल-अज़हा के दिन नमाज़ और क़ुरबानी के बाद मिलते समय।",
+    "howToDoBn": "আত্মীয়স্বজন ও প্রতিবেশীদের সাথে দেখা হলে এই সুন্নত দোয়া বলে ঈদের শুভেচ্ছা জানান।",
+    "howToDoEn": "Greet family, neighbors, and fellow Muslims with this Prophetic-era greeting.",
+    "howToDoHi": "रिश्तेदारों और मुसलमानों से मिलते समय इस सुन्नत दुआ से बधाई दें।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "hajj_1",
@@ -949,7 +1444,16 @@
     "meaningHi": "मैं हाज़िर हूँ ऐ अल्लाह, मैं हाज़िर हूँ! मैं हाज़िर हूँ, तेरा कोई साझी नहीं, मैं हाज़िर हूँ! निश्चय सारी प्रशंसा, नेमत और बादशाहत तेरी ही है, तेरा कोई साझी नहीं।",
     "referenceBn": "সহীহ বুখারী: ১৫৪৯, সহীহ মুসলিম: ১১৮৪",
     "referenceEn": "Sahih al-Bukhari 1549, Sahih Muslim 1184",
-    "referenceHi": "सहीह अल-बुख़ारी: 1549, सहीह मुस्लिम: 1184"
+    "referenceHi": "सहीह अल-बुख़ारी: 1549, सहीह मुस्लिम: 1184",
+    "whenToReadBn": "হজ বা উমরার ইহরাম বাঁধার পর থেকে (উমরায় তাওয়াফ শুরু পর্যন্ত; হজে ১০ যিলহজ্জ বড় জামরায় কঙ্কর মারা পর্যন্ত)।",
+    "whenToReadEn": "From entering Ihram until starting Tawaf (for Umrah) or stoning Jamarat al-Aqabah on 10th Dhul-Hijjah (for Hajj).",
+    "whenToReadHi": "हज या उमराह का इहराम बाँधने के बाद से (उमराह में तवाफ़ शुरू होने तक और हज में 10 ज़िलहिज्जा जमरतुल अक़बा पर कंकर मारने तक)।",
+    "howToDoBn": "ইহরাম অবস্থায় চলতে-ফিরতে, উঁচুতে উঠতে ও নিচে নামতে বারবার তালবিয়াহ পাঠ করুন (পুরুষেরা উচ্চস্বরে, নারীরা নিচু স্বরে)।",
+    "howToDoEn": "Recite frequently throughout Ihram (men audibly, women softly).",
+    "howToDoHi": "इहराम की हालत में बार-बार तल्बियाह पढ़ें (पुरुष ऊँची आवाज़ में, स्त्रियाँ धीमी आवाज़ में)।",
+    "benefitBn": "কোনো মুসলিম যখন তালবিয়াহ পড়ে, তার ডানে-বামে থাকা পাথর, গাছ ও মাটির ঢেলাও তার সাথে তালবিয়াহ পাঠ করে (জামে তিরমিযী: ৮২৮, সহীহ)।",
+    "benefitEn": "Whenever a Muslim recites the Talbiyah, every stone, tree, and clod of earth to their right and left recites it along with them (Jami' at-Tirmidhi 828, Sahih).",
+    "benefitHi": "जब कोई मुसलमान तल्बियाह पढ़ता है, तो उसके दाएँ-बाएँ के पत्थर, पेड़ और मिट्टी भी उसके साथ तल्बियाह पढ़ते हैं (तिर्मिज़ी: 828, सहीह)।"
   },
   {
     "id": "hajj_2",
@@ -966,7 +1470,16 @@
     "meaningHi": "ऐ हमारे रब! हमें दुनिया में भी भलाई दे और आख़िरत में भी भलाई दे, और हमें आग के अज़ाब से बचा।",
     "referenceBn": "সূরা আল-বাকারা: ২০১ • আবু দাউদ: ১৮৯২",
     "referenceEn": "Surah Al-Baqarah 2:201 • Sunan Abi Dawud 1892",
-    "referenceHi": "सूरह अल-बक़रा 2:201 • सुनन अबी दाऊद: 1892"
+    "referenceHi": "सूरह अल-बक़रा 2:201 • सुनन अबी दाऊद: 1892",
+    "whenToReadBn": "কাবা শরীফ তাওয়াফের প্রতি চক্করে রুকনে ইয়ামানী থেকে হাজরে আসওয়াদের মধ্যবর্তী স্থানে।",
+    "whenToReadEn": "In every circuit of Tawaf between Rukn al-Yamani and the Black Stone (Hajar al-Aswad).",
+    "whenToReadHi": "काबा के तवाफ़ के हर चक्कर में रुकने यमानी और हजरे अस्वद के बीच।",
+    "howToDoBn": "তাওয়াফের প্রতি চক্করে রুকনে ইয়ামানী পার হওয়ার পর হাজরে আসওয়াদ পর্যন্ত এই কুরআনের দোয়াটি পড়ুন।",
+    "howToDoEn": "Recite while walking from Rukn al-Yamani to the Black Stone on each of the seven circuits.",
+    "howToDoHi": "तवाफ़ के हर चक्कर में रुकने यमानी से हजरे अस्वद तक चलते हुए पढ़ें।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "hajj_4",
@@ -983,7 +1496,16 @@
     "meaningHi": "अल्लाह के सिवा कोई सत्य पूज्य नहीं, वह अकेला है। उसने अपना वादा पूरा किया, अपने बंदे की मदद की और अकेले ही सारे गिरोहों को पराजित किया।",
     "referenceBn": "সহীহ মুসলিম: ১২১৮",
     "referenceEn": "Sahih Muslim 1218",
-    "referenceHi": "सहीह मुस्लिम: 1218"
+    "referenceHi": "सहीह मुस्लिम: 1218",
+    "whenToReadBn": "উমরা ও হজের সাঈ করার সময় সাফা ও মারওয়া পাহাড়ে উঠে।",
+    "whenToReadEn": "When ascending Mount Safa and Mount Marwah during Sa'i.",
+    "whenToReadHi": "उमराह और हज की सई के दौरान सफ़ा और मरवा पहाड़ी पर चढ़कर।",
+    "howToDoBn": "কিবলামুখী হয়ে দুহাত তুলে ৩ বার 'আল্লাহু আকবার' ও এই জিকির পড়ুন এবং প্রতিবারের মাঝে মন খুলে দোয়া করুন (সহীহ মুসলিম: ১২১৮)।",
+    "howToDoEn": "Face the Qiblah, raise your hands, recite this dhikr 3 times and make personal supplication between each repetition (Sahih Muslim 1218).",
+    "howToDoHi": "क़िब्ला रुख़ होकर हाथ उठाएँ, यह ज़िक्र 3 बार पढ़ें और बीच में दिल से दुआ करें (सहीह मुस्लिम: 1218)।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "hajj_5",
@@ -1000,7 +1522,16 @@
     "meaningHi": "ऐ अल्लाह! मैं तुझसे लाभदायक ज्ञान, भरपूर रोज़ी और हर बीमारी से शिफ़ा माँगता हूँ।",
     "referenceBn": "সুনানে দারা কুতনী ও ইবনে আব্বাস (রা.)-এর আমল • ইবনে মাজাহ: ৩০৬২",
     "referenceEn": "Sunan ad-Daraqutni (Ibn Abbas RA) • Ibn Majah 3062",
-    "referenceHi": "सुनन दारक़ुतनी • इब्न माजा: 3062"
+    "referenceHi": "सुनन दारक़ुतनी • इब्न माजा: 3062",
+    "whenToReadBn": "জমজমের পানি পান করার ঠিক আগে।",
+    "whenToReadEn": "Right before drinking Zamzam water.",
+    "whenToReadHi": "ज़मज़म का पानी पीने से ठीक पहले।",
+    "howToDoBn": "বিসমিল্লাহ বলে কিবলামুখী হয়ে তিন শ্বাসে তৃপ্তিভরে পান করুন এবং কল্যাণের নিয়তে এই দোয়া পড়ুন।",
+    "howToDoEn": "Say Bismillah, drink in three breaths to your fill, and recite this supplication with a sincere intention.",
+    "howToDoHi": "बिस्मिल्लाह कहकर तीन साँसों में तृप्त होकर पिएँ और यह दुआ पढ़ें।",
+    "benefitBn": "নবী (সা.) বলেছেন: জমজমের পানি যে নিয়তে পান করা হয়, তা তার জন্যই কার্যকর হয় (সুনানে ইবনে মাজাহ: ৩০৬২)।",
+    "benefitEn": "The Prophet (SAW) said: 'The water of Zamzam is for whatever purpose it is drunk' (Sunan Ibn Majah 3062).",
+    "benefitHi": "नबी (स.) ने फ़रमाया: ज़मज़म का पानी जिस नीयत से पिया जाए उसी के लिए होता है (इब्न माजा: 3062)।"
   },
   {
     "id": "hajj_day8",
@@ -1017,7 +1548,16 @@
     "meaningHi": "ऐ अल्लाह! मैं हज के लिए हाज़िर हूँ। ऐ अल्लाह! इसे ऐसा हज बना जिसमें न दिखावा हो और न शोहरत की चाहत।",
     "referenceBn": "সুনানে ইবনে মাজাহ: ২৮৯০ • ৮ যিলহজ্জ মিনা: সহীহ বুখারী ১৬৫৩",
     "referenceEn": "Sunan Ibn Majah 2890 • 8th Dhul-Hijjah Mina: Bukhari 1653",
-    "referenceHi": "सुनन इब्न माजा: 2890 • 8 ज़िलहिज्जा मिना: बुख़ारी 1653"
+    "referenceHi": "सुनन इब्न माजा: 2890 • 8 ज़िलहिज्जा मिना: बुख़ारी 1653",
+    "whenToReadBn": "৮ যিলহজ্জ (ইয়াওমুত তারউইয়াহ) সকালে হজের ইহরাম বেঁধে মিনায় রওনা হওয়ার সময়।",
+    "whenToReadEn": "On the morning of 8th Dhul-Hijjah (Yawm al-Tarwiyah) when entering Ihram for Hajj and heading to Mina.",
+    "whenToReadHi": "8 ज़िलहिज्जा (यौमुत तरविया) की सुबह हज का इहराम बाँधकर मिना जाते समय।",
+    "howToDoBn": "ইহরাম বেঁধে এই নিয়ত ও তালবিয়াহ পড়তে পড়তে মিনায় পৌঁছান এবং যোহর, আসর, মাগরিব, এশা ও ৯ তারিখের ফজর মিনায় আদায় করুন।",
+    "howToDoEn": "Recite this Hajj Talbiyah while heading to Mina, where Dhuhr, Asr, Maghrib, Isha, and Fajr of 9th Dhul-Hijjah are prayed.",
+    "howToDoHi": "हज की यह तल्बियाह पढ़ते हुए मिना पहुँचें और ज़ुहर, अस्र, मग़रिब, इशा व 9 तारीख़ की फ़ज्र वहीं अदा करें।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "hajj_3",
@@ -1034,7 +1574,16 @@
     "meaningHi": "अल्लाह के सिवा कोई सत्य पूज्य नहीं, वह अकेला है, उसका कोई साझी नहीं। उसी की बादशाहत और उसी की प्रशंसा है और वह हर चीज़ पर सर्वशक्तिमान है।",
     "referenceBn": "সুনানে তিরমিযী: ৩৫৮৫ • ৯ যিলহজ্জ আরাফাহ",
     "referenceEn": "Jami' at-Tirmidhi 3585 • 9th Dhul-Hijjah Arafah",
-    "referenceHi": "जामे तिर्मिज़ी: 3585 • 9 ज़िलहिज्जा अरफ़ाह"
+    "referenceHi": "जामे तिर्मिज़ी: 3585 • 9 ज़िलहिज्जा अरफ़ाह",
+    "whenToReadBn": "৯ যিলহজ্জ — আরাফার দিন (হাজিদের জন্য আরাফার ময়দানে যোহর থেকে সূর্যাস্ত পর্যন্ত; এবং সারা বিশ্বের মুসলিমদের জন্য আরাফার দিনে)।",
+    "whenToReadEn": "On 9th Dhul-Hijjah — Day of Arafah (for pilgrims at Arafah from Dhuhr to sunset, and for all Muslims on this blessed day).",
+    "whenToReadHi": "9 ज़िलहिज्जा — अरफ़ा के दिन (हाजियों के लिए अरफ़ा के मैदान में और सभी मुसलमानों के लिए इस मुबारक दिन)।",
+    "howToDoBn": "কিবলামুখী হয়ে দুহাত তুলে বিনয়ের সাথে এই জিকির বারবার পড়ুন এবং ক্ষমা ও কল্যাণের দোয়া করুন। অ-হাজিদের জন্য আরাফার রোজা রাখা সুন্নত।",
+    "howToDoEn": "Face Qiblah with raised hands, repeat this dhikr abundantly, and supplicate earnestly. Non-pilgrims are encouraged to fast on this day.",
+    "howToDoHi": "क़िब्ला रुख़ हाथ उठाकर यह ज़िक्र बार-बार पढ़ें और खूब दुआ करें। जो हज पर नहीं हैं उनके लिए अरफ़ा का रोज़ा सुन्नत है।",
+    "benefitBn": "আরাফার দিনের রোজা বিগত এক বছর ও আগামী এক বছরের গুনাহ মোচন করে (সহীহ মুসলিম: ১১৬২); আর এ দিনেই আল্লাহ সবচেয়ে বেশি বান্দাকে জাহান্নাম থেকে মুক্তি দেন (সহীহ মুসলিম: ১৩৪৮)।",
+    "benefitEn": "Fasting the Day of Arafah expiates the sins of the previous year and the coming year (Sahih Muslim 1162), and on no day does Allah free more servants from the Fire (Sahih Muslim 1348).",
+    "benefitHi": "अरफ़ा के दिन का रोज़ा पिछले एक साल और अगले एक साल के गुनाह माफ़ कराता है (सहीह मुस्लिम: 1162), और इस दिन अल्लाह सबसे अधिक बंदों को जहन्नम से आज़ाद करता है (सहीह मुस्लिम: 1348)।"
   },
   {
     "id": "hajj_day9_night",
@@ -1051,7 +1600,16 @@
     "meaningHi": "मशअरुल हराम के पास अल्लाह को याद करो और जैसे उसने तुम्हें मार्गदर्शन दिया वैसे ही उसका ज़िक्र करो। अल्लाह पवित्र है, सारी प्रशंसा अल्लाह के लिए है, अल्लाह के सिवा कोई पूज्य नहीं और अल्लाह सबसे महान है।",
     "referenceBn": "সূরা আল-বাকারা: ১৯৮ • সহীহ মুসলিম: ১২১৮",
     "referenceEn": "Surah Al-Baqarah 2:198 • Sahih Muslim 1218",
-    "referenceHi": "सूरह अल-बक़रा 2:198 • सहीह मुस्लिम: 1218"
+    "referenceHi": "सूरह अल-बक़रा 2:198 • सहीह मुस्लिम: 1218",
+    "whenToReadBn": "৯ যিলহজ্জ সূর্যাস্তের পর আরাফা থেকে মুযদালিফায় পৌঁছে রাত যাপন ও ১০ যিলহজ্জ ফজরের পর মাশআরুল হারামে।",
+    "whenToReadEn": "After sunset on 9th Dhul-Hijjah upon reaching Muzdalifah, and after Fajr of 10th Dhul-Hijjah at Al-Mash'ar al-Haram.",
+    "whenToReadHi": "9 ज़िलहिज्जा सूर्यास्त के बाद मुज़दलिफ़ा पहुँचकर रात गुज़ारते हुए और 10 ज़िलहिज्जा फ़ज्र के बाद मशअरुल हराम में।",
+    "howToDoBn": "মুযদালিফায় মাগরিব ও এশা একত্রে আদায় করুন, ফজরের পর সূর্যোদয়ের আগে কিবলামুখী হয়ে তাকবীর, তাহলীল ও দোয়ায় মশগুল থাকুন।",
+    "howToDoEn": "Combine Maghrib and Isha at Muzdalifah, rest, then after Fajr face Qiblah before sunrise in Takbeer, Tahlil, and heartfelt dua.",
+    "howToDoHi": "मुज़दलिफ़ा में मग़रिब व इशा मिलाकर पढ़ें, फिर फ़ज्र के बाद सूर्योदय से पहले क़िब्ला रुख़ तकबीर, तहलील व दुआ करें।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "hajj_day10_jamarat",
@@ -1068,7 +1626,16 @@
     "meaningHi": "अल्लाह के नाम से और अल्लाह सबसे महान है। (10 ज़िलहिज्जा को जमरतुल अक़बा पर हर कंकरी मारते समय कहना सुन्नत है।)",
     "referenceBn": "সহীহ বুখারী: ১৭৫৩, সহীহ মুসলিম: ১২৯৬",
     "referenceEn": "Sahih al-Bukhari 1753, Sahih Muslim 1296",
-    "referenceHi": "सहीह अल-बुख़ारी: 1753, सहीह मुस्लिम: 1296"
+    "referenceHi": "सहीह अल-बुख़ारी: 1753, सहीह मुस्लिम: 1296",
+    "whenToReadBn": "১০ যিলহজ্জ (ইয়াওমুন নাহর / ঈদুল আযহার দিন) মিনায় বড় জামরায় (জামরাতুল আকাবা) কঙ্কর নিক্ষেপের সময়।",
+    "whenToReadEn": "On 10th Dhul-Hijjah (Yawm al-Nahr) while stoning Jamarat al-Aqabah in Mina.",
+    "whenToReadHi": "10 ज़िलहिज्जा (यौमुन नहर) को मिना में बड़े जमरा (जमरतुल अक़बा) पर कंकर मारते समय।",
+    "howToDoBn": "তালবিয়াহ বন্ধ করে ৭টি ছোট কঙ্কর একটি একটি করে নিক্ষেপ করুন এবং প্রতিটি কঙ্কর মারার সময় 'আল্লাহু আকবার' বলুন।",
+    "howToDoEn": "Stop the Talbiyah and throw 7 small pebbles one by one, saying 'Allahu Akbar' with each pebble.",
+    "howToDoHi": "तल्बियाह बंद करके 7 छोटी कंकरियाँ एक-एक कर मारें और हर कंकरी पर 'अल्लाहु अकबर' कहें।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "hajj_day10_halq",
@@ -1085,7 +1652,16 @@
     "meaningHi": "ऐ अल्लाह! सिर मुंडवाने वालों को क्षमा कर दे, ऐ अल्लाह! सिर मुंडवाने वालों को क्षमा कर दे और बाल छोटे करवाने वालों को भी क्षमा कर दे।",
     "referenceBn": "সহীহ বুখারী: ১৭২৮, সহীহ মুসলিম: ১৩০১",
     "referenceEn": "Sahih al-Bukhari 1728, Sahih Muslim 1301",
-    "referenceHi": "सहीह अल-बुख़ारी: 1728, सहीह मुस्लिम: 1301"
+    "referenceHi": "सहीह अल-बुख़ारी: 1728, सहीह मुस्लिम: 1301",
+    "whenToReadBn": "১০ যিলহজ্জ জামরায় কঙ্কর মারা ও কুরবানীর পর মাথা মুণ্ডন (হলক) বা চুল ছোট করার (কসর) সময়।",
+    "whenToReadEn": "On 10th Dhul-Hijjah after stoning and sacrifice, when shaving (Halq) or trimming (Taqsir) the hair.",
+    "whenToReadHi": "10 ज़िलहिज्जा को कंकर मारने और क़ुरबानी के बाद सिर मुँडवाने (हल्क़) या बाल कटवाने (क़स्र) के समय।",
+    "howToDoBn": "পুরুষদের জন্য সম্পূর্ণ মাথা মুণ্ডন (হলক) উত্তম এবং নারীরা চুলের অগ্রভাগ থেকে এক আঙুলের ডগা পরিমাণ কাটবেন।",
+    "howToDoEn": "Shaving the head completely (Halq) is superior for men; women trim a fingertip's length from the ends of their hair.",
+    "howToDoHi": "पुरुषों के लिए पूरा सिर मुँडवाना (हल्क़) उत्तम है और स्त्रियाँ बालों के सिरे से एक पोर जितना कटवाएँ।",
+    "benefitBn": "নবী (সা.) মাথা মুণ্ডনকারীদের (হলক) জন্য তিনবার এবং চুল ছোটকারীদের (কসর) জন্য একবার ক্ষমার দোয়া করেছেন (সহীহ বুখারী: ১৭২৮, সহীহ মুসলিম: ১৩০১)।",
+    "benefitEn": "The Prophet (SAW) prayed for forgiveness three times for those who shaved their heads and once for those who trimmed (Sahih al-Bukhari 1728, Sahih Muslim 1301).",
+    "benefitHi": "नबी (स.) ने सिर मुँडवाने वालों के लिए तीन बार और बाल छोटे कराने वालों के लिए एक बार क्षमा की दुआ की (सहीह अल-बुख़ारी: 1728, सहीह मुस्लिम: 1301)।"
   },
   {
     "id": "hajj_day11_13",
@@ -1102,7 +1678,16 @@
     "meaningHi": "नियत दिनों (11, 12, 13 ज़िलहिज्जा) में अल्लाह को ख़ूब याद करो। अल्लाह सबसे महान है, अल्लाह के सिवा कोई सत्य पूज्य नहीं और सारी प्रशंसा अल्लाह के लिए है। (पहले व दूसरे जमरा पर कंकरी मारने के बाद क़िबला रुख़ होकर लंबी दुआ करना सुन्नत है।)",
     "referenceBn": "সূরা আল-বাকারা: ২০৩ • সহীহ মুসলিম: ১১৪১ • বুখারী: ১৭৫১",
     "referenceEn": "Surah Al-Baqarah 2:203 • Sahih Muslim 1141 • Bukhari 1751",
-    "referenceHi": "सूरह अल-बक़रा 2:203 • सहीह मुस्लिम: 1141 • बुख़ारी: 1751"
+    "referenceHi": "सूरह अल-बक़रा 2:203 • सहीह मुस्लिम: 1141 • बुख़ारी: 1751",
+    "whenToReadBn": "১১, ১২ ও ১৩ যিলহজ্জ (আইয়্যামে তাশরীক) — মিনায় অবস্থান ও তিন জামরায় কঙ্কর নিক্ষেপের দিনগুলোতে।",
+    "whenToReadEn": "On 11th, 12th, and 13th Dhul-Hijjah (Ayyam al-Tashriq) during Mina stay and stoning the three Jamarat.",
+    "whenToReadHi": "11, 12 और 13 ज़िलहिज्जा (अय्यामे तशरीक़) को मिना में ठहरने और तीनों जमरा पर कंकर मारने के दिनों में।",
+    "howToDoBn": "যোহরের পর ছোট, মাঝারি ও বড় জামরায় ৭টি করে কঙ্কর প্রতিটি 'আল্লাহু আকবার' বলে মারুন; ছোট ও মাঝারি জামরার পর কিবলামুখী হয়ে দীর্ঘ দোয়া করুন এবং সারা দিন বেশি বেশি তাকবীর ও জিকির করুন।",
+    "howToDoEn": "After Zawal, stone the Small, Middle, and Large Jamarat with 7 pebbles each saying 'Allahu Akbar'; pause to supplicate after the first two, and maximize dhikr throughout these days.",
+    "howToDoHi": "ज़वाल के बाद छोटे, मँझले और बड़े जमरा पर 7-7 कंकर 'अल्लाहु अकबर' कहकर मारें, पहले दो के बाद दुआ करें और पूरे दिन ज़िक्र करें।",
+    "benefitBn": "নবী (সা.) বলেছেন: আইয়্যামে তাশরীক হলো পানাহার এবং আল্লাহর জিকিরের দিন (সহীহ মুসলিম: ১১৪১)।",
+    "benefitEn": "The Prophet (SAW) said: 'The days of Tashriq are days of eating, drinking, and remembrance of Allah' (Sahih Muslim 1141).",
+    "benefitHi": "नबी (स.) ने फ़रमाया: अय्यामे तशरीक़ खाने-पीने और अल्लाह के ज़िक्र के दिन हैं (सहीह मुस्लिम: 1141)।"
   },
   {
     "id": "special_1",
@@ -1119,7 +1704,16 @@
     "meaningHi": "अल्लाह पवित्र है, सारी प्रशंसा अल्लाह के लिए है, अल्लाह के सिवा कोई पूज्य नहीं और अल्लाह सबसे महान है। (नबी ﷺ ने ज़िलहिज्जा के पहले 10 दिनों में अधिक तसबीह, तकबीर व तहलील का आदेश दिया।)",
     "referenceBn": "মুসনাদে আহমাদ: ৫৪৪৬ • সহীহ বুখারী: ৯৬৯",
     "referenceEn": "Musnad Ahmad 5446 • Sahih al-Bukhari 969",
-    "referenceHi": "मुसनद अहमद: 5446 • सहीह अल-बुख़ारी: 969"
+    "referenceHi": "मुसनद अहमद: 5446 • सहीह अल-बुख़ारी: 969",
+    "whenToReadBn": "যিলহজ্জ মাসের প্রথম দশ দিন ও রাতে (১ থেকে ১০ যিলহজ্জ)।",
+    "whenToReadEn": "Throughout the first 10 days and nights of Dhul-Hijjah (1st to 10th Dhul-Hijjah).",
+    "whenToReadHi": "ज़िलहिज्जा के पहले दस दिनों और रातों में (1 से 10 ज़िलहिज्जा)।",
+    "howToDoBn": "এই দশ দিন চলতে-ফিরতে, ঘরে ও বাজারে বেশি বেশি তাহলীল (লা ইলাহা ইল্লাল্লাহ), তাকবীর (আল্লাহু আকবার) ও তাহমীদ (আলহামদুলিল্লাহ) পাঠ করুন।",
+    "howToDoEn": "Recite Tahlil, Takbeer, and Tahmid abundantly throughout the first ten days of Dhul-Hijjah.",
+    "howToDoHi": "ज़िलहिज्जा के पहले दस दिनों में अधिक से अधिक तहलील, तकबीर और तहमीद पढ़ें।",
+    "benefitBn": "যিলহজ্জের প্রথম দশ দিনের নেক আমলের চেয়ে আল্লাহর কাছে অধিক প্রিয় আর কোনো দিনের আমল নেই (সহীহ বুখারী: ৯৬৯)।",
+    "benefitEn": "There are no days in which righteous deeds are more beloved to Allah than these ten days of Dhul-Hijjah (Sahih al-Bukhari 969).",
+    "benefitHi": "ज़िलहिज्जा के इन दस दिनों के नेक अमल से अधिक प्रिय अल्लाह को किसी और दिन का अमल नहीं (सहीह अल-बुख़ारी: 969)।"
   },
   {
     "id": "special_2",
@@ -1136,7 +1730,16 @@
     "meaningHi": "ऐ मेरे रब! तू जो भी भलाई मेरी ओर उतारे, मैं उसका मोहताज हूँ। (आशूरा के दिन अल्लाह ने मूसा अलैहि. को मुक्ति दी थी; इस दिन रोज़ा और तौबा की बड़ी फ़ज़ीलत है।)",
     "referenceBn": "সূরা আল-কাসাস: ২৪ • আশুরার রোজা: সহীহ মুসলিম ১১৬২",
     "referenceEn": "Surah Al-Qasas 28:24 • Ashura Fast: Sahih Muslim 1162",
-    "referenceHi": "सूरह अल-क़सस 28:24 • आशूरा का रोज़ा: सहीह मुस्लिम 1162"
+    "referenceHi": "सूरह अल-क़सस 28:24 • आशूरा का रोज़ा: सहीह मुस्लिम 1162",
+    "whenToReadBn": "১০ মুহাররম (আশুরার দিন) এবং ৯ অথবা ১১ মুহাররমসহ।",
+    "whenToReadEn": "On 10th Muharram (Day of Ashura), alongside the 9th or 11th of Muharram.",
+    "whenToReadHi": "10 मुहर्रम (आशूरा के दिन) और साथ में 9 या 11 मुहर्रम को।",
+    "howToDoBn": "আশুরার দিনে (এবং সুন্নত অনুযায়ী এর আগে ৯ তারিখ বা পরে ১১ তারিখ মিলিয়ে) রোজা রাখুন ও আল্লাহর কাছে কল্যাণ কামনা করে এই দোয়া পড়ুন।",
+    "howToDoEn": "Fast on the 10th of Muharram along with the 9th (or 11th) and supplicate with this Quranic dua of Prophet Musa (AS).",
+    "howToDoHi": "आशूरा के दिन (और सुन्नत के अनुसार 9 या 11 तारीख़ मिलाकर) रोज़ा रखें और हज़रत मूसा (अ.) की यह दुआ पढ़ें।",
+    "benefitBn": "আশুরার দিনের রোজা বিগত এক বছরের গুনাহ মোচন করে দেয় (সহীহ মুসলিম: ১১৬২)।",
+    "benefitEn": "Fasting on the Day of Ashura expiates the sins of the previous year (Sahih Muslim 1162).",
+    "benefitHi": "आशूरा के दिन का रोज़ा पिछले एक साल के गुनाह माफ़ कराता है (सहीह मुस्लिम: 1162)।"
   },
   {
     "id": "special_3",
@@ -1153,7 +1756,16 @@
     "meaningHi": "ऐ हमारे रब! हमने अपने ऊपर ज़ुल्म किया। यदि तू हमें क्षमा न करे और हम पर दया न करे, तो हम निश्चय ही घाटा उठाने वालों में से हो जाएँगे।",
     "referenceBn": "সূরা আল-আ'রাফ: ২৩",
     "referenceEn": "Surah Al-A'raf 7:23",
-    "referenceHi": "सूरह अल-आराफ़ 7:23"
+    "referenceHi": "सूरह अल-आराफ़ 7:23",
+    "whenToReadBn": "তাওবাহ ও ইস্তিগফারের যেকোনো মুহূর্তে — বিশেষত বরকতময় দিন ও রাতে।",
+    "whenToReadEn": "Whenever repenting to Allah — especially on blessed days and nights.",
+    "whenToReadHi": "तौबा और इस्तिग़फ़ार के किसी भी समय — विशेषकर मुबारक दिनों व रातों में।",
+    "howToDoBn": "নিজের ভুল-ত্রুটি স্বীকার করে অনুতপ্ত হৃদয়ে এই কুরআনের দোয়াটি পড়ুন।",
+    "howToDoEn": "Recite with a repentant heart acknowledging one's shortcomings before Allah.",
+    "howToDoHi": "अपनी गलतियों को स्वीकार करते हुए पश्चाताप भरे दिल से पढ़ें।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "special_4",
@@ -1170,7 +1782,16 @@
     "meaningHi": "मैं महान अल्लाह से क्षमा माँगता हूँ जिसके सिवा कोई सत्य पूज्य नहीं, जो चिरंजीव और सबका पालनहार है, और मैं उसी की ओर तौबा करता हूँ।",
     "referenceBn": "সুনানে আবু দাউদ: ১৫১৭, তিরমিযী: ৩৫৭৭",
     "referenceEn": "Sunan Abi Dawud 1517, Tirmidhi 3577",
-    "referenceHi": "सुनन अबी दाऊद: 1517, तिर्मिज़ी: 3577"
+    "referenceHi": "सुनन अबी दाऊद: 1517, तिर्मिज़ी: 3577",
+    "whenToReadBn": "বরকতময় দিনগুলোতে, ফরজ নামাজের পর এবং সকাল-সন্ধ্যায়।",
+    "whenToReadEn": "During blessed days, after prayers, and morning & evening.",
+    "whenToReadHi": "मुबारक दिनों में, नमाज़ के बाद और सुबह-शाम।",
+    "howToDoBn": "একনিষ্ঠ তাওবাহর নিয়তে দিনে একাধিকবার পড়ুন।",
+    "howToDoEn": "Recite repeatedly with sincere repentance.",
+    "howToDoHi": "सच्ची तौबा के साथ दिन में कई बार पढ़ें।",
+    "benefitBn": "যে ব্যক্তি এটি পাঠ করে, তার গুনাহ ক্ষমা করা হয় (সুনানে আবু দাউদ: ১৫১৭, তিরমিযী: ৩৫৭৭)।",
+    "benefitEn": "Whoever recites this will be forgiven by Allah (Sunan Abi Dawud 1517, Tirmidhi 3577).",
+    "benefitHi": "जो इसे पढ़ता है उसके गुनाह माफ़ कर दिए जाते हैं (अबी दाऊद: 1517, तिर्मिज़ी: 3577)।"
   },
   {
     "id": "mosque_1",
@@ -1187,7 +1808,16 @@
     "meaningHi": "अल्लाह के नाम से और अल्लाह के रसूल पर दरूद व सलाम। ऐ अल्लाह! मेरे लिए अपनी रहमत के दरवाज़े खोल दे।",
     "referenceBn": "সহীহ মুসলিম: ৭১৩ • ইবনে মাজাহ: ৭৭১",
     "referenceEn": "Sahih Muslim 713 • Ibn Majah 771",
-    "referenceHi": "सहीह मुस्लिम: 713 • इब्न माजा: 771"
+    "referenceHi": "सहीह मुस्लिम: 713 • इब्न माजा: 771",
+    "whenToReadBn": "মসজিদে প্রবেশ করার ঠিক মুহূর্তে।",
+    "whenToReadEn": "When entering a mosque.",
+    "whenToReadHi": "मस्जिद में प्रवेश करते समय।",
+    "howToDoBn": "ডান পা আগে বাড়িয়ে নবী (সা.)-এর ওপর দরূদ পড়ে এই দোয়া পাঠ করুন।",
+    "howToDoEn": "Step in with the right foot, send blessings upon the Prophet (SAW), and recite this dua.",
+    "howToDoHi": "दायाँ पैर आगे बढ़ाकर दरूद पढ़ें और यह दुआ कहें।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "mosque_2",
@@ -1204,7 +1834,16 @@
     "meaningHi": "अल्लाह के नाम से और अल्लाह के रसूल पर दरूद व सलाम। ऐ अल्लाह! मैं तुझसे तेरा फ़ज़्ल (अनुग्रह) माँगता हूँ।",
     "referenceBn": "সহীহ মুসলিম: ৭১৩ • ইবনে মাজাহ: ৭৭৩",
     "referenceEn": "Sahih Muslim 713 • Ibn Majah 773",
-    "referenceHi": "सहीह मुस्लिम: 713 • इब्न माजा: 773"
+    "referenceHi": "सहीह मुस्लिम: 713 • इब्न माजा: 773",
+    "whenToReadBn": "মসজিদ থেকে বের হওয়ার সময়।",
+    "whenToReadEn": "When leaving a mosque.",
+    "whenToReadHi": "मस्जिद से बाहर निकलते समय।",
+    "howToDoBn": "বাম পা আগে দিয়ে মসজিদ থেকে বের হওয়ার সময় এই দোয়া পড়ুন।",
+    "howToDoEn": "Step out with the left foot while reciting this dua.",
+    "howToDoHi": "बायाँ पैर आगे बढ़ाकर मस्जिद से निकलते समय यह दुआ पढ़ें।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "mosque_3",
@@ -1221,7 +1860,16 @@
     "meaningHi": "ऐ अल्लाह! मेरे दिल में नूर दे, मेरी ज़बान में नूर दे, मेरे कानों में नूर दे और मेरी आँखों में नूर भर दे।",
     "referenceBn": "সহীহ বুখারী: ৬৩১৬, সহীহ মুসলিম: ৭৬৩",
     "referenceEn": "Sahih al-Bukhari 6316, Sahih Muslim 763",
-    "referenceHi": "सहीह अल-बुख़ारी: 6316, सहीह मुस्लिम: 763"
+    "referenceHi": "सहीह अल-बुख़ारी: 6316, सहीह मुस्लिम: 763",
+    "whenToReadBn": "নামাজের উদ্দেশ্যে বাড়ি থেকে মসজিদের পথে হেঁটে যাওয়ার সময়।",
+    "whenToReadEn": "While walking from home to the mosque for prayer.",
+    "whenToReadHi": "नमाज़ के लिए घर से मस्जिद की ओर पैदल चलते समय।",
+    "howToDoBn": "ধীরস্থির ও প্রশান্ত চিত্তে মসজিদে হাঁটার পথে এই দোয়াটি পড়ুন।",
+    "howToDoEn": "Recite calmly as you walk to the mosque for prayer.",
+    "howToDoHi": "शांति और इत्मीनान से मस्जिद जाते समय रास्ते में पढ़ें।",
+    "benefitBn": "মসজিদে যাওয়ার প্রতিটি পদক্ষেপে একটি মর্যাদা বৃদ্ধি পায় এবং একটি গুনাহ মোচন হয় (সহীহ মুসলিম: ৬৬৬)।",
+    "benefitEn": "Every step walked to the mosque raises one by a degree and erases a sin (Sahih Muslim 666).",
+    "benefitHi": "मस्जिद जाने के हर कदम पर एक दर्जा बुलंद होता है और एक गुनाह मिटता है (सहीह मुस्लिम: 666)।"
   },
   {
     "id": "mosque_4",
@@ -1238,7 +1886,16 @@
     "meaningHi": "ऐ अल्लाह! इस पूर्ण पुकार और क़ायम होने वाली नमाज़ के रब, मुहम्मद (ﷺ) को वसीला और श्रेष्ठता प्रदान कर तथा उन्हें उस प्रशंसित स्थान पर पहुँचा जिसका तूने उनसे वादा किया है।",
     "referenceBn": "সহীহ বুখারী: ৬১৪",
     "referenceEn": "Sahih al-Bukhari 614",
-    "referenceHi": "सहीह अल-बुख़ारी: 614"
+    "referenceHi": "सहीह अल-बुख़ारी: 614",
+    "whenToReadBn": "আযান শেষ হওয়ার পরপরই (মুআযযিনের জবাব দেওয়া ও দরূদ পড়ার পর)।",
+    "whenToReadEn": "Right after the Adhan finishes (after repeating the caller's words and sending Salawat).",
+    "whenToReadHi": "अज़ान समाप्त होने के तुरंत बाद (अज़ान का जवाब देने और दरूद पढ़ने के बाद)।",
+    "howToDoBn": "প্রথমে মুআযযিনের বাক্যগুলো পুনরাবৃত্তি করুন, তারপর নবী (সা.)-এর ওপর দরূদ পড়ে এই দোয়াটি পাঠ করুন।",
+    "howToDoEn": "Repeat the words of the Mu'adhdhin, send Salawat upon the Prophet (SAW), then recite this supplication.",
+    "howToDoHi": "पहले अज़ान का जवाब दें, फिर दरूद शरीफ़ पढ़ें और यह दुआ कहें।",
+    "benefitBn": "যে ব্যক্তি আযান শুনে এই দোয়া পড়বে, কিয়ামতের দিন তার জন্য নবী (সা.)-এর শাফাআত ওয়াজিব হয়ে যাবে (সহীহ বুখারী: ৬১৪)।",
+    "benefitEn": "Whoever recites this after hearing the Adhan will be assured the intercession of the Prophet (SAW) on the Day of Resurrection (Sahih al-Bukhari 614).",
+    "benefitHi": "जो अज़ान सुनकर यह दुआ पढ़ेगा, क़यामत के दिन उसे नबी (स.) की शफ़ाअत (सिफ़ारिश) प्राप्त होगी (सहीह अल-बुख़ारी: 614)।"
   },
   {
     "id": "health_rain_1",
@@ -1255,7 +1912,16 @@
     "meaningHi": "ऐ अल्लाह! इस बारिश को लाभकारी और बरकत वाली बना दे।",
     "referenceBn": "সহীহ বুখারী: ১০৩২",
     "referenceEn": "Sahih al-Bukhari 1032",
-    "referenceHi": "सहीह अल-बुख़ारी: 1032"
+    "referenceHi": "सहीह अल-बुख़ारी: 1032",
+    "whenToReadBn": "বৃষ্টি শুরু হলে এবং বৃষ্টি পড়ার সময়।",
+    "whenToReadEn": "When it begins to rain and while rain is falling.",
+    "whenToReadHi": "बारिश शुरू होने और बरसने के समय।",
+    "howToDoBn": "বৃষ্টি দেখে এই দোয়া পড়ুন এবং বৃষ্টি চলাকালে আল্লাহর কাছে কল্যাণের দোয়া করুন।",
+    "howToDoEn": "Recite upon seeing rain and supplicate to Allah while the rain falls.",
+    "howToDoHi": "बारिश देखकर यह दुआ पढ़ें और बारिश के दौरान अल्लाह से दुआ करें।",
+    "benefitBn": "বৃষ্টি বর্ষণের সময় দোয়া কবুলের বিশেষ মুহূর্তগুলোর একটি (আল-হাকিম/আবু দাউদ ২৫৪০)।",
+    "benefitEn": "Rain falling is among the blessed times when supplications are answered (Abu Dawud 2540).",
+    "benefitHi": "बारिश बरसने का समय दुआ क़बूल होने के ख़ास समयों में से है (अबी दाऊद: 2540)।"
   },
   {
     "id": "health_rain_2",
@@ -1272,7 +1938,16 @@
     "meaningHi": "ऐ अल्लाह! हमारे चारों ओर बरसा, हम पर (नुकसानदेह रूप से) नहीं। ऐ अल्लाह! टीलों, पहाड़ियों, घाटियों और पेड़ों के उगने के स्थानों पर बरसा।",
     "referenceBn": "সহীহ বুখারী: ১০১৪",
     "referenceEn": "Sahih al-Bukhari 1014",
-    "referenceHi": "सहीह अल-बुख़ारी: 1014"
+    "referenceHi": "सहीह अल-बुख़ारी: 1014",
+    "whenToReadBn": "অতিবৃষ্টি বা বন্যার ক্ষতির আশঙ্কা দেখা দিলে।",
+    "whenToReadEn": "During heavy rain when there is fear of flooding or damage.",
+    "whenToReadHi": "तेज़ बारिश या बाढ़ के नुकसान की आशंका होने पर।",
+    "howToDoBn": "অতিবৃষ্টির সময় নিরাপদ আশ্রয়ের জন্য বিনয়ের সাথে পড়ুন।",
+    "howToDoEn": "Recite sincerely asking Allah to divert harmful downpours to beneficial lands.",
+    "howToDoHi": "तेज़ बारिश के समय सुरक्षा के लिए विनम्रता से पढ़ें।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "health_rain_3",
@@ -1289,7 +1964,16 @@
     "meaningHi": "पवित्र है वह जिसकी प्रशंसा के साथ बादल की गरज तसबीह करती है और फ़रिश्ते भी उसके भय से तसबीह करते हैं।",
     "referenceBn": "মুয়াত্তা মালিক: ২/৯৯২ • আদাবুল মুফরাদ: ৭২৩ (সহীহ)",
     "referenceEn": "Muwatta Malik 2/992 • Al-Adab al-Mufrad 723",
-    "referenceHi": "मुवत्ता मालिक 2/992 • अदबुल मुफ़रद: 723"
+    "referenceHi": "मुवत्ता मालिक 2/992 • अदबुल मुफ़रद: 723",
+    "whenToReadBn": "মেঘের গর্জন বা বজ্রপাতের শব্দ শোনার সাথে সাথে।",
+    "whenToReadEn": "Immediately upon hearing the sound of thunder.",
+    "whenToReadHi": "बादल की गरज सुनते ही तुरंत।",
+    "howToDoBn": "বজ্রধ্বনি শুনলে কথা থামিয়ে আল্লাহর মহিমা বর্ণনা করে একবার পড়ুন।",
+    "howToDoEn": "Pause conversation upon hearing thunder and recite once glorifying Allah.",
+    "howToDoHi": "गरज सुनकर बातचीत रोकें और अल्लाह की पवित्रता बयान करते हुए एक बार पढ़ें।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "health_rain_4",
@@ -1306,7 +1990,16 @@
     "meaningHi": "दर्द के स्थान पर हाथ रखकर 3 बार 'बिस्मिल्लाह' और 7 बार कहें: मैं उस तकलीफ़ की बुराई से, जिसे मैं महसूस कर रहा हूँ और जिससे डर रहा हूँ, अल्लाह और उसकी क़ुदरत की पनाह माँगता हूँ।",
     "referenceBn": "সহীহ মুসলিম: ২২০২",
     "referenceEn": "Sahih Muslim 2202",
-    "referenceHi": "सहीह मुस्लिम: 2202"
+    "referenceHi": "सहीह मुस्लिम: 2202",
+    "whenToReadBn": "শরীরের কোনো অংশে ব্যথা বা অসুস্থতা অনুভব করলে।",
+    "whenToReadEn": "When experiencing pain or illness in any part of the body.",
+    "whenToReadHi": "शरीर के किसी हिस्से में दर्द या बीमारी होने पर।",
+    "howToDoBn": "ব্যথার স্থানে ডান হাত রেখে ৩ বার 'বিসমিল্লাহ' বলুন, তারপর ৭ বার এই দোয়া পড়ুন (সহীহ মুসলিম: ২২০২)।",
+    "howToDoEn": "Place your right hand on the area of pain, say 'Bismillah' 3 times, then recite this dua 7 times (Sahih Muslim 2202).",
+    "howToDoHi": "दर्द वाली जगह पर दायाँ हाथ रखकर 3 बार 'बिस्मिल्लाह' कहें, फिर 7 बार यह दुआ पढ़ें (सहीह मुस्लिम: 2202)।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "health_rain_5",
@@ -1323,7 +2016,16 @@
     "meaningHi": "कोई चिंता की बात नहीं, इन्शाअल्लाह यह बीमारी गुनाहों से पाक करने वाली होगी।",
     "referenceBn": "সহীহ বুখারী: ৩৬১৬",
     "referenceEn": "Sahih al-Bukhari 3616",
-    "referenceHi": "सहीह अल-बुख़ारी: 3616"
+    "referenceHi": "सहीह अल-बुख़ारी: 3616",
+    "whenToReadBn": "কোনো অসুস্থ ব্যক্তিকে দেখতে যাওয়ার সময়।",
+    "whenToReadEn": "When visiting a sick person.",
+    "whenToReadHi": "किसी बीमार व्यक्ति की मिज़ाजपुर्सी (हालचाल पूछने) के समय।",
+    "howToDoBn": "রোগীর পাশে বসে সান্ত্বনা ও সাহস দিয়ে এই দোয়া পড়ুন।",
+    "howToDoEn": "Recite kindly to comfort and reassure the sick person.",
+    "howToDoHi": "मरीज़ को तसल्ली देते हुए प्रेमपूर्वक यह दुआ पढ़ें।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "health_rain_6",
@@ -1340,7 +2042,16 @@
     "meaningHi": "मैं महान अर्श के स्वामी महान अल्लाह से प्रार्थना करता हूँ कि वह तुम्हें शिफ़ा (स्वास्थ्य) प्रदान करे।",
     "referenceBn": "সুনানে আবু দাউদ: ৩১০৬, তিরমিযী: ২০৮৩",
     "referenceEn": "Sunan Abi Dawud 3106, Tirmidhi 2083",
-    "referenceHi": "सुनन अबी दाऊद: 3106, तिर्मिज़ी: 2083"
+    "referenceHi": "सुनन अबी दाऊद: 3106, तिर्मिज़ी: 2083",
+    "whenToReadBn": "অসুস্থ ব্যক্তির পাশে বসে তাঁর সুস্থতার জন্য দোয়া করার সময়।",
+    "whenToReadEn": "When sitting with a sick person praying for their recovery.",
+    "whenToReadHi": "बीमार व्यक्ति के पास बैठकर उनके स्वस्थ होने की दुआ करते समय।",
+    "howToDoBn": "রোগীর কাছে বসে ৭ বার এই দোয়া পড়ুন (আবু দাউদ: ৩১০৬, তিরমিযী: ২০৮৩)।",
+    "howToDoEn": "Recite 7 times in the presence of the sick person (Abu Dawud 3106, Tirmidhi 2083).",
+    "howToDoHi": "बीमार व्यक्ति के पास 7 बार यह दुआ पढ़ें (अबी दाऊद: 3106, तिर्मिज़ी: 2083)।",
+    "benefitBn": "যে ব্যক্তি এমন কোনো রোগীর কাছে বসে ৭ বার এটি পড়বে যার মৃত্যুর সময় উপস্থিত হয়নি, আল্লাহ অবশ্যই তাকে সুস্থতা দান করবেন (আবু দাউদ: ৩১০৬, তিরমিযী: ২০৮৩, সহীহ)।",
+    "benefitEn": "Whoever visits a sick person whose appointed time has not yet come and recites this 7 times, Allah will heal them from that illness (Abu Dawud 3106, Tirmidhi 2083, Sahih).",
+    "benefitHi": "जो किसी ऐसे बीमार के पास 7 बार इसे पढ़े जिसका अंतिम समय न आया हो, अल्लाह उसे उस बीमारी से शिफ़ा अता फ़रमाता है (अबी दाऊद: 3106, तिर्मिज़ी: 2083, सहीह)।"
   },
   {
     "id": "health_rain_7",
@@ -1357,7 +2068,16 @@
     "meaningHi": "ऐ अल्लाह, मनुष्यों के रब! इस तकलीफ़ को दूर कर दे और शिफ़ा दे, तू ही शिफ़ा देने वाला है। तेरी शिफ़ा के सिवा कोई शिफ़ा नहीं — ऐसी शिफ़ा दे जो कोई रोग शेष न छोड़े।",
     "referenceBn": "সহীহ বুখারী: ৫৭৪৩, সহীহ মুসলিম: ২১৯১",
     "referenceEn": "Sahih al-Bukhari 5743, Sahih Muslim 2191",
-    "referenceHi": "सहीह अल-बुख़ारी: 5743, सहीह मुस्लिम: 2191"
+    "referenceHi": "सहीह अल-बुख़ारी: 5743, सहीह मुस्लिम: 2191",
+    "whenToReadBn": "নিজের বা পরিবারের কেউ অসুস্থ হলে রুকইয়াহ (দম) করার সময়।",
+    "whenToReadEn": "When performing Prophetic Ruqyah for oneself or a sick family member.",
+    "whenToReadHi": "स्वयं या परिवार के किसी बीमार सदस्य पर रुक़या (दम) करते समय।",
+    "howToDoBn": "ডান হাত দিয়ে রোগীর ব্যথার স্থান বা কপালে হালকাভাবে বুলিয়ে এই দোয়া পড়ুন।",
+    "howToDoEn": "Gently pass the right hand over the sick person while reciting this supplication.",
+    "howToDoHi": "दायाँ हाथ धीरे से फेरते हुए यह दुआ पढ़ें।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "family_1",
@@ -1374,7 +2094,16 @@
     "meaningHi": "अल्लाह तुम्हारे लिए बरकत दे, तुम पर बरकत नाज़िल करे और तुम दोनों को भलाई के साथ एकजुट रखे।",
     "referenceBn": "সুনানে আবু দাউদ: ২১৩০, তিরমিযী: ১০৯১",
     "referenceEn": "Sunan Abi Dawud 2130, Tirmidhi 1091",
-    "referenceHi": "सुनन अबी दाऊद: 2130, तिर्मिज़ी: 1091"
+    "referenceHi": "सुनन अबी दाऊद: 2130, तिर्मिज़ी: 1091",
+    "whenToReadBn": "কারও বিবাহ সম্পন্ন হলে নবদম্পতিকে শুভেচ্ছা জানানোর সময়।",
+    "whenToReadEn": "When congratulating a newlywed couple after marriage.",
+    "whenToReadHi": "नवविवाहित जोड़े को विवाह की बधाई देते समय।",
+    "howToDoBn": "নবদম্পতির জন্য বরকত ও কল্যাণ কামনা করে এই মাসনুন দোয়া পড়ুন।",
+    "howToDoEn": "Recite this Sunnah blessing for the bride and groom.",
+    "howToDoHi": "नवविवाहित जोड़े के लिए बरकत की यह सुन्नत दुआ पढ़ें।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "family_2",
@@ -1391,7 +2120,16 @@
     "meaningHi": "ऐ हमारे रब! हमें हमारी पत्नियों और संतानों की ओर से आँखों की ठंडक प्रदान कर और हमें परहेज़गारों का आदर्श बना दे।",
     "referenceBn": "সূরা আল-ফুরকান: ৭৪",
     "referenceEn": "Surah Al-Furqan 25:74",
-    "referenceHi": "सूरह अल-फ़ुरक़ान 25:74"
+    "referenceHi": "सूरह अल-फ़ुरक़ान 25:74",
+    "whenToReadBn": "প্রতিদিনের দোয়া, সিজদা ও নামাজের শেষে নেক জীবনসঙ্গী ও সন্তানের জন্য।",
+    "whenToReadEn": "In daily supplications when asking Allah for a righteous spouse and children.",
+    "whenToReadHi": "दैनिक दुआओं में नेक जीवनसाथी और संतान के लिए।",
+    "howToDoBn": "নামাজের পর ও দোয়ার সময় পরিবারের কল্যাণ ও হেদায়েত কামনা করে পড়ুন।",
+    "howToDoEn": "Recite regularly in your supplications for the righteousness and joy of your family.",
+    "howToDoHi": "परिवार की भलाई और हिदायत के लिए नियमित दुआओं में पढ़ें।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "family_3",
@@ -1408,7 +2146,16 @@
     "meaningHi": "मैं तुम्हें अल्लाह के पूर्ण वचनों की पनाह में देता हूँ, हर शैतान, हर विषैले जीव और हर बुरी नज़र से।",
     "referenceBn": "সহীহ বুখারী: ৩৩৭১",
     "referenceEn": "Sahih al-Bukhari 3371",
-    "referenceHi": "सहीह अल-बुख़ारी: 3371"
+    "referenceHi": "सहीह अल-बुख़ारी: 3371",
+    "whenToReadBn": "নবজাতক শিশু ও সন্তানদের বদনজর ও সকল অনিষ্ট থেকে রক্ষার জন্য — বিশেষত সকাল-সন্ধ্যায়।",
+    "whenToReadEn": "To seek Allah's protection for a newborn and children — especially morning and evening.",
+    "whenToReadHi": "नवजात शिशु व बच्चों की सुरक्षा के लिए — विशेषकर सुबह और शाम।",
+    "howToDoBn": "সন্তানের মাথায় হাত রেখে এই দোয়া পড়ুন; নবী (সা.) হাসান ও হুসাইন (রা.)-কে এই দোয়া পড়ে দম করতেন (সহীহ বুখারী: ৩৩৭১)।",
+    "howToDoEn": "Recite over your children; the Prophet (SAW) used to recite this protection over Al-Hasan and Al-Husayn (RA) (Sahih al-Bukhari 3371).",
+    "howToDoHi": "बच्चों पर यह दुआ पढ़ें; नबी (स.) हसन और हुसैन (रज़ि.) पर यही दुआ पढ़कर दम करते थे (सहीह अल-बुख़ारी: 3371)।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "family_4",
@@ -1425,7 +2172,16 @@
     "meaningHi": "अल्लाह तुम्हें दिए गए इस उपहार (संतान) में बरकत दे, तुम देने वाले का शुक्र अदा करो, यह बच्चा पूर्ण आयु को पहुँचे और तुम्हें इसकी नेकी व सेवा नसीब हो।",
     "referenceBn": "কিতাবুল আযকার (ইমাম নববী) • হিসনুল মুসলিম",
     "referenceEn": "Al-Adhkar (Imam an-Nawawi) • Hisn al-Muslim",
-    "referenceHi": "किताबुल अज़कार (इमाम नववी) • हिस्नुल मुस्लिम"
+    "referenceHi": "किताबुल अज़कार (इमाम नववी) • हिस्नुल मुस्लिम",
+    "whenToReadBn": "কারও ঘরে নতুন সন্তান জন্মগ্রহণ করলে পিতামাতাকে অভিনন্দন জানানোর সময়।",
+    "whenToReadEn": "When congratulating parents on the birth of a new baby.",
+    "whenToReadHi": "नवजात शिशु के जन्म पर माता-पिता को बधाई देते समय।",
+    "howToDoBn": "নবজাতকের পিতামাতার জন্য কল্যাণ ও বরকত চেয়ে এই দোয়াটি বলুন।",
+    "howToDoEn": "Offer this traditional Islamic congratulatory supplication to the parents.",
+    "howToDoHi": "माता-पिता को बधाई देते समय यह दुआ कहें।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "family_5",
@@ -1442,7 +2198,16 @@
     "meaningHi": "ऐ मेरे रब! उन दोनों पर दया कर, जैसे उन्होंने बचपन में मुझे पाला-पोसा था।",
     "referenceBn": "সূরা বনী ইসরাঈল: ২৪",
     "referenceEn": "Surah Al-Isra 17:24",
-    "referenceHi": "सूरह अल-इसरा 17:24"
+    "referenceHi": "सूरह अल-इसरा 17:24",
+    "whenToReadBn": "প্রতিদিনের দোয়ায় এবং নামাজের পর জীবিত বা মৃত পিতামাতার জন্য।",
+    "whenToReadEn": "In daily supplications and after prayers for living or deceased parents.",
+    "whenToReadHi": "दैनिक दुआओं और नमाज़ के बाद जीवित या दिवंगत माता-पिता के लिए।",
+    "howToDoBn": "প্রতিদিন নিয়মিত পিতামাতার জন্য রহমত ও ক্ষমা চেয়ে এই কুরআনের দোয়াটি পড়ুন।",
+    "howToDoEn": "Recite regularly after prayers asking Allah's mercy upon your parents.",
+    "howToDoHi": "प्रतिदिन नमाज़ के बाद माता-पिता पर रहमत की यह क़ुरआनी दुआ पढ़ें।",
+    "benefitBn": "নেক সন্তানের দোয়া পিতামাতার মৃত্যুর পরও তাঁদের আমলনামায় সওয়াব হিসেবে পৌঁছাতে থাকে (সহীহ মুসলিম: ১৬৩১)।",
+    "benefitEn": "A righteous child's supplication continues to benefit their parents even after their passing (Sahih Muslim 1631).",
+    "benefitHi": "नेक संतान की दुआ माता-पिता की मृत्यु के बाद भी उनके काम आती रहती है (सहीह मुस्लिम: 1631)।"
   },
   {
     "id": "study_1",
@@ -1459,7 +2224,16 @@
     "meaningHi": "ऐ मेरे रब! मेरा ज्ञान बढ़ा दे।",
     "referenceBn": "সূরা ত্বহা: ১১৪",
     "referenceEn": "Surah Ta-Ha 20:114",
-    "referenceHi": "सूरह ता-हा 20:114"
+    "referenceHi": "सूरह ता-हा 20:114",
+    "whenToReadBn": "পড়াশোনা শুরু করার আগে, পরীক্ষার প্রস্তুতিতে এবং যেকোনো জ্ঞান অর্জনের সময়।",
+    "whenToReadEn": "Before studying, during exam preparation, and whenever seeking beneficial knowledge.",
+    "whenToReadHi": "पढ़ाई शुरू करने से पहले, परीक्षा की तैयारी में और ज्ञान प्राप्त करते समय।",
+    "howToDoBn": "পড়াশোনা শুরুর আগে মনোযোগ ও বরকতের নিয়তে এই কুরআনের দোয়াটি পড়ুন।",
+    "howToDoEn": "Recite sincerely before studying, asking Allah for beneficial increase in knowledge.",
+    "howToDoHi": "पढ़ाई शुरू करने से पहले लाभकारी ज्ञान में वृद्धि के लिए पढ़ें।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "study_2",
@@ -1476,7 +2250,16 @@
     "meaningHi": "ऐ मेरे रब! मेरा सीना खोल दे, मेरा काम आसान कर दे और मेरी ज़बान की गाँठ खोल दे ताकि लोग मेरी बात समझ सकें।",
     "referenceBn": "সূরা ত্বহা: ২৫-২৮",
     "referenceEn": "Surah Ta-Ha 20:25-28",
-    "referenceHi": "सूरह ता-हा 20:25-28"
+    "referenceHi": "सूरह ता-हा 20:25-28",
+    "whenToReadBn": "পরীক্ষার হলে প্রবেশের আগে, গুরুত্বপূর্ণ কথা বলার আগে বা কঠিন পড়া বোঝার সময়।",
+    "whenToReadEn": "Before an exam, presentation, or whenever seeking clarity and ease in speech and understanding.",
+    "whenToReadHi": "परीक्षा से पहले, महत्वपूर्ण बात कहने से पहले या कठिन विषय समझते समय।",
+    "howToDoBn": "আল্লাহর ওপর ভরসা রেখে স্থির চিত্তে একবার পড়ুন।",
+    "howToDoEn": "Recite calmly with trust in Allah before exams or important tasks.",
+    "howToDoHi": "अल्लाह पर भरोसा रखते हुए शांत मन से एक बार पढ़ें।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "study_3",
@@ -1493,7 +2276,16 @@
     "meaningHi": "ऐ अल्लाह! तूने मुझे जो सिखाया उससे मुझे लाभ पहुँचा, जो मेरे लिए लाभकारी हो वह मुझे सिखा दे और मेरा ज्ञान बढ़ा दे।",
     "referenceBn": "সুনানে তিরমিযী: ৩৫৯৯, ইবনে মাজাহ: ২৫১",
     "referenceEn": "Jami' at-Tirmidhi 3599, Ibn Majah 251",
-    "referenceHi": "जामे तिर्मिज़ी: 3599, इब्न माजा: 251"
+    "referenceHi": "जामे तिर्मिज़ी: 3599, इब्न माजा: 251",
+    "whenToReadBn": "পড়াশোনা, গবেষণা ও দ্বীনি বা দুনিয়াবি কল্যাণকর জ্ঞান অর্জনের সময়।",
+    "whenToReadEn": "When studying or seeking beneficial knowledge and practical understanding.",
+    "whenToReadHi": "अध्ययन और लाभकारी ज्ञान प्राप्त करते समय।",
+    "howToDoBn": "জ্ঞান অর্জনের প্রতিটি কাজে আল্লাহর সাহায্য চেয়ে এই দোয়া পড়ুন।",
+    "howToDoEn": "Recite asking Allah that what you learn benefits you and increases your wisdom.",
+    "howToDoHi": "अध्ययन के समय लाभकारी समझ और ज्ञान के लिए पढ़ें।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "gratitude_1",
@@ -1510,7 +2302,16 @@
     "meaningHi": "हर अवस्था में सारी प्रशंसा अल्लाह ही के लिए है।",
     "referenceBn": "সুনানে ইবনে মাজাহ: ৩৮০৩ (সহীহ)",
     "referenceEn": "Sunan Ibn Majah 3803 (Sahih)",
-    "referenceHi": "सुनन इब्न माजा: 3803 (सहीह)"
+    "referenceHi": "सुनन इब्न माजा: 3803 (सहीह)",
+    "whenToReadBn": "সুখের সংবাদ পেলে, কোনো নেয়ামত লাভ করলে এবং জীবনের যেকোনো অবস্থায়।",
+    "whenToReadEn": "Upon receiving good news, blessings, and in every circumstance of life.",
+    "whenToReadHi": "शुभ समाचार मिलने, नेमत प्राप्त होने और जीवन की हर परिस्थिति में।",
+    "howToDoBn": "অন্তরের গভীর কৃতজ্ঞতাসহ নিয়মিত পড়ুন।",
+    "howToDoEn": "Recite regularly with genuine gratitude in the heart.",
+    "howToDoHi": "सच्ची कृतज्ञता के साथ नियमित रूप से पढ़ें।",
+    "benefitBn": "আল্লাহ বলেছেন: তোমরা যদি কৃতজ্ঞতা প্রকাশ করো, তবে আমি অবশ্যই তোমাদের নেয়ামত আরও বাড়িয়ে দেব (সূরা ইবরাহিম: ৭)।",
+    "benefitEn": "Allah promises: 'If you are grateful, I will surely increase you [in favor]' (Surah Ibrahim 14:7).",
+    "benefitHi": "अल्लाह ने फ़रमाया: यदि तुम शुक्र अदा करोगे तो मैं तुम्हें अवश्य और अधिक दूँगा (सूरह इब्राहीम 14:7)।"
   },
   {
     "id": "gratitude_2",
@@ -1527,7 +2328,16 @@
     "meaningHi": "ऐ मेरे रब! मुझे शक्ति दे कि मैं तेरी उन नेमतों का शुक्र अदा करूँ जो तूने मुझ पर और मेरे माता-पिता पर की हैं, और ऐसे नेक कर्म करूँ जिनसे तू प्रसन्न हो।",
     "referenceBn": "সূরা আন-নামল: ১৯",
     "referenceEn": "Surah An-Naml 27:19",
-    "referenceHi": "सूरह अन-नम्ल 27:19"
+    "referenceHi": "सूरह अन-नम्ल 27:19",
+    "whenToReadBn": "আল্লাহর অগণিত নেয়ামত স্মরণ করে কৃতজ্ঞতা ও নেক আমলের তাওফিক চাওয়ার সময়।",
+    "whenToReadEn": "When reflecting on Allah's blessings and asking for gratitude and righteous deeds.",
+    "whenToReadHi": "अल्लाह की नेमतों को याद करके शुक्रगुज़ारी और नेक कर्म की तौफ़ीक़ माँगते समय।",
+    "howToDoBn": "দৈনন্দিন দোয়ায় ও নামাজের পর এই কুরআনের দোয়াটি পড়ুন।",
+    "howToDoEn": "Recite in daily supplications asking Allah to inspire constant thankfulness.",
+    "howToDoHi": "दैनिक दुआओं में निरंतर कृतज्ञता की प्रेरणा माँगते हुए पढ़ें।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": ""
   },
   {
     "id": "gratitude_3",
@@ -1544,7 +2354,16 @@
     "meaningHi": "ऐ अल्लाह! आज सुबह मुझ पर या तेरी किसी भी मख़लूक़ पर जो नेमत है, वह केवल तेरी ही ओर से है, तेरा कोई साझी नहीं। अतः तेरे ही लिए सारी प्रशंसा और शुक्र है।",
     "referenceBn": "সুনানে আবু দাউদ: ৫০৭৩",
     "referenceEn": "Sunan Abi Dawud 5073",
-    "referenceHi": "सुनन अबी दाऊद: 5073"
+    "referenceHi": "सुनन अबी दाऊद: 5073",
+    "whenToReadBn": "প্রতিদিন সকালে এবং সন্ধ্যায়।",
+    "whenToReadEn": "Every morning and every evening.",
+    "whenToReadHi": "हर सुबह और हर शाम।",
+    "howToDoBn": "সকালে একবার ('আসবাহা') এবং সন্ধ্যায় একবার ('আমসা' বলে) পড়ুন।",
+    "howToDoEn": "Recite once in the morning and once in the evening.",
+    "howToDoHi": "सुबह एक बार और शाम को एक बार पढ़ें।",
+    "benefitBn": "যে ব্যক্তি সকালে এটি পড়বে সে দিনের শোকর আদায় করে ফেলল; আর সন্ধ্যায় পড়লে রাতের শোকর আদায় করে ফেলল (সুনানে আবু দাউদ: ৫০৭৩)।",
+    "benefitEn": "Whoever recites this in the morning has fulfilled the gratitude of their day, and whoever recites it in the evening has fulfilled the gratitude of their night (Sunan Abi Dawud 5073).",
+    "benefitHi": "जो इसे सुबह पढ़ता है उसने अपने दिन का शुक्र अदा कर दिया, और जो शाम को पढ़ता है उसने अपनी रात का शुक्र अदा कर दिया (सुनन अबी दाऊद: 5073)।"
   },
   {
     "id": "gratitude_4",
@@ -1561,6 +2380,249 @@
     "meaningHi": "अल्लाह तुम्हें उत्तम प्रतिफल प्रदान करे।",
     "referenceBn": "সুনানে তিরমিযী: ২০৩৫ (সহীহ)",
     "referenceEn": "Jami' at-Tirmidhi 2035 (Sahih)",
-    "referenceHi": "जामे तिर्मिज़ी: 2035 (सहीह)"
+    "referenceHi": "जामे तिर्मिज़ी: 2035 (सहीह)",
+    "whenToReadBn": "যখন কেউ আপনার কোনো উপকার বা সদয় আচরণ করে।",
+    "whenToReadEn": "Whenever someone does you a favor or shows you kindness.",
+    "whenToReadHi": "जब कोई आपके साथ भलाई या उपकार करे।",
+    "howToDoBn": "উপকারীর প্রতি আন্তরিকভাবে এই দোয়া বলে কৃতজ্ঞতা প্রকাশ করুন।",
+    "howToDoEn": "Say this sincerely to anyone who has done you a kindness.",
+    "howToDoHi": "उपकार करने वाले से सच्चे दिल से यह दुआ कहें।",
+    "benefitBn": "নবী (সা.) বলেছেন: যাকে কোনো উপকার করা হলো এবং সে উপকারীকে 'জাযাকাল্লাহু খাইরান' বলল, সে যথাযথ পূর্ণ প্রশংসা ও কৃতজ্ঞতা আদায় করল (জামে তিরমিযী: ২০৩৫, সহীহ)।",
+    "benefitEn": "The Prophet (SAW) said: Whoever is done a favor and says to the doer 'JazakAllahu khayran' has given the fullest praise and thanks (Jami' at-Tirmidhi 2035, Sahih).",
+    "benefitHi": "नबी (स.) ने फ़रमाया: जिसके साथ भलाई की जाए और वह 'जज़ाकल्लाहु ख़ैरन' कह दे, तो उसने भरपूर प्रशंसा व धन्यवाद अदा कर दिया (तिर्मिज़ी: 2035, सहीह)।"
+  },
+  {
+    "id": "salah_1",
+    "category": "inside_salah",
+    "titleBn": "নামাজের শুরুতে সানা (তাকবীরে তাহরীমার পর)",
+    "titleEn": "Opening Supplication in Salah (Sana / Istiftah)",
+    "titleHi": "नमाज़ के शुरू में सना (तकबीरे तहरीमा के बाद)",
+    "arabic": "سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ، وَتَبَارَكَ اسْمُكَ، وَتَعَالَى جَدُّكَ، وَلَا إِلَهَ غَيْرُكَ",
+    "transliteration": "Subhanakallahumma wa bihamdika, wa tabarakasmuka, wa ta'ala jadduka, wa la ilaha ghayruk.",
+    "transliterationBn": "সুবহানাকাল্লাহুম্মা ওয়া বিহামদিকা, ওয়া তাবারাকাসমুকা, ওয়া তাআলা জাদ্দুকা, ওয়া লা ইলাহা গাইরুক।",
+    "transliterationHi": "सुबहानकल्लाहुम्मा व बिहम्दिका, व तबारकस्मुका, व तआला जद्दुका, व ला इलाहा ग़ैरुक।",
+    "meaningBn": "হে আল্লাহ! আপনি পবিত্র ও প্রশংসিত। আপনার নাম অতি বরকতময়, আপনার মহিমা অতি উচ্চ এবং আপনি ছাড়া কোনো সত্য উপাস্য নেই।",
+    "meaningEn": "Glory be to You, O Allah, and praise be to You. Blessed is Your Name, exalted is Your Majesty, and there is none worthy of worship besides You.",
+    "meaningHi": "ऐ अल्लाह! तू पवित्र है और तेरी ही प्रशंसा है। तेरा नाम अत्यंत बरकत वाला है, तेरी शान बहुत ऊँची है और तेरे सिवा कोई सत्य पूज्य नहीं।",
+    "whenToReadBn": "নামাজের প্রথম রাকাতে তাকবীরে তাহরীমা (আল্লাহু আকবার) বলার পর, সূরা ফাতিহা শুরু করার আগে।",
+    "whenToReadEn": "In the first rak'ah right after the opening Takbeer (Allahu Akbar), before reciting Surah Al-Fatiha.",
+    "whenToReadHi": "पहली रकअत में तकबीरे तहरीमा (अल्लाहु अकबर) के तुरंत बाद और सूरह फ़ातिहा से पहले।",
+    "howToDoBn": "নিঃশব্দে মনোযোগসহকারে একবার পড়ুন, তারপর আউযুবিল্লাহ ও বিসমিল্লাহ বলে সূরা ফাতিহা পড়ুন।",
+    "howToDoEn": "Recite quietly with humility once, then seek refuge (Ta'awwudh), say Bismillah, and recite Surah Al-Fatiha.",
+    "howToDoHi": "ख़ामोशी और एकाग्रता से एक बार पढ़ें, फिर तअव्वुज़ व बिस्मिल्लाह कहकर सूरह फ़ातिहा शुरू करें।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": "",
+    "referenceBn": "সুনানে আবু দাউদ: ৭৭৫, জামে তিরমিযী: ২৪৩ (সহীহ)",
+    "referenceEn": "Sunan Abi Dawud 775, Jami' at-Tirmidhi 243 (Sahih)",
+    "referenceHi": "सुनन अबी दाऊद: 775, जामे तिर्मिज़ी: 243 (सहीह)"
+  },
+  {
+    "id": "salah_2",
+    "category": "inside_salah",
+    "titleBn": "সূরা আল-ফাতিহা (নামাজের প্রতি রাকাতে)",
+    "titleEn": "Surah Al-Fatiha (In Every Rak'ah of Salah)",
+    "titleHi": "सूरह अल-फ़ातिहा (नमाज़ की हर रकअत में)",
+    "arabic": "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ۝ الرَّحْمَٰنِ الرَّحِيمِ ۝ مَالِكِ يَوْمِ الدِّينِ ۝ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ۝ اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ۝ صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ",
+    "transliteration": "Al-hamdu lillahi Rabbil-'alamin. Ar-Rahmanir-Rahim. Maliki yawmid-din. Iyyaka na'budu wa iyyaka nasta'in. Ihdinas-siratal-mustaqim. Siratal-ladhina an'amta 'alayhim, ghayril-maghdubi 'alayhim wa lad-dallin.",
+    "transliterationBn": "আলহামদু লিল্লাহি রাব্বিল আলামীন। আর রাহমানির রাহীম। মালিকি ইয়াওমিদ্দীন। ইয়্যাকা নাবুদু ওয়া ইয়্যাকা নাসতাঈন। ইহদিনাস সিরাতাল মুস্তাকীম। সিরাতাল্লাযীনা আনআমতা আলাইহিম, গাইরিল মাগদূবি আলাইহিম ওয়ালাদ্দাল্লীন।",
+    "transliterationHi": "अलहम्दु लिल्लाहि रब्बिल आलमीन। अर रहमानिर रहीम। मालिकि यौमिद्दीन। इय्याका नअबुदु व इय्याका नस्तईन। इहदिनस सिरातल मुस्तक़ीम। सिरातल्लज़ीना अनअमता अलैहिम, ग़ैरिल मग़दूबि अलैहिम वलद् दाल्लीन।",
+    "meaningBn": "সকল প্রশংসা জগতসমূহের প্রতিপালক আল্লাহর জন্য। যিনি পরম করুণাময়, অতি দয়ালু। বিচার দিনের মালিক। আমরা কেবল আপনারই ইবাদত করি এবং কেবল আপনারই সাহায্য চাই। আমাদের সরল পথ দেখান — তাদের পথ, যাদের ওপর আপনি অনুগ্রহ করেছেন; তাদের পথ নয় যারা ক্রোধপ্রাপ্ত এবং যারা পথভ্রষ্ট।",
+    "meaningEn": "All praise is due to Allah, Lord of the worlds. The Most Compassionate, the Most Merciful. Sovereign of the Day of Recompense. You alone we worship and You alone we ask for help. Guide us to the straight path — the path of those upon whom You have bestowed favor, not of those who earned anger or of those who went astray.",
+    "meaningHi": "सारी प्रशंसा अल्लाह के लिए है जो समस्त लोकों का पालनहार है। अत्यंत कृपालु, दयावान है। न्याय के दिन का स्वामी है। हम केवल तेरी ही इबादत करते हैं और तुझी से मदद माँगते हैं। हमें सीधा मार्ग दिखा — उन लोगों का मार्ग जिन पर तूने अनुग्रह किया, उनका नहीं जिन पर प्रकोप हुआ और न ही भटके हुए लोगों का।",
+    "whenToReadBn": "ফরজ, সুন্নত ও নফল নামাজের প্রতিটি রাকাতে কিয়াম (দাঁড়ানো) অবস্থায়।",
+    "whenToReadEn": "While standing (Qiyam) in every rak'ah of obligatory, Sunnah, and voluntary prayers.",
+    "whenToReadHi": "फ़र्ज़, सुन्नत और नफ़्ल नमाज़ की हर रकअत में क़ियाम (खड़े होकर)।",
+    "howToDoBn": "প্রতিটি আয়াত থেমে থেমে ও অর্থ উপলব্ধি করে তেলাওয়াত করুন; শেষে আমীন বলুন।",
+    "howToDoEn": "Recite calmly pausing at each verse while reflecting on its meaning, and say Ameen at the end.",
+    "howToDoHi": "हर आयत पर ठहरकर और अर्थ समझते हुए पढ़ें, और अंत में आमीन कहें।",
+    "benefitBn": "সূরা ফাতিহা ছাড়া নামাজ শুদ্ধ হয় না (সহীহ বুখারী: ৭৫৬)। হাদিসে কুদসীতে আল্লাহ প্রতিটি আয়াতের জবাবে বান্দাকে সাড়া দেন (সহীহ মুসলিম: ৩৯৫)।",
+    "benefitEn": "There is no valid prayer without Surah Al-Fatiha (Sahih al-Bukhari 756). In Hadith Qudsi, Allah responds personally to each verse a servant recites in prayer (Sahih Muslim 395).",
+    "benefitHi": "सूरह फ़ातिहा के बिना नमाज़ नहीं होती (सहीह बुख़ारी: 756)। हदीसे क़ुदसी में अल्लाह हर आयत का जवाब देता है (सहीह मुस्लिम: 395)।",
+    "referenceBn": "সূরা আল-ফাতিহা: ১–৭ • সহীহ বুখারী: ৭৫৬, সহীহ মুসলিম: ৩৯৫",
+    "referenceEn": "Surah Al-Fatiha 1:1-7 • Sahih al-Bukhari 756, Sahih Muslim 395",
+    "referenceHi": "सूरह अल-फ़ातिहा 1:1-7 • सहीह अल-बुख़ारी: 756, सहीह मुस्लिम: 395"
+  },
+  {
+    "id": "salah_3",
+    "category": "inside_salah",
+    "titleBn": "সূরা ফাতিহার পর অন্য সূরা মেলানো (যেমন: সূরা আল-ইখলাস)",
+    "titleEn": "Reciting a Surah After Al-Fatiha (e.g., Surah Al-Ikhlas)",
+    "titleHi": "सूरह फ़ातिहा के बाद सूरह मिलाना (जैसे: सूरह अल-इख़लास)",
+    "arabic": "قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ",
+    "transliteration": "Qul Huwallahu Ahad. Allahus-Samad. Lam yalid wa lam yulad. Wa lam yakun lahu kufuwan ahad.",
+    "transliterationBn": "কুল হুওয়াল্লাহু আহাদ। আল্লাহুস সামাদ। লাম ইয়ালিদ ওয়া লাম ইউলাদ। ওয়া লাম ইয়াকুল লাহু কুফুওয়ান আহাদ।",
+    "transliterationHi": "क़ुल हुवल्लाहु अहद। अल्लाहुस समद। लम यलिद व लम यूलद। व लम यकुल लहू कुफ़ुवन अहद।",
+    "meaningBn": "বলুন, তিনিই আল্লাহ, একক। আল্লাহ অমুখাপেক্ষী। তিনি কাউকে জন্ম দেননি এবং কারও থেকে জন্ম নেননি। আর তাঁর সমতুল্য কেউ নেই।",
+    "meaningEn": "Say: He is Allah, the One. Allah, the Eternal Refuge. He neither begets nor is born, nor is there to Him any equivalent.",
+    "meaningHi": "कहो: वह अल्लाह एक है। अल्लाह निरपेक्ष (बेनियाज़) है। न उसने किसी को जना और न वह किसी से जना गया, और न कोई उसके समतुल्य है।",
+    "whenToReadBn": "ফরজ নামাজের প্রথম দুই রাকাতে এবং সুন্নত ও নফল নামাজের প্রতিটি রাকাতে সূরা ফাতিহার পর।",
+    "whenToReadEn": "After Surah Al-Fatiha in the first two rak'ahs of Fard prayers, and in every rak'ah of Sunnah and Nafl prayers.",
+    "whenToReadHi": "फ़र्ज़ नमाज़ की पहली दो रकअतों में और सुन्नत व नफ़्ल की हर रकअत में सूरह फ़ातिहा के बाद।",
+    "howToDoBn": "সূরা ফাতিহা শেষ করে সূরা আল-ইখলাস বা কুরআনের যেকোনো সহজ সূরা বা কয়েকটি আয়াত স্পষ্টভাবে তেলাওয়াত করুন।",
+    "howToDoEn": "After finishing Al-Fatiha, recite Surah Al-Ikhlas or any other surah or passage of the Quran that is easy for you.",
+    "howToDoHi": "सूरह फ़ातिहा के बाद सूरह अल-इख़लास या क़ुरआन की कोई भी आसान सूरह अथवा आयतें पढ़ें।",
+    "benefitBn": "সূরা আল-ইখলাস তেলাওয়াত করা সওয়াবের দিক থেকে কুরআনের এক-তৃতীয়াংশের সমতুল্য (সহীহ বুখারী: ৫০১৩)।",
+    "benefitEn": "Reciting Surah Al-Ikhlas equals one-third of the Quran in reward (Sahih al-Bukhari 5013).",
+    "benefitHi": "सूरह अल-इख़लास पढ़ना सवाब में एक-तिहाई क़ुरआन के बराबर है (सहीह अल-बुख़ारी: 5013)।",
+    "referenceBn": "সূরা আল-ইখলাস: ১–৪ • সহীহ বুখারী: ৭৫৯, ৫০১৩",
+    "referenceEn": "Surah Al-Ikhlas 112:1-4 • Sahih al-Bukhari 759, 5013",
+    "referenceHi": "सूरह अल-इख़लास 112:1-4 • सहीह अल-बुख़ारी: 759, 5013"
+  },
+  {
+    "id": "salah_4",
+    "category": "inside_salah",
+    "titleBn": "রুকুতে পড়ার তাসবিহ",
+    "titleEn": "In Ruku (Bowing Posture)",
+    "titleHi": "रुकू में पढ़ने की तस्बीह",
+    "arabic": "سُبْحَانَ رَبِّيَ الْعَظِيمِ",
+    "transliteration": "Subhana Rabbiyal-'Azim.",
+    "transliterationBn": "সুবহানা রাব্বিয়াল আযীম।",
+    "transliterationHi": "सुबहान रब्बियल अज़ीम।",
+    "meaningBn": "পবিত্রতা বর্ণনা করছি আমার মহান প্রতিপালকের।",
+    "meaningEn": "Glory be to my Lord, the Almighty.",
+    "meaningHi": "पवित्र है मेरा रब, सबसे महान।",
+    "whenToReadBn": "নামাজের প্রতি রাকাতে রুকু (মাথা ও পিঠ সোজা করে ঝুঁকে থাকা) অবস্থায়।",
+    "whenToReadEn": "While bowing (Ruku) in every rak'ah of prayer.",
+    "whenToReadHi": "नमाज़ की हर रकअत में रुकू की अवस्था में।",
+    "howToDoBn": "পিঠ সোজা রেখে দুই হাত দিয়ে হাঁটু আঁকড়ে ধরে ধীরস্থিরভাবে কমপক্ষে ৩ বার পড়ুন।",
+    "howToDoEn": "Keep your back straight, hold your knees firmly with both hands, and recite calmly at least 3 times.",
+    "howToDoHi": "पीठ सीधी रखते हुए दोनों हाथों से घुटनों को थामकर इत्मीनान से कम से कम 3 बार पढ़ें।",
+    "benefitBn": "নবী (সা.) বলেছেন: রুকুতে তোমরা মহান প্রতিপালকের মহিমা ঘোষণা করো (সহীহ মুসলিম: ৪৭৯)।",
+    "benefitEn": "The Prophet (SAW) instructed: 'As for bowing (Ruku), glorify the Lord therein' (Sahih Muslim 479).",
+    "benefitHi": "नबी (स.) ने फ़रमाया: रुकू में अपने रब की महानता बयान करो (सहीह मुस्लिम: 479)।",
+    "referenceBn": "সহীহ মুসলিম: ৭৭২, ৪৭৯ • সুনানে আবু দাউদ: ৮৭০",
+    "referenceEn": "Sahih Muslim 772, 479 • Sunan Abi Dawud 870",
+    "referenceHi": "सहीह मुस्लिम: 772, 479 • सुनन अबी दाऊद: 870"
+  },
+  {
+    "id": "salah_5",
+    "category": "inside_salah",
+    "titleBn": "রুকু থেকে সোজা হয়ে দাঁড়ানোর তাসবিহ (কওমা)",
+    "titleEn": "Rising from Ruku (Qawmah)",
+    "titleHi": "रुकू से उठकर सीधे खड़े होने की दुआ",
+    "arabic": "سَمِعَ اللَّهُ لِمَنْ حَمِدَهُ ۝ رَبَّنَا وَلَكَ الْحَمْدُ",
+    "transliteration": "Sami'Allahu liman hamidah. Rabbana wa lakal-hamd.",
+    "transliterationBn": "সামিআল্লাহু লিমান হামিদাহ। রাব্বানা ওয়া লাকাল হামদ।",
+    "transliterationHi": "समिअल्लाहु लिमन हमिदह। रब्बना व लकल हम्द।",
+    "meaningBn": "আল্লাহ তার কথা শোনেন যে তাঁর প্রশংসা করে। হে আমাদের প্রতিপালক! সমস্ত প্রশংসা আপনারই জন্য।",
+    "meaningEn": "Allah hears whoever praises Him. Our Lord, to You belongs all praise.",
+    "meaningHi": "अल्लाह उसकी सुनता है जो उसकी प्रशंसा करता है। ऐ हमारे रब! सारी प्रशंसा तेरे ही लिए है।",
+    "whenToReadBn": "রুকু থেকে মাথা তুলে সোজা হয়ে দাঁড়ানোর সময় (কওমা)।",
+    "whenToReadEn": "When rising from Ruku and standing upright before going into Sujud.",
+    "whenToReadHi": "रुकू से सिर उठाकर सीधे खड़े होते समय (क़ौमा)।",
+    "howToDoBn": "ওঠার সময় 'সামিআল্লাহু লিমান হামিদাহ' বলুন (ইমাম ও একাকী মুসল্লি) এবং সোজা দাঁড়িয়ে 'রাব্বানা ওয়া লাকাল হামদ' পড়ুন।",
+    "howToDoEn": "Say 'Sami'Allahu liman hamidah' while rising (when praying alone or as Imam), and once standing upright say 'Rabbana wa lakal-hamd'.",
+    "howToDoHi": "उठते समय 'समिअल्लाहु लिमन हमिदह' कहें और सीधे खड़े होकर 'रब्बना व लकल हम्द' पढ़ें।",
+    "benefitBn": "যার 'রাব্বানা ওয়া লাকাল হামদ' বলা ফেরেশতাদের বলার সাথে মিলে যায়, তার পূর্ববর্তী গুনাহ ক্ষমা করে দেওয়া হয় (সহীহ বুখারী: ৭৯৬)।",
+    "benefitEn": "Whoever's utterance of 'Rabbana wa lakal-hamd' coincides with that of the angels has their past sins forgiven (Sahih al-Bukhari 796).",
+    "benefitHi": "जिसका 'रब्बना व लकल हम्द' कहना फ़रिश्तों के कहने से मिल जाता है, उसके पिछले गुनाह माफ़ कर दिए जाते हैं (सहीह अल-बुख़ारी: 796)।",
+    "referenceBn": "সহীহ বুখারী: ৭৯৫, ৭৯৬",
+    "referenceEn": "Sahih al-Bukhari 795, 796",
+    "referenceHi": "सहीह अल-बुख़ारी: 795, 796"
+  },
+  {
+    "id": "salah_6",
+    "category": "inside_salah",
+    "titleBn": "সিজদায় পড়ার তাসবিহ ও দোয়া",
+    "titleEn": "In Sujud (Prostration)",
+    "titleHi": "सजदे में पढ़ने की तस्बीह",
+    "arabic": "سُبْحَانَ رَبِّيَ الْأَعْلَى",
+    "transliteration": "Subhana Rabbiyal-A'la.",
+    "transliterationBn": "সুবহানা রাব্বিয়াল আলা।",
+    "transliterationHi": "सुबहान रब्बियल आला।",
+    "meaningBn": "পবিত্রতা বর্ণনা করছি আমার সর্বোচ্চ প্রতিপালকের।",
+    "meaningEn": "Glory be to my Lord, the Most High.",
+    "meaningHi": "पवित्र है मेरा रब, सबसे सर्वोच्च।",
+    "whenToReadBn": "নামাজের প্রতিটি সিজদায়।",
+    "whenToReadEn": "During every prostration (Sujud) in prayer.",
+    "whenToReadHi": "नमाज़ के हर सजदे में।",
+    "howToDoBn": "কপাল, নাক, দুই হাতের তালু, দুই হাঁটু ও দুই পায়ের আঙুল মাটিতে স্থির রেখে কমপক্ষে ৩ বার ধীরস্থিরভাবে পড়ুন; এরপর নফল নামাজে বেশি করে মাসনুন দোয়া করুন।",
+    "howToDoEn": "Prostrate calmly with forehead, nose, palms, knees, and toes grounded; recite at least 3 times, and increase authentic supplications in voluntary prayers.",
+    "howToDoHi": "माथा, नाक, दोनों हथेलियाँ, घुटने और पैरों की उँगलियाँ ज़मीन पर टिकाकर इत्मीनान से कम से कम 3 बार पढ़ें।",
+    "benefitBn": "বান্দা সিজদাবস্থায় তার প্রতিপালকের সবচেয়ে নিকটবর্তী থাকে; তাই সিজদায় বেশি করে দোয়া করার নির্দেশ রয়েছে (সহীহ মুসলিম: ৪৮২)।",
+    "benefitEn": "The closest a servant is to their Lord is while in prostration, so increase supplication therein (Sahih Muslim 482).",
+    "benefitHi": "बंदा अपने रब के सबसे अधिक क़रीब सजदे की अवस्था में होता है, अतः इसमें खूब दुआ करें (सहीह मुस्लिम: 482)।",
+    "referenceBn": "সহীহ মুসলিম: ৭৭২, ৪৮২ • সুনানে আবু দাউদ: ৮৭০",
+    "referenceEn": "Sahih Muslim 772, 482 • Sunan Abi Dawud 870",
+    "referenceHi": "सहीह मुस्लिम: 772, 482 • सुनन अबी दाऊद: 870"
+  },
+  {
+    "id": "salah_7",
+    "category": "inside_salah",
+    "titleBn": "দুই সিজদার মাঝখানে বসার দোয়া (জলসা)",
+    "titleEn": "Sitting Between the Two Sujud (Jalsah)",
+    "titleHi": "दो सजदों के बीच बैठने की दुआ",
+    "arabic": "رَبِّ اغْفِرْ لِي، رَبِّ اغْفِرْ لِي",
+    "transliteration": "Rabbighfir li, Rabbighfir li.",
+    "transliterationBn": "রাব্বিগফির লী, রাব্বিগফির লী।",
+    "transliterationHi": "रब्बिग़फ़िर ली, रब्बिग़फ़िर ली।",
+    "meaningBn": "হে আমার প্রতিপালক! আমাকে ক্ষমা করুন, হে আমার প্রতিপালক! আমাকে ক্ষমা করুন।",
+    "meaningEn": "My Lord, forgive me; my Lord, forgive me.",
+    "meaningHi": "ऐ मेरे रब! मुझे क्षमा कर दे, ऐ मेरे रब! मुझे क्षमा कर दे।",
+    "whenToReadBn": "প্রথম সিজদা থেকে উঠে দ্বিতীয় সিজদায় যাওয়ার মাঝখানে সোজা হয়ে বসে।",
+    "whenToReadEn": "While sitting upright between the first and second prostration.",
+    "whenToReadHi": "पहले सजदे से उठकर दूसरे सजदे में जाने के बीच सीधे बैठकर।",
+    "howToDoBn": "তাড়াহুড়া না করে পিঠ সোজা করে বসুন এবং অন্তরের বিনয়সহ দুবার (বা আরও বেশি) এই দোয়া পড়ুন।",
+    "howToDoEn": "Sit upright without rushing and recite this supplication twice with humility before performing the second Sujud.",
+    "howToDoHi": "जल्दबाज़ी किए बिना सीधे बैठें और विनम्रता से दो बार पढ़ें।",
+    "benefitBn": "",
+    "benefitEn": "",
+    "benefitHi": "",
+    "referenceBn": "সুনানে আবু দাউদ: ৮৭৪, সুনানে নাসাঈ: ১১৪৫ (সহীহ)",
+    "referenceEn": "Sunan Abi Dawud 874, Sunan an-Nasa'i 1145 (Sahih)",
+    "referenceHi": "सुनन अबी दाऊद: 874, सुनन नसई: 1145 (सहीह)"
+  },
+  {
+    "id": "salah_8",
+    "category": "inside_salah",
+    "titleBn": "তাশাহহুদ (আত্তাহিয়্যাতু)",
+    "titleEn": "Tashahhud (Sitting Posture in Salah)",
+    "titleHi": "तशह्हुद (अत्तहिय्यात)",
+    "arabic": "التَّحِيَّاتُ لِلَّهِ وَالصَّلَوَاتُ وَالطَّيِّبَاتُ، السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ، السَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللَّهِ الصَّالِحِينَ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ",
+    "transliteration": "At-tahiyyatu lillahi was-salawatu wat-tayyibat. As-salamu 'alayka ayyuhan-nabiyyu wa rahmatullahi wa barakatuh. As-salamu 'alayna wa 'ala 'ibadillahis-salihin. Ash-hadu an la ilaha illallahu wa ash-hadu anna Muhammadan 'abduhu wa rasuluh.",
+    "transliterationBn": "আত্তাহিয়্যাতু লিল্লাহি ওয়াস সালাওয়াতু ওয়াত তাইয়্যিবাত। আসসালামু আলাইকা আইয়্যুহান নাবিয়্যু ওয়া রাহমাতুল্লাহি ওয়া বারাকাতুহ। আসসালামু আলাইনা ওয়া আলা ইবাদিল্লাহিস সালিহীন। আশহাদু আল লা ইলাহা ইল্লাল্লাহু ওয়া আশহাদু আন্না মুহাম্মাদান আবদুহু ওয়া রাসূলুহ।",
+    "transliterationHi": "अत्तहिय्यातु लिल्लाहि वस सलावातु वत् तय्यिबात। अस्सलामु अलैका अय्युहन नबिय्यु व रहमतुल्लाहि व बरकातुह। अस्सलामु अलैना व अला इबादिल्लाहिस सालिहीन। अशहदु अल ला इलाहा इल्लल्लाहु व अशहदु अन्ना मुहम्मदन अब्दुहू व रसूलुह।",
+    "meaningBn": "সকল মৌখিক, শারীরিক ও আর্থিক ইবাদত আল্লাহরই জন্য। হে নবী! আপনার ওপর শান্তি, আল্লাহর রহমত ও বরকত বর্ষিত হোক। শান্তি বর্ষিত হোক আমাদের ওপর এবং আল্লাহর নেক বান্দাদের ওপর। আমি সাক্ষ্য দিচ্ছি যে, আল্লাহ ছাড়া কোনো সত্য উপাস্য নেই এবং আমি আরও সাক্ষ্য দিচ্ছি যে, মুহাম্মদ (সা.) তাঁর বান্দা ও রাসূল।",
+    "meaningEn": "All verbal, physical, and financial acts of worship are for Allah. Peace be upon you, O Prophet, and the mercy of Allah and His blessings. Peace be upon us and upon the righteous servants of Allah. I bear witness that none has the right to be worshipped except Allah, and I bear witness that Muhammad is His servant and Messenger.",
+    "meaningHi": "सभी मौखिक, शारीरिक और आर्थिक इबादतें अल्लाह के लिए हैं। ऐ नबी! आप पर शांति, अल्लाह की रहमत और बरकत हो। हम पर और अल्लाह के नेक बंदों पर शांति हो। मैं गवाही देता हूँ कि अल्लाह के सिवा कोई सत्य पूज्य नहीं और मुहम्मद (स.) उसके बंदे और रसूल हैं।",
+    "whenToReadBn": "নামাজের ২য় রাকাতের পর প্রথম বৈঠকে এবং শেষ বৈঠকে সালাম ফেরানোর আগে।",
+    "whenToReadEn": "In the sitting posture after the second rak'ah and in the final sitting before Salam.",
+    "whenToReadHi": "दूसरी रकअत के बाद पहले क़अदा में और आख़िरी क़अदा में सलाम से पहले।",
+    "howToDoBn": "নিঃশব্দে তাশাহহুদ পড়ুন এবং 'আশহাদু আল লা ইলাহা ইল্লাল্লাহ' বলার সময় ডান হাতের তর্জনী আঙুল দিয়ে ইশারা করুন। শেষ বৈঠকে এরপর দরূদ ইবরাহিম ও দোয়া মাসূরা পড়ুন।",
+    "howToDoEn": "Recite quietly while seated and raise the right index finger at the Shahadah. In the final sitting, follow with Durood Ibrahim and supplication before Salam.",
+    "howToDoHi": "ख़ामोशी से पढ़ें और शहादत पर दाएँ हाथ की तर्जनी उँगली से इशारा करें। आख़िरी क़अदा में इसके बाद दरूद इब्राहीम और दुआ पढ़ें।",
+    "benefitBn": "নবী (সা.) বলেছেন: যখন তোমরা 'আসসালামু আলাইনা ওয়া আলা ইবাদিল্লাহিস সালিহীন' বলো, তখন আসমান ও জমিনের প্রতিটি নেক বান্দার কাছে সেই সালাম পৌঁছে যায় (সহীহ বুখারী: ৮৩১)।",
+    "benefitEn": "The Prophet (SAW) said: When you say 'Peace be upon us and upon the righteous servants of Allah,' it reaches every righteous servant in the heavens and on earth (Sahih al-Bukhari 831).",
+    "benefitHi": "नबी (स.) ने फ़रमाया: जब तुम 'अस्सलामु अलैना व अला इबादिल्लाहिस सालिहीन' कहते हो, तो यह सलाम आकाश और धरती के हर नेक बंदे तक पहुँचता है (सहीह अल-बुख़ारी: 831)।",
+    "referenceBn": "সহীহ বুখারী: ৮৩১, সহীহ মুসলিম: ৪০২",
+    "referenceEn": "Sahih al-Bukhari 831, Sahih Muslim 402",
+    "referenceHi": "सहीह अल-बुख़ारी: 831, सहीह मुस्लिम: 402"
+  },
+  {
+    "id": "salah_9",
+    "category": "inside_salah",
+    "titleBn": "সালাম ফেরানোর আগে চারটি বিষয় থেকে আশ্রয়ের দোয়া",
+    "titleEn": "Supplication Before Salam (Refuge from Four Trials)",
+    "titleHi": "सलाम फेरने से पहले चार चीज़ों से पनाह की दुआ",
+    "arabic": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ عَذَابِ جَهَنَّمَ، وَمِنْ عَذَابِ الْقَبْرِ، وَمِنْ فِتْنَةِ الْمَحْيَا وَالْمَمَاتِ، وَمِنْ شَرِّ فِتْنَةِ الْمَسِيحِ الدَّجَّالِ",
+    "transliteration": "Allahumma inni a'udhu bika min 'adhabi jahannam, wa min 'adhabil-qabr, wa min fitnatil-mahya wal-mamat, wa min sharri fitnatil-masihid-dajjal.",
+    "transliterationBn": "আল্লাহুম্মা ইন্নী আউযু বিকা মিন আযাবি জাহান্নাম, ওয়া মিন আযাবিল কাবরি, ওয়া মিন ফিতনাতিল মাহইয়া ওয়াল মামাত, ওয়া মিন শাররি ফিতনাতিল মাসীহিদ দাজ্জাল।",
+    "transliterationHi": "अल्लाहुम्मा इन्नी अऊज़ु बिका मिन अज़ाबि जहन्नम, व मिन अज़ाबिल क़ब्रि, व मिन फ़ितनतिल मह्या वल ममात, व मिन शर्रि फ़ितनतिल मसीहिद दज्जाल।",
+    "meaningBn": "হে আল্লাহ! আমি আপনার আশ্রয় চাই জাহান্নামের আজাব থেকে, কবরের আজাব থেকে, জীবন ও মৃত্যুর ফিতনা থেকে এবং মাসীহ দাজ্জালের ফিতনার অনিষ্ট থেকে।",
+    "meaningEn": "O Allah, I seek refuge in You from the punishment of Hellfire, from the punishment of the grave, from the trials of life and death, and from the evil trial of the False Messiah (Dajjal).",
+    "meaningHi": "ऐ अल्लाह! मैं जहन्नम के अज़ाब, क़ब्र के अज़ाब, जीवन व मृत्यु के फ़ितने और मसीह दज्जाल के फ़ितने की बुराई से तेरी पनाह माँगता हूँ।",
+    "whenToReadBn": "নামাজের শেষ বৈঠকে তাশাহহুদ ও দরূদ ইবরাহিম পড়ার পর, সালাম ফেরানোর ঠিক আগে।",
+    "whenToReadEn": "In the final sitting of Salah, after Tashahhud and Durood Ibrahim, right before offering Salam.",
+    "whenToReadHi": "नमाज़ के आख़िरी क़अदा में तशह्हुद और दरूद इब्राहीम के बाद, सलाम फेरने से ठीक पहले।",
+    "howToDoBn": "শেষ তাশাহহুদ ও দরূদ শেষ করে সালাম ফেরানোর আগে নিঃশব্দে এই দোয়া পড়ুন এবং এরপর ডানে ও বামে সালাম ফিরিয়ে নামাজ শেষ করুন।",
+    "howToDoEn": "Recite quietly after finishing the final Tashahhud and Durood Ibrahim, then conclude the prayer with Salam to the right and left.",
+    "howToDoHi": "आख़िरी तशह्हुद व दरूद के बाद ख़ामोशी से यह दुआ पढ़ें और फिर दाएँ-बाएँ सलाम फेरें।",
+    "benefitBn": "নবী (সা.) শেষ তাশাহহুদ শেষ করে এই চারটি মহাবিপদ থেকে আল্লাহর আশ্রয় চাওয়ার জোর তাগিদ দিয়েছেন (সহীহ মুসলিম: ৫৮৮)।",
+    "benefitEn": "The Prophet (SAW) specifically instructed seeking Allah's refuge from these four great trials upon completing the final Tashahhud (Sahih Muslim 588).",
+    "benefitHi": "नबी (स.) ने आख़िरी तशह्हुद के बाद इन चार बड़े फ़ितनों से पनाह माँगने की विशेष ताकीद फ़रमाई है (सहीह मुस्लिम: 588)।",
+    "referenceBn": "সহীহ মুসলিম: ৫৮৮",
+    "referenceEn": "Sahih Muslim 588",
+    "referenceHi": "सहीह मुस्लिम: 588"
   }
 ]

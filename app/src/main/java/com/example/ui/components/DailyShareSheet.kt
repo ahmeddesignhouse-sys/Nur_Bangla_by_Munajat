@@ -5,6 +5,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.graphics.Bitmap
 import android.media.MediaPlayer
+import android.view.Gravity
 import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.LinearEasing
@@ -27,6 +28,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -74,6 +76,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -95,6 +98,7 @@ import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
@@ -2673,7 +2677,7 @@ internal fun FullScreenVideoPreviewDialog(
         },
         properties = DialogProperties(
             usePlatformDefaultWidth = false,
-            decorFitsSystemWindows = false,
+            decorFitsSystemWindows = true,
             dismissOnBackPress = true,
             dismissOnClickOutside = false
         )
@@ -2681,12 +2685,15 @@ internal fun FullScreenVideoPreviewDialog(
         val dialogView = LocalView.current
         SideEffect {
             (dialogView.parent as? DialogWindowProvider)?.window?.let { dialogWindow ->
-                WindowCompat.setDecorFitsSystemWindows(dialogWindow, false)
+                WindowCompat.setDecorFitsSystemWindows(dialogWindow, true)
+                dialogWindow.clearFlags(WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS)
                 dialogWindow.setLayout(
                     WindowManager.LayoutParams.MATCH_PARENT,
                     WindowManager.LayoutParams.MATCH_PARENT
                 )
+                dialogWindow.setGravity(Gravity.FILL)
                 dialogWindow.setBackgroundDrawableResource(android.R.color.black)
+                dialogWindow.setDimAmount(1f)
             }
         }
         BackHandler(
@@ -3005,82 +3012,210 @@ internal fun FullScreenVideoPreviewContent(
     val progressTimeLabel = "${formatPreviewTimeMmSs(clampedTimeMs, languageCode)} / ${formatPreviewTimeMmSs(safeTotalMs, languageCode)}"
     var selectedPreviewCopyFormat by remember { mutableStateOf(ShareCaptionFormat.FACEBOOK_REEL) }
 
-    Column(
+    Scaffold(
         modifier = Modifier
             .fillMaxSize()
             .background(Color.Black)
-            .safeDrawingPadding()
             .padding(top = extraTopInset, bottom = extraBottomInset)
-            .testTag("fullscreen_video_preview_dialog")
-    ) {
-        // Zone 1: Compact Top Bar (audio/reciter status pill + Close X button)
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Surface(
-                color = Color.Black.copy(alpha = 0.78f),
-                shape = RoundedCornerShape(20.dp),
-                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.28f)),
-                modifier = Modifier.weight(1f, fill = false)
+            .testTag("fullscreen_video_preview_dialog"),
+        containerColor = Color.Black,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        topBar = {
+            // Zone 1: Pinned Top Bar (audio/reciter status pill + Close X button)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Color.Black)
+                    .statusBarsPadding()
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                Surface(
+                    color = Color.Black.copy(alpha = 0.78f),
+                    shape = RoundedCornerShape(20.dp),
+                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.28f)),
+                    modifier = Modifier.weight(1f, fill = false)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.MusicNote,
+                            contentDescription = null,
+                            tint = Color(0xFFFFD875),
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = badgeText,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Color.White,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.width(10.dp))
+
+                IconButton(
+                    onClick = onClose,
+                    modifier = Modifier
+                        .size(48.dp)
+                        .minimumInteractiveComponentSize()
+                        .background(Color.Black.copy(alpha = 0.78f), CircleShape)
+                        .border(1.dp, Color.White.copy(alpha = 0.4f), CircleShape)
+                        .testTag("fullscreen_preview_close_x")
                 ) {
                     Icon(
-                        imageVector = Icons.Default.MusicNote,
-                        contentDescription = null,
-                        tint = Color(0xFFFFD875),
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Text(
-                        text = badgeText,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = Color.White,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        imageVector = Icons.Default.Close,
+                        contentDescription = tr(languageCode, "প্রিভিউ বন্ধ করুন", "Close preview"),
+                        tint = Color.White
                     )
                 }
             }
-
-            Spacer(modifier = Modifier.width(10.dp))
-
-            IconButton(
-                onClick = onClose,
+        },
+        bottomBar = {
+            // Zone 3: Strictly Pinned Bottom Control Bar OUTSIDE the card area.
+            // Guaranteed visible on ALL real phones (status + nav bar aware; NEVER pushed off-screen by the 9:16 card).
+            Surface(
+                color = Color(0xFF12161B),
+                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.16f)),
                 modifier = Modifier
-                    .size(48.dp)
-                    .minimumInteractiveComponentSize()
-                    .background(Color.Black.copy(alpha = 0.78f), CircleShape)
-                    .border(1.dp, Color.White.copy(alpha = 0.4f), CircleShape)
-                    .testTag("fullscreen_preview_close_x")
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .testTag("fullscreen_preview_bottom_bar")
             ) {
-                Icon(
-                    imageVector = Icons.Default.Close,
-                    contentDescription = tr(languageCode, "প্রিভিউ বন্ধ করুন", "Close preview"),
-                    tint = Color.White
-                )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    // Preview-ONLY live progress bar + current / total time (e.g. 0:12 / 1:00)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        LinearProgressIndicator(
+                            progress = { progressFraction },
+                            color = Color(0xFFFFD875),
+                            trackColor = Color.White.copy(alpha = 0.22f),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(5.dp)
+                                .clip(RoundedCornerShape(3.dp))
+                                .testTag("preview_progress_bar")
+                        )
+                        Text(
+                            text = progressTimeLabel,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color.White,
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier.testTag("preview_progress_time")
+                        )
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        // Playback Speed Bar (0.75x / 1x / 1.25x / 1.5x)
+                        Surface(
+                            color = Color.Black.copy(alpha = 0.72f),
+                            shape = RoundedCornerShape(14.dp),
+                            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.24f)),
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("preview_playback_speed_bar")
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 4.dp, vertical = 4.dp),
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                AudioPlaybackSpeed.entries.forEach { speed ->
+                                    val selected = playbackSpeed == speed
+                                    Surface(
+                                        onClick = { onPlaybackSpeedSelected(speed) },
+                                        color = if (selected) Color(0xFFFFD875) else Color.White.copy(alpha = 0.14f),
+                                        shape = RoundedCornerShape(10.dp),
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .height(40.dp)
+                                            .testTag("preview_speed_${speed.label}")
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Text(
+                                                text = speed.label,
+                                                fontSize = 11.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = if (selected) Color.Black else Color.White,
+                                                maxLines = 1,
+                                                softWrap = false
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // Prominent Always-Visible Share Button (side-by-side with speed control)
+                        Button(
+                            onClick = onToggleSharePicker,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFFFFD875),
+                                contentColor = Color.Black
+                            ),
+                            shape = RoundedCornerShape(14.dp),
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                            modifier = Modifier
+                                .height(48.dp)
+                                .testTag("fullscreen_preview_share_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Share,
+                                contentDescription = tr(languageCode, "ভিডিও শেয়ার করুন", "Share video", "वीडियो शेयर करें"),
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = tr(languageCode, "শেয়ার", "Share", "शेयर"),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                        }
+                    }
+                }
             }
         }
-
-        // Zone 2: Explicitly Bounded 9:16 Video Preview Canvas + Overlay Banners & Share Picker
+    ) { innerPadding ->
+        // Zone 2: Center Video Preview Card strictly constrained inside Scaffold innerPadding
         BoxWithConstraints(
             modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth(),
+                .fillMaxSize()
+                .padding(innerPadding)
+                .clipToBounds()
+                .background(Color.Black),
             contentAlignment = Alignment.Center
         ) {
             val videoAspect = ShareCardVideoGenerator.VIDEO_WIDTH.toFloat() /
                 ShareCardVideoGenerator.VIDEO_HEIGHT.toFloat()
-            val availW = (maxWidth - 16.dp).coerceAtLeast(100.dp)
-            val availH = (maxHeight - 8.dp).coerceAtLeast(140.dp)
+            val availW = (maxWidth - 16.dp).coerceAtLeast(0.dp)
+            val availH = (maxHeight - 8.dp).coerceAtLeast(0.dp)
             val fittedW = minOf(availW, availH * videoAspect)
-            val fittedH = minOf(availH, fittedW / videoAspect)
+            val fittedH = minOf(availH, if (videoAspect > 0f) fittedW / videoAspect else 0.dp)
 
             if (scrollingRenderer != null) {
                 Canvas(
@@ -3423,127 +3558,6 @@ internal fun FullScreenVideoPreviewContent(
                             ),
                             style = MaterialTheme.typography.labelSmall,
                             color = Color.White.copy(alpha = 0.78f)
-                        )
-                    }
-                }
-            }
-        }
-
-        // Zone 3: Persistent Bottom Control Bar
-        // Fix 4: Preview-ONLY Progress Bar + Timer (NEVER drawn into exported MP4 frames)
-        // Fix 1: Playback Speed (0.75x..1.5x) + Clearly Visible Share Button ALWAYS visible on real phones
-        Surface(
-            color = Color(0xFF12161B),
-            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.16f)),
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag("fullscreen_preview_bottom_bar")
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                // Preview-ONLY live progress bar + current / total time (e.g. 0:12 / 1:00)
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    LinearProgressIndicator(
-                        progress = { progressFraction },
-                        color = Color(0xFFFFD875),
-                        trackColor = Color.White.copy(alpha = 0.22f),
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(5.dp)
-                            .clip(RoundedCornerShape(3.dp))
-                            .testTag("preview_progress_bar")
-                    )
-                    Text(
-                        text = progressTimeLabel,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color.White,
-                        maxLines = 1,
-                        softWrap = false,
-                        modifier = Modifier.testTag("preview_progress_time")
-                    )
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    // Playback Speed Bar (0.75x / 1x / 1.25x / 1.5x)
-                    Surface(
-                        color = Color.Black.copy(alpha = 0.72f),
-                        shape = RoundedCornerShape(14.dp),
-                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.24f)),
-                        modifier = Modifier
-                            .weight(1f)
-                            .testTag("preview_playback_speed_bar")
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 4.dp, vertical = 4.dp),
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            AudioPlaybackSpeed.entries.forEach { speed ->
-                                val selected = playbackSpeed == speed
-                                Surface(
-                                    onClick = { onPlaybackSpeedSelected(speed) },
-                                    color = if (selected) Color(0xFFFFD875) else Color.White.copy(alpha = 0.14f),
-                                    shape = RoundedCornerShape(10.dp),
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .height(40.dp)
-                                        .testTag("preview_speed_${speed.label}")
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Text(
-                                            text = speed.label,
-                                            fontSize = 11.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = if (selected) Color.Black else Color.White,
-                                            maxLines = 1,
-                                            softWrap = false
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    // Prominent Always-Visible Share Button (next to playback speed control)
-                    Button(
-                        onClick = onToggleSharePicker,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFFFFD875),
-                            contentColor = Color.Black
-                        ),
-                        shape = RoundedCornerShape(14.dp),
-                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                        modifier = Modifier
-                            .height(48.dp)
-                            .testTag("fullscreen_preview_share_button")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Share,
-                            contentDescription = tr(languageCode, "ভিডিও শেয়ার করুন", "Share video", "वीडियो शेयर करें"),
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = tr(languageCode, "শেয়ার", "Share", "शेयर"),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            softWrap = false
                         )
                     }
                 }

@@ -381,17 +381,23 @@ fun HomeDashboardScreen(
             val progressTrack = if (isDarkSurface) Color(0xFF2B3C36) else Color(0xFFE3ECE8)
 
             val currentWaqt = uiState.currentWaqt
+            val activeForbidden = uiState.currentForbiddenWindow
             val next = uiState.nextWaqtInfo
             val elapsedProgress = calculateWaqtProgress(
                 schedule = schedule,
                 currentWaqt = currentWaqt,
                 nextWaqtInfo = next
             )
+            val forbiddenBadgeColor = if (isDarkSurface) Color(0xFFD97706) else Color(0xFFB45309)
 
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .border(1.dp, cardBorder, RoundedCornerShape(22.dp))
+                    .border(
+                        width = 1.dp,
+                        color = if (activeForbidden != null) forbiddenBadgeColor.copy(alpha = 0.7f) else cardBorder,
+                        shape = RoundedCornerShape(22.dp)
+                    )
                     .testTag("home_current_prayer_card"),
                 colors = CardDefaults.cardColors(containerColor = cardBg),
                 shape = RoundedCornerShape(22.dp),
@@ -409,19 +415,21 @@ fun HomeDashboardScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Surface(
-                            color = MaterialTheme.colorScheme.primary,
+                            color = if (activeForbidden != null) forbiddenBadgeColor else MaterialTheme.colorScheme.primary,
                             shape = RoundedCornerShape(10.dp)
                         ) {
                             Text(
-                                text = if (currentWaqt != null) {
-                                    tr(lang, "চলমান ওয়াক্ত", "Current Prayer")
-                                } else {
-                                    tr(lang, "নিষিদ্ধ / বিরতি সময়", "Forbidden / Interval")
+                                text = when {
+                                    activeForbidden != null -> tr(lang, "নিষিদ্ধ সময়", "Forbidden Time", "निषिद्ध समय")
+                                    currentWaqt != null -> tr(lang, "চলমান ওয়াক্ত", "Current Prayer", "वर्तमान वक़्त")
+                                    else -> tr(lang, "বিরতি সময়", "Interval Time", "अंतराल समय")
                                 },
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onPrimary,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                                color = Color.White,
+                                modifier = Modifier
+                                    .padding(horizontal = 10.dp, vertical = 5.dp)
+                                    .testTag("home_current_waqt_badge")
                             )
                         }
 
@@ -456,27 +464,42 @@ fun HomeDashboardScreen(
                         }
                     }
 
-                    // Large bold current prayer name + start–end time window (full width, never squeezed)
+                    // Large bold current prayer name (or active Makruh window name — NEVER a prayer name during makruh!)
                     Column(
                         modifier = Modifier.fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(
-                                text = currentWaqt?.title(lang)
-                                    ?: tr(lang, "বিরতি সময়", "Interval Time"),
-                                fontSize = 28.sp,
+                                text = when {
+                                    activeForbidden != null -> activeForbidden.activeStateTitle(lang)
+                                    currentWaqt != null -> currentWaqt.title(lang)
+                                    else -> tr(lang, "বিরতি সময়", "Interval Time", "अंतराल समय")
+                                },
+                                fontSize = if (activeForbidden != null) 23.sp else 28.sp,
                                 fontWeight = FontWeight.ExtraBold,
-                                color = titleInk
+                                color = if (activeForbidden != null) forbiddenBadgeColor else titleInk,
+                                modifier = Modifier.testTag("home_current_waqt_title")
                             )
-                            if (currentWaqt != null && schedule != null) {
+                            if (activeForbidden != null) {
+                                val startStr = BanglaUtils.formatTime12h(activeForbidden.startMinute, lang)
+                                val endStr = BanglaUtils.formatTime12h(activeForbidden.endMinute, lang)
+                                Text(
+                                    text = "$startStr — $endStr • ${activeForbidden.untilLabel(lang)}",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = subInk,
+                                    modifier = Modifier.testTag("home_current_waqt_window")
+                                )
+                            } else if (currentWaqt != null && schedule != null) {
                                 val startStr = BanglaUtils.formatTime12h(schedule.minuteFor(currentWaqt), lang)
                                 val endStr = BanglaUtils.formatTime12h(schedule.endMinuteFor(currentWaqt), lang)
                                 Text(
                                     text = "$startStr — $endStr",
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = subInk
+                                    color = subInk,
+                                    modifier = Modifier.testTag("home_current_waqt_window")
                                 )
                             }
                         }
@@ -1556,8 +1579,20 @@ fun calculateWaqtProgress(
         (24 * 60 - startMin) + endMin
     }
     val totalSeconds = (durationMinutes * 60L).coerceAtLeast(60L)
-    val remaining = nextWaqtInfo.remainingSeconds.coerceIn(0L, totalSeconds)
-    return ((totalSeconds - remaining).toFloat() / totalSeconds.toFloat()).coerceIn(0f, 1f)
+    val nextTargetSec = (if (nextWaqtInfo.isTomorrow) 1440L else 0L) * 60L +
+        nextWaqtInfo.targetMinuteOfDay * 60L
+    val rawNowSec = nextTargetSec - nextWaqtInfo.remainingSeconds
+    val nowSec = ((rawNowSec % 86400L) + 86400L) % 86400L
+    val startSec = startMin * 60L
+    val endSec = endMin * 60L
+    val elapsedSeconds = if (endSec >= startSec) {
+        nowSec - startSec
+    } else if (nowSec >= startSec) {
+        nowSec - startSec
+    } else {
+        (86400L - startSec) + nowSec
+    }
+    return (elapsedSeconds.toFloat() / totalSeconds.toFloat()).coerceIn(0f, 1f)
 }
 
 @Composable

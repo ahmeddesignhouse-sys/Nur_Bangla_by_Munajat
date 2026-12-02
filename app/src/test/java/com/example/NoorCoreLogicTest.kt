@@ -57,7 +57,7 @@ class NoorCoreLogicTest {
             assertTrue("Nov 18 Sunrise (${novSchedule.sunriseMinute}) ~ 06:15 (375)", abs(novSchedule.sunriseMinute - 375) <= 2)
             assertTrue("Nov 18 Dhuhr (${novSchedule.dhuhrMinute}) ~ 11:44 (704)", abs(novSchedule.dhuhrMinute - 704) <= 2)
             assertTrue("Nov 18 Asr (${novSchedule.asrMinute}) ~ 15:37 (937)", abs(novSchedule.asrMinute - 937) <= 2)
-            assertTrue("Nov 18 Maghrib (${novSchedule.maghribMinute}) ~ 17:15 (1035)", abs(novSchedule.maghribMinute - 1035) <= 2)
+            assertTrue("Nov 18 Maghrib (${novSchedule.maghribMinute}) == Sunset (${novSchedule.sunsetMinute}) ~ 17:12 (1032)", novSchedule.maghribMinute == novSchedule.sunsetMinute && abs(novSchedule.maghribMinute - 1032) <= 2)
             assertTrue("Nov 18 Isha (${novSchedule.ishaMinute}) ~ 18:31 (1111)", abs(novSchedule.ishaMinute - 1111) <= 2)
 
             val jan1 = Calendar.getInstance(tz).apply { set(2026, Calendar.JANUARY, 1, 12, 0, 0) }
@@ -71,7 +71,7 @@ class NoorCoreLogicTest {
             assertTrue("Jan 1 Fajr (${janSchedule.fajrMinute}) ~ 05:20 (320)", abs(janSchedule.fajrMinute - 320) <= 2)
             assertTrue("Jan 1 Dhuhr (${janSchedule.dhuhrMinute}) ~ 12:02 (722)", abs(janSchedule.dhuhrMinute - 722) <= 2)
             assertTrue("Jan 1 Asr (${janSchedule.asrMinute}) ~ 15:47 (947)", abs(janSchedule.asrMinute - 947) <= 2)
-            assertTrue("Jan 1 Maghrib (${janSchedule.maghribMinute}) ~ 17:26 (1046)", abs(janSchedule.maghribMinute - 1046) <= 2)
+            assertTrue("Jan 1 Maghrib (${janSchedule.maghribMinute}) == Sunset (${janSchedule.sunsetMinute}) ~ 17:23 (1043)", janSchedule.maghribMinute == janSchedule.sunsetMinute && abs(janSchedule.maghribMinute - 1043) <= 2)
             assertTrue("Jan 1 Isha (${janSchedule.ishaMinute}) ~ 18:44 (1124)", abs(janSchedule.ishaMinute - 1124) <= 2)
         } finally {
             TimeZone.setDefault(originalTz)
@@ -161,7 +161,7 @@ class NoorCoreLogicTest {
 
         assertEquals(today.sunriseMinute, today.endMinuteFor(WaqtType.FAJR))
         assertEquals(today.asrMinute, today.endMinuteFor(WaqtType.DHUHR))
-        assertEquals(today.sunsetMinute, today.endMinuteFor(WaqtType.ASR))
+        assertEquals(today.sunsetMakruhStartMinute, today.endMinuteFor(WaqtType.ASR))
         assertEquals(today.ishaMinute, today.endMinuteFor(WaqtType.MAGHRIB))
         assertEquals(tomorrow.fajrMinute, today.endMinuteFor(WaqtType.ISHA))
 

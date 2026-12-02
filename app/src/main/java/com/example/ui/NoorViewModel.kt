@@ -15,6 +15,7 @@ import com.example.data.model.BangladeshiDistricts
 import com.example.data.model.BdDistrict
 import com.example.data.model.CalculationMethod
 import com.example.data.model.DailyPrayerSchedule
+import com.example.data.model.ForbiddenTimeWindow
 import com.example.data.model.DhikrItem
 import com.example.data.model.NextWaqtInfo
 import com.example.data.model.QuranSearchHit
@@ -72,6 +73,7 @@ data class NoorUiState(
     val activeTimeZoneId: String = "Asia/Dhaka",
     val todaySchedule: DailyPrayerSchedule? = null,
     val currentWaqt: WaqtType? = null,
+    val currentForbiddenWindow: ForbiddenTimeWindow? = null,
     val nextWaqtInfo: NextWaqtInfo? = null,
     val isCurrentlyRamadan: Boolean = false,
     val sehriIftarCountdown: SehriIftarCountdown? = null,
@@ -195,6 +197,7 @@ class NoorViewModel(
                 )
                 val todaySchedule = todayBase.copy(ishaEndMinute = tomorrowSchedule.fajrMinute)
                 val nextWaqt = PrayerTimeCalculator.computeNextWaqt(now, todaySchedule, tomorrowSchedule.fajrMinute)
+                val currentForbiddenWindow = PrayerTimeCalculator.getActiveForbiddenWindow(now, todaySchedule)
                 val currentWaqt = PrayerTimeCalculator.getCurrentWaqt(now, todaySchedule)
                 val isRamadanNow = RamadanEngine.isCurrentlyRamadan(now, settings.hijriDayOffset)
                 val sehriIftarCd = RamadanEngine.computeSehriIftarCountdown(
@@ -253,6 +256,7 @@ class NoorViewModel(
                     activeTimeZoneId = targetTz.id,
                     todaySchedule = todaySchedule,
                     currentWaqt = currentWaqt,
+                    currentForbiddenWindow = currentForbiddenWindow,
                     nextWaqtInfo = nextWaqt,
                     isCurrentlyRamadan = isRamadanNow,
                     sehriIftarCountdown = sehriIftarCd,
@@ -355,6 +359,7 @@ class NoorViewModel(
                     timeZoneLabel = tzLabel
                 )
                 val nextWaqt = PrayerTimeCalculator.computeNextWaqt(now, schedule, tomorrowSchedule.fajrMinute)
+                val currentForbiddenWindow = PrayerTimeCalculator.getActiveForbiddenWindow(now, schedule)
                 val currentWaqt = PrayerTimeCalculator.getCurrentWaqt(now, schedule)
                 val sehriIftarCd = RamadanEngine.computeSehriIftarCountdown(
                     now = now,
@@ -381,6 +386,7 @@ class NoorViewModel(
                     it.copy(
                         nextWaqtInfo = nextWaqt,
                         currentWaqt = currentWaqt,
+                        currentForbiddenWindow = currentForbiddenWindow,
                         sehriIftarCountdown = sehriIftarCd,
                         activeInspirationSlotKey = currentSlotKey,
                         nextInspirationCountdown = nextSlotCountdown,

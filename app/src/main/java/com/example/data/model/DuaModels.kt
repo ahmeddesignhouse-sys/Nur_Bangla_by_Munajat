@@ -22,6 +22,7 @@ enum class DuaCategory(
     EID_AL_ADHA("eid_adha", "ঈদুল আযহা ও কুরবানী", "Eid al-Adha", "ईद-उल-अज़हा"),
     HAJJ_UMRAH("hajj_umrah", "হজ ও যিলহজ্জ (৮–১৩)", "Hajj & Dhul-Hijjah", "हज व ज़िलहिज्जा"),
     SPECIAL_DAYS("special_days", "আশুরা ও যিলহজ্জের প্রথম ১০ দিন", "Ashura & Dhul-Hijjah", "आशूरा व ज़िलहिज्जा"),
+    INSIDE_SALAH("inside_salah", "নামাজের ভেতরের দোয়া ও সূরা", "Inside Salah (Prayer)", "नमाज़ के अंदर की दुआएं"),
     MORNING("morning", "সকালের আজকার", "Morning", "सुबह के अज़कार"),
     EVENING("evening", "সন্ধ্যার আজকার", "Evening", "शाम के अज़कार"),
     AFTER_PRAYER("after_prayer", "নামাজের পর", "After Prayer", "नमाज़ के बाद"),
@@ -66,6 +67,15 @@ data class DuaItem(
     val meaningBn: String,
     val meaningEn: String,
     val meaningHi: String = "",
+    val whenToReadBn: String = "",
+    val whenToReadEn: String = "",
+    val whenToReadHi: String = "",
+    val howToDoBn: String = "",
+    val howToDoEn: String = "",
+    val howToDoHi: String = "",
+    val benefitBn: String = "",
+    val benefitEn: String = "",
+    val benefitHi: String = "",
     val referenceBn: String,
     val referenceEn: String,
     val referenceHi: String = ""
@@ -97,6 +107,27 @@ data class DuaItem(
         LANG_HI -> meaningHi.ifBlank { meaningEn }
         else -> meaningEn
     }
+
+    fun whenToRead(lang: String): String = when (normalizeLanguageCode(lang)) {
+        LANG_BN -> whenToReadBn
+        LANG_HI -> whenToReadHi.ifBlank { whenToReadEn }
+        else -> whenToReadEn
+    }
+
+    fun howToDo(lang: String): String = when (normalizeLanguageCode(lang)) {
+        LANG_BN -> howToDoBn
+        LANG_HI -> howToDoHi.ifBlank { howToDoEn }
+        else -> howToDoEn
+    }
+
+    fun benefit(lang: String): String = when (normalizeLanguageCode(lang)) {
+        LANG_BN -> benefitBn
+        LANG_HI -> benefitHi.ifBlank { benefitEn }
+        else -> benefitEn
+    }
+
+    fun hasGuidance(lang: String): Boolean =
+        whenToRead(lang).isNotBlank() || howToDo(lang).isNotBlank() || benefit(lang).isNotBlank()
 
     fun reference(lang: String): String = when (normalizeLanguageCode(lang)) {
         LANG_BN -> referenceBn

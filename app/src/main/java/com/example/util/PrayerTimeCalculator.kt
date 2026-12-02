@@ -4,7 +4,9 @@ import com.example.data.model.AsrMethod
 import com.example.data.model.BangladeshiDistricts
 import com.example.data.model.CalculationMethod
 import com.example.data.model.DailyPrayerSchedule
+import com.example.data.model.ForbiddenTimeKind
 import com.example.data.model.ForbiddenTimeWindow
+import com.example.data.model.MakruhRules
 import com.example.data.model.NextWaqtInfo
 import com.example.data.model.WaqtType
 import java.util.Calendar
@@ -170,10 +172,22 @@ object PrayerTimeCalculator {
         val sunsetMin = toMinutes(sunsetHours)
         val solarNoonMin = toMinutes(transit)
 
+        // Single canonical Makruh windows built from the exact same sunrise, solar noon, and sunset values.
+        val forbidden = MakruhRules.buildForbiddenWindows(
+            sunriseMinute = sunriseMin,
+            solarNoonMinute = solarNoonMin,
+            sunsetMinute = sunsetMin
+        )
+        val zawalMakruh = forbidden.first { it.kind == ForbiddenTimeKind.ZAWAL }
+        val sunsetMakruh = forbidden.first { it.kind == ForbiddenTimeKind.SUNSET }
+
         val fajrMin = toMinutes(fajrHours)
-        val dhuhrMin = solarNoonMin
+        // Dhuhr begins strictly when the Zawal makruh window ends (= solar noon).
+        val dhuhrMin = zawalMakruh.endMinute
         val asrMin = toMinutes(asrHours)
-        val maghribMin = (sunsetMin + 3) % 1440
+        // Maghrib and Iftar begin strictly at sunset (= end of the sunset makruh window),
+        // computed from the exact same single sunset source as Asr's end (sunsetMakruh.startMinute).
+        val maghribMin = sunsetMakruh.endMinute
         val ishaMin = if (effectiveMethod.ishaIntervalMinutes != null) {
             (maghribMin + effectiveMethod.ishaIntervalMinutes) % 1440
         } else {
@@ -183,30 +197,6 @@ object PrayerTimeCalculator {
         }
         val sehriEndMin = ((fajrMin - 5) + 1440) % 1440
         val iftarMin = maghribMin
-
-        val forbidden = listOf(
-            ForbiddenTimeWindow(
-                labelBn = "সূর্যোদয়ের নিষিদ্ধ সময়",
-                labelEn = "Sunrise Forbidden Time",
-                startMinute = sunriseMin,
-                endMinute = (sunriseMin + 15) % 1440,
-                labelHi = "सूर्योदय का मकरूह (निषिद्ध) समय"
-            ),
-            ForbiddenTimeWindow(
-                labelBn = "দ্বিপ্রহর (যাওয়াল) নিষিদ্ধ সময়",
-                labelEn = "Solar Noon (Zawal) Forbidden",
-                startMinute = ((solarNoonMin - 10) + 1440) % 1440,
-                endMinute = solarNoonMin,
-                labelHi = "ज़वाल (दोपहर) का मकरूह समय"
-            ),
-            ForbiddenTimeWindow(
-                labelBn = "সূর্যাস্তের নিষিদ্ধ সময়",
-                labelEn = "Sunset Forbidden Time",
-                startMinute = ((sunsetMin - 15) + 1440) % 1440,
-                endMinute = sunsetMin,
-                labelHi = "सूर्यास्त का मकरूह (निषिद्ध) समय"
-            )
-        )
 
         return DailyPrayerSchedule(
             fajrMinute = fajrMin,
@@ -262,12 +252,29 @@ object PrayerTimeCalculator {
         )
     }
 
-    fun getCurrentWaqt(nowInTargetTz: Calendar, schedule: DailyPrayerSchedule): WaqtType? {
+    /**
+     * Returns the currently active Makruh (forbidden) prayer window if [nowInTargetTz] falls
+     * inside Sunrise, Zawal, or Sunset forbidden time, or `null` otherwise.
+     */
+    fun getActiveForbiddenWindow(
+        nowInTargetTz: Calendar,
+        schedule: DailyPrayerSchedule
+    ): ForbiddenTimeWindow? {
         val minuteOfDay = nowInTargetTz.get(Calendar.HOUR_OF_DAY) * 60 + nowInTargetTz.get(Calendar.MINUTE)
+        return schedule.forbiddenTimes.firstOrNull { it.containsMinute(minuteOfDay) }
+    }
+
+    fun getCurrentWaqt(nowInTargetTz: Calendar, schedule: DailyPrayerSchedule): WaqtType? {
+        if (getActiveForbiddenWindow(nowInTargetTz, schedule) != null) {
+            return null
+        }
+        val minuteOfDay = nowInTargetTz.get(Calendar.HOUR_OF_DAY) * 60 + nowInTargetTz.get(Calendar.MINUTE)
+        val fajrEndMinute = schedule.endMinuteFor(WaqtType.FAJR)
+        val asrEndMinute = schedule.endMinuteFor(WaqtType.ASR)
         return when {
-            minuteOfDay in schedule.fajrMinute until schedule.sunriseMinute -> WaqtType.FAJR
+            minuteOfDay in schedule.fajrMinute until fajrEndMinute -> WaqtType.FAJR
             minuteOfDay in schedule.dhuhrMinute until schedule.asrMinute -> WaqtType.DHUHR
-            minuteOfDay in schedule.asrMinute until schedule.sunsetMinute -> WaqtType.ASR
+            minuteOfDay in schedule.asrMinute until asrEndMinute -> WaqtType.ASR
             minuteOfDay in schedule.maghribMinute until schedule.ishaMinute -> WaqtType.MAGHRIB
             minuteOfDay >= schedule.ishaMinute || minuteOfDay < schedule.fajrMinute -> WaqtType.ISHA
             else -> null

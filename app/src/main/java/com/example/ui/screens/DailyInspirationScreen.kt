@@ -16,13 +16,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Share
@@ -34,9 +38,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -93,6 +100,7 @@ fun DailyInspirationScreen(
     }
     val activeEntry = entries.find { it.dateKey == selectedDateKey } ?: entries.firstOrNull()
     val previousDays = remember(entries) { entries.drop(1) }
+    var detailPastEntry by remember { mutableStateOf<DailyInspirationEntry?>(null) }
     var shareSheetEntry by remember { mutableStateOf<DailyInspirationEntry?>(null) }
     var shareSheetItemType by remember { mutableStateOf(ShareCardItemType.HADITH) }
 
@@ -149,7 +157,9 @@ fun DailyInspirationScreen(
         }
 
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .testTag("daily_inspiration_list"),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
@@ -363,7 +373,8 @@ fun DailyInspirationScreen(
                                 MeaningBlock(
                                     label = "हिन्दी अर्थ",
                                     text = hadith.hindi,
-                                    emphasized = true
+                                    emphasized = true,
+                                    modifier = Modifier.testTag("daily_hadith_reading_meaning")
                                 )
                             } else {
                                 Surface(
@@ -378,24 +389,26 @@ fun DailyInspirationScreen(
                                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                                     )
                                 }
+                                MeaningBlock(
+                                    label = "English Meaning",
+                                    text = hadith.english,
+                                    emphasized = true,
+                                    modifier = Modifier.testTag("daily_hadith_reading_meaning")
+                                )
                             }
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                        } else if (isBanglaLang(lang)) {
                             MeaningBlock(
-                                label = tr(lang, "ইংরেজি অর্থ", "English Meaning"),
-                                text = hadith.english,
-                                emphasized = !hadith.hasHindiTranslation
+                                label = "বাংলা অর্থ",
+                                text = hadith.bangla,
+                                emphasized = true,
+                                modifier = Modifier.testTag("daily_hadith_reading_meaning")
                             )
                         } else {
                             MeaningBlock(
-                                label = tr(lang, "ইংরেজি অর্থ", "English Meaning"),
+                                label = "English Meaning",
                                 text = hadith.english,
-                                emphasized = isEnglishLang(lang)
-                            )
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                            MeaningBlock(
-                                label = tr(lang, "বাংলা অর্থ", "Bangla Meaning"),
-                                text = hadith.bangla,
-                                emphasized = isBanglaLang(lang)
+                                emphasized = true,
+                                modifier = Modifier.testTag("daily_hadith_reading_meaning")
                             )
                         }
 
@@ -581,12 +594,33 @@ fun DailyInspirationScreen(
                     entry = pastEntry,
                     selected = pastEntry.dateKey == activeEntry.dateKey,
                     languageCode = lang,
-                    onClick = { selectedDateKey = pastEntry.dateKey }
+                    onClick = {
+                        selectedDateKey = pastEntry.dateKey
+                        detailPastEntry = pastEntry
+                    }
                 )
             }
 
             item { Spacer(modifier = Modifier.height(16.dp)) }
         }
+    }
+
+    detailPastEntry?.let { pastEntry ->
+        PastDayFullDetailDialog(
+            entry = pastEntry,
+            languageCode = lang,
+            onCopyHadith = { copyText(pastEntry.formatShareText(ShareCardItemType.HADITH, lang)) },
+            onShareHadith = {
+                shareSheetItemType = ShareCardItemType.HADITH
+                shareSheetEntry = pastEntry
+            },
+            onCopyAyah = { copyText(pastEntry.formatShareText(ShareCardItemType.AYAH, lang)) },
+            onShareAyah = {
+                shareSheetItemType = ShareCardItemType.AYAH
+                shareSheetEntry = pastEntry
+            },
+            onDismiss = { detailPastEntry = null }
+        )
     }
 
     shareSheetEntry?.let { entry ->
@@ -608,12 +642,318 @@ fun DailyInspirationScreen(
 }
 
 @Composable
+private fun PastDayFullDetailDialog(
+    entry: DailyInspirationEntry,
+    languageCode: String,
+    onCopyHadith: () -> Unit,
+    onShareHadith: () -> Unit,
+    onCopyAyah: () -> Unit,
+    onShareAyah: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val hadith = entry.hadith
+    val ayah = entry.ayah
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = true
+        )
+    ) {
+        Scaffold(
+            modifier = Modifier
+                .fillMaxSize()
+                .testTag("past_day_detail_dialog"),
+            containerColor = MaterialTheme.colorScheme.background,
+            topBar = {
+                Surface(
+                    color = MaterialTheme.colorScheme.surface,
+                    tonalElevation = 2.dp,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 8.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        IconButton(
+                            onClick = onDismiss,
+                            modifier = Modifier
+                                .minimumInteractiveComponentSize()
+                                .testTag("past_day_detail_close")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Close,
+                                contentDescription = tr(languageCode, "বন্ধ করুন", "Close", "बंद करें")
+                            )
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = dayLabel(entry.daysAgo, languageCode),
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = "${entry.hijriDate(languageCode)} • ${entry.gregorianDate(languageCode)}",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            }
+        ) { innerPadding ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                // Full Hadith Card (unclipped, Arabic + selected language translation ONLY)
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("past_day_detail_hadith_card"),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    shape = RoundedCornerShape(22.dp),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.AutoAwesome,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                            Text(
+                                text = tr(languageCode, "হাদিস", "Hadith", "हदीस"),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+
+                        Surface(
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = hadith.arabic,
+                                fontFamily = AmiriFontFamily,
+                                fontSize = 24.sp,
+                                lineHeight = 40.sp,
+                                textAlign = TextAlign.End,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(14.dp)
+                                    .testTag("past_day_detail_hadith_arabic")
+                            )
+                        }
+
+                        if (isHindiLang(languageCode)) {
+                            if (hadith.hasHindiTranslation) {
+                                MeaningBlock(
+                                    label = "हिन्दी अर्थ",
+                                    text = hadith.hindi,
+                                    emphasized = true,
+                                    textModifier = Modifier.testTag("past_day_detail_hadith_meaning")
+                                )
+                            } else {
+                                Surface(
+                                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f),
+                                    shape = RoundedCornerShape(10.dp),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text(
+                                        text = DailyInspirationCatalog.HINDI_FALLBACK_NOTE,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                                    )
+                                }
+                                MeaningBlock(
+                                    label = "English Meaning",
+                                    text = hadith.english,
+                                    emphasized = true,
+                                    textModifier = Modifier.testTag("past_day_detail_hadith_meaning")
+                                )
+                            }
+                        } else if (isBanglaLang(languageCode)) {
+                            MeaningBlock(
+                                label = "বাংলা অর্থ",
+                                text = hadith.bangla,
+                                emphasized = true,
+                                textModifier = Modifier.testTag("past_day_detail_hadith_meaning")
+                            )
+                        } else {
+                            MeaningBlock(
+                                label = "English Meaning",
+                                text = hadith.english,
+                                emphasized = true,
+                                textModifier = Modifier.testTag("past_day_detail_hadith_meaning")
+                            )
+                        }
+
+                        Surface(
+                            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f),
+                            shape = RoundedCornerShape(10.dp)
+                        ) {
+                            Text(
+                                text = "${tr(languageCode, "সূত্র", "Source", "स्रोत")}: ${hadith.source(languageCode)}",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                            )
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            OutlinedButton(
+                                onClick = onCopyHadith,
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.size(6.dp))
+                                Text(tr(languageCode, "কপি", "Copy", "कॉपी"))
+                            }
+                            FilledTonalButton(
+                                onClick = onShareHadith,
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.size(6.dp))
+                                Text(tr(languageCode, "শেয়ার", "Share", "शेयर"))
+                            }
+                        }
+                    }
+                }
+
+                // Full Ayah Card (unclipped, Arabic + selected language translation)
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("past_day_detail_ayah_card"),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    shape = RoundedCornerShape(22.dp),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.MenuBook,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                            Text(
+                                text = tr(languageCode, "আয়াত", "Ayah", "आयत"),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+
+                        Surface(
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = ayah.arabic,
+                                fontFamily = AmiriFontFamily,
+                                fontSize = 26.sp,
+                                lineHeight = 44.sp,
+                                textAlign = TextAlign.End,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(14.dp)
+                                    .testTag("past_day_detail_ayah_arabic")
+                            )
+                        }
+
+                        MeaningBlock(
+                            label = tr(languageCode, "বাংলা অর্থ", "English Meaning", "हिन्दी अर्थ"),
+                            text = ayah.meaning(languageCode),
+                            emphasized = true,
+                            textModifier = Modifier.testTag("past_day_detail_ayah_meaning")
+                        )
+
+                        Surface(
+                            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f),
+                            shape = RoundedCornerShape(10.dp)
+                        ) {
+                            Text(
+                                text = "${tr(languageCode, "সূত্র", "Source", "स्रोत")}: ${ayah.source(languageCode)}",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                            )
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            OutlinedButton(
+                                onClick = onCopyAyah,
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.size(6.dp))
+                                Text(tr(languageCode, "কপি", "Copy", "कॉपी"))
+                            }
+                            FilledTonalButton(
+                                onClick = onShareAyah,
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.size(6.dp))
+                                Text(tr(languageCode, "শেয়ার", "Share", "शेयर"))
+                            }
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+            }
+        }
+    }
+}
+
+@Composable
 private fun MeaningBlock(
     label: String,
     text: String,
-    emphasized: Boolean
+    emphasized: Boolean,
+    modifier: Modifier = Modifier,
+    textModifier: Modifier = Modifier
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelMedium,
@@ -624,7 +964,8 @@ private fun MeaningBlock(
             text = text,
             style = MaterialTheme.typography.bodyLarge,
             fontWeight = if (emphasized) FontWeight.Medium else FontWeight.Normal,
-            color = MaterialTheme.colorScheme.onSurface
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = textModifier
         )
     }
 }
@@ -679,11 +1020,27 @@ private fun PreviousDayRowCard(
                 overflow = TextOverflow.Ellipsis,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            Text(
-                text = "${entry.hadith.source(languageCode)}  •  ${entry.ayah.source(languageCode)}",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "${entry.hadith.source(languageCode)}  •  ${entry.ayah.source(languageCode)}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = tr(languageCode, "সম্পূর্ণ পড়ুন →", "Read full →", "पूरा पढ़ें →"),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
         }
     }
 }

@@ -35,6 +35,15 @@ class DuaRepository(private val context: Context) {
                     meaningBn = obj.getString("meaningBn"),
                     meaningEn = obj.getString("meaningEn"),
                     meaningHi = obj.optString("meaningHi", ""),
+                    whenToReadBn = obj.optString("whenToReadBn", ""),
+                    whenToReadEn = obj.optString("whenToReadEn", ""),
+                    whenToReadHi = obj.optString("whenToReadHi", ""),
+                    howToDoBn = obj.optString("howToDoBn", ""),
+                    howToDoEn = obj.optString("howToDoEn", ""),
+                    howToDoHi = obj.optString("howToDoHi", ""),
+                    benefitBn = obj.optString("benefitBn", ""),
+                    benefitEn = obj.optString("benefitEn", ""),
+                    benefitHi = obj.optString("benefitHi", ""),
                     referenceBn = obj.optString("referenceBn", ""),
                     referenceEn = obj.optString("referenceEn", ""),
                     referenceHi = obj.optString("referenceHi", "")
@@ -63,6 +72,15 @@ class DuaRepository(private val context: Context) {
                 dua.meaningBn.lowercase().contains(trimmed) ||
                 dua.meaningEn.lowercase().contains(trimmed) ||
                 dua.meaningHi.lowercase().contains(trimmed) ||
+                dua.whenToReadBn.lowercase().contains(trimmed) ||
+                dua.whenToReadEn.lowercase().contains(trimmed) ||
+                dua.whenToReadHi.lowercase().contains(trimmed) ||
+                dua.howToDoBn.lowercase().contains(trimmed) ||
+                dua.howToDoEn.lowercase().contains(trimmed) ||
+                dua.howToDoHi.lowercase().contains(trimmed) ||
+                dua.benefitBn.lowercase().contains(trimmed) ||
+                dua.benefitEn.lowercase().contains(trimmed) ||
+                dua.benefitHi.lowercase().contains(trimmed) ||
                 dua.transliteration.lowercase().contains(trimmed) ||
                 dua.transliterationBn.lowercase().contains(trimmed) ||
                 dua.transliterationHi.lowercase().contains(trimmed) ||

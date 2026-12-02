@@ -162,15 +162,105 @@ enum class AccentTheme(
     }
 }
 
+enum class ForbiddenTimeKind(
+    val shortBn: String,
+    val shortEn: String,
+    val shortHi: String
+) {
+    SUNRISE("সূর্যোদয়", "Sunrise", "सूर्योदय"),
+    ZAWAL("যাওয়াল", "Zawal", "ज़वाल"),
+    SUNSET("সূর্যাস্ত", "Sunset", "सूर्यास्त");
+
+    fun shortLabel(lang: String): String = tr(lang, shortBn, shortEn, shortHi)
+
+    fun activeForbiddenTitle(lang: String): String = tr(
+        lang,
+        "নিষিদ্ধ সময় ($shortBn)",
+        "Forbidden Time ($shortEn)",
+        "निषिद्ध समय ($shortHi)"
+    )
+}
+
 data class ForbiddenTimeWindow(
     val labelBn: String,
     val labelEn: String,
     val startMinute: Int,
     val endMinute: Int,
-    val labelHi: String = labelEn
+    val labelHi: String = labelEn,
+    val kind: ForbiddenTimeKind = ForbiddenTimeKind.SUNSET
 ) {
     fun label(isEnglish: Boolean): String = if (isEnglish) labelEn else labelBn
     fun label(lang: String): String = tr(lang, labelBn, labelEn, labelHi)
+
+    fun containsMinute(minuteOfDay: Int): Boolean {
+        val m = ((minuteOfDay % 1440) + 1440) % 1440
+        return if (startMinute <= endMinute) {
+            m in startMinute until endMinute
+        } else {
+            m >= startMinute || m < endMinute
+        }
+    }
+
+    fun activeStateTitle(lang: String): String = kind.activeForbiddenTitle(lang)
+
+    fun untilLabel(lang: String): String {
+        val endStr = com.example.util.BanglaUtils.formatTime12h(endMinute, lang)
+        return tr(lang, "$endStr পর্যন্ত", "Until $endStr", "$endStr तक")
+    }
+}
+
+/**
+ * Single canonical Makruh (forbidden prayer time) definition shared by ALL prayer-time,
+ * waqt-boundary, UI, widget, Ramadan, and alarm calculations across the entire app.
+ * All three forbidden windows derive strictly from the single astronomical sunrise,
+ * solar noon, and sunset minute values computed for a given date.
+ */
+object MakruhRules {
+    const val SUNRISE_DURATION_MINUTES: Int = 15
+    const val ZAWAL_DURATION_MINUTES: Int = 10
+    const val SUNSET_DURATION_MINUTES: Int = 15
+
+    fun sunriseWindowStart(sunriseMinute: Int): Int = wrapMinute(sunriseMinute)
+    fun sunriseWindowEnd(sunriseMinute: Int): Int = wrapMinute(sunriseMinute + SUNRISE_DURATION_MINUTES)
+
+    fun zawalWindowStart(solarNoonMinute: Int): Int = wrapMinute(solarNoonMinute - ZAWAL_DURATION_MINUTES)
+    fun zawalWindowEnd(solarNoonMinute: Int): Int = wrapMinute(solarNoonMinute)
+
+    fun sunsetWindowStart(sunsetMinute: Int): Int = wrapMinute(sunsetMinute - SUNSET_DURATION_MINUTES)
+    fun sunsetWindowEnd(sunsetMinute: Int): Int = wrapMinute(sunsetMinute)
+
+    fun buildForbiddenWindows(
+        sunriseMinute: Int,
+        solarNoonMinute: Int,
+        sunsetMinute: Int
+    ): List<ForbiddenTimeWindow> = listOf(
+        ForbiddenTimeWindow(
+            labelBn = "সূর্যোদয়ের নিষিদ্ধ সময়",
+            labelEn = "Sunrise Forbidden Time",
+            startMinute = sunriseWindowStart(sunriseMinute),
+            endMinute = sunriseWindowEnd(sunriseMinute),
+            labelHi = "सूर्योदय का मकरूह (निषिद्ध) समय",
+            kind = ForbiddenTimeKind.SUNRISE
+        ),
+        ForbiddenTimeWindow(
+            labelBn = "দ্বিপ্রহর (যাওয়াল) নিষিদ্ধ সময়",
+            labelEn = "Solar Noon (Zawal) Forbidden",
+            startMinute = zawalWindowStart(solarNoonMinute),
+            endMinute = zawalWindowEnd(solarNoonMinute),
+            labelHi = "ज़वाल (दोपहर) का मकरूह समय",
+            kind = ForbiddenTimeKind.ZAWAL
+        ),
+        ForbiddenTimeWindow(
+            labelBn = "সূর্যাস্তের নিষিদ্ধ সময়",
+            labelEn = "Sunset Forbidden Time",
+            startMinute = sunsetWindowStart(sunsetMinute),
+            endMinute = sunsetWindowEnd(sunsetMinute),
+            labelHi = "सूर्यास्त का मकरूह (निषिद्ध) समय",
+            kind = ForbiddenTimeKind.SUNSET
+        )
+    )
+
+    private fun wrapMinute(minute: Int): Int = ((minute % 1440) + 1440) % 1440
 }
 
 data class DailyPrayerSchedule(
@@ -191,6 +281,23 @@ data class DailyPrayerSchedule(
     fun appliedMethodTitle(isEnglish: Boolean): String = appliedMethod.title(isEnglish)
     fun appliedMethodTitle(lang: String): String = appliedMethod.title(lang)
 
+    val sunriseMakruhWindow: ForbiddenTimeWindow?
+        get() = forbiddenTimes.firstOrNull { it.kind == ForbiddenTimeKind.SUNRISE }
+
+    val zawalMakruhWindow: ForbiddenTimeWindow?
+        get() = forbiddenTimes.firstOrNull { it.kind == ForbiddenTimeKind.ZAWAL }
+
+    val sunsetMakruhWindow: ForbiddenTimeWindow?
+        get() = forbiddenTimes.firstOrNull { it.kind == ForbiddenTimeKind.SUNSET }
+
+    /**
+     * Exact start minute of the sunset makruh window derived from the single [MakruhRules]
+     * definition and the single [sunsetMinute] source. Asr MUST end here so a prayer window
+     * never overlaps a forbidden time.
+     */
+    val sunsetMakruhStartMinute: Int
+        get() = sunsetMakruhWindow?.startMinute ?: MakruhRules.sunsetWindowStart(sunsetMinute)
+
     fun minuteFor(waqt: WaqtType): Int = when (waqt) {
         WaqtType.FAJR -> fajrMinute
         WaqtType.DHUHR -> dhuhrMinute
@@ -200,9 +307,9 @@ data class DailyPrayerSchedule(
     }
 
     fun endMinuteFor(waqt: WaqtType): Int = when (waqt) {
-        WaqtType.FAJR -> sunriseMinute
+        WaqtType.FAJR -> sunriseMakruhWindow?.startMinute ?: sunriseMinute
         WaqtType.DHUHR -> asrMinute
-        WaqtType.ASR -> sunsetMinute
+        WaqtType.ASR -> sunsetMakruhStartMinute
         WaqtType.MAGHRIB -> ishaMinute
         WaqtType.ISHA -> ishaEndMinute
     }
