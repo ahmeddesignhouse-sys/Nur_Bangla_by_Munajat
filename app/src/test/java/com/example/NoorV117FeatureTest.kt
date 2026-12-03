@@ -15,7 +15,8 @@ import androidx.core.content.FileProvider
 import androidx.core.content.IntentCompat
 import androidx.test.core.app.ApplicationProvider
 import com.example.data.local.PreferencesDataStore
-import com.example.ui.components.FullScreenVideoPreviewDialog
+import com.example.ui.screens.FullScreenVideoPreviewScreen
+import com.example.ui.screens.VideoPreviewRequest
 import com.example.util.AppLinks
 import com.example.util.AudioPlaybackSpeed
 import com.example.util.AyahPassageLength
@@ -128,29 +129,30 @@ class NoorV117FeatureTest {
         composeRule.mainClock.autoAdvance = false
         composeRule.setContent {
             MaterialTheme {
-                FullScreenVideoPreviewDialog(
-                    bitmap = null,
-                    entry = entry,
-                    itemType = ShareCardItemType.AYAH,
-                    passageLength = AyahPassageLength.THREE,
-                    theme = ShareCardTheme.DARK_MOSQUE,
-                    design = ShareCardDesign.DEFAULT,
-                    fontSize = ShareCardFontSize.XXL,
-                    reciter = QuranReciter.ALAFASY,
-                    duration = ShareVideoDuration.SEC_30,
-                    music = ShareVideoMusic.DEFAULT,
-                    volumePercent = 65,
-                    playbackSpeed = AudioPlaybackSpeed.SPEED_1_0,
+                FullScreenVideoPreviewScreen(
+                    request = VideoPreviewRequest(
+                        entry = entry,
+                        itemType = ShareCardItemType.AYAH,
+                        passageLength = AyahPassageLength.THREE,
+                        theme = ShareCardTheme.DARK_MOSQUE,
+                        design = ShareCardDesign.DEFAULT,
+                        fontSize = ShareCardFontSize.XXL,
+                        reciter = QuranReciter.ALAFASY,
+                        duration = ShareVideoDuration.SEC_30,
+                        music = ShareVideoMusic.DEFAULT,
+                        volumePercent = 65,
+                        playbackSpeed = AudioPlaybackSpeed.SPEED_1_0,
+                        languageCode = LANG_BN
+                    ),
                     onPlaybackSpeedSelected = {},
-                    languageCode = LANG_BN,
                     onClose = {}
                 )
             }
         }
         composeRule.mainClock.advanceTimeBy(120L)
 
-        // Real preview dialog shows X close button, persistent bottom bar, playback speed, AND visible Share button
-        composeRule.onNodeWithTag("fullscreen_video_preview_dialog").assertIsDisplayed()
+        // Real preview screen shows X close button, persistent bottom bar, playback speed, AND visible Share button
+        composeRule.onNodeWithTag("fullscreen_video_preview_screen").assertIsDisplayed()
         composeRule.onNodeWithTag("fullscreen_preview_close_x").assertIsDisplayed().assertHasClickAction()
         composeRule.onNodeWithTag("fullscreen_preview_bottom_bar").assertIsDisplayed()
         composeRule.onNodeWithTag("preview_playback_speed_bar").assertIsDisplayed()
@@ -193,21 +195,22 @@ class NoorV117FeatureTest {
         composeRule.mainClock.autoAdvance = false
         composeRule.setContent {
             MaterialTheme {
-                FullScreenVideoPreviewDialog(
-                    bitmap = null,
-                    entry = entry,
-                    itemType = ShareCardItemType.HADITH,
-                    passageLength = AyahPassageLength.FULL,
-                    theme = ShareCardTheme.DARK_MOSQUE,
-                    design = ShareCardDesign.DEFAULT,
-                    fontSize = ShareCardFontSize.XXL,
-                    reciter = QuranReciter.ALAFASY,
-                    duration = ShareVideoDuration.SEC_30,
-                    music = ShareVideoMusic.DEFAULT,
-                    volumePercent = 65,
-                    playbackSpeed = AudioPlaybackSpeed.SPEED_1_0,
+                FullScreenVideoPreviewScreen(
+                    request = VideoPreviewRequest(
+                        entry = entry,
+                        itemType = ShareCardItemType.HADITH,
+                        passageLength = AyahPassageLength.FULL,
+                        theme = ShareCardTheme.DARK_MOSQUE,
+                        design = ShareCardDesign.DEFAULT,
+                        fontSize = ShareCardFontSize.XXL,
+                        reciter = QuranReciter.ALAFASY,
+                        duration = ShareVideoDuration.SEC_30,
+                        music = ShareVideoMusic.DEFAULT,
+                        volumePercent = 65,
+                        playbackSpeed = AudioPlaybackSpeed.SPEED_1_0,
+                        languageCode = LANG_EN
+                    ),
                     onPlaybackSpeedSelected = {},
-                    languageCode = LANG_EN,
                     onClose = {}
                 )
             }
@@ -215,7 +218,7 @@ class NoorV117FeatureTest {
         composeRule.mainClock.advanceTimeBy(120L)
 
         // Hadith video preview shows bottom bar with playback speed AND clearly visible Share button
-        composeRule.onNodeWithTag("fullscreen_video_preview_dialog").assertIsDisplayed()
+        composeRule.onNodeWithTag("fullscreen_video_preview_screen").assertIsDisplayed()
         composeRule.onNodeWithTag("fullscreen_preview_close_x").assertIsDisplayed().assertHasClickAction()
         composeRule.onNodeWithTag("fullscreen_preview_bottom_bar").assertIsDisplayed()
         composeRule.onNodeWithTag("preview_playback_speed_bar").assertIsDisplayed()
@@ -357,7 +360,7 @@ class NoorV117FeatureTest {
             assertTrue("DailyShareSheet must contain Ayah count selector", shareSheetSrc.contains("testTag(\"share_ayah_count_selector\")"))
             assertTrue("DailyShareSheet must contain Ayah count chips", shareSheetSrc.contains("share_ayah_count_\${option.id}"))
             assertTrue("DailyShareSheet must persist via onAyahPassageLengthSelected", shareSheetSrc.contains("onAyahPassageLengthSelected(option)"))
-            assertTrue("DailyShareSheet must open FullScreenVideoPreviewDialog on Preview Video tap", shareSheetSrc.contains("FullScreenVideoPreviewDialog("))
+            assertTrue("DailyShareSheet must navigate to full-screen video preview on Preview Video tap", shareSheetSrc.contains("onOpenVideoPreview("))
 
             val navSrc = File(srcRoot, "com/example/ui/NoorApp.kt").readText()
             assertTrue("NoorApp must wire Settings & Share sheet to viewModel::setAyahPassageLength", navSrc.contains("viewModel::setAyahPassageLength"))

@@ -80,6 +80,7 @@ import com.example.ui.screens.AsmaulHusnaScreen
 import com.example.ui.screens.DailyInspirationScreen
 import com.example.ui.screens.DuaAzkarScreen
 import com.example.ui.screens.FirstRunLanguagePickerScreen
+import com.example.ui.screens.FullScreenVideoPreviewScreen
 import com.example.ui.screens.HadithTabScreen
 import com.example.ui.screens.HajjUmrahGuideScreen
 import com.example.ui.screens.HalalFinderScreen
@@ -90,9 +91,11 @@ import com.example.ui.screens.MosqueFinderScreen
 import com.example.ui.screens.ProfileSettingsScreen
 import com.example.ui.screens.QuranSearchScreen
 import com.example.ui.screens.RamadanCalendarScreen
+import com.example.ui.screens.VideoPreviewRequest
 import com.example.ui.screens.ZakatCalculatorScreen
 import com.example.ui.theme.NoorBanglaTheme
 import com.example.util.AppLanguage
+import com.example.util.AudioPlaybackSpeed
 import com.example.util.LANG_BN
 import com.example.util.LANG_HI
 import com.example.util.LocalAppLanguage
@@ -118,6 +121,7 @@ private const val ROUTE_MOSQUE_FINDER = "mosque_finder"
 private const val ROUTE_DAILY_INSPIRATION = "daily_inspiration"
 private const val ROUTE_HAJJ_UMRAH_GUIDE = "hajj_umrah_guide"
 private const val ROUTE_HALAL_FINDER = "halal_finder"
+internal const val ROUTE_VIDEO_PREVIEW = "video_preview"
 
 internal enum class NoorRoute(
     val route: String,
@@ -607,6 +611,15 @@ private fun MainNoorContent(
     }
 
     var settingsScrollSection by remember { mutableStateOf<String?>(null) }
+    var activeVideoPreviewRequest by remember { mutableStateOf<VideoPreviewRequest?>(null) }
+    val isFullScreenVideoPreview = currentRoute == ROUTE_VIDEO_PREVIEW
+
+    val openVideoPreview: (VideoPreviewRequest) -> Unit = { req ->
+        activeVideoPreviewRequest = req
+        navController.navigate(ROUTE_VIDEO_PREVIEW) {
+            launchSingleTop = true
+        }
+    }
 
     val navigateToTab: (String) -> Unit = { route ->
         navController.navigate(route) {
@@ -622,10 +635,10 @@ private fun MainNoorContent(
         val useNavRail = maxWidth >= 600.dp
 
         Scaffold(
-            contentWindowInsets = WindowInsets.safeDrawing,
+            contentWindowInsets = if (isFullScreenVideoPreview) WindowInsets(0, 0, 0, 0) else WindowInsets.safeDrawing,
             snackbarHost = { SnackbarHost(snackbarHostState) },
             bottomBar = {
-                if (!useNavRail) {
+                if (!useNavRail && !isFullScreenVideoPreview) {
                     NavigationBar(windowInsets = WindowInsets.navigationBars) {
                         NoorRoute.entries.forEach { tab ->
                             val selected = activeTabRoute == tab.route
@@ -648,11 +661,15 @@ private fun MainNoorContent(
             }
         ) { innerPadding ->
             Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
+                modifier = if (isFullScreenVideoPreview) {
+                    Modifier.fillMaxSize()
+                } else {
+                    Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                }
             ) {
-                if (useNavRail) {
+                if (useNavRail && !isFullScreenVideoPreview) {
                     NavigationRail {
                         NoorRoute.entries.forEach { tab ->
                             val selected = activeTabRoute == tab.route
@@ -680,9 +697,13 @@ private fun MainNoorContent(
                     NavHost(
                         navController = navController,
                         startDestination = NoorRoute.HOME.route,
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .widthIn(max = 760.dp)
+                        modifier = if (isFullScreenVideoPreview) {
+                            Modifier.fillMaxSize()
+                        } else {
+                            Modifier
+                                .fillMaxSize()
+                                .widthIn(max = 760.dp)
+                        }
                     ) {
                         composable(NoorRoute.HOME.route) {
                             HomeDashboardScreen(
@@ -745,6 +766,7 @@ private fun MainNoorContent(
                                     settingsScrollSection = com.example.ui.screens.SETTINGS_SECTION_LOCATION
                                     navigateToTab(NoorRoute.PROFILE.route)
                                 },
+                                onOpenVideoPreview = openVideoPreview,
                                 onStatusMessage = viewModel::showMessage
                             )
                         }
@@ -760,6 +782,7 @@ private fun MainNoorContent(
                                 onShareCardDesignChanged = viewModel::setShareCardDesign,
                                 onAyahPassageLengthChanged = viewModel::setAyahPassageLength,
                                 onAudioPlaybackSpeedChanged = viewModel::setAudioPlaybackSpeed,
+                                onOpenVideoPreview = openVideoPreview,
                                 onStatusMessage = viewModel::showMessage,
                                 onBack = { navController.popBackStack() }
                             )
@@ -792,6 +815,7 @@ private fun MainNoorContent(
                                 onAudioPlaybackSpeedChanged = viewModel::setAudioPlaybackSpeed,
                                 onShareCardDesignChanged = viewModel::setShareCardDesign,
                                 onAyahPassageLengthChanged = viewModel::setAyahPassageLength,
+                                onOpenVideoPreview = openVideoPreview,
                                 onStatusMessage = viewModel::showMessage
                             )
                         }
@@ -860,8 +884,34 @@ private fun MainNoorContent(
                                 favoriteDuaIds = uiState.settings.favoriteDuaIds,
                                 onToggleFavorite = viewModel::toggleFavoriteDua,
                                 onStatusMessage = viewModel::showMessage,
-                                onBack = { navController.popBackStack() }
+                                onBack = { navController.popBackStack() },
+                                hijriDayOffset = uiState.settings.hijriDayOffset,
+                                initialShareCardDesignId = uiState.settings.shareCardDesignId,
+                                initialAyahPassageLengthId = uiState.settings.ayahPassageLengthId,
+                                initialAudioPlaybackSpeed = uiState.settings.audioPlaybackSpeed,
+                                quranReciterId = uiState.settings.quranReciterId,
+                                onShareCardDesignChanged = viewModel::setShareCardDesign,
+                                onAyahPassageLengthChanged = viewModel::setAyahPassageLength,
+                                onAudioPlaybackSpeedChanged = viewModel::setAudioPlaybackSpeed,
+                                onOpenVideoPreview = openVideoPreview
                             )
+                        }
+
+                        composable(ROUTE_VIDEO_PREVIEW) {
+                            val req = activeVideoPreviewRequest
+                            if (req != null) {
+                                FullScreenVideoPreviewScreen(
+                                    request = req,
+                                    playbackSpeed = AudioPlaybackSpeed.fromRate(uiState.settings.audioPlaybackSpeed),
+                                    onPlaybackSpeedSelected = viewModel::setAudioPlaybackSpeed,
+                                    onStatusMessage = viewModel::showMessage,
+                                    onClose = { navController.popBackStack() }
+                                )
+                            } else {
+                                LaunchedEffect(Unit) {
+                                    navController.popBackStack()
+                                }
+                            }
                         }
 
                         composable(ROUTE_ASMAUL_HUSNA) {

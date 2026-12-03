@@ -20,6 +20,7 @@ import android.provider.MediaStore
 import androidx.annotation.RawRes
 import androidx.core.content.FileProvider
 import com.example.R
+import com.example.data.model.DuaItem
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileInputStream
@@ -1236,7 +1237,8 @@ object ShareCardVideoGenerator {
         isEnglish: Boolean,
         itemType: ShareCardItemType = ShareCardItemType.HADITH,
         reciterCreditLine: String? = null,
-        ayahPassageOverride: DailyAyahPassage? = null
+        ayahPassageOverride: DailyAyahPassage? = null,
+        duaItem: DuaItem? = null
     ): Result<Unit> = shareVideoToDestination(
         context = context,
         destination = destination,
@@ -1245,7 +1247,8 @@ object ShareCardVideoGenerator {
         languageCode = if (isEnglish) LANG_EN else LANG_BN,
         itemType = itemType,
         reciterCreditLine = reciterCreditLine,
-        ayahPassageOverride = ayahPassageOverride
+        ayahPassageOverride = ayahPassageOverride,
+        duaItem = duaItem
     )
 
     fun shareVideoToDestination(
@@ -1256,14 +1259,16 @@ object ShareCardVideoGenerator {
         languageCode: String,
         itemType: ShareCardItemType = ShareCardItemType.HADITH,
         reciterCreditLine: String? = null,
-        ayahPassageOverride: DailyAyahPassage? = null
+        ayahPassageOverride: DailyAyahPassage? = null,
+        duaItem: DuaItem? = null
     ): Result<Unit> = runCatching {
         val uri = getVideoUri(context, videoFile)
         val caption = entry.formatShareText(
             itemType = itemType,
             lang = languageCode,
             reciterCreditLine = if (itemType == ShareCardItemType.AYAH) reciterCreditLine else null,
-            ayahPassageOverride = if (itemType == ShareCardItemType.AYAH) ayahPassageOverride else null
+            ayahPassageOverride = if (itemType == ShareCardItemType.AYAH) ayahPassageOverride else null,
+            duaItem = duaItem
         )
         val pm = context.packageManager
 
@@ -1337,7 +1342,8 @@ object ShareCardVideoGenerator {
         itemType: ShareCardItemType = ShareCardItemType.HADITH,
         reciterCreditLine: String? = null,
         ayahPassageOverride: DailyAyahPassage? = null,
-        ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT
+        ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT,
+        duaItem: DuaItem? = null
     ): SocialShareOutcome {
         if (!platform.supportsVideo) {
             return SocialShareOutcome.Failed(
@@ -1357,13 +1363,15 @@ object ShareCardVideoGenerator {
                 lang = languageCode,
                 reciterCreditLine = if (itemType == ShareCardItemType.AYAH) reciterCreditLine else null,
                 ayahPassageOverride = if (itemType == ShareCardItemType.AYAH) ayahPassageOverride else null,
-                ayahPassageLength = ayahPassageLength
+                ayahPassageLength = ayahPassageLength,
+                duaItem = duaItem
             )
             val title = entry.formatShareTitle(
                 itemType = itemType,
                 lang = languageCode,
                 ayahPassageOverride = if (itemType == ShareCardItemType.AYAH) ayahPassageOverride else null,
-                ayahPassageLength = ayahPassageLength
+                ayahPassageLength = ayahPassageLength,
+                duaItem = duaItem
             )
             val pm = context.packageManager
             val targetPackage = DailyShareCardGenerator.resolveInstalledPackage(context, platform)
@@ -1427,7 +1435,8 @@ object ShareCardVideoGenerator {
         reciterCreditLine: String? = null,
         ayahPassageOverride: DailyAyahPassage? = null,
         ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT,
-        platform: SocialSharePlatform? = null
+        platform: SocialSharePlatform? = null,
+        duaItem: DuaItem? = null
     ): Intent {
         val uri = getVideoUri(context, videoFile)
         val caption = if (platform != null) {
@@ -1437,7 +1446,8 @@ object ShareCardVideoGenerator {
                 lang = languageCode,
                 reciterCreditLine = if (itemType == ShareCardItemType.AYAH) reciterCreditLine else null,
                 ayahPassageOverride = if (itemType == ShareCardItemType.AYAH) ayahPassageOverride else null,
-                ayahPassageLength = ayahPassageLength
+                ayahPassageLength = ayahPassageLength,
+                duaItem = duaItem
             )
         } else {
             entry.formatShareText(
@@ -1445,14 +1455,16 @@ object ShareCardVideoGenerator {
                 lang = languageCode,
                 reciterCreditLine = if (itemType == ShareCardItemType.AYAH) reciterCreditLine else null,
                 ayahPassageOverride = if (itemType == ShareCardItemType.AYAH) ayahPassageOverride else null,
-                ayahPassageLength = ayahPassageLength
+                ayahPassageLength = ayahPassageLength,
+                duaItem = duaItem
             )
         }
         val title = entry.formatShareTitle(
             itemType = itemType,
             lang = languageCode,
             ayahPassageOverride = if (itemType == ShareCardItemType.AYAH) ayahPassageOverride else null,
-            ayahPassageLength = ayahPassageLength
+            ayahPassageLength = ayahPassageLength,
+            duaItem = duaItem
         )
         return Intent(Intent.ACTION_SEND).apply {
             type = "video/mp4"
@@ -1471,11 +1483,7 @@ object ShareCardVideoGenerator {
     /**
      * Shares the exact previewed MP4 file from Full-Screen Video Preview to either a specific
      * [SocialSharePlatform] (WhatsApp, Facebook, Messenger, Instagram, X, Telegram, or YouTube for
-     * both Ayah and Hadith videos) or the generic Android share chooser when [platform] is null.
-     *
-     * Always shares the MP4 file via [FileProvider] with platform-ready caption, copies the
-     * formatted YouTube Title+Description caption to clipboard for YouTube, and safely falls back
-     * to the generic chooser with a short localized message if the target app is not installed.
+     * Ayah, Hadith, and Dua videos) or the generic Android share chooser when [platform] is null.
      */
     fun sharePreviewVideoFile(
         context: Context,
@@ -1486,7 +1494,8 @@ object ShareCardVideoGenerator {
         itemType: ShareCardItemType,
         reciterCreditLine: String? = null,
         ayahPassageOverride: DailyAyahPassage? = null,
-        ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT
+        ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT,
+        duaItem: DuaItem? = null
     ): SocialShareOutcome {
         if (platform != null) {
             if (platform == SocialSharePlatform.YOUTUBE) {
@@ -1496,7 +1505,8 @@ object ShareCardVideoGenerator {
                     lang = languageCode,
                     reciterCreditLine = if (itemType == ShareCardItemType.AYAH) reciterCreditLine else null,
                     ayahPassageOverride = if (itemType == ShareCardItemType.AYAH) ayahPassageOverride else null,
-                    ayahPassageLength = ayahPassageLength
+                    ayahPassageLength = ayahPassageLength,
+                    duaItem = duaItem
                 )
                 val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
                 clipboard?.setPrimaryClip(ClipData.newPlainText("Nur Bangla YouTube Caption", captionToCopy))
@@ -1510,7 +1520,8 @@ object ShareCardVideoGenerator {
                 itemType = itemType,
                 reciterCreditLine = reciterCreditLine,
                 ayahPassageOverride = ayahPassageOverride,
-                ayahPassageLength = ayahPassageLength
+                ayahPassageLength = ayahPassageLength,
+                duaItem = duaItem
             )
         }
         return try {
@@ -1523,7 +1534,8 @@ object ShareCardVideoGenerator {
                 targetPackage = null,
                 reciterCreditLine = reciterCreditLine,
                 ayahPassageOverride = ayahPassageOverride,
-                ayahPassageLength = ayahPassageLength
+                ayahPassageLength = ayahPassageLength,
+                duaItem = duaItem
             )
             val chooser = Intent.createChooser(
                 genericIntent,

@@ -3,7 +3,6 @@ package com.example.ui.screens
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -58,17 +57,34 @@ import androidx.compose.ui.unit.sp
 import com.example.data.model.DuaCategory
 import com.example.data.model.DuaItem
 import com.example.data.repository.DuaRepository
+import com.example.ui.components.DailyShareSheet
 import com.example.ui.theme.AmiriFontFamily
+import com.example.util.AudioPlaybackSpeed
+import com.example.util.AyahPassageLength
 import com.example.util.BanglaUtils
+import com.example.util.DailyInspirationCatalog
 import com.example.util.LocalAppLanguage
+import com.example.util.QuranReciter
+import com.example.util.ShareCardDesign
+import com.example.util.ShareCardItemType
 import com.example.util.tr
+import java.util.Calendar
 
 @Composable
 fun DuaAzkarScreen(
     favoriteDuaIds: Set<String>,
     onToggleFavorite: (String) -> Unit,
     onStatusMessage: (String) -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    hijriDayOffset: Int = 0,
+    initialShareCardDesignId: String = ShareCardDesign.DEFAULT.name,
+    initialAyahPassageLengthId: String = AyahPassageLength.DEFAULT.id,
+    initialAudioPlaybackSpeed: Float = AudioPlaybackSpeed.DEFAULT.rate,
+    quranReciterId: String = QuranReciter.ALAFASY.id,
+    onShareCardDesignChanged: (ShareCardDesign) -> Unit = {},
+    onAyahPassageLengthChanged: (AyahPassageLength) -> Unit = {},
+    onAudioPlaybackSpeedChanged: (AudioPlaybackSpeed) -> Unit = {},
+    onOpenVideoPreview: (VideoPreviewRequest) -> Unit = {}
 ) {
     val context = LocalContext.current
     val lang = LocalAppLanguage.current
@@ -79,6 +95,14 @@ fun DuaAzkarScreen(
     var selectedCategory by remember { mutableStateOf<DuaCategory?>(null) }
     var favoritesOnly by remember { mutableStateOf(false) }
     var showTransliteration by remember { mutableStateOf(true) }
+    var shareDuaItem by remember { mutableStateOf<DuaItem?>(null) }
+
+    val todayShareEntry = remember(hijriDayOffset) {
+        DailyInspirationCatalog.forDate(
+            calendar = Calendar.getInstance(DailyInspirationCatalog.DHAKA_TIMEZONE),
+            hijriDayOffset = hijriDayOffset
+        )
+    }
 
     LaunchedEffect(repository) {
         allDuas = repository.loadAllDuas()
@@ -185,7 +209,7 @@ fun DuaAzkarScreen(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // Category Filter Row (All + Favorites + 10 Categories)
+        // Category Filter Row (All + Favorites + Categories)
         LazyRow(
             contentPadding = PaddingValues(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -280,23 +304,19 @@ fun DuaAzkarScreen(
                         showTransliteration = showTransliteration,
                         onToggleFavorite = { onToggleFavorite(dua.id) },
                         onCopy = {
-                            val textToCopy = buildShareableDuaText(dua, lang, showTransliteration)
+                            val textToCopy = todayShareEntry.formatShareText(
+                                itemType = ShareCardItemType.DUA,
+                                lang = lang,
+                                duaItem = dua
+                            )
                             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                             clipboard.setPrimaryClip(ClipData.newPlainText(dua.title(lang), textToCopy))
                             onStatusMessage(
-                                tr(lang, "দোয়া কপি করা হয়েছে", "Dua copied to clipboard")
+                                tr(lang, "দোয়া কপি করা হয়েছে", "Dua copied to clipboard", "दुआ क्लिपबोर्ड पर कॉपी की गई")
                             )
                         },
                         onShare = {
-                            val shareText = buildShareableDuaText(dua, lang, showTransliteration)
-                            val intent = Intent(Intent.ACTION_SEND).apply {
-                                type = "text/plain"
-                                putExtra(Intent.EXTRA_SUBJECT, dua.title(lang))
-                                putExtra(Intent.EXTRA_TEXT, shareText)
-                            }
-                            context.startActivity(
-                                Intent.createChooser(intent, tr(lang, "দোয়া শেয়ার করুন", "Share Dua"))
-                            )
+                            shareDuaItem = dua
                         }
                     )
                 }
@@ -304,8 +324,38 @@ fun DuaAzkarScreen(
             }
         }
     }
+
+    // Feature 3 (v1.20): Full Dua Share Sheet (Text + Image Card + Scrolling Video + all platforms + hashtags)
+    shareDuaItem?.let { dua ->
+        DailyShareSheet(
+            entry = todayShareEntry,
+            languageCode = lang,
+            initialItemType = ShareCardItemType.DUA,
+            duaItem = dua,
+            initialDesignId = initialShareCardDesignId,
+            initialAyahPassageLengthId = initialAyahPassageLengthId,
+            initialPlaybackSpeed = AudioPlaybackSpeed.fromRate(initialAudioPlaybackSpeed),
+            quranReciterId = quranReciterId,
+            onDesignSelected = onShareCardDesignChanged,
+            onAyahPassageLengthSelected = onAyahPassageLengthChanged,
+            onPlaybackSpeedSelected = onAudioPlaybackSpeedChanged,
+            onOpenVideoPreview = onOpenVideoPreview,
+            onStatusMessage = onStatusMessage,
+            onDismiss = { shareDuaItem = null }
+        )
+    }
 }
 
+/**
+ * Dua & Azkar entry card strictly following v1.20 Feature 2(b) display order:
+ * (1) Heading (category + title)
+ * (2) ফজিলত (Benefit, right under the heading when verified)
+ * (3) অনুবাদ (Translation in app-selected language)
+ * (4) উচ্চারণ (Transliteration in app-selected language script)
+ * (5) আরবি (Arabic text)
+ * (6) When / How practical guidance
+ * (7) Reference
+ */
 @Composable
 internal fun DuaCard(
     dua: DuaItem,
@@ -330,8 +380,11 @@ internal fun DuaCard(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
+            // (1) Heading (category badge + dua title)
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("dua_heading_${dua.id}"),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.Top
             ) {
@@ -372,7 +425,62 @@ internal fun DuaCard(
                 }
             }
 
-            // (1) Arabic text ON TOP (always shown first)
+            // (2) ফজিলত / Benefit right under the heading (only renders verified non-blank benefit)
+            val benefitText = dua.benefit(languageCode)
+            if (benefitText.isNotBlank()) {
+                Surface(
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.36f),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("dua_benefit_${dua.id}")
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Text(
+                            text = tr(languageCode, "ফজিলত", "Benefit", "फ़ज़ीलत"),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Text(
+                            text = benefitText,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
+            }
+
+            // (3) অনুবাদ / Translation in the app-selected language
+            Text(
+                text = dua.meaning(languageCode),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("dua_meaning_${dua.id}")
+            )
+
+            // (4) উচ্চারণ / Transliteration in the app-selected language script
+            val localizedTransliteration = dua.transliteration(languageCode)
+            if (showTransliteration && localizedTransliteration.isNotBlank()) {
+                Text(
+                    text = localizedTransliteration,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontStyle = FontStyle.Italic,
+                    color = MaterialTheme.colorScheme.secondary,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("dua_transliteration_${dua.id}")
+                )
+            }
+
+            // (5) আরবি / Arabic text
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -393,35 +501,10 @@ internal fun DuaCard(
                 )
             }
 
-            // (2) Uttering / transliteration of the Arabic in the app-selected language script
-            val localizedTransliteration = dua.transliteration(languageCode)
-            if (showTransliteration && localizedTransliteration.isNotBlank()) {
-                Text(
-                    text = localizedTransliteration,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontStyle = FontStyle.Italic,
-                    color = MaterialTheme.colorScheme.secondary,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("dua_transliteration_${dua.id}")
-                )
-            }
-
-            // (3) Translation of the Arabic sentence in the app-selected language
-            Text(
-                text = dua.meaning(languageCode),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("dua_meaning_${dua.id}")
-            )
-
-            // (4) Verified Practical Guidance (When + How + Benefit/ফজিলত) — only renders non-blank verified fields
-            if (dua.hasGuidance(languageCode)) {
+            // (6) Verified When / How practical guidance (kept from v1.19; only renders non-blank fields)
+            if (dua.hasWhenOrHow(languageCode)) {
                 val whenText = dua.whenToRead(languageCode)
                 val howText = dua.howToDo(languageCode)
-                val benefitText = dua.benefit(languageCode)
                 Surface(
                     color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.35f),
                     shape = RoundedCornerShape(12.dp),
@@ -449,18 +532,11 @@ internal fun DuaCard(
                                 modifier = Modifier.testTag("dua_how_${dua.id}")
                             )
                         }
-                        if (benefitText.isNotBlank()) {
-                            DuaGuidanceLine(
-                                label = tr(languageCode, "ফজিলত", "Benefit", "फ़ज़ीलत"),
-                                body = benefitText,
-                                modifier = Modifier.testTag("dua_benefit_${dua.id}")
-                            )
-                        }
                     }
                 }
             }
 
-            // (5) Source / reference below
+            // (7) Reference at the bottom
             if (dua.reference(languageCode).isNotBlank()) {
                 Text(
                     text = "${tr(languageCode, "সূত্র", "Reference", "संदर्भ")}: ${dua.reference(languageCode)}",
@@ -486,7 +562,7 @@ internal fun DuaCard(
                 ) {
                     Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text(tr(languageCode, "কপি করুন", "Copy"))
+                    Text(tr(languageCode, "কপি করুন", "Copy", "कॉपी करें"))
                 }
                 OutlinedButton(
                     onClick = onShare,
@@ -496,7 +572,7 @@ internal fun DuaCard(
                 ) {
                     Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text(tr(languageCode, "শেয়ার করুন", "Share"))
+                    Text(tr(languageCode, "শেয়ার করুন", "Share", "शेयर करें"))
                 }
             }
         }
@@ -527,40 +603,3 @@ private fun DuaGuidanceLine(
     }
 }
 
-private fun buildShareableDuaText(
-    dua: DuaItem,
-    languageCode: String,
-    includeTransliteration: Boolean
-): String {
-    return buildString {
-        appendLine(dua.title(languageCode))
-        appendLine()
-        appendLine(dua.arabic)
-        val localizedTransliteration = dua.transliteration(languageCode)
-        if (includeTransliteration && localizedTransliteration.isNotBlank()) {
-            appendLine()
-            appendLine(localizedTransliteration)
-        }
-        appendLine()
-        appendLine(dua.meaning(languageCode))
-        val whenText = dua.whenToRead(languageCode)
-        val howText = dua.howToDo(languageCode)
-        val benefitText = dua.benefit(languageCode)
-        if (whenText.isNotBlank() || howText.isNotBlank() || benefitText.isNotBlank()) {
-            appendLine()
-            if (whenText.isNotBlank()) {
-                appendLine("${tr(languageCode, "কখন পড়বেন", "When", "कब पढ़ें")}: $whenText")
-            }
-            if (howText.isNotBlank()) {
-                appendLine("${tr(languageCode, "কীভাবে আমল করবেন", "How", "कैसे अमल करें")}: $howText")
-            }
-            if (benefitText.isNotBlank()) {
-                appendLine("${tr(languageCode, "ফজিলত", "Benefit", "फ़ज़ीलत")}: $benefitText")
-            }
-        }
-        if (dua.reference(languageCode).isNotBlank()) {
-            appendLine()
-            append("(${dua.reference(languageCode)})")
-        }
-    }
-}

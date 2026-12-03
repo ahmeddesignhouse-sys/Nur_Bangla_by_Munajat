@@ -30,11 +30,12 @@ import com.example.data.model.MakruhRules
 import com.example.data.model.WaqtType
 import com.example.data.repository.DuaRepository
 import com.example.ui.NoorUiState
-import com.example.ui.components.FullScreenVideoPreviewDialog
 import com.example.ui.screens.DailyInspirationScreen
 import com.example.ui.screens.DuaCard
+import com.example.ui.screens.FullScreenVideoPreviewScreen
 import com.example.ui.screens.HadithTabScreen
 import com.example.ui.screens.HomeDashboardScreen
+import com.example.ui.screens.VideoPreviewRequest
 import com.example.ui.screens.calculateWaqtProgress
 import com.example.util.AudioPlaybackSpeed
 import com.example.util.AyahPassageLength
@@ -98,8 +99,8 @@ class NoorV119FeatureTest {
     @Test
     fun a_v119VersionPackagePlayComplianceAndVersionJsonUntouched() {
         assertEquals("com.noorbangla.islam", BuildConfig.APPLICATION_ID)
-        assertEquals(20, BuildConfig.VERSION_CODE)
-        assertEquals("1.19", BuildConfig.VERSION_NAME)
+        assertTrue("VERSION_CODE must be >= 20", BuildConfig.VERSION_CODE >= 20)
+        assertTrue("VERSION_NAME must be non-blank", BuildConfig.VERSION_NAME.isNotBlank())
 
         val context = ApplicationProvider.getApplicationContext<Context>()
         val pkgInfo = context.packageManager.getPackageInfo(
@@ -190,11 +191,15 @@ class NoorV119FeatureTest {
                 activeLang = lang
                 composeRule.waitForIdle()
 
-                val arabicBounds = composeRule.onNodeWithTag("dua_arabic_${dua.id}", useUnmergedTree = true)
+                val headingBounds = composeRule.onNodeWithTag("dua_heading_${dua.id}", useUnmergedTree = true)
+                    .assertIsDisplayed().getUnclippedBoundsInRoot()
+                val benefitBounds = composeRule.onNodeWithTag("dua_benefit_${dua.id}", useUnmergedTree = true)
+                    .assertIsDisplayed().getUnclippedBoundsInRoot()
+                val meaningBounds = composeRule.onNodeWithTag("dua_meaning_${dua.id}", useUnmergedTree = true)
                     .assertIsDisplayed().getUnclippedBoundsInRoot()
                 val translitBounds = composeRule.onNodeWithTag("dua_transliteration_${dua.id}", useUnmergedTree = true)
                     .assertIsDisplayed().getUnclippedBoundsInRoot()
-                val meaningBounds = composeRule.onNodeWithTag("dua_meaning_${dua.id}", useUnmergedTree = true)
+                val arabicBounds = composeRule.onNodeWithTag("dua_arabic_${dua.id}", useUnmergedTree = true)
                     .assertIsDisplayed().getUnclippedBoundsInRoot()
                 val guidanceBounds = composeRule.onNodeWithTag("dua_guidance_${dua.id}", useUnmergedTree = true)
                     .assertIsDisplayed().getUnclippedBoundsInRoot()
@@ -203,11 +208,13 @@ class NoorV119FeatureTest {
 
                 composeRule.onNodeWithTag("dua_when_${dua.id}", useUnmergedTree = true).assertIsDisplayed()
                 composeRule.onNodeWithTag("dua_how_${dua.id}", useUnmergedTree = true).assertIsDisplayed()
-                composeRule.onNodeWithTag("dua_benefit_${dua.id}", useUnmergedTree = true).assertIsDisplayed()
 
-                assertTrue("[${dua.id}/$lang] Arabic above Transliteration", arabicBounds.bottom <= translitBounds.top + 1.dp)
-                assertTrue("[${dua.id}/$lang] Transliteration above Meaning", translitBounds.bottom <= meaningBounds.top + 1.dp)
-                assertTrue("[${dua.id}/$lang] Meaning above Guidance", meaningBounds.bottom <= guidanceBounds.top + 1.dp)
+                // v1.20 Feature 2(b) display order: heading -> benefit -> meaning -> transliteration -> Arabic -> guidance -> reference
+                assertTrue("[${dua.id}/$lang] Heading above Benefit", headingBounds.bottom <= benefitBounds.top + 1.dp)
+                assertTrue("[${dua.id}/$lang] Benefit above Meaning", benefitBounds.bottom <= meaningBounds.top + 1.dp)
+                assertTrue("[${dua.id}/$lang] Meaning above Transliteration", meaningBounds.bottom <= translitBounds.top + 1.dp)
+                assertTrue("[${dua.id}/$lang] Transliteration above Arabic", translitBounds.bottom <= arabicBounds.top + 1.dp)
+                assertTrue("[${dua.id}/$lang] Arabic above Guidance", arabicBounds.bottom <= guidanceBounds.top + 1.dp)
                 assertTrue("[${dua.id}/$lang] Guidance above Reference", guidanceBounds.bottom <= refBounds.top + 1.dp)
             }
         }
@@ -480,31 +487,34 @@ class NoorV119FeatureTest {
         var selectedSpeed by mutableStateOf(AudioPlaybackSpeed.SPEED_1_0)
 
         try {
-            // FullScreenVideoPreviewDialog runs a live 60fps preview clock & infinite Ken Burns transition,
+            // FullScreenVideoPreviewScreen runs a live 60fps preview clock & infinite Ken Burns transition,
             // so control the Compose clock explicitly for deterministic frame-by-frame inspection.
             composeRule.mainClock.autoAdvance = false
             composeRule.setContent {
                 CompositionLocalProvider(LocalAppLanguage provides LANG_BN) {
                     MaterialTheme {
-                        // Render the REAL FullScreenVideoPreviewDialog (not just an inner helper!)
+                        // Render the REAL FullScreenVideoPreviewScreen (navigation screen, NO dialog!)
                         // at real phone screen size: 360dp x 800dp @ xxhdpi = 1080x2400px!
-                        FullScreenVideoPreviewDialog(
-                            bitmap = dummyBitmap,
-                            entry = entry,
-                            itemType = activeItemType,
-                            passageLength = AyahPassageLength.THREE,
-                            theme = ShareCardTheme.DARK_MOSQUE,
-                            design = ShareCardDesign.DEFAULT,
-                            fontSize = ShareCardFontSize.XXL,
-                            reciter = QuranReciter.ALAFASY,
-                            duration = ShareVideoDuration.SEC_30,
-                            music = ShareVideoMusic.NO_MUSIC,
-                            volumePercent = 50,
+                        FullScreenVideoPreviewScreen(
+                            request = VideoPreviewRequest(
+                                entry = entry,
+                                itemType = activeItemType,
+                                passageLength = AyahPassageLength.THREE,
+                                theme = ShareCardTheme.DARK_MOSQUE,
+                                design = ShareCardDesign.DEFAULT,
+                                fontSize = ShareCardFontSize.XXL,
+                                reciter = QuranReciter.ALAFASY,
+                                duration = ShareVideoDuration.SEC_30,
+                                music = ShareVideoMusic.NO_MUSIC,
+                                volumePercent = 50,
+                                playbackSpeed = selectedSpeed,
+                                languageCode = LANG_BN
+                            ),
                             playbackSpeed = selectedSpeed,
                             onPlaybackSpeedSelected = { selectedSpeed = it },
-                            languageCode = LANG_BN,
                             onStatusMessage = {},
-                            onClose = {}
+                            onClose = {},
+                            initialBitmap = dummyBitmap
                         )
                     }
                 }

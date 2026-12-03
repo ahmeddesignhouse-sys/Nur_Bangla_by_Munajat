@@ -88,6 +88,7 @@ fun DailyInspirationScreen(
     onShareCardDesignChanged: (ShareCardDesign) -> Unit = {},
     onAyahPassageLengthChanged: (AyahPassageLength) -> Unit = {},
     onAudioPlaybackSpeedChanged: (AudioPlaybackSpeed) -> Unit = {},
+    onOpenVideoPreview: (VideoPreviewRequest) -> Unit = {},
     onStatusMessage: (String) -> Unit,
     onBack: () -> Unit
 ) {
@@ -635,6 +636,7 @@ fun DailyInspirationScreen(
             onDesignSelected = onShareCardDesignChanged,
             onAyahPassageLengthSelected = onAyahPassageLengthChanged,
             onPlaybackSpeedSelected = onAudioPlaybackSpeedChanged,
+            onOpenVideoPreview = onOpenVideoPreview,
             onStatusMessage = onStatusMessage,
             onDismiss = { shareSheetEntry = null }
         )

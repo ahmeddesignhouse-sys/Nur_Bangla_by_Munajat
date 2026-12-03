@@ -23,6 +23,7 @@ import android.text.TextPaint
 import androidx.core.content.FileProvider
 import androidx.core.content.res.ResourcesCompat
 import com.example.R
+import com.example.data.model.DuaItem
 import java.io.File
 import java.io.FileOutputStream
 import kotlin.math.ceil
@@ -723,7 +724,8 @@ object DailyShareCardGenerator {
         allowTallerCard: Boolean = true,
         reciterCreditLine: String? = null,
         ayahPassageOverride: DailyAyahPassage? = null,
-        ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT
+        ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT,
+        duaItem: DuaItem? = null
     ): RenderedShareCard = renderDailyCard(
         context = context,
         entry = entry,
@@ -736,15 +738,15 @@ object DailyShareCardGenerator {
         allowTallerCard = allowTallerCard,
         reciterCreditLine = reciterCreditLine,
         ayahPassageOverride = ayahPassageOverride,
-        ayahPassageLength = ayahPassageLength
+        ayahPassageLength = ayahPassageLength,
+        duaItem = duaItem
     )
 
     /**
-     * Primary v1.16 single-item card renderer supporting Hadith OR selected Ayah passage
-     * (1 / 3 / 5 / Full passage, never both together), all 3 languages (EN/BN/HI), all 40 visibly
-     * distinct [ShareCardDesign]s, all 12 [ShareCardTheme]s, both [ShareCardFormat]s (Story 9:16
-     * & Post 1:1), and all 7 [ShareCardFontSize]s (Small..XXXXL, default XXL), with calligraphic
-     * Arabic styling.
+     * Primary v1.16 + v1.20 single-item card renderer supporting Hadith, Ayah passage, OR Dua
+     * (never two items together), all 3 languages (EN/BN/HI), all 40 visibly distinct
+     * [ShareCardDesign]s, all 12 [ShareCardTheme]s, both [ShareCardFormat]s (Story 9:16 & Post 1:1),
+     * and all 7 [ShareCardFontSize]s (Small..XXXXL, default XXL), with calligraphic Arabic styling.
      */
     fun renderDailyCard(
         context: Context,
@@ -758,7 +760,8 @@ object DailyShareCardGenerator {
         allowTallerCard: Boolean = true,
         reciterCreditLine: String? = null,
         ayahPassageOverride: DailyAyahPassage? = null,
-        ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT
+        ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT,
+        duaItem: DuaItem? = null
     ): RenderedShareCard {
         val lang = normalizeLanguageCode(languageCode)
         val width = format.widthPx
@@ -842,6 +845,54 @@ object DailyShareCardGenerator {
                         append("  •  ")
                         append(shortNote)
                     }
+                }
+            }
+            ShareCardItemType.DUA -> {
+                val dua = duaItem
+                itemHeader = dua?.title(lang)?.takeIf { it.isNotBlank() }
+                    ?: when (lang) {
+                        LANG_BN -> "দোয়া ও আজকার"
+                        LANG_HI -> "दुआ और अज़कार"
+                        else -> "DUA & AZKAR"
+                    }
+                // v1.20 Dua order on share cards:
+                // Heading (badge) -> Benefit (ফজিলত) -> Translation (অনুবাদ) -> Transliteration (উচ্চারণ)
+                // -> Arabic (আরবি, drawn below body) -> When/How -> Reference (source)
+                itemBody = if (dua != null) {
+                    buildString {
+                        val benefitText = dua.benefit(lang)
+                        if (benefitText.isNotBlank()) {
+                            appendLine("${tr(lang, "ফজিলত", "Benefit", "फ़ज़ीलत")}: $benefitText")
+                            appendLine()
+                        }
+                        appendLine(dua.meaning(lang))
+                        val translit = dua.transliteration(lang)
+                        if (translit.isNotBlank()) {
+                            appendLine()
+                            append("${tr(lang, "উচ্চারণ", "Transliteration", "उच्चारण")}: $translit")
+                        }
+                    }.trim()
+                } else {
+                    ""
+                }
+                itemArabic = dua?.arabic?.trim().orEmpty()
+                itemSource = if (dua != null) {
+                    buildString {
+                        val whenText = dua.whenToRead(lang)
+                        val howText = dua.howToDo(lang)
+                        if (whenText.isNotBlank()) {
+                            appendLine("${tr(lang, "কখন পড়বেন", "When", "कब पढ़ें")}: $whenText")
+                        }
+                        if (howText.isNotBlank()) {
+                            appendLine("${tr(lang, "কীভাবে আমল করবেন", "How", "कैसे अमल करें")}: $howText")
+                        }
+                        val ref = dua.reference(lang)
+                        if (ref.isNotBlank()) {
+                            append("— $ref")
+                        }
+                    }.trim()
+                } else {
+                    ""
                 }
             }
         }
@@ -1485,7 +1536,8 @@ object DailyShareCardGenerator {
         format: ShareCardFormat,
         itemType: ShareCardItemType = ShareCardItemType.HADITH,
         ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT,
-        reciterCreditLine: String? = null
+        reciterCreditLine: String? = null,
+        duaItem: DuaItem? = null
     ): Result<Uri> {
         val saveRes = saveCardPngToGallery(context, bitmap, entry.dateKey, format, itemType)
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
@@ -1496,7 +1548,8 @@ object DailyShareCardGenerator {
                     itemType = itemType,
                     lang = languageCode,
                     reciterCreditLine = if (itemType == ShareCardItemType.AYAH) reciterCreditLine else null,
-                    ayahPassageLength = ayahPassageLength
+                    ayahPassageLength = ayahPassageLength,
+                    duaItem = duaItem
                 )
             )
         )
@@ -1511,7 +1564,8 @@ object DailyShareCardGenerator {
         format: ShareCardFormat,
         itemType: ShareCardItemType = ShareCardItemType.HADITH,
         ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT,
-        reciterCreditLine: String? = null
+        reciterCreditLine: String? = null,
+        duaItem: DuaItem? = null
     ): Result<Uri> = saveCardAndCopyCaption(
         context = context,
         bitmap = bitmap,
@@ -1520,7 +1574,8 @@ object DailyShareCardGenerator {
         format = format,
         itemType = itemType,
         ayahPassageLength = ayahPassageLength,
-        reciterCreditLine = reciterCreditLine
+        reciterCreditLine = reciterCreditLine,
+        duaItem = duaItem
     )
 
     fun openFacebookAppToSwitchAccount(context: Context): Boolean {
@@ -1553,7 +1608,8 @@ object DailyShareCardGenerator {
         design: ShareCardDesign = ShareCardDesign.DEFAULT,
         itemType: ShareCardItemType = ShareCardItemType.HADITH,
         ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT,
-        reciterCreditLine: String? = null
+        reciterCreditLine: String? = null,
+        duaItem: DuaItem? = null
     ): Result<Unit> {
         return runCatching {
             val rendered = renderDailyCard(
@@ -1566,14 +1622,16 @@ object DailyShareCardGenerator {
                 design = design,
                 itemType = itemType,
                 allowTallerCard = true,
-                ayahPassageLength = ayahPassageLength
+                ayahPassageLength = ayahPassageLength,
+                duaItem = duaItem
             )
             val uri = saveCardToCacheAndGetUri(context, rendered.bitmap, entry.dateKey, format, itemType)
             val caption = entry.formatShareText(
                 itemType = itemType,
                 lang = languageCode,
                 reciterCreditLine = if (itemType == ShareCardItemType.AYAH) reciterCreditLine else null,
-                ayahPassageLength = ayahPassageLength
+                ayahPassageLength = ayahPassageLength,
+                duaItem = duaItem
             )
             val shareIntent = Intent(Intent.ACTION_SEND).apply {
                 type = "image/png"
@@ -1595,6 +1653,12 @@ object DailyShareCardGenerator {
                     "Share Ayah Card",
                     "आयत कार्ड शेयर करें"
                 )
+                ShareCardItemType.DUA -> tr(
+                    languageCode,
+                    "দোয়া কার্ড শেয়ার করুন",
+                    "Share Dua Card",
+                    "दुआ कार्ड शेयर करें"
+                )
             }
             val chooser = Intent.createChooser(shareIntent, chooserTitle).apply {
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -1613,7 +1677,8 @@ object DailyShareCardGenerator {
         design: ShareCardDesign = ShareCardDesign.DEFAULT,
         itemType: ShareCardItemType = ShareCardItemType.HADITH,
         ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT,
-        reciterCreditLine: String? = null
+        reciterCreditLine: String? = null,
+        duaItem: DuaItem? = null
     ): Result<Unit> = shareCardImage(
         context = context,
         entry = entry,
@@ -1624,7 +1689,8 @@ object DailyShareCardGenerator {
         design = design,
         itemType = itemType,
         ayahPassageLength = ayahPassageLength,
-        reciterCreditLine = reciterCreditLine
+        reciterCreditLine = reciterCreditLine,
+        duaItem = duaItem
     )
 
     /**
@@ -1644,7 +1710,8 @@ object DailyShareCardGenerator {
         design: ShareCardDesign = ShareCardDesign.DEFAULT,
         itemType: ShareCardItemType = ShareCardItemType.HADITH,
         ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT,
-        reciterCreditLine: String? = null
+        reciterCreditLine: String? = null,
+        duaItem: DuaItem? = null
     ): SocialShareOutcome {
         if (!platform.supportsImage) {
             return SocialShareOutcome.Failed(
@@ -1667,7 +1734,8 @@ object DailyShareCardGenerator {
                 design = design,
                 itemType = itemType,
                 allowTallerCard = true,
-                ayahPassageLength = ayahPassageLength
+                ayahPassageLength = ayahPassageLength,
+                duaItem = duaItem
             )
             val uri = saveCardToCacheAndGetUri(context, rendered.bitmap, entry.dateKey, format, itemType)
             val caption = entry.formatPlatformShareText(
@@ -1675,7 +1743,8 @@ object DailyShareCardGenerator {
                 itemType = itemType,
                 lang = languageCode,
                 reciterCreditLine = if (itemType == ShareCardItemType.AYAH) reciterCreditLine else null,
-                ayahPassageLength = ayahPassageLength
+                ayahPassageLength = ayahPassageLength,
+                duaItem = duaItem
             )
             val pm = context.packageManager
             val targetPackage = resolveInstalledPackage(context, platform)
@@ -1731,7 +1800,8 @@ object DailyShareCardGenerator {
         design: ShareCardDesign = ShareCardDesign.DEFAULT,
         itemType: ShareCardItemType = ShareCardItemType.HADITH,
         ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT,
-        reciterCreditLine: String? = null
+        reciterCreditLine: String? = null,
+        duaItem: DuaItem? = null
     ): Result<Unit> {
         return runCatching {
             val targetPackage = resolveInstalledPackage(context, target)
@@ -1748,14 +1818,16 @@ object DailyShareCardGenerator {
                 design = design,
                 itemType = itemType,
                 allowTallerCard = !isStoryTarget,
-                ayahPassageLength = ayahPassageLength
+                ayahPassageLength = ayahPassageLength,
+                duaItem = duaItem
             )
             val uri = saveCardToCacheAndGetUri(context, rendered.bitmap, entry.dateKey, effectiveFormat, itemType)
             val caption = entry.formatShareText(
                 itemType = itemType,
                 lang = languageCode,
                 reciterCreditLine = if (itemType == ShareCardItemType.AYAH) reciterCreditLine else null,
-                ayahPassageLength = ayahPassageLength
+                ayahPassageLength = ayahPassageLength,
+                duaItem = duaItem
             )
 
             val pm = context.packageManager
@@ -1798,7 +1870,8 @@ object DailyShareCardGenerator {
                     design = design,
                     itemType = itemType,
                     ayahPassageLength = ayahPassageLength,
-                    reciterCreditLine = reciterCreditLine
+                    reciterCreditLine = reciterCreditLine,
+                    duaItem = duaItem
                 ).getOrThrow()
             }
         }
@@ -1815,7 +1888,8 @@ object DailyShareCardGenerator {
         design: ShareCardDesign = ShareCardDesign.DEFAULT,
         itemType: ShareCardItemType = ShareCardItemType.HADITH,
         ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT,
-        reciterCreditLine: String? = null
+        reciterCreditLine: String? = null,
+        duaItem: DuaItem? = null
     ): Result<Unit> = shareCardToDirectTarget(
         context = context,
         target = target,
@@ -1827,7 +1901,8 @@ object DailyShareCardGenerator {
         design = design,
         itemType = itemType,
         ayahPassageLength = ayahPassageLength,
-        reciterCreditLine = reciterCreditLine
+        reciterCreditLine = reciterCreditLine,
+        duaItem = duaItem
     )
 
     fun sharePlainText(
@@ -1836,7 +1911,8 @@ object DailyShareCardGenerator {
         languageCode: String,
         itemType: ShareCardItemType = ShareCardItemType.HADITH,
         ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT,
-        reciterCreditLine: String? = null
+        reciterCreditLine: String? = null,
+        duaItem: DuaItem? = null
     ): Result<Unit> {
         return runCatching {
             val sendIntent = Intent(Intent.ACTION_SEND).apply {
@@ -1847,7 +1923,8 @@ object DailyShareCardGenerator {
                         itemType = itemType,
                         lang = languageCode,
                         reciterCreditLine = if (itemType == ShareCardItemType.AYAH) reciterCreditLine else null,
-                        ayahPassageLength = ayahPassageLength
+                        ayahPassageLength = ayahPassageLength,
+                        duaItem = duaItem
                     )
                 )
             }
@@ -1864,6 +1941,12 @@ object DailyShareCardGenerator {
                     "Share Ayah Text",
                     "आयत पाठ शेयर करें"
                 )
+                ShareCardItemType.DUA -> tr(
+                    languageCode,
+                    "দোয়া টেক্সট শেয়ার করুন",
+                    "Share Dua Text",
+                    "दुआ पाठ शेयर करें"
+                )
             }
             val chooser = Intent.createChooser(sendIntent, chooserTitle)
             context.startActivity(chooser)
@@ -1876,13 +1959,15 @@ object DailyShareCardGenerator {
         isEnglish: Boolean,
         itemType: ShareCardItemType = ShareCardItemType.HADITH,
         ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT,
-        reciterCreditLine: String? = null
+        reciterCreditLine: String? = null,
+        duaItem: DuaItem? = null
     ): Result<Unit> = sharePlainText(
         context = context,
         entry = entry,
         languageCode = if (isEnglish) LANG_EN else LANG_BN,
         itemType = itemType,
         ayahPassageLength = ayahPassageLength,
-        reciterCreditLine = reciterCreditLine
+        reciterCreditLine = reciterCreditLine,
+        duaItem = duaItem
     )
 }

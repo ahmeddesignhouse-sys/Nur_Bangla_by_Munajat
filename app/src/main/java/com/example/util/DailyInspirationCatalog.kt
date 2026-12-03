@@ -1,6 +1,7 @@
 package com.example.util
 
 import android.content.Context
+import com.example.data.model.DuaItem
 import org.json.JSONArray
 import java.io.File
 import java.io.InputStream
@@ -93,6 +94,14 @@ enum class ShareCardItemType(
         shareActionBn = "আয়াত শেয়ার",
         shareActionEn = "Share Ayah",
         shareActionHi = "आयत शेयर करें"
+    ),
+    DUA(
+        labelBn = "দোয়া",
+        labelEn = "Dua",
+        labelHi = "दुआ",
+        shareActionBn = "দোয়া শেয়ার",
+        shareActionEn = "Share Dua",
+        shareActionHi = "दुआ शेयर करें"
     );
 
     fun label(lang: String): String = when (normalizeLanguageCode(lang)) {
@@ -107,6 +116,10 @@ enum class ShareCardItemType(
         LANG_BN -> shareActionBn
         LANG_HI -> shareActionHi
         else -> shareActionEn
+    }
+
+    companion object {
+        val DAILY_ENTRIES: List<ShareCardItemType> = listOf(HADITH, AYAH)
     }
 }
 
@@ -545,7 +558,8 @@ data class DailyInspirationEntry(
         itemType: ShareCardItemType,
         lang: String,
         ayahPassageOverride: DailyAyahPassage? = null,
-        ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT
+        ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT,
+        duaItem: DuaItem? = null
     ): String {
         val normLang = normalizeLanguageCode(lang)
         return when (itemType) {
@@ -565,73 +579,140 @@ data class DailyInspirationEntry(
                     else -> "Nur Bangla Today's Hadith — ${hadith.sourceEn} • $hijriDateEn"
                 }
             }
+            ShareCardItemType.DUA -> {
+                val duaTitle = duaItem?.title(normLang)?.takeIf { it.isNotBlank() }
+                    ?: tr(normLang, "মাসনুন দোয়া", "Authentic Dua", "मसनून दुआ")
+                when (normLang) {
+                    LANG_BN -> "নূর বাংলা দোয়া — $duaTitle • $hijriDateBn"
+                    LANG_HI -> "नूर बांग्ला दुआ — $duaTitle • $hijriDateHi"
+                    else -> "Nur Bangla Dua — $duaTitle • $hijriDateEn"
+                }
+            }
         }
     }
+
+    /**
+     * Builds single-item Dua body text strictly following the v1.20 order:
+     * benefit (ফজিলত) -> translation (অনুবাদ) -> transliteration (উচ্চারণ) -> Arabic (আরবি) -> when/how -> reference.
+     */
+    private fun formatDuaBodyBlock(dua: DuaItem, normLang: String): String = buildString {
+        val benefitText = dua.benefit(normLang)
+        if (benefitText.isNotBlank()) {
+            appendLine("${tr(normLang, "ফজিলত", "Benefit", "फ़ज़ीलत")}: $benefitText")
+            appendLine()
+        }
+        appendLine("${tr(normLang, "অনুবাদ", "Translation", "अनुवाद")}: ${dua.meaning(normLang)}")
+        val translit = dua.transliteration(normLang)
+        if (translit.isNotBlank()) {
+            appendLine()
+            appendLine("${tr(normLang, "উচ্চারণ", "Transliteration", "उच्चारण")}: $translit")
+        }
+        if (dua.arabic.isNotBlank()) {
+            appendLine()
+            appendLine(dua.arabic)
+        }
+        val whenText = dua.whenToRead(normLang)
+        val howText = dua.howToDo(normLang)
+        if (whenText.isNotBlank() || howText.isNotBlank()) {
+            appendLine()
+            if (whenText.isNotBlank()) {
+                appendLine("${tr(normLang, "কখন পড়বেন", "When", "कब पढ़ें")}: $whenText")
+            }
+            if (howText.isNotBlank()) {
+                appendLine("${tr(normLang, "কীভাবে আমল করবেন", "How", "कैसे अमल करें")}: $howText")
+            }
+        }
+        val ref = dua.reference(normLang)
+        if (ref.isNotBlank()) {
+            appendLine()
+            append("— $ref")
+        }
+    }.trim()
 
     fun formatShareText(
         itemType: ShareCardItemType,
         lang: String,
         reciterCreditLine: String? = null,
         ayahPassageOverride: DailyAyahPassage? = null,
-        ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT
-    ): String = when (normalizeLanguageCode(lang)) {
-        LANG_HI -> buildString {
-            val resolvedPassage = if (itemType == ShareCardItemType.AYAH) {
-                ayahPassageOverride ?: DailyInspirationCatalog.buildAyahPassage(ayah, ayahPassageLength)
-            } else {
-                null
-            }
-            appendLine(formatShareTitle(itemType, LANG_HI, resolvedPassage, ayahPassageLength))
-            specialDay?.let { appendLine("विशेष दिन: ${it.labelHi}") }
-            appendLine()
-            when (itemType) {
-                ShareCardItemType.HADITH -> {
-                    appendLine("हदीस (${hadith.source(LANG_HI)}):")
-                    if (hadith.hasHindiTranslation) {
-                        appendLine("हिन्दी: ${hadith.hindi}")
-                    } else {
-                        appendLine(DailyInspirationCatalog.HINDI_FALLBACK_NOTE)
-                    }
-                    appendLine("English: ${hadith.english}")
-                    appendLine(hadith.arabic)
-                    appendLine()
-                    appendLine(HADITH_SHARE_HASHTAGS)
+        ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT,
+        duaItem: DuaItem? = null
+    ): String {
+        val normLang = normalizeLanguageCode(lang)
+        if (itemType == ShareCardItemType.DUA && duaItem != null) {
+            return buildString {
+                appendLine(formatShareTitle(ShareCardItemType.DUA, normLang, duaItem = duaItem))
+                appendLine()
+                appendLine(formatDuaBodyBlock(duaItem, normLang))
+                appendLine()
+                appendLine(duaShareHashtags(duaItem))
+                appendLine()
+                append(AppLinks.shareCaptionFooter(normLang))
+            }.trim()
+        }
+        return when (normLang) {
+            LANG_HI -> buildString {
+                val resolvedPassage = if (itemType == ShareCardItemType.AYAH) {
+                    ayahPassageOverride ?: DailyInspirationCatalog.buildAyahPassage(ayah, ayahPassageLength)
+                } else {
+                    null
                 }
-                ShareCardItemType.AYAH -> {
-                    val passage = resolvedPassage!!
-                    appendLine("${passage.formattedSource(LANG_HI)}:")
-                    if (passage.hasCompleteHindiTranslation) {
-                        appendLine("हिन्दी: ${passage.combinedMeaning(LANG_HI)}")
-                    } else {
-                        appendLine(DailyInspirationCatalog.HINDI_FALLBACK_NOTE)
+                appendLine(formatShareTitle(itemType, LANG_HI, resolvedPassage, ayahPassageLength, duaItem))
+                specialDay?.let { appendLine("विशेष दिन: ${it.labelHi}") }
+                appendLine()
+                when (itemType) {
+                    ShareCardItemType.HADITH -> {
+                        appendLine("हदीस (${hadith.source(LANG_HI)}):")
+                        if (hadith.hasHindiTranslation) {
+                            appendLine("हिन्दी: ${hadith.hindi}")
+                        } else {
+                            appendLine(DailyInspirationCatalog.HINDI_FALLBACK_NOTE)
+                        }
+                        appendLine("English: ${hadith.english}")
+                        appendLine(hadith.arabic)
+                        appendLine()
+                        appendLine(HADITH_SHARE_HASHTAGS)
                     }
-                    appendLine("English: ${passage.combinedMeaning(LANG_EN)}")
-                    appendLine(passage.combinedArabic())
-                    appendLine()
-                    appendLine(AYAH_SHARE_HASHTAGS)
-                    if (!reciterCreditLine.isNullOrBlank()) {
-                        appendLine(reciterCreditLine)
+                    ShareCardItemType.AYAH -> {
+                        val passage = resolvedPassage!!
+                        appendLine("${passage.formattedSource(LANG_HI)}:")
+                        if (passage.hasCompleteHindiTranslation) {
+                            appendLine("हिन्दी: ${passage.combinedMeaning(LANG_HI)}")
+                        } else {
+                            appendLine(DailyInspirationCatalog.HINDI_FALLBACK_NOTE)
+                        }
+                        appendLine("English: ${passage.combinedMeaning(LANG_EN)}")
+                        appendLine(passage.combinedArabic())
+                        appendLine()
+                        appendLine(AYAH_SHARE_HASHTAGS)
+                        if (!reciterCreditLine.isNullOrBlank()) {
+                            appendLine(reciterCreditLine)
+                        }
+                    }
+                    ShareCardItemType.DUA -> {
+                        appendLine(DUA_SHARE_HASHTAGS)
                     }
                 }
-            }
-            appendLine()
-            append(AppLinks.shareCaptionFooter(LANG_HI))
-        }.trim()
+                appendLine()
+                append(AppLinks.shareCaptionFooter(LANG_HI))
+            }.trim()
 
-        LANG_BN -> formatShareText(
-            itemType = itemType,
-            isEnglish = false,
-            reciterCreditLine = reciterCreditLine,
-            ayahPassageOverride = ayahPassageOverride,
-            ayahPassageLength = ayahPassageLength
-        )
-        else -> formatShareText(
-            itemType = itemType,
-            isEnglish = true,
-            reciterCreditLine = reciterCreditLine,
-            ayahPassageOverride = ayahPassageOverride,
-            ayahPassageLength = ayahPassageLength
-        )
+            LANG_BN -> formatShareText(
+                itemType = itemType,
+                isEnglish = false,
+                reciterCreditLine = reciterCreditLine,
+                ayahPassageOverride = ayahPassageOverride,
+                ayahPassageLength = ayahPassageLength,
+                duaItem = duaItem
+            )
+            else -> formatShareText(
+                itemType = itemType,
+                isEnglish = true,
+                reciterCreditLine = reciterCreditLine,
+                ayahPassageOverride = ayahPassageOverride,
+                ayahPassageLength = ayahPassageLength,
+                duaItem = duaItem
+            )
+        }
     }
 
     fun formatShareText(
@@ -639,79 +720,98 @@ data class DailyInspirationEntry(
         isEnglish: Boolean,
         reciterCreditLine: String? = null,
         ayahPassageOverride: DailyAyahPassage? = null,
-        ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT
-    ): String = buildString {
+        ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT,
+        duaItem: DuaItem? = null
+    ): String {
         val targetLang = if (isEnglish) LANG_EN else LANG_BN
-        val resolvedPassage = if (itemType == ShareCardItemType.AYAH) {
-            ayahPassageOverride ?: DailyInspirationCatalog.buildAyahPassage(ayah, ayahPassageLength)
-        } else {
-            null
+        if (itemType == ShareCardItemType.DUA && duaItem != null) {
+            return buildString {
+                appendLine(formatShareTitle(ShareCardItemType.DUA, targetLang, duaItem = duaItem))
+                appendLine()
+                appendLine(formatDuaBodyBlock(duaItem, targetLang))
+                appendLine()
+                appendLine(duaShareHashtags(duaItem))
+                appendLine()
+                append(AppLinks.shareCaptionFooter(isEnglish = isEnglish))
+            }.trim()
         }
-        appendLine(formatShareTitle(itemType, targetLang, resolvedPassage, ayahPassageLength))
-        if (isEnglish) {
-            specialDay?.let { appendLine("Special Day: ${it.labelEn}") }
-            appendLine()
-            when (itemType) {
-                ShareCardItemType.HADITH -> {
-                    appendLine("Hadith (${hadith.sourceEn}):")
-                    appendLine("English: ${hadith.english}")
-                    appendLine("Bangla: ${hadith.bangla}")
-                    appendLine(hadith.arabic)
-                    appendLine()
-                    appendLine(HADITH_SHARE_HASHTAGS)
-                }
-                ShareCardItemType.AYAH -> {
-                    val passage = resolvedPassage!!
-                    appendLine("${passage.formattedSource(LANG_EN)}:")
-                    appendLine("English: ${passage.combinedMeaning(LANG_EN)}")
-                    appendLine("Bangla: ${passage.combinedMeaning(LANG_BN)}")
-                    appendLine(passage.combinedArabic())
-                    appendLine()
-                    appendLine(AYAH_SHARE_HASHTAGS)
-                    if (!reciterCreditLine.isNullOrBlank()) {
-                        appendLine(reciterCreditLine)
+        return buildString {
+            val resolvedPassage = if (itemType == ShareCardItemType.AYAH) {
+                ayahPassageOverride ?: DailyInspirationCatalog.buildAyahPassage(ayah, ayahPassageLength)
+            } else {
+                null
+            }
+            appendLine(formatShareTitle(itemType, targetLang, resolvedPassage, ayahPassageLength, duaItem))
+            if (isEnglish) {
+                specialDay?.let { appendLine("Special Day: ${it.labelEn}") }
+                appendLine()
+                when (itemType) {
+                    ShareCardItemType.HADITH -> {
+                        appendLine("Hadith (${hadith.sourceEn}):")
+                        appendLine("English: ${hadith.english}")
+                        appendLine("Bangla: ${hadith.bangla}")
+                        appendLine(hadith.arabic)
+                        appendLine()
+                        appendLine(HADITH_SHARE_HASHTAGS)
+                    }
+                    ShareCardItemType.AYAH -> {
+                        val passage = resolvedPassage!!
+                        appendLine("${passage.formattedSource(LANG_EN)}:")
+                        appendLine("English: ${passage.combinedMeaning(LANG_EN)}")
+                        appendLine("Bangla: ${passage.combinedMeaning(LANG_BN)}")
+                        appendLine(passage.combinedArabic())
+                        appendLine()
+                        appendLine(AYAH_SHARE_HASHTAGS)
+                        if (!reciterCreditLine.isNullOrBlank()) {
+                            appendLine(reciterCreditLine)
+                        }
+                    }
+                    ShareCardItemType.DUA -> {
+                        appendLine(DUA_SHARE_HASHTAGS)
                     }
                 }
-            }
-            appendLine()
-            append(AppLinks.shareCaptionFooter(isEnglish = true))
-        } else {
-            specialDay?.let { appendLine("বিশেষ দিন: ${it.labelBn}") }
-            appendLine()
-            when (itemType) {
-                ShareCardItemType.HADITH -> {
-                    appendLine("হাদিস (${hadith.sourceBn}):")
-                    appendLine("বাংলা: ${hadith.bangla}")
-                    appendLine("English: ${hadith.english}")
-                    appendLine(hadith.arabic)
-                    appendLine()
-                    appendLine(HADITH_SHARE_HASHTAGS)
-                }
-                ShareCardItemType.AYAH -> {
-                    val passage = resolvedPassage!!
-                    appendLine("${passage.formattedSource(LANG_BN)}:")
-                    appendLine("বাংলা: ${passage.combinedMeaning(LANG_BN)}")
-                    appendLine("English: ${passage.combinedMeaning(LANG_EN)}")
-                    appendLine(passage.combinedArabic())
-                    appendLine()
-                    appendLine(AYAH_SHARE_HASHTAGS)
-                    if (!reciterCreditLine.isNullOrBlank()) {
-                        appendLine(reciterCreditLine)
+                appendLine()
+                append(AppLinks.shareCaptionFooter(isEnglish = true))
+            } else {
+                specialDay?.let { appendLine("বিশেষ দিন: ${it.labelBn}") }
+                appendLine()
+                when (itemType) {
+                    ShareCardItemType.HADITH -> {
+                        appendLine("হাদিস (${hadith.sourceBn}):")
+                        appendLine("বাংলা: ${hadith.bangla}")
+                        appendLine("English: ${hadith.english}")
+                        appendLine(hadith.arabic)
+                        appendLine()
+                        appendLine(HADITH_SHARE_HASHTAGS)
+                    }
+                    ShareCardItemType.AYAH -> {
+                        val passage = resolvedPassage!!
+                        appendLine("${passage.formattedSource(LANG_BN)}:")
+                        appendLine("বাংলা: ${passage.combinedMeaning(LANG_BN)}")
+                        appendLine("English: ${passage.combinedMeaning(LANG_EN)}")
+                        appendLine(passage.combinedArabic())
+                        appendLine()
+                        appendLine(AYAH_SHARE_HASHTAGS)
+                        if (!reciterCreditLine.isNullOrBlank()) {
+                            appendLine(reciterCreditLine)
+                        }
+                    }
+                    ShareCardItemType.DUA -> {
+                        appendLine(DUA_SHARE_HASHTAGS)
                     }
                 }
+                appendLine()
+                append(AppLinks.shareCaptionFooter(isEnglish = false))
             }
-            appendLine()
-            append(AppLinks.shareCaptionFooter(isEnglish = false))
-        }
-    }.trim()
+        }.trim()
+    }
 
     /**
-     * Platform-specific ready-to-post caption (v1.18 Feature 8):
-     * - Single-item rule (1 Ayah OR 1 Hadith, never both)
-     * - Title rule (App name first + reference + Hijri date ONLY, never Gregorian)
-     * - For Ayah text shares: translation first (top), Arabic below
-     * - Platform-appropriate structure, hashtags, reciter credit (Ayah), and app download link
-     * - X strictly capped at <= 280 characters
+     * Platform-specific ready-to-post caption (v1.18 + v1.20):
+     * - Single-item rule (1 Ayah OR 1 Hadith OR 1 Dua, never two together)
+     * - Title rule (App name first + reference/title + Hijri date ONLY, never Gregorian)
+     * - Every share carries hashtags (including Dua: #নূরবাংলা #NurBangla #দোয়া #Dua #IslamicReminder + category tag)
+     * - X strictly capped at <= 280 characters while keeping hashtags
      */
     fun formatPlatformShareText(
         platform: ShareCaptionFormat,
@@ -719,7 +819,8 @@ data class DailyInspirationEntry(
         lang: String,
         reciterCreditLine: String? = null,
         ayahPassageOverride: DailyAyahPassage? = null,
-        ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT
+        ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT,
+        duaItem: DuaItem? = null
     ): String {
         val normLang = normalizeLanguageCode(lang)
         val passage = if (itemType == ShareCardItemType.AYAH) {
@@ -727,14 +828,28 @@ data class DailyInspirationEntry(
         } else {
             null
         }
-        val title = formatShareTitle(itemType, normLang, passage, ayahPassageLength)
+        val title = formatShareTitle(itemType, normLang, passage, ayahPassageLength, duaItem)
         val mainTranslation = when (itemType) {
             ShareCardItemType.AYAH -> passage!!.combinedMeaning(normLang)
             ShareCardItemType.HADITH -> hadith.meaning(normLang)
+            ShareCardItemType.DUA -> if (duaItem != null) {
+                formatDuaBodyBlock(duaItem, normLang)
+            } else {
+                ""
+            }
+        }
+        val shortSummaryForReel = when (itemType) {
+            ShareCardItemType.DUA -> duaItem?.let { d ->
+                val b = d.benefit(normLang)
+                val m = d.meaning(normLang)
+                if (b.isNotBlank()) "$b — $m" else m
+            } ?: ""
+            else -> mainTranslation
         }
         val sourceLine = when (itemType) {
             ShareCardItemType.AYAH -> "— ${passage!!.formattedSource(normLang)}"
             ShareCardItemType.HADITH -> "— ${hadith.source(normLang)}"
+            ShareCardItemType.DUA -> ""
         }
         val arabicBlock = if (itemType == ShareCardItemType.AYAH) passage!!.combinedArabic() else ""
         val reciterLine = if (itemType == ShareCardItemType.AYAH && !reciterCreditLine.isNullOrBlank()) {
@@ -742,20 +857,28 @@ data class DailyInspirationEntry(
         } else {
             null
         }
-        val baseTags = if (itemType == ShareCardItemType.AYAH) AYAH_SHARE_HASHTAGS else HADITH_SHARE_HASHTAGS
+        val baseTags = when (itemType) {
+            ShareCardItemType.AYAH -> AYAH_SHARE_HASHTAGS
+            ShareCardItemType.HADITH -> HADITH_SHARE_HASHTAGS
+            ShareCardItemType.DUA -> duaShareHashtags(duaItem)
+        }
         val footer = AppLinks.shareCaptionFooter(normLang)
 
         return when (platform) {
             ShareCaptionFormat.FACEBOOK_POST -> buildString {
                 appendLine(title)
-                specialDay?.let { appendLine(it.label(normLang)) }
+                if (itemType != ShareCardItemType.DUA) {
+                    specialDay?.let { appendLine(it.label(normLang)) }
+                }
                 appendLine()
                 appendLine(mainTranslation)
                 if (arabicBlock.isNotBlank()) {
                     appendLine()
                     appendLine(arabicBlock)
                 }
-                appendLine(sourceLine)
+                if (sourceLine.isNotBlank()) {
+                    appendLine(sourceLine)
+                }
                 reciterLine?.let {
                     appendLine()
                     appendLine(it)
@@ -769,11 +892,15 @@ data class DailyInspirationEntry(
             ShareCaptionFormat.FACEBOOK_REEL -> buildString {
                 appendLine(title)
                 appendLine()
-                val shortQuote = mainTranslation.replace("\n", " ").trim().let {
+                val shortQuote = shortSummaryForReel.replace("\n", " ").trim().let {
                     if (it.length > 220) it.take(217).trimEnd() + "…" else it
                 }
                 appendLine(shortQuote)
-                appendLine(sourceLine)
+                if (sourceLine.isNotBlank()) {
+                    appendLine(sourceLine)
+                } else if (itemType == ShareCardItemType.DUA && duaItem != null && duaItem.reference(normLang).isNotBlank()) {
+                    appendLine("— ${duaItem.reference(normLang)}")
+                }
                 reciterLine?.let { appendLine(it) }
                 appendLine()
                 appendLine("$baseTags #Reels #IslamicReels #Shorts")
@@ -792,7 +919,9 @@ data class DailyInspirationEntry(
                     appendLine()
                     appendLine(arabicBlock)
                 }
-                appendLine(sourceLine)
+                if (sourceLine.isNotBlank()) {
+                    appendLine(sourceLine)
+                }
                 reciterLine?.let {
                     appendLine()
                     appendLine(it)
@@ -811,7 +940,9 @@ data class DailyInspirationEntry(
                     appendLine()
                     appendLine(arabicBlock)
                 }
-                appendLine(sourceLine)
+                if (sourceLine.isNotBlank()) {
+                    appendLine(sourceLine)
+                }
                 reciterLine?.let { appendLine(it) }
                 appendLine("•")
                 appendLine("$baseTags #InstagramIslam #DailyReminder #Deen")
@@ -820,16 +951,16 @@ data class DailyInspirationEntry(
             }.trim()
 
             ShareCaptionFormat.X -> {
-                val xTags = if (itemType == ShareCardItemType.AYAH) {
-                    "#NurBangla #Quran #IslamicReminder"
-                } else {
-                    "#NurBangla #Hadith #IslamicReminder"
+                val xTags = when (itemType) {
+                    ShareCardItemType.AYAH -> "#NurBangla #Quran #IslamicReminder"
+                    ShareCardItemType.HADITH -> "#NurBangla #Hadith #IslamicReminder"
+                    ShareCardItemType.DUA -> DUA_SHARE_HASHTAGS
                 }
                 val link = AppLinks.APP_DOWNLOAD_URL
                 val fixedTail = "\n$xTags\n$link"
                 val maxPrefixLen = (280 - fixedTail.length).coerceAtLeast(24)
                 val cleanTitle = title.trim()
-                val cleanQuote = mainTranslation.replace("\n", " ").trim()
+                val cleanQuote = shortSummaryForReel.replace("\n", " ").trim()
                 val combinedHead = "$cleanTitle\n$cleanQuote"
                 val fittedHead = if (combinedHead.length <= maxPrefixLen) {
                     combinedHead
@@ -852,7 +983,9 @@ data class DailyInspirationEntry(
                     appendLine()
                     appendLine(arabicBlock)
                 }
-                appendLine(sourceLine)
+                if (sourceLine.isNotBlank()) {
+                    appendLine(sourceLine)
+                }
                 reciterLine?.let {
                     appendLine()
                     appendLine(it)
@@ -874,6 +1007,13 @@ data class DailyInspirationEntry(
             "#নূরবাংলা #NurBangla #আজকেরআয়াত #Quran #IslamicReminder"
         const val HADITH_SHARE_HASHTAGS: String =
             "#নূরবাংলা #NurBangla #আজকেরহাদিস #Hadith #IslamicReminder"
+        const val DUA_SHARE_HASHTAGS: String =
+            "#নূরবাংলা #NurBangla #দোয়া #Dua #IslamicReminder"
+
+        fun duaShareHashtags(dua: DuaItem?): String {
+            val catTag = dua?.category?.shareHashtag?.takeIf { it.isNotBlank() }
+            return if (catTag != null) "$DUA_SHARE_HASHTAGS $catTag" else DUA_SHARE_HASHTAGS
+        }
     }
 }
 
@@ -1534,5 +1674,29 @@ object DailyInspirationCatalog {
             )
         }
         return listOf(todayEntry) + pastEntries
+    }
+
+    /**
+     * Searches across all 1,095 verified hadiths in all 7 books by topic/keyword across
+     * Bangla, English, Hindi, Arabic, source, and narrator text (v1.20 Feature 5).
+     */
+    fun searchAllHadiths(query: String): List<DailyHadithItem> {
+        val trimmed = query.trim()
+        if (trimmed.isEmpty()) return emptyList()
+        val tokens = trimmed.split(Regex("\\s+")).filter { it.isNotBlank() }
+        return HADITHS.filter { item ->
+            tokens.all { token ->
+                item.bangla.contains(token, ignoreCase = true) ||
+                    item.english.contains(token, ignoreCase = true) ||
+                    item.hindi.contains(token, ignoreCase = true) ||
+                    item.arabic.contains(token, ignoreCase = true) ||
+                    item.sourceBn.contains(token, ignoreCase = true) ||
+                    item.sourceEn.contains(token, ignoreCase = true) ||
+                    item.sourceHi.contains(token, ignoreCase = true) ||
+                    item.narratorBn.contains(token, ignoreCase = true) ||
+                    item.narratorEn.contains(token, ignoreCase = true) ||
+                    item.narratorHi.contains(token, ignoreCase = true)
+            }
+        }
     }
 }

@@ -669,7 +669,8 @@ private fun buildShareableStepDua(step: HajjGuideStep, languageCode: String): St
         appendLine("বাংলা: ${step.duaBangla}")
         appendLine("English: ${step.duaEnglish}")
         appendLine()
-        append("— Nur Bangla / নূর বাংলা")
+        appendLine("— Nur Bangla / নূর বাংলা")
+        append("#নূরবাংলা #NurBangla #দোয়া #Dua #HajjUmrah #IslamicReminder")
     }
 }
 

@@ -203,7 +203,7 @@ class NoorV112FeatureTest {
         )
 
         // Test BOTH Hadith and Ayah single-item cards on the longest catalog entries across EN/BN/HI
-        for (itemType in ShareCardItemType.entries) {
+        for (itemType in ShareCardItemType.DAILY_ENTRIES) {
             for (lang in listOf(LANG_EN, LANG_BN, LANG_HI)) {
                 // 1) PNG Story (allowTallerCard = true) at default XXL
                 val storyPng = DailyShareCardGenerator.renderDailyCard(

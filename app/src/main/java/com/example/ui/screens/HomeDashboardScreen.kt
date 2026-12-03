@@ -177,6 +177,7 @@ fun HomeDashboardScreen(
     onAyahPassageLengthChanged: (AyahPassageLength) -> Unit = {},
     onAudioPlaybackSpeedChanged: (AudioPlaybackSpeed) -> Unit = {},
     onOpenLocationSettings: () -> Unit = {},
+    onOpenVideoPreview: (VideoPreviewRequest) -> Unit = {},
     onStatusMessage: (String) -> Unit
 ) {
     val context = LocalContext.current
@@ -1555,6 +1556,7 @@ fun HomeDashboardScreen(
             onDesignSelected = onShareCardDesignChanged,
             onAyahPassageLengthSelected = onAyahPassageLengthChanged,
             onPlaybackSpeedSelected = onAudioPlaybackSpeedChanged,
+            onOpenVideoPreview = onOpenVideoPreview,
             onStatusMessage = onStatusMessage,
             onDismiss = { shareEntry = null }
         )

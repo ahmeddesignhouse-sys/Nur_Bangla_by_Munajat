@@ -33,8 +33,8 @@ import com.example.data.model.AdhanVoice
 import com.example.data.model.DuaCategory
 import com.example.data.model.WaqtType
 import com.example.data.repository.DuaRepository
-import com.example.ui.components.FullScreenVideoPreviewContent
-import com.example.ui.components.formatPreviewTimeMmSs
+import com.example.ui.screens.FullScreenVideoPreviewContent
+import com.example.ui.screens.formatPreviewTimeMmSs
 import com.example.ui.screens.DuaCard
 import com.example.util.AppLinks
 import com.example.util.AudioPlaybackSpeed
@@ -798,31 +798,31 @@ class NoorV118FeatureTest {
                 activeLang = lang
                 composeRule.waitForIdle()
 
-                val arabicBounds = composeRule.onNodeWithTag("dua_arabic_${dua.id}", useUnmergedTree = true)
+                val headingBounds = composeRule.onNodeWithTag("dua_heading_${dua.id}", useUnmergedTree = true)
+                    .assertIsDisplayed()
+                    .getUnclippedBoundsInRoot()
+                val benefitBounds = composeRule.onNodeWithTag("dua_benefit_${dua.id}", useUnmergedTree = true)
+                    .assertIsDisplayed()
+                    .getUnclippedBoundsInRoot()
+                val meaningBounds = composeRule.onNodeWithTag("dua_meaning_${dua.id}", useUnmergedTree = true)
                     .assertIsDisplayed()
                     .getUnclippedBoundsInRoot()
                 val translitBounds = composeRule.onNodeWithTag("dua_transliteration_${dua.id}", useUnmergedTree = true)
                     .assertIsDisplayed()
                     .getUnclippedBoundsInRoot()
-                val meaningBounds = composeRule.onNodeWithTag("dua_meaning_${dua.id}", useUnmergedTree = true)
+                val arabicBounds = composeRule.onNodeWithTag("dua_arabic_${dua.id}", useUnmergedTree = true)
                     .assertIsDisplayed()
                     .getUnclippedBoundsInRoot()
                 val refBounds = composeRule.onNodeWithTag("dua_reference_${dua.id}", useUnmergedTree = true)
                     .assertIsDisplayed()
                     .getUnclippedBoundsInRoot()
 
-                assertTrue(
-                    "[${dua.id}/$lang] (1) Arabic MUST be strictly ABOVE (2) Transliteration (arabic.bottom=${arabicBounds.bottom}, translit.top=${translitBounds.top})",
-                    arabicBounds.bottom <= translitBounds.top + 1.dp
-                )
-                assertTrue(
-                    "[${dua.id}/$lang] (2) Transliteration MUST be strictly ABOVE (3) Meaning (translit.bottom=${translitBounds.bottom}, meaning.top=${meaningBounds.top})",
-                    translitBounds.bottom <= meaningBounds.top + 1.dp
-                )
-                assertTrue(
-                    "[${dua.id}/$lang] (3) Meaning MUST be strictly ABOVE (4) Reference (meaning.bottom=${meaningBounds.bottom}, ref.top=${refBounds.top})",
-                    meaningBounds.bottom <= refBounds.top + 1.dp
-                )
+                // v1.20 Feature 2(b) display order: heading -> benefit -> meaning -> transliteration -> Arabic -> reference
+                assertTrue("[${dua.id}/$lang] Heading above Benefit", headingBounds.bottom <= benefitBounds.top + 1.dp)
+                assertTrue("[${dua.id}/$lang] Benefit above Meaning", benefitBounds.bottom <= meaningBounds.top + 1.dp)
+                assertTrue("[${dua.id}/$lang] Meaning above Transliteration", meaningBounds.bottom <= translitBounds.top + 1.dp)
+                assertTrue("[${dua.id}/$lang] Transliteration above Arabic", translitBounds.bottom <= arabicBounds.top + 1.dp)
+                assertTrue("[${dua.id}/$lang] Arabic above Reference", arabicBounds.bottom <= refBounds.top + 1.dp)
             }
         }
     }

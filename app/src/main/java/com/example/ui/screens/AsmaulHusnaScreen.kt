@@ -301,7 +301,13 @@ fun AsmaulHusnaScreen(
                     }
                     OutlinedButton(
                         onClick = {
-                            val text = "${current.number}. ${current.arabic} — ${current.displayTransliteration(lang)}\n${current.meaning(lang)}\n${current.detail(lang)}"
+                            val text = buildString {
+                                appendLine("${current.number}. ${current.arabic} — ${current.displayTransliteration(lang)}")
+                                appendLine(current.meaning(lang))
+                                appendLine(current.detail(lang))
+                                appendLine()
+                                append("#নূরবাংলা #NurBangla #আসমাউলহুসনা #AsmaulHusna #IslamicReminder")
+                            }
                             val intent = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/plain"
                                 putExtra(Intent.EXTRA_TEXT, text)

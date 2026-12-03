@@ -8,10 +8,12 @@ import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Shader
+import android.graphics.Typeface
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
 import androidx.core.graphics.ColorUtils
+import com.example.data.model.DuaItem
 import kotlin.math.max
 import kotlin.math.min
 
@@ -811,6 +813,273 @@ class AyahScrollingVideoRenderer private constructor(
                 totalDurationMs = totalDurationMs,
                 hasRecitationTiming = narrationDurationMs != null && narrationDurationMs > 0L,
                 arabicSizePx = arabicSizePx,
+                bodySizePx = bodySizePx,
+                chromeBitmap = chromeBitmap,
+                panelColorForFade = panelColorForFade,
+                palette = palette,
+                viewportRect = viewportRect,
+                contentLeftX = contentLeftX,
+                contentRightX = contentRightX,
+                verseBlocks = blocks,
+                sourceLayout = sourceLayout,
+                sourceTopY = sourceTopY,
+                totalContentHeight = totalContentHeight
+            )
+        }
+
+        /**
+         * Creates an upward-scrolling 1080x1920 video renderer for a single Dua & Azkar entry
+         * (v1.20 Feature 3), strictly following the v1.20 order:
+         * Heading (badge) -> Benefit (ফজিলত) -> Translation -> Transliteration -> Arabic -> When/How -> Reference.
+         */
+        fun createForDua(
+            context: Context,
+            entry: DailyInspirationEntry,
+            dua: DuaItem,
+            languageCode: String,
+            theme: ShareCardTheme,
+            design: ShareCardDesign,
+            fontSize: ShareCardFontSize,
+            totalDurationSeconds: Int,
+            narrationDurationMs: Long? = null
+        ): AyahScrollingVideoRenderer {
+            val lang = normalizeLanguageCode(languageCode)
+            val width = ShareCardVideoGenerator.VIDEO_WIDTH
+            val height = ShareCardVideoGenerator.VIDEO_HEIGHT
+            val palette = DailyShareCardGenerator.resolvePaletteFor(theme, design)
+            val typefaces = DailyShareCardGenerator.loadTypefaces(context, lang)
+
+            val metrics = ShareCardCatalogSpec.metricsForDesign(
+                design = design,
+                width = width,
+                isStory = true,
+                hasSpecialDay = false,
+                hasReciterCredit = false
+            )
+            val outerLeft = metrics.outerLeft
+            val outerRight = metrics.outerRight
+            val innerPad = metrics.innerPadX
+            val headerHeight = metrics.headerHeight
+            val footerHeight = metrics.footerHeight
+
+            val brandTitle = when (lang) {
+                LANG_BN -> "নূর বাংলা"
+                LANG_HI -> "नूर बांग्ला"
+                else -> "Nur Bangla"
+            }
+            val dateLine = "${entry.gregorianDate(lang)}  •  ${entry.hijriDate(lang)}"
+            val footerLabel = when (lang) {
+                LANG_BN -> "নূর বাংলা • ডাউনলোড করুন"
+                LANG_HI -> "नूर बांग्ला • डाउनलोड करें"
+                else -> "Nur Bangla • Download"
+            }
+
+            val chromeBitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+            val chromeCanvas = Canvas(chromeBitmap)
+            DailyShareCardGenerator.drawCardBackdropHeaderAndFooter(
+                canvas = chromeCanvas,
+                width = width.toFloat(),
+                height = height.toFloat(),
+                design = design,
+                palette = palette,
+                isStory = true,
+                outerPadTop = 0f,
+                outerPadBottom = 0f,
+                outerLeft = outerLeft,
+                outerRight = outerRight,
+                headerHeight = headerHeight,
+                brandTitle = brandTitle,
+                dateLine = dateLine,
+                specialLabel = dua.category.title(lang),
+                bodyTypeface = typefaces.body,
+                bodyBold = typefaces.bodyBold,
+                reciterCreditLine = null,
+                footerLabel = footerLabel
+            )
+
+            val panelTop = headerHeight + 10f
+            val panelBottom = height - footerHeight - 10f
+            val panelRect = RectF(outerLeft, panelTop, outerRight, panelBottom)
+            if (ShareCardPremiumDesigns.isPremium(design)) {
+                if (metrics.drawShowcasePanel) {
+                    ShareCardPremiumDesigns.drawPremiumPanel(chromeCanvas, panelRect, design, palette)
+                }
+            } else {
+                ShareCardDesignRenderer.drawDesignPanel(chromeCanvas, panelRect, design, palette)
+            }
+
+            val itemHeader = dua.title(lang).ifBlank {
+                tr(lang, "মাসনুন দোয়া", "Authentic Dua", "मसनून दुआ")
+            }
+            val badgeTextSize = (26f * fontSize.scaleMultiplier).coerceIn(22f, 34f)
+            val badgePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = palette.badgeText
+                typeface = typefaces.bodyBold
+                textSize = badgeTextSize
+            }
+            val maxBadgeContentWidth = (panelRect.width() - 96f).toInt().coerceAtLeast(240)
+            val badgeLayout = DailyShareCardGenerator.buildStaticLayout(
+                itemHeader, badgePaint, maxBadgeContentWidth, Layout.Alignment.ALIGN_CENTER, 1.12f
+            )
+            val badgeWidth = (0 until badgeLayout.lineCount)
+                .maxOfOrNull { badgeLayout.getLineWidth(it) }
+                ?.plus(52f)
+                ?.coerceIn(220f, panelRect.width() - 48f)
+                ?: (panelRect.width() - 64f)
+            val badgeHeight = badgeLayout.height + 26f
+            val badgeTop = panelRect.top + 28f
+            val badgeRect = RectF(
+                panelRect.centerX() - badgeWidth / 2f,
+                badgeTop,
+                panelRect.centerX() + badgeWidth / 2f,
+                badgeTop + badgeHeight
+            )
+            chromeCanvas.drawRoundRect(
+                badgeRect,
+                22f,
+                22f,
+                Paint(Paint.ANTI_ALIAS_FLAG).apply { color = palette.badgeBg }
+            )
+            chromeCanvas.drawRoundRect(
+                badgeRect,
+                22f,
+                22f,
+                Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    style = Paint.Style.STROKE
+                    strokeWidth = 2f
+                    color = ColorUtils.setAlphaComponent(palette.ornateGold, 165)
+                }
+            )
+            chromeCanvas.save()
+            chromeCanvas.translate(panelRect.centerX() - maxBadgeContentWidth / 2f, badgeTop + 13f)
+            badgeLayout.draw(chromeCanvas)
+            chromeCanvas.restore()
+
+            val viewportTop = badgeRect.bottom + 22f
+            val viewportBottom = panelRect.bottom - 26f
+            val viewportRect = RectF(panelRect.left + 12f, viewportTop, panelRect.right - 12f, viewportBottom)
+            val contentLeftX = panelRect.left + innerPad
+            val contentRightX = panelRect.right - innerPad
+            val contentWidth = (contentRightX - contentLeftX).toInt().coerceAtLeast(300)
+
+            val userMul = fontSize.scaleMultiplier
+            val arabicSizePx = (48f * userMul).coerceIn(36f, 76f)
+            val bodySizePx = (38f * userMul).coerceIn(30f, 64f)
+            val sourceSizePx = (26f * userMul).coerceIn(22f, 38f)
+
+            val bodyPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = palette.bodyText
+                typeface = typefaces.body
+                textSize = bodySizePx
+            }
+            val arabicPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = palette.arabicText
+                typeface = Typeface.create(typefaces.arabic, Typeface.BOLD)
+                textSize = arabicSizePx
+                isSubpixelText = true
+                setShadowLayer(2.2f, 0f, 1.4f, palette.arabicShadowColor)
+            }
+            val sourcePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = palette.sourceText
+                typeface = typefaces.bodyBold
+                textSize = sourceSizePx
+            }
+
+            // v1.20 Dua order: Benefit -> Translation -> Transliteration -> Arabic -> When/How -> Reference
+            val bodyText = buildString {
+                val benefitText = dua.benefit(lang)
+                if (benefitText.isNotBlank()) {
+                    appendLine("${tr(lang, "ফজিলত", "Benefit", "फ़ज़ीलत")}: $benefitText")
+                    appendLine()
+                }
+                appendLine(dua.meaning(lang))
+                val translit = dua.transliteration(lang)
+                if (translit.isNotBlank()) {
+                    appendLine()
+                    append("${tr(lang, "উচ্চারণ", "Transliteration", "उच्चारण")}: $translit")
+                }
+            }.trim()
+
+            val bodyLayout = DailyShareCardGenerator.buildStaticLayout(
+                bodyText, bodyPaint, contentWidth, metrics.bodyAlignment, 1.22f
+            )
+            val arabicLayout = if (dua.arabic.isNotBlank()) {
+                DailyShareCardGenerator.buildStaticLayout(
+                    dua.arabic.trim(), arabicPaint, contentWidth, metrics.arabicAlignment, 1.32f
+                )
+            } else {
+                null
+            }
+
+            val totalDurationMs = totalDurationSeconds.coerceAtLeast(2) * 1000L
+            val blockEndMs = (narrationDurationMs ?: totalDurationMs).coerceIn(1_500L, totalDurationMs)
+            val blockTop = 16f
+            val meaningTop = blockTop
+            val arabicTop = meaningTop + bodyLayout.height + 32f
+            val blockBottom = if (arabicLayout != null) {
+                arabicTop + arabicLayout.height
+            } else {
+                meaningTop + bodyLayout.height
+            }
+
+            val blocks = listOf(
+                VerseBlock(
+                    index = 0,
+                    ayahNumber = 1,
+                    arabicLayout = arabicLayout,
+                    meaningLayout = bodyLayout,
+                    arabicTopY = arabicTop,
+                    meaningTopY = meaningTop,
+                    blockTopY = blockTop,
+                    blockBottomY = blockBottom,
+                    startMs = 0L,
+                    endMs = blockEndMs
+                )
+            )
+
+            val sourceText = buildString {
+                val whenText = dua.whenToRead(lang)
+                val howText = dua.howToDo(lang)
+                if (whenText.isNotBlank()) {
+                    appendLine("${tr(lang, "কখন পড়বেন", "When", "कब पढ़ें")}: $whenText")
+                }
+                if (howText.isNotBlank()) {
+                    appendLine("${tr(lang, "কীভাবে আমল করবেন", "How", "कैसे अमल करें")}: $howText")
+                }
+                val ref = dua.reference(lang)
+                if (ref.isNotBlank()) {
+                    append("— $ref")
+                }
+            }.trim()
+            val sourceLayout = DailyShareCardGenerator.buildStaticLayout(
+                sourceText, sourcePaint, contentWidth, metrics.sourceAlignment, 1.14f
+            )
+            val sourceTopY = blockBottom + 32f
+            val totalContentHeight = sourceTopY + sourceLayout.height + 24f
+
+            val panelColorForFade = if (Color.alpha(palette.panelFill) >= 210) {
+                ColorUtils.setAlphaComponent(palette.panelFill, 255)
+            } else {
+                ColorUtils.setAlphaComponent(palette.bgBottom, 255)
+            }
+
+            val placeholderPassage = DailyAyahPassage(
+                ayahs = emptyList(),
+                surahNumber = 0,
+                startAyahNumber = 0,
+                endAyahNumber = 0,
+                surahNameBn = dua.titleBn,
+                surahNameEn = dua.titleEn,
+                surahNameHi = dua.title(LANG_HI)
+            )
+
+            return AyahScrollingVideoRenderer(
+                width = width,
+                height = height,
+                passage = placeholderPassage,
+                totalDurationMs = totalDurationMs,
+                hasRecitationTiming = narrationDurationMs != null && narrationDurationMs > 0L,
+                arabicSizePx = if (arabicLayout != null) arabicSizePx else 0f,
                 bodySizePx = bodySizePx,
                 chromeBitmap = chromeBitmap,
                 panelColorForFade = panelColorForFade,

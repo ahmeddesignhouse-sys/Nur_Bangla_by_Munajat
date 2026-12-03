@@ -46,6 +46,35 @@ enum class DuaCategory(
         else -> titleEn
     }
 
+    /**
+     * Category-specific hashtag appended to Dua shares alongside the core Nur Bangla Dua hashtags.
+     */
+    val shareHashtag: String
+        get() = when (this) {
+            JUMUAH -> "#Jumuah"
+            RAMADAN -> "#Ramadan"
+            LAYLATUL_QADR -> "#LaylatulQadr"
+            EID_AL_FITR -> "#EidAlFitr"
+            EID_AL_ADHA -> "#EidAlAdha"
+            HAJJ_UMRAH -> "#HajjUmrah"
+            SPECIAL_DAYS -> "#DhulHijjah"
+            INSIDE_SALAH -> "#Salah"
+            MORNING -> "#MorningAdhkar"
+            EVENING -> "#EveningAdhkar"
+            AFTER_PRAYER -> "#AfterSalah"
+            BEFORE_SLEEP -> "#SleepDua"
+            MOSQUE -> "#MasjidDua"
+            HOME -> "#HomeDua"
+            WUDU -> "#WuduDua"
+            EATING -> "#EatingDua"
+            TRAVEL -> "#TravelDua"
+            HARDSHIP -> "#DuaForEase"
+            HEALTH_RAIN -> "#ShifaDua"
+            FAMILY -> "#FamilyDua"
+            STUDY_EXAM -> "#KnowledgeDua"
+            GRATITUDE -> "#Alhamdulillah"
+        }
+
     companion object {
         fun fromKey(key: String): DuaCategory = when {
             key.equals("eid", ignoreCase = true) -> EID_AL_FITR
@@ -128,6 +157,9 @@ data class DuaItem(
 
     fun hasGuidance(lang: String): Boolean =
         whenToRead(lang).isNotBlank() || howToDo(lang).isNotBlank() || benefit(lang).isNotBlank()
+
+    fun hasWhenOrHow(lang: String): Boolean =
+        whenToRead(lang).isNotBlank() || howToDo(lang).isNotBlank()
 
     fun reference(lang: String): String = when (normalizeLanguageCode(lang)) {
         LANG_BN -> referenceBn

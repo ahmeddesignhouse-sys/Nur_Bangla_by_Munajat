@@ -5,17 +5,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.graphics.Bitmap
 import android.media.MediaPlayer
-import android.view.Gravity
-import android.view.WindowManager
-import androidx.activity.compose.BackHandler
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -23,22 +13,17 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -49,7 +34,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Image
@@ -64,7 +48,6 @@ import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -76,7 +59,6 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -85,40 +67,28 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import androidx.compose.ui.window.DialogWindowProvider
-import androidx.core.view.WindowCompat
-import android.os.Build
+import com.example.data.model.DuaItem
+import com.example.ui.screens.VideoPreviewRequest
+import com.example.ui.screens.duaVideoMusicOnlyNote
 import com.example.util.AppLinks
 import com.example.util.AudioPlaybackSpeed
 import com.example.util.AyahPassageLength
@@ -154,13 +124,13 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
- * Interactive Share Card Customizer & Direct Image/Video Share Sheet (v1.13):
- * - Single-item share rule: Hadith OR full contiguous Ayah passage (never both)
- * - 3 separate pickers: Card Design (30), Theme (12), Format (Story 9:16 & Post 1:1)
- * - 5 font sizes (Small..XXL) & DataStore persistence for selected Design
- * - Live PNG card preview + full-screen animated Ken Burns preview with VibeWave music
- *   (and real EveryAyah Tajweed recitation + soft ~10% music for Ayah videos!)
- * - Image share (PNG), installed direct share targets, Save PNG, Share Text, Copy
+ * Interactive Share Card Customizer & Direct Image/Video Share Sheet (v1.20):
+ * - Single-item share rule: ONE Hadith, ONE Ayah passage, OR ONE Dua (never two items together)
+ * - 3 separate pickers: Card Design (40), Theme (12), Format (Story 9:16 & Post 1:1)
+ * - 7 font sizes (Small..XXXXL) & DataStore persistence for selected Design
+ * - Live PNG card preview + navigation to real full-screen [FullScreenVideoPreviewScreen] (NO Dialog)
+ * - Direct Share Video button next to Preview Video so sharing never depends on preview
+ * - Image share (PNG), installed direct share targets, Save PNG, Share Text, Copy with hashtags
  * - Video share (15 / 30 / 60s H.264 1080x1920 MP4, auto-extended up to 90s for full recitation)
  * - Honest Facebook Account Switch helper + App download link row (NO QR code)
  */
@@ -170,6 +140,7 @@ fun DailyShareSheet(
     entry: DailyInspirationEntry,
     languageCode: String = LocalAppLanguage.current,
     initialItemType: ShareCardItemType = ShareCardItemType.HADITH,
+    duaItem: DuaItem? = null,
     initialDesignId: String = ShareCardDesign.DEFAULT.name,
     initialAyahPassageLengthId: String = AyahPassageLength.DEFAULT.id,
     initialPlaybackSpeed: AudioPlaybackSpeed = AudioPlaybackSpeed.DEFAULT,
@@ -177,6 +148,7 @@ fun DailyShareSheet(
     onDesignSelected: (ShareCardDesign) -> Unit = {},
     onAyahPassageLengthSelected: (AyahPassageLength) -> Unit = {},
     onPlaybackSpeedSelected: (AudioPlaybackSpeed) -> Unit = {},
+    onOpenVideoPreview: (VideoPreviewRequest) -> Unit = {},
     onStatusMessage: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -186,7 +158,10 @@ fun DailyShareSheet(
     val lang = languageCode
     val activeReciter = remember(quranReciterId) { QuranReciter.fromId(quranReciterId) }
 
-    var selectedItemType by remember(initialItemType) { mutableStateOf(initialItemType) }
+    val isDuaMode = duaItem != null
+    var selectedItemType by remember(initialItemType, isDuaMode) {
+        mutableStateOf(if (isDuaMode) ShareCardItemType.DUA else initialItemType)
+    }
     var selectedDesign by remember(initialDesignId) {
         mutableStateOf(ShareCardDesign.fromId(initialDesignId))
     }
@@ -204,13 +179,11 @@ fun DailyShareSheet(
     var selectedVolumePercent by remember { mutableIntStateOf(ShareCardVideoGenerator.DEFAULT_VOLUME_PERCENT) }
 
     var previewBitmap by remember { mutableStateOf<Bitmap?>(null) }
-    var fullScreenStoryBitmap by remember { mutableStateOf<Bitmap?>(null) }
     var designThumbnails by remember { mutableStateOf<Map<ShareCardDesign, Bitmap>>(emptyMap()) }
     var isWorking by remember { mutableStateOf(false) }
     var isEncodingVideo by remember { mutableStateOf(false) }
     var videoProgress by remember { mutableFloatStateOf(0f) }
     var videoStatusText by remember { mutableStateOf<String?>(null) }
-    var showFullScreenPreview by remember { mutableStateOf(false) }
 
     // Single-track audition player state (v1.14): plays full track at user's chosen volume without
     // changing selectedVideoMusic; stops automatically on selection, preview, export, or sheet close.
@@ -270,12 +243,13 @@ fun DailyShareSheet(
         }
     }
 
-    // Re-render live single-item card preview whenever item, passage length, entry, language, design, format, theme, or font size changes
+    // Re-render live single-item card preview whenever item, dua, passage length, entry, language, design, format, theme, or font size changes
     LaunchedEffect(
         entry.dateKey,
         entry.slot,
         lang,
         selectedItemType,
+        duaItem?.id,
         selectedPassageLength,
         selectedDesign,
         selectedFormat,
@@ -293,45 +267,9 @@ fun DailyShareSheet(
                 design = selectedDesign,
                 itemType = selectedItemType,
                 allowTallerCard = true,
-                ayahPassageLength = selectedPassageLength
+                ayahPassageLength = selectedPassageLength,
+                duaItem = duaItem
             ).bitmap
-        }
-    }
-
-    // Render crisp 1080x1920 vertical story bitmap when Full-Screen Video Preview opens (fixed 9:16 for video)
-    LaunchedEffect(
-        showFullScreenPreview,
-        entry.dateKey,
-        entry.slot,
-        lang,
-        selectedItemType,
-        selectedPassageLength,
-        selectedDesign,
-        selectedTheme,
-        selectedFontSize,
-        activeReciter
-    ) {
-        if (showFullScreenPreview) {
-            val previewCredit = if (selectedItemType == ShareCardItemType.AYAH) {
-                activeReciter.recitationCreditLine(lang)
-            } else {
-                null
-            }
-            fullScreenStoryBitmap = withContext(Dispatchers.Default) {
-                DailyShareCardGenerator.renderDailyCard(
-                    context = context,
-                    entry = entry,
-                    languageCode = lang,
-                    format = ShareCardFormat.STORY,
-                    theme = selectedTheme,
-                    fontSize = selectedFontSize,
-                    design = selectedDesign,
-                    itemType = selectedItemType,
-                    allowTallerCard = false,
-                    reciterCreditLine = previewCredit,
-                    ayahPassageLength = selectedPassageLength
-                ).bitmap
-            }
         }
     }
 
@@ -342,11 +280,11 @@ fun DailyShareSheet(
     ) {
         if (isWorking || isEncodingVideo) return
         auditioningMusic = null
-        showFullScreenPreview = false
         isEncodingVideo = true
         videoProgress = 0.04f
         videoStatusText = null
         val itemTypeSnapshot = selectedItemType
+        val duaSnapshot = duaItem
         val passageLengthSnapshot = selectedPassageLength
         val reciterSnapshot = activeReciter
         val designSnapshot = selectedDesign
@@ -359,67 +297,80 @@ fun DailyShareSheet(
             var resolvedAyahPassage: DailyAyahPassage? = null
             var estimatedAyahDurationsMs: List<Long> = emptyList()
 
-            if (itemTypeSnapshot == ShareCardItemType.AYAH) {
-                videoStatusText = tr(
-                    lang,
-                    "EveryAyah থেকে তেলাওয়াত ডাউনলোড হচ্ছে...",
-                    "Downloading recitation from EveryAyah...",
-                    "EveryAyah से तिलावत डाउनलोड हो रही है..."
-                )
-                val bundleResult = withContext(Dispatchers.IO) {
-                    ShareCardVideoGenerator.fetchVideoRecitationBundle(
-                        context = context,
-                        startAyah = entry.ayah,
-                        reciter = reciterSnapshot,
-                        minTargetSeconds = ShareCardVideoGenerator.MIN_AYAH_VIDEO_DURATION_SECONDS.toDouble(),
-                        passageLength = passageLengthSnapshot
+            when (itemTypeSnapshot) {
+                ShareCardItemType.AYAH -> {
+                    videoStatusText = tr(
+                        lang,
+                        "EveryAyah থেকে তেলাওয়াত ডাউনলোড হচ্ছে...",
+                        "Downloading recitation from EveryAyah...",
+                        "EveryAyah से तिलावत डाउनलोड हो रही है..."
                     )
-                }
-                when (bundleResult) {
-                    is RecitationVideoBundleResult.Success -> {
-                        resolvedAyahPassage = bundleResult.passage
-                        recitationFiles = bundleResult.files
-                        estimatedAyahDurationsMs = bundleResult.ayahDurationsMs
-                        reciterCreditForVideo = reciterSnapshot.recitationCreditLine(lang)
+                    val bundleResult = withContext(Dispatchers.IO) {
+                        ShareCardVideoGenerator.fetchVideoRecitationBundle(
+                            context = context,
+                            startAyah = entry.ayah,
+                            reciter = reciterSnapshot,
+                            minTargetSeconds = ShareCardVideoGenerator.MIN_AYAH_VIDEO_DURATION_SECONDS.toDouble(),
+                            passageLength = passageLengthSnapshot
+                        )
                     }
-                    is RecitationVideoBundleResult.Failure -> {
-                        resolvedAyahPassage = bundleResult.fallbackPassage
-                        recitationFiles = emptyList()
-                        estimatedAyahDurationsMs = emptyList()
-                        reciterCreditForVideo = null
-                        // Never ship a silent video on Ayah offline fallback
-                        if (effectiveMusic == ShareVideoMusic.NO_MUSIC) {
-                            effectiveMusic = ShareVideoMusic.DEFAULT
+                    when (bundleResult) {
+                        is RecitationVideoBundleResult.Success -> {
+                            resolvedAyahPassage = bundleResult.passage
+                            recitationFiles = bundleResult.files
+                            estimatedAyahDurationsMs = bundleResult.ayahDurationsMs
+                            reciterCreditForVideo = reciterSnapshot.recitationCreditLine(lang)
                         }
-                        onStatusMessage(ShareCardVideoGenerator.recitationDownloadFailedMessage(lang))
+                        is RecitationVideoBundleResult.Failure -> {
+                            resolvedAyahPassage = bundleResult.fallbackPassage
+                            recitationFiles = emptyList()
+                            estimatedAyahDurationsMs = emptyList()
+                            reciterCreditForVideo = null
+                            // Never ship a silent video on Ayah offline fallback
+                            if (effectiveMusic == ShareVideoMusic.NO_MUSIC) {
+                                effectiveMusic = ShareVideoMusic.DEFAULT
+                            }
+                            onStatusMessage(ShareCardVideoGenerator.recitationDownloadFailedMessage(lang))
+                        }
                     }
                 }
-            } else {
-                // Hadith Video (v1.16): check cached/hosted Bangla narration `.opus`; fall back cleanly to music-only
-                videoStatusText = tr(
-                    lang,
-                    "হাদিস অডিও যাচাই করা হচ্ছে...",
-                    "Checking Hadith narration audio...",
-                    "हदीस ऑडियो जाँचा जा रहा है..."
-                )
-                val narrationRes = withContext(Dispatchers.IO) {
-                    HadithAudioRepository.fetchOrGetCachedHadithAudio(
-                        context = context,
-                        hadithId = entry.hadith.id,
-                        languageCode = lang
+
+                ShareCardItemType.HADITH -> {
+                    // Hadith Video (v1.16): check cached/hosted Bangla narration `.opus`; fall back cleanly to music-only
+                    videoStatusText = tr(
+                        lang,
+                        "হাদিস অডিও যাচাই করা হচ্ছে...",
+                        "Checking Hadith narration audio...",
+                        "हदीस ऑडियो जाँचा जा रहा है..."
                     )
-                }
-                when (narrationRes) {
-                    is HadithAudioFetchResult.Success -> {
-                        recitationFiles = listOf(narrationRes.file)
+                    val narrationRes = withContext(Dispatchers.IO) {
+                        HadithAudioRepository.fetchOrGetCachedHadithAudio(
+                            context = context,
+                            hadithId = entry.hadith.id,
+                            languageCode = lang
+                        )
                     }
-                    is HadithAudioFetchResult.ComingSoon -> {
-                        recitationFiles = emptyList()
-                        if (effectiveMusic == ShareVideoMusic.NO_MUSIC) {
-                            effectiveMusic = ShareVideoMusic.DEFAULT
+                    when (narrationRes) {
+                        is HadithAudioFetchResult.Success -> {
+                            recitationFiles = listOf(narrationRes.file)
                         }
-                        onStatusMessage(HadithAudioRepository.videoFallbackComingSoonMessage(lang))
+                        is HadithAudioFetchResult.ComingSoon -> {
+                            recitationFiles = emptyList()
+                            if (effectiveMusic == ShareVideoMusic.NO_MUSIC) {
+                                effectiveMusic = ShareVideoMusic.DEFAULT
+                            }
+                            onStatusMessage(HadithAudioRepository.videoFallbackComingSoonMessage(lang))
+                        }
                     }
+                }
+
+                ShareCardItemType.DUA -> {
+                    // Dua Video (v1.20): scrolling Dua text with background music (narration audio not yet available)
+                    recitationFiles = emptyList()
+                    if (effectiveMusic == ShareVideoMusic.NO_MUSIC) {
+                        effectiveMusic = ShareVideoMusic.DEFAULT
+                    }
+                    onStatusMessage(duaVideoMusicOnlyNote(lang))
                 }
             }
 
@@ -445,7 +396,8 @@ fun DailyShareSheet(
                     allowTallerCard = false,
                     reciterCreditLine = reciterCreditForVideo,
                     ayahPassageOverride = resolvedAyahPassage,
-                    ayahPassageLength = passageLengthSnapshot
+                    ayahPassageLength = passageLengthSnapshot,
+                    duaItem = duaSnapshot
                 ).bitmap
 
                 val scrollingFactory: ((Int, List<Long>) -> AyahScrollingVideoRenderer)? =
@@ -479,6 +431,20 @@ fun DailyShareSheet(
                                 theme = themeSnapshot,
                                 fontSize = fontSizeSnapshot,
                                 design = designSnapshot,
+                                totalDurationSeconds = effectiveSec,
+                                narrationDurationMs = decodedDurations.firstOrNull()
+                            )
+                        }
+                    } else if (itemTypeSnapshot == ShareCardItemType.DUA && duaSnapshot != null) {
+                        { effectiveSec, decodedDurations ->
+                            AyahScrollingVideoRenderer.createForDua(
+                                context = context,
+                                entry = entry,
+                                dua = duaSnapshot,
+                                languageCode = lang,
+                                theme = themeSnapshot,
+                                design = designSnapshot,
+                                fontSize = fontSizeSnapshot,
                                 totalDurationSeconds = effectiveSec,
                                 narrationDurationMs = decodedDurations.firstOrNull()
                             )
@@ -555,7 +521,8 @@ fun DailyShareSheet(
                         lang = lang,
                         reciterCreditLine = reciterCreditForVideo,
                         ayahPassageOverride = resolvedAyahPassage,
-                        ayahPassageLength = passageLengthSnapshot
+                        ayahPassageLength = passageLengthSnapshot,
+                        duaItem = duaSnapshot
                     )
                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                     clipboard?.setPrimaryClip(ClipData.newPlainText("Nur Bangla YouTube Caption", captionToCopy))
@@ -569,7 +536,8 @@ fun DailyShareSheet(
                     itemType = itemTypeSnapshot,
                     reciterCreditLine = reciterCreditForVideo,
                     ayahPassageOverride = resolvedAyahPassage,
-                    ayahPassageLength = passageLengthSnapshot
+                    ayahPassageLength = passageLengthSnapshot,
+                    duaItem = duaSnapshot
                 )
                 isEncodingVideo = false
                 videoProgress = 0f
@@ -603,7 +571,8 @@ fun DailyShareSheet(
                     languageCode = lang,
                     itemType = itemTypeSnapshot,
                     reciterCreditLine = reciterCreditForVideo,
-                    ayahPassageOverride = resolvedAyahPassage
+                    ayahPassageOverride = resolvedAyahPassage,
+                    duaItem = duaSnapshot
                 )
                 isEncodingVideo = false
                 videoProgress = 0f
@@ -626,7 +595,6 @@ fun DailyShareSheet(
     ModalBottomSheet(
         onDismissRequest = {
             auditioningMusic = null
-            showFullScreenPreview = false
             onDismiss()
         },
         sheetState = sheetState
@@ -643,57 +611,85 @@ fun DailyShareSheet(
                 text = when (selectedItemType) {
                     ShareCardItemType.HADITH -> tr(lang, "হাদিস কার্ড শেয়ার করুন", "Share Hadith Card", "हदीस कार्ड शेयर करें")
                     ShareCardItemType.AYAH -> tr(lang, "আয়াত কার্ড শেয়ার করুন", "Share Ayah Card", "आयत कार्ड शेयर करें")
+                    ShareCardItemType.DUA -> tr(lang, "দোয়া কার্ড শেয়ার করুন", "Share Dua Card", "दुआ कार्ड शेयर करें")
                 },
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
             Text(
-                text = tr(
-                    lang,
-                    "এক পোস্টে শুধু একটি (হাদিস বা আয়াত) — বড় ও স্পষ্ট লেখা, ৪০টি ডিজাইন, ১২টি থিম, ছবি বা মিউজিকসহ ভিডিও",
-                    "One item per post (Hadith or Ayah) — large readable text, 40 designs, 12 themes, PNG or MP4 video with music",
-                    "एक पोस्ट में केवल एक (हदीस या आयत) — बड़ा व स्पष्ट पाठ, ४० डिज़ाइन, १२ थीम, PNG या संगीत सहित MP4 वीडियो"
-                ),
+                text = if (isDuaMode && duaItem != null) {
+                    tr(
+                        lang,
+                        "এক পোস্টে শুধু এই একটি দোয়া — বড় ও স্পষ্ট লেখা, ৪০টি ডিজাইন, ১২টি থিম, টেক্সট, ছবি বা মিউজিকসহ ভিডিও",
+                        "One Dua per post — large readable text, 40 designs, 12 themes, text, PNG image or MP4 video with music",
+                        "एक पोस्ट में केवल एक दुआ — बड़ा व स्पष्ट पाठ, ४० डिज़ाइन, १२ थीम, टेक्स्ट, PNG या संगीत सहित MP4 वीडियो"
+                    )
+                } else {
+                    tr(
+                        lang,
+                        "এক পোস্টে শুধু একটি (হাদিস বা আয়াত) — বড় ও স্পষ্ট লেখা, ৪০টি ডিজাইন, ১২টি থিম, ছবি বা মিউজিকসহ ভিডিও",
+                        "One item per post (Hadith or Ayah) — large readable text, 40 designs, 12 themes, PNG or MP4 video with music",
+                        "एक पोस्ट में केवल एक (हदीस या आयत) — बड़ा व स्पष्ट पाठ, ४० डिज़ाइन, १२ थीम, PNG या संगीत सहित MP4 वीडियो"
+                    )
+                },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            // Single-Item Selector: Share Hadith OR Share Ayah (never both in one card/post)
-            Text(
-                text = tr(
-                    lang,
-                    "কী শেয়ার করবেন (এক পোস্টে একটি)",
-                    "What to Share (One Item per Post)",
-                    "क्या शेयर करें (एक पोस्ट में एक)"
-                ),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.primary
-            )
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("share_item_type_selector"),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                ShareCardItemType.entries.forEach { itemType ->
-                    FilterChip(
-                        selected = selectedItemType == itemType,
-                        onClick = { selectedItemType = itemType },
-                        enabled = !isWorking && !isEncodingVideo,
-                        label = {
-                            Text(
-                                text = itemType.shareActionLabel(lang),
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = if (selectedItemType == itemType) FontWeight.Bold else FontWeight.Medium,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        },
-                        modifier = Modifier
-                            .weight(1f)
-                            .testTag("share_item_${itemType.name.lowercase()}")
+            // Single-Item Selector: Hadith OR Ayah for daily shares; fixed single Dua badge for Dua shares
+            if (isDuaMode && duaItem != null) {
+                Surface(
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("share_item_dua_badge")
+                ) {
+                    Text(
+                        text = "${duaItem.category.title(lang)} • ${duaItem.title(lang)}",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
                     )
+                }
+            } else {
+                Text(
+                    text = tr(
+                        lang,
+                        "কী শেয়ার করবেন (এক পোস্টে একটি)",
+                        "What to Share (One Item per Post)",
+                        "क्या शेयर करें (एक पोस्ट में एक)"
+                    ),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("share_item_type_selector"),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    ShareCardItemType.DAILY_ENTRIES.forEach { itemType ->
+                        FilterChip(
+                            selected = selectedItemType == itemType,
+                            onClick = { selectedItemType = itemType },
+                            enabled = !isWorking && !isEncodingVideo,
+                            label = {
+                                Text(
+                                    text = itemType.shareActionLabel(lang),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = if (selectedItemType == itemType) FontWeight.Bold else FontWeight.Medium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("share_item_${itemType.name.lowercase()}")
+                        )
+                    }
                 }
             }
 
@@ -1030,7 +1026,6 @@ fun DailyShareSheet(
             Button(
                 onClick = {
                     if (isWorking || isEncodingVideo) return@Button
-                    showFullScreenPreview = false
                     isWorking = true
                     scope.launch {
                         val result = withContext(Dispatchers.IO) {
@@ -1044,7 +1039,8 @@ fun DailyShareSheet(
                                 design = selectedDesign,
                                 itemType = selectedItemType,
                                 ayahPassageLength = selectedPassageLength,
-                                reciterCreditLine = if (selectedItemType == ShareCardItemType.AYAH) activeReciter.recitationCreditLine(lang) else null
+                                reciterCreditLine = if (selectedItemType == ShareCardItemType.AYAH) activeReciter.recitationCreditLine(lang) else null,
+                                duaItem = duaItem
                             )
                         }
                         isWorking = false
@@ -1115,7 +1111,6 @@ fun DailyShareSheet(
                             OutlinedButton(
                                 onClick = {
                                     if (isWorking || isEncodingVideo) return@OutlinedButton
-                                    showFullScreenPreview = false
                                     isWorking = true
                                     scope.launch {
                                         val outcome = withContext(Dispatchers.IO) {
@@ -1134,7 +1129,8 @@ fun DailyShareSheet(
                                                     activeReciter.recitationCreditLine(lang)
                                                 } else {
                                                     null
-                                                }
+                                                },
+                                                duaItem = duaItem
                                             )
                                         }
                                         isWorking = false
@@ -1225,7 +1221,6 @@ fun DailyShareSheet(
                             enabled = !isWorking && !isEncodingVideo,
                             onClick = {
                                 if (isWorking || isEncodingVideo) return@DirectShareTargetChip
-                                showFullScreenPreview = false
                                 isWorking = true
                                 scope.launch {
                                     val result = withContext(Dispatchers.IO) {
@@ -1244,7 +1239,8 @@ fun DailyShareSheet(
                                                 activeReciter.recitationCreditLine(lang)
                                             } else {
                                                 null
-                                            }
+                                            },
+                                            duaItem = duaItem
                                         )
                                     }
                                     isWorking = false
@@ -1284,7 +1280,8 @@ fun DailyShareSheet(
                                 design = selectedDesign,
                                 itemType = selectedItemType,
                                 allowTallerCard = true,
-                                ayahPassageLength = selectedPassageLength
+                                ayahPassageLength = selectedPassageLength,
+                                duaItem = duaItem
                             ).bitmap
                             DailyShareCardGenerator.saveCardPngToGallery(
                                 context = context,
@@ -1345,7 +1342,8 @@ fun DailyShareSheet(
                                 activeReciter.recitationCreditLine(lang)
                             } else {
                                 null
-                            }
+                            },
+                            duaItem = duaItem
                         )
                         if (result.isFailure) {
                             onStatusMessage(
@@ -1380,7 +1378,8 @@ fun DailyShareSheet(
                                     } else {
                                         null
                                     },
-                                    ayahPassageLength = selectedPassageLength
+                                    ayahPassageLength = selectedPassageLength,
+                                    duaItem = duaItem
                                 )
                             )
                         )
@@ -1449,7 +1448,8 @@ fun DailyShareSheet(
                                 } else {
                                     null
                                 },
-                                ayahPassageLength = selectedPassageLength
+                                ayahPassageLength = selectedPassageLength,
+                                duaItem = duaItem
                             )
                             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                             clipboard?.setPrimaryClip(
@@ -1569,7 +1569,7 @@ fun DailyShareSheet(
                         }
                     }
 
-                    // Ayah video recitation note (only for Ayah shares)
+                    // Ayah video recitation note / Dua music-only note
                     if (selectedItemType == ShareCardItemType.AYAH) {
                         Surface(
                             color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
@@ -1585,6 +1585,22 @@ fun DailyShareSheet(
                                     "Ayah video is min ~30s • Recitation: ${activeReciter.displayName(lang)} (EveryAyah.com) • large text scrolls upward in sync • soft music (~10%)",
                                     "आयत वीडियो न्यूनतम ~३० सेकंड • तिलावत: ${activeReciter.displayName(lang)} (EveryAyah.com) • बड़ा पाठ ऑडियो के साथ ऊपर स्क्रॉल होगा • हल्का संगीत (~१०%)"
                                 ),
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)
+                            )
+                        }
+                    } else if (selectedItemType == ShareCardItemType.DUA) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+                            shape = RoundedCornerShape(10.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("dua_video_music_note")
+                        ) {
+                            Text(
+                                text = duaVideoMusicOnlyNote(lang),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Medium,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -1782,33 +1798,81 @@ fun DailyShareSheet(
                         }
                     }
 
-                    // Full-Screen Video + Music Preview Popup Button
-                    FilledTonalButton(
-                        onClick = {
-                            auditioningMusic = null
-                            showFullScreenPreview = true
-                        },
-                        enabled = !isEncodingVideo,
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 52.dp)
-                            .testTag("video_preview_toggle_button"),
-                        shape = RoundedCornerShape(12.dp)
+                    // Feature 1 (v1.20): Side-by-side Preview Video (real full-screen screen) + Direct Share Video
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.PlayArrow,
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = tr(lang, "প্রিভিউ দেখুন", "Preview Video"),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 2,
-                            textAlign = TextAlign.Center
-                        )
+                        FilledTonalButton(
+                            onClick = {
+                                auditioningMusic = null
+                                val req = VideoPreviewRequest(
+                                    entry = entry,
+                                    itemType = selectedItemType,
+                                    duaItem = duaItem,
+                                    passageLength = selectedPassageLength,
+                                    theme = selectedTheme,
+                                    design = selectedDesign,
+                                    fontSize = selectedFontSize,
+                                    reciter = activeReciter,
+                                    duration = selectedVideoDuration,
+                                    music = selectedVideoMusic,
+                                    volumePercent = selectedVolumePercent,
+                                    playbackSpeed = selectedPlaybackSpeed,
+                                    languageCode = lang
+                                )
+                                onDismiss()
+                                onOpenVideoPreview(req)
+                            },
+                            enabled = !isWorking && !isEncodingVideo,
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 52.dp)
+                                .testTag("video_preview_toggle_button"),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.PlayArrow,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = tr(lang, "প্রিভিউ দেখুন", "Preview Video", "प्रीव्यू देखें"),
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+
+                        Button(
+                            onClick = {
+                                generateAndHandleVideo(destination = null, saveOnly = false)
+                            },
+                            enabled = !isWorking && !isEncodingVideo,
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 52.dp)
+                                .testTag("share_video_direct_button"),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Share,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = tr(lang, "ভিডিও শেয়ার", "Share Video", "वीडियो शेयर"),
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
                     }
 
                     if (isEncodingVideo) {
@@ -2068,7 +2132,8 @@ fun DailyShareSheet(
                                         design = selectedDesign,
                                         itemType = selectedItemType,
                                         allowTallerCard = true,
-                                        ayahPassageLength = selectedPassageLength
+                                        ayahPassageLength = selectedPassageLength,
+                                        duaItem = duaItem
                                     ).bitmap
                                     DailyShareCardGenerator.saveCardAndCopyCaption(
                                         context = context,
@@ -2082,7 +2147,8 @@ fun DailyShareSheet(
                                             activeReciter.recitationCreditLine(lang)
                                         } else {
                                             null
-                                        }
+                                        },
+                                        duaItem = duaItem
                                     )
                                 }
                                 isWorking = false
@@ -2186,30 +2252,6 @@ fun DailyShareSheet(
             }
         }
     }
-
-    if (showFullScreenPreview) {
-        FullScreenVideoPreviewDialog(
-            bitmap = fullScreenStoryBitmap ?: previewBitmap,
-            entry = entry,
-            itemType = selectedItemType,
-            passageLength = selectedPassageLength,
-            theme = selectedTheme,
-            design = selectedDesign,
-            fontSize = selectedFontSize,
-            reciter = activeReciter,
-            duration = selectedVideoDuration,
-            music = selectedVideoMusic,
-            volumePercent = selectedVolumePercent,
-            playbackSpeed = selectedPlaybackSpeed,
-            onPlaybackSpeedSelected = { speed ->
-                selectedPlaybackSpeed = speed
-                onPlaybackSpeedSelected(speed)
-            },
-            languageCode = lang,
-            onStatusMessage = onStatusMessage,
-            onClose = { showFullScreenPreview = false }
-        )
-    }
 }
 
 @Composable
@@ -2297,1274 +2339,7 @@ private fun DesignThumbnailTile(
     }
 }
 
-@Composable
-internal fun FullScreenVideoPreviewDialog(
-    bitmap: Bitmap?,
-    entry: DailyInspirationEntry,
-    itemType: ShareCardItemType,
-    passageLength: AyahPassageLength,
-    theme: ShareCardTheme,
-    design: ShareCardDesign,
-    fontSize: ShareCardFontSize,
-    reciter: QuranReciter,
-    duration: ShareVideoDuration,
-    music: ShareVideoMusic,
-    volumePercent: Int,
-    playbackSpeed: AudioPlaybackSpeed,
-    onPlaybackSpeedSelected: (AudioPlaybackSpeed) -> Unit,
-    languageCode: String,
-    onStatusMessage: (String) -> Unit = {},
-    onClose: () -> Unit
-) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var recitationFiles by remember(entry.dateKey, entry.slot, itemType, passageLength, reciter) {
-        mutableStateOf<List<File>?>(null)
-    }
-    var resolvedPassage by remember(entry.dateKey, entry.slot, itemType, passageLength, reciter) {
-        mutableStateOf<DailyAyahPassage?>(null)
-    }
-    var resolvedAyahDurationsMs by remember(entry.dateKey, entry.slot, itemType, passageLength, reciter) {
-        mutableStateOf<List<Long>>(emptyList())
-    }
-    var resolvedDurationSec by remember(entry.dateKey, entry.slot, itemType, passageLength, reciter, duration) {
-        mutableIntStateOf(
-            ShareCardVideoGenerator.computeEffectiveVideoDurationSeconds(
-                requestedSeconds = duration.seconds,
-                recitationDurationSeconds = null,
-                itemType = itemType,
-                passageLength = passageLength
-            )
-        )
-    }
-    var recitationLoading by remember(entry.dateKey, entry.slot, itemType, passageLength, reciter) {
-        mutableStateOf(true)
-    }
-    var recitationFailedMessage by remember(entry.dateKey, entry.slot, itemType, passageLength, reciter) {
-        mutableStateOf<String?>(null)
-    }
 
-    // Fetch EveryAyah recitation bundle (Ayah) OR cached/hosted Bangla narration .opus (Hadith)
-    LaunchedEffect(entry.dateKey, entry.slot, itemType, passageLength, reciter) {
-        recitationLoading = true
-        recitationFailedMessage = null
-        if (itemType == ShareCardItemType.AYAH) {
-            val bundleRes = withContext(Dispatchers.IO) {
-                ShareCardVideoGenerator.fetchVideoRecitationBundle(
-                    context = context,
-                    startAyah = entry.ayah,
-                    reciter = reciter,
-                    minTargetSeconds = ShareCardVideoGenerator.MIN_AYAH_VIDEO_DURATION_SECONDS.toDouble(),
-                    passageLength = passageLength
-                )
-            }
-            recitationLoading = false
-            when (bundleRes) {
-                is RecitationVideoBundleResult.Success -> {
-                    resolvedPassage = bundleRes.passage
-                    recitationFiles = bundleRes.files
-                    resolvedAyahDurationsMs = bundleRes.ayahDurationsMs
-                    resolvedDurationSec = ShareCardVideoGenerator.computeEffectiveVideoDurationSeconds(
-                        requestedSeconds = duration.seconds,
-                        recitationDurationSeconds = bundleRes.totalRecitationSeconds,
-                        itemType = ShareCardItemType.AYAH,
-                        passageLength = passageLength
-                    )
-                    recitationFailedMessage = null
-                }
-                is RecitationVideoBundleResult.Failure -> {
-                    resolvedPassage = bundleRes.fallbackPassage
-                    recitationFiles = emptyList()
-                    resolvedAyahDurationsMs = emptyList()
-                    resolvedDurationSec = ShareCardVideoGenerator.computeEffectiveVideoDurationSeconds(
-                        requestedSeconds = duration.seconds,
-                        recitationDurationSeconds = null,
-                        itemType = ShareCardItemType.AYAH,
-                        passageLength = passageLength
-                    )
-                    recitationFailedMessage = ShareCardVideoGenerator.recitationDownloadFailedMessage(languageCode)
-                }
-            }
-        } else {
-            val narrationRes = withContext(Dispatchers.IO) {
-                HadithAudioRepository.fetchOrGetCachedHadithAudio(
-                    context = context,
-                    hadithId = entry.hadith.id,
-                    languageCode = languageCode
-                )
-            }
-            recitationLoading = false
-            when (narrationRes) {
-                is HadithAudioFetchResult.Success -> {
-                    recitationFiles = listOf(narrationRes.file)
-                    resolvedPassage = null
-                    val measuredMs = withContext(Dispatchers.IO) {
-                        ShareCardVideoGenerator.measureAudioFileDurationMs(narrationRes.file)
-                    } ?: (duration.seconds * 1000L)
-                    resolvedAyahDurationsMs = listOf(measuredMs)
-                    resolvedDurationSec = ShareCardVideoGenerator.computeEffectiveVideoDurationSeconds(
-                        requestedSeconds = duration.seconds,
-                        recitationDurationSeconds = measuredMs / 1000.0,
-                        itemType = ShareCardItemType.HADITH
-                    )
-                    recitationFailedMessage = null
-                }
-                is HadithAudioFetchResult.ComingSoon -> {
-                    recitationFiles = emptyList()
-                    resolvedPassage = null
-                    resolvedAyahDurationsMs = emptyList()
-                    resolvedDurationSec = duration.seconds
-                    recitationFailedMessage = HadithAudioRepository.videoFallbackComingSoonMessage(languageCode)
-                }
-            }
-        }
-    }
-
-    // Build live scrolling renderer for Ayah previews (and Hadith previews when narration .opus exists)
-    var scrollingRenderer by remember { mutableStateOf<AyahScrollingVideoRenderer?>(null) }
-    val hasRecitation = !recitationFiles.isNullOrEmpty()
-
-    LaunchedEffect(
-        itemType,
-        resolvedPassage,
-        resolvedAyahDurationsMs,
-        resolvedDurationSec,
-        hasRecitation,
-        theme,
-        design,
-        fontSize,
-        languageCode,
-        reciter
-    ) {
-        val old = scrollingRenderer
-        if (itemType == ShareCardItemType.AYAH && resolvedPassage != null) {
-            val credit = if (hasRecitation) reciter.recitationCreditLine(languageCode) else null
-            val created = withContext(Dispatchers.Default) {
-                AyahScrollingVideoRenderer.create(
-                    context = context,
-                    entry = entry,
-                    passage = resolvedPassage!!,
-                    languageCode = languageCode,
-                    theme = theme,
-                    design = design,
-                    fontSize = fontSize,
-                    reciterCreditLine = credit,
-                    ayahDurationsMs = resolvedAyahDurationsMs,
-                    totalDurationSeconds = resolvedDurationSec,
-                    hasRecitationTiming = hasRecitation
-                )
-            }
-            scrollingRenderer = created
-            old?.recycle()
-        } else if (itemType == ShareCardItemType.HADITH && hasRecitation) {
-            val created = withContext(Dispatchers.Default) {
-                AyahScrollingVideoRenderer.createForHadith(
-                    context = context,
-                    entry = entry,
-                    languageCode = languageCode,
-                    theme = theme,
-                    fontSize = fontSize,
-                    design = design,
-                    totalDurationSeconds = resolvedDurationSec,
-                    narrationDurationMs = resolvedAyahDurationsMs.firstOrNull()
-                )
-            }
-            scrollingRenderer = created
-            old?.recycle()
-        } else {
-            scrollingRenderer = null
-            old?.recycle()
-        }
-    }
-
-    DisposableEffect(Unit) {
-        onDispose {
-            runCatching { scrollingRenderer?.recycle() }
-            scrollingRenderer = null
-        }
-    }
-
-    var showSharePicker by remember { mutableStateOf(false) }
-    var isEncodingForShare by remember { mutableStateOf(false) }
-    var shareEncodingProgress by remember { mutableFloatStateOf(0f) }
-    var previewShareNotice by remember { mutableStateOf<String?>(null) }
-    var cachedPreviewMp4 by remember(
-        entry.dateKey,
-        entry.slot,
-        itemType,
-        passageLength,
-        theme,
-        design,
-        fontSize,
-        reciter,
-        duration,
-        music,
-        volumePercent,
-        languageCode,
-        recitationFiles
-    ) {
-        mutableStateOf<File?>(null)
-    }
-
-    val previewSharePlatforms = remember(itemType) {
-        SocialSharePlatform.availableFor(isVideo = true, itemType = itemType)
-    }
-
-    fun sharePreviewedVideo(platform: SocialSharePlatform?) {
-        if (isEncodingForShare) return
-        if (recitationLoading) {
-            val waitMsg = tr(
-                languageCode,
-                "অডিও লোড হচ্ছে, এক মুহূর্ত অপেক্ষা করুন...",
-                "Audio is still loading, please wait a moment...",
-                "ऑडियो लोड हो रहा है, कृपया एक क्षण प्रतीक्षा करें..."
-            )
-            previewShareNotice = waitMsg
-            onStatusMessage(waitMsg)
-            return
-        }
-        previewShareNotice = null
-        scope.launch {
-            val activeFiles = recitationFiles.orEmpty()
-            val effectiveMusic = if (activeFiles.isEmpty() && music == ShareVideoMusic.NO_MUSIC) {
-                ShareVideoMusic.DEFAULT
-            } else {
-                music
-            }
-            val reciterCreditForVideo = if (itemType == ShareCardItemType.AYAH && activeFiles.isNotEmpty()) {
-                reciter.recitationCreditLine(languageCode)
-            } else {
-                null
-            }
-            val activePassage = resolvedPassage ?: if (itemType == ShareCardItemType.AYAH) {
-                DailyInspirationCatalog.buildAyahPassage(entry.ayah, passageLength)
-            } else {
-                null
-            }
-
-            val videoFile: File = cachedPreviewMp4?.takeIf { it.exists() && it.length() > 1024L } ?: run {
-                isEncodingForShare = true
-                shareEncodingProgress = 0.06f
-                val encodedRes = withContext(Dispatchers.Default) {
-                    val storyBitmap = DailyShareCardGenerator.renderDailyCard(
-                        context = context,
-                        entry = entry,
-                        languageCode = languageCode,
-                        format = ShareCardFormat.STORY,
-                        theme = theme,
-                        fontSize = fontSize,
-                        design = design,
-                        itemType = itemType,
-                        allowTallerCard = false,
-                        reciterCreditLine = reciterCreditForVideo,
-                        ayahPassageOverride = activePassage,
-                        ayahPassageLength = passageLength
-                    ).bitmap
-
-                    val scrollingFactory: ((Int, List<Long>) -> AyahScrollingVideoRenderer)? =
-                        if (itemType == ShareCardItemType.AYAH && activePassage != null) {
-                            { effectiveSec, decodedDurations ->
-                                val finalDurations = if (decodedDurations.size == activePassage.ayahs.size) {
-                                    decodedDurations
-                                } else {
-                                    resolvedAyahDurationsMs
-                                }
-                                AyahScrollingVideoRenderer.create(
-                                    context = context,
-                                    entry = entry,
-                                    passage = activePassage,
-                                    languageCode = languageCode,
-                                    theme = theme,
-                                    design = design,
-                                    fontSize = fontSize,
-                                    reciterCreditLine = reciterCreditForVideo,
-                                    ayahDurationsMs = finalDurations,
-                                    totalDurationSeconds = effectiveSec,
-                                    hasRecitationTiming = activeFiles.isNotEmpty()
-                                )
-                            }
-                        } else if (itemType == ShareCardItemType.HADITH && activeFiles.isNotEmpty()) {
-                            { effectiveSec, decodedDurations ->
-                                AyahScrollingVideoRenderer.createForHadith(
-                                    context = context,
-                                    entry = entry,
-                                    languageCode = languageCode,
-                                    theme = theme,
-                                    fontSize = fontSize,
-                                    design = design,
-                                    totalDurationSeconds = effectiveSec,
-                                    narrationDurationMs = decodedDurations.firstOrNull()
-                                )
-                            }
-                        } else {
-                            null
-                        }
-
-                    ShareCardVideoGenerator.generateVideoMp4(
-                        context = context,
-                        cardBitmap = storyBitmap,
-                        dateKey = entry.dateKey,
-                        duration = duration,
-                        music = effectiveMusic,
-                        volumePercent = volumePercent,
-                        itemType = itemType,
-                        recitationFiles = activeFiles,
-                        passageLength = passageLength,
-                        scrollingRendererFactory = scrollingFactory,
-                        onProgress = { p -> shareEncodingProgress = (0.06f + p * 0.94f).coerceIn(0.06f, 1f) }
-                    )
-                }
-                isEncodingForShare = false
-                shareEncodingProgress = 0f
-                if (encodedRes.isFailure) {
-                    val err = tr(
-                        languageCode,
-                        "ভিডিও তৈরি করা যায়নি। আবার চেষ্টা করুন।",
-                        "Could not prepare MP4 video. Please try again.",
-                        "MP4 वीडियो तैयार नहीं हो सका। कृपया फिर से प्रयास करें।"
-                    )
-                    previewShareNotice = err
-                    onStatusMessage(err)
-                    return@launch
-                }
-                encodedRes.getOrThrow().also { cachedPreviewMp4 = it }
-            }
-
-            val outcome = ShareCardVideoGenerator.sharePreviewVideoFile(
-                context = context,
-                platform = platform,
-                videoFile = videoFile,
-                entry = entry,
-                languageCode = languageCode,
-                itemType = itemType,
-                reciterCreditLine = reciterCreditForVideo,
-                ayahPassageOverride = activePassage,
-                ayahPassageLength = passageLength
-            )
-            when (outcome) {
-                is SocialShareOutcome.Launched -> {
-                    if (platform == SocialSharePlatform.YOUTUBE) {
-                        val ytMsg = tr(
-                            languageCode,
-                            "YouTube খোলা হয়েছে — শিরোনাম ও বিবরণ ক্লিপবোর্ডে কপি করা হয়েছে",
-                            "Opened YouTube — title & description copied to clipboard",
-                            "YouTube खोला गया — शीर्षक और विवरण क्लिपबोर्ड पर कॉपी किए गए"
-                        )
-                        previewShareNotice = ytMsg
-                        onStatusMessage(ytMsg)
-                    }
-                    showSharePicker = false
-                }
-                is SocialShareOutcome.NotInstalledFallbackOpened -> {
-                    previewShareNotice = outcome.message
-                    onStatusMessage(outcome.message)
-                }
-                is SocialShareOutcome.Failed -> {
-                    previewShareNotice = outcome.message
-                    onStatusMessage(outcome.message)
-                }
-            }
-        }
-    }
-
-    Dialog(
-        onDismissRequest = {
-            if (showSharePicker) {
-                showSharePicker = false
-            } else {
-                onClose()
-            }
-        },
-        properties = DialogProperties(
-            usePlatformDefaultWidth = false,
-            decorFitsSystemWindows = true,
-            dismissOnBackPress = true,
-            dismissOnClickOutside = false
-        )
-    ) {
-        val dialogView = LocalView.current
-        SideEffect {
-            (dialogView.parent as? DialogWindowProvider)?.window?.let { dialogWindow ->
-                WindowCompat.setDecorFitsSystemWindows(dialogWindow, true)
-                dialogWindow.clearFlags(WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS)
-                dialogWindow.setLayout(
-                    WindowManager.LayoutParams.MATCH_PARENT,
-                    WindowManager.LayoutParams.MATCH_PARENT
-                )
-                dialogWindow.setGravity(Gravity.FILL)
-                dialogWindow.setBackgroundDrawableResource(android.R.color.black)
-                dialogWindow.setDimAmount(1f)
-            }
-        }
-        BackHandler(
-            onBack = {
-                if (showSharePicker) {
-                    showSharePicker = false
-                } else {
-                    onClose()
-                }
-            }
-        )
-
-        // Background music player (full chosen volume for fallback; soft ~10% underneath recitation/narration)
-        DisposableEffect(music, volumePercent, hasRecitation) {
-            var musicPlayer: MediaPlayer? = null
-            val resId = music.rawResId
-            if (resId != null) {
-                val gain = if (hasRecitation) {
-                    ShareCardVideoGenerator.RECITATION_UNDERLAY_MUSIC_GAIN
-                } else {
-                    ShareCardVideoGenerator.volumePercentToGain(volumePercent)
-                }
-                musicPlayer = runCatching {
-                    MediaPlayer.create(context, resId)?.apply {
-                        isLooping = true
-                        setVolume(gain, gain)
-                        start()
-                    }
-                }.getOrNull()
-            }
-            onDispose {
-                runCatching {
-                    if (musicPlayer?.isPlaying == true) {
-                        musicPlayer.stop()
-                    }
-                    musicPlayer?.release()
-                }
-            }
-        }
-
-        // Sequential EveryAyah recitation / Hadith narration player at FULL volume (1.0f) + live speed + clock sync
-        var activeRecitationPlayer by remember { mutableStateOf<MediaPlayer?>(null) }
-        var activeAyahOffsetMs by remember { mutableLongStateOf(0L) }
-        var recitationCompleted by remember { mutableStateOf(false) }
-
-        LaunchedEffect(playbackSpeed, activeRecitationPlayer) {
-            val p = activeRecitationPlayer ?: return@LaunchedEffect
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                runCatching {
-                    val params = p.playbackParams
-                    params.speed = playbackSpeed.rate
-                    p.playbackParams = params
-                }
-            }
-        }
-
-        DisposableEffect(recitationFiles, resolvedAyahDurationsMs) {
-            val files = recitationFiles.orEmpty()
-            val durs = resolvedAyahDurationsMs
-            var currentPlayer: MediaPlayer? = null
-            var disposed = false
-            recitationCompleted = false
-
-            fun cumulativeOffsetBefore(index: Int): Long {
-                var sum = 0L
-                for (i in 0 until index) {
-                    sum += durs.getOrElse(i) { 4_000L } + 260L
-                }
-                return sum
-            }
-
-            fun playAt(index: Int) {
-                if (disposed || index !in files.indices) return
-                runCatching {
-                    currentPlayer?.stop()
-                    currentPlayer?.release()
-                }
-                val file = files[index]
-                activeAyahOffsetMs = cumulativeOffsetBefore(index)
-                currentPlayer = runCatching {
-                    MediaPlayer().apply {
-                        setDataSource(file.absolutePath)
-                        setVolume(1.0f, 1.0f)
-                        setOnCompletionListener {
-                            if (!disposed) {
-                                val nextIdx = index + 1
-                                if (nextIdx in files.indices) {
-                                    playAt(nextIdx)
-                                } else {
-                                    recitationCompleted = true
-                                }
-                            }
-                        }
-                        prepare()
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                            runCatching {
-                                val params = playbackParams
-                                params.speed = playbackSpeed.rate
-                                playbackParams = params
-                            }
-                        }
-                        if (!disposed) {
-                            start()
-                        }
-                    }
-                }.getOrNull()
-                activeRecitationPlayer = currentPlayer
-            }
-
-            if (files.isNotEmpty()) {
-                playAt(0)
-            }
-
-            onDispose {
-                disposed = true
-                runCatching {
-                    if (currentPlayer?.isPlaying == true) {
-                        currentPlayer?.stop()
-                    }
-                    currentPlayer?.release()
-                }
-                currentPlayer = null
-                activeRecitationPlayer = null
-            }
-        }
-
-        // Live preview clock synced to real MediaPlayer position (or smooth duration clock when offline / music-only)
-        val totalPreviewMs = (scrollingRenderer?.totalDurationMs ?: (resolvedDurationSec.toLong() * 1_000L))
-            .coerceAtLeast(1_000L)
-        var previewTimeMs by remember { mutableLongStateOf(0L) }
-        LaunchedEffect(scrollingRenderer, hasRecitation, resolvedDurationSec, playbackSpeed) {
-            val startFrameMs = withFrameMillis { it }
-            while (true) {
-                val frameNow = withFrameMillis { it }
-                previewTimeMs = if (hasRecitation) {
-                    val p = activeRecitationPlayer
-                    if (recitationCompleted) {
-                        totalPreviewMs
-                    } else {
-                        val pos = runCatching { p?.currentPosition?.toLong() ?: 0L }.getOrDefault(0L)
-                        (activeAyahOffsetMs + pos).coerceIn(0L, totalPreviewMs)
-                    }
-                } else {
-                    val scaledElapsed = ((frameNow - startFrameMs) * playbackSpeed.rate).toLong()
-                    scaledElapsed % totalPreviewMs
-                }
-            }
-        }
-
-        val transition = rememberInfiniteTransition(label = "fullscreen_ken_burns")
-        val kenBurnsZoom by transition.animateFloat(
-            initialValue = 1.0f,
-            targetValue = 1.06f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis = 6500, easing = LinearEasing),
-                repeatMode = RepeatMode.Reverse
-            ),
-            label = "fullscreen_zoom"
-        )
-
-        val badgeText = when {
-            recitationLoading -> if (itemType == ShareCardItemType.AYAH) {
-                tr(
-                    languageCode,
-                    "তেলাওয়াত লোড হচ্ছে...",
-                    "Loading recitation...",
-                    "तिलावत लोड हो रही है..."
-                )
-            } else {
-                tr(
-                    languageCode,
-                    "হাদিস অডিও লোড হচ্ছে...",
-                    "Loading Hadith audio...",
-                    "हदीस ऑडियो लोड हो रहा है..."
-                )
-            }
-            hasRecitation -> {
-                val durStr = "${BanglaUtils.formatNumber(resolvedDurationSec, languageCode)}s"
-                val musicPart = if (music.rawResId != null) " + ${music.label(languageCode)}" else ""
-                val voiceLabel = if (itemType == ShareCardItemType.AYAH) {
-                    reciter.displayName(languageCode)
-                } else {
-                    tr(
-                        languageCode,
-                        "বাংলা হাদিস অডিও",
-                        "Bangla Hadith Audio",
-                        "बांग्ला हदीस ऑडियो"
-                    )
-                }
-                "$durStr • $voiceLabel$musicPart"
-            }
-            else -> {
-                val volSuffix = if (music.rawResId != null) {
-                    " • ${BanglaUtils.formatNumber(volumePercent, languageCode)}%"
-                } else {
-                    ""
-                }
-                "${BanglaUtils.formatNumber(resolvedDurationSec, languageCode)}s • ${music.label(languageCode)}$volSuffix"
-            }
-        }
-
-        val reciterCreditForCopy = if (itemType == ShareCardItemType.AYAH && hasRecitation) {
-            reciter.recitationCreditLine(languageCode)
-        } else {
-            null
-        }
-        val activePassageForCopy = resolvedPassage ?: if (itemType == ShareCardItemType.AYAH) {
-            DailyInspirationCatalog.buildAyahPassage(entry.ayah, passageLength)
-        } else {
-            null
-        }
-
-        FullScreenVideoPreviewContent(
-            languageCode = languageCode,
-            badgeText = badgeText,
-            bitmap = bitmap,
-            scrollingRenderer = scrollingRenderer,
-            previewTimeMs = previewTimeMs,
-            totalDurationMs = totalPreviewMs,
-            kenBurnsZoom = kenBurnsZoom,
-            playbackSpeed = playbackSpeed,
-            onPlaybackSpeedSelected = onPlaybackSpeedSelected,
-            recitationFailedMessage = recitationFailedMessage,
-            previewShareNotice = previewShareNotice,
-            shortenedPassageNote = activePassageForCopy?.shortenedNotice(languageCode),
-            ayahCountIndicator = activePassageForCopy?.ayahCountIndicator(languageCode),
-            showSharePicker = showSharePicker,
-            onToggleSharePicker = { showSharePicker = !showSharePicker },
-            onCloseSharePicker = { showSharePicker = false },
-            isEncodingForShare = isEncodingForShare,
-            shareEncodingProgress = shareEncodingProgress,
-            previewSharePlatforms = previewSharePlatforms,
-            onSharePlatform = { platform -> sharePreviewedVideo(platform) },
-            onCopyPlatformCaption = { captionFormat ->
-                val captionText = entry.formatPlatformShareText(
-                    platform = captionFormat,
-                    itemType = itemType,
-                    lang = languageCode,
-                    reciterCreditLine = reciterCreditForCopy,
-                    ayahPassageOverride = activePassageForCopy,
-                    ayahPassageLength = passageLength
-                )
-                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                clipboard?.setPrimaryClip(
-                    ClipData.newPlainText("Nur Bangla ${captionFormat.labelEn}", captionText)
-                )
-                val copiedMsg = tr(
-                    languageCode,
-                    "${captionFormat.label(languageCode)} লেখা কপি হয়েছে",
-                    "${captionFormat.label(languageCode)} text copied",
-                    "${captionFormat.label(languageCode)} टेक्स्ट कॉपी हो गया"
-                )
-                previewShareNotice = copiedMsg
-                onStatusMessage(copiedMsg)
-            },
-            onClose = onClose
-        )
-    }
-}
-
-/**
- * Formats millisecond timestamp into concise `m:ss` localized text (e.g. `0:12`, `১:০০`)
- * used exclusively by the Preview-Only progress bar (never burned into exported MP4 frames).
- */
-internal fun formatPreviewTimeMmSs(timeMs: Long, lang: String): String {
-    val totalSec = (timeMs.coerceAtLeast(0L) / 1_000L).toInt()
-    val mins = totalSec / 60
-    val secs = totalSec % 60
-    val raw = "%d:%02d".format(mins, secs)
-    return when (com.example.util.normalizeLanguageCode(lang)) {
-        com.example.util.LANG_BN -> BanglaUtils.toBanglaDigits(raw)
-        com.example.util.LANG_HI -> BanglaUtils.toHindiDigits(raw)
-        else -> raw
-    }
-}
-
-/**
- * Pure 3-zone full-screen video preview layout (extracted for deterministic phone-size layout
- * testing with simulated status + navigation bar insets):
- * - Zone 1 (Top Bar): audio/reciter status pill + 48dp Close (X) button
- * - Zone 2 (Center Canvas): `BoxWithConstraints` explicitly fits the 9:16 preview inside the
- *   remaining height & width so it can NEVER push Zone 3 off-screen on any real phone!
- * - Zone 3 (Bottom Control Bar): Preview-ONLY progress bar + `elapsed / total` timer + playback
- *   speed selector (`0.75x..1.5x`) + prominent always-visible Share button.
- */
-@Composable
-internal fun FullScreenVideoPreviewContent(
-    languageCode: String,
-    badgeText: String,
-    bitmap: Bitmap?,
-    scrollingRenderer: AyahScrollingVideoRenderer?,
-    previewTimeMs: Long,
-    totalDurationMs: Long,
-    kenBurnsZoom: Float,
-    playbackSpeed: AudioPlaybackSpeed,
-    onPlaybackSpeedSelected: (AudioPlaybackSpeed) -> Unit,
-    recitationFailedMessage: String?,
-    previewShareNotice: String?,
-    shortenedPassageNote: String?,
-    showSharePicker: Boolean,
-    onToggleSharePicker: () -> Unit,
-    onCloseSharePicker: () -> Unit,
-    isEncodingForShare: Boolean,
-    shareEncodingProgress: Float,
-    previewSharePlatforms: List<SocialSharePlatform>,
-    onSharePlatform: (SocialSharePlatform?) -> Unit,
-    onCopyPlatformCaption: (ShareCaptionFormat) -> Unit,
-    onClose: () -> Unit,
-    extraTopInset: Dp = 0.dp,
-    extraBottomInset: Dp = 0.dp,
-    ayahCountIndicator: String? = null
-) {
-    val safeTotalMs = totalDurationMs.coerceAtLeast(1_000L)
-    val clampedTimeMs = previewTimeMs.coerceIn(0L, safeTotalMs)
-    val progressFraction = (clampedTimeMs.toFloat() / safeTotalMs.toFloat()).coerceIn(0f, 1f)
-    val progressTimeLabel = "${formatPreviewTimeMmSs(clampedTimeMs, languageCode)} / ${formatPreviewTimeMmSs(safeTotalMs, languageCode)}"
-    var selectedPreviewCopyFormat by remember { mutableStateOf(ShareCaptionFormat.FACEBOOK_REEL) }
-
-    Scaffold(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color.Black)
-            .padding(top = extraTopInset, bottom = extraBottomInset)
-            .testTag("fullscreen_video_preview_dialog"),
-        containerColor = Color.Black,
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        topBar = {
-            // Zone 1: Pinned Top Bar (audio/reciter status pill + Close X button)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(Color.Black)
-                    .statusBarsPadding()
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Surface(
-                    color = Color.Black.copy(alpha = 0.78f),
-                    shape = RoundedCornerShape(20.dp),
-                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.28f)),
-                    modifier = Modifier.weight(1f, fill = false)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.MusicNote,
-                            contentDescription = null,
-                            tint = Color(0xFFFFD875),
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Text(
-                            text = badgeText,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = Color.White,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.width(10.dp))
-
-                IconButton(
-                    onClick = onClose,
-                    modifier = Modifier
-                        .size(48.dp)
-                        .minimumInteractiveComponentSize()
-                        .background(Color.Black.copy(alpha = 0.78f), CircleShape)
-                        .border(1.dp, Color.White.copy(alpha = 0.4f), CircleShape)
-                        .testTag("fullscreen_preview_close_x")
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = tr(languageCode, "প্রিভিউ বন্ধ করুন", "Close preview"),
-                        tint = Color.White
-                    )
-                }
-            }
-        },
-        bottomBar = {
-            // Zone 3: Strictly Pinned Bottom Control Bar OUTSIDE the card area.
-            // Guaranteed visible on ALL real phones (status + nav bar aware; NEVER pushed off-screen by the 9:16 card).
-            Surface(
-                color = Color(0xFF12161B),
-                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.16f)),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .navigationBarsPadding()
-                    .testTag("fullscreen_preview_bottom_bar")
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    // Preview-ONLY live progress bar + current / total time (e.g. 0:12 / 1:00)
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        LinearProgressIndicator(
-                            progress = { progressFraction },
-                            color = Color(0xFFFFD875),
-                            trackColor = Color.White.copy(alpha = 0.22f),
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(5.dp)
-                                .clip(RoundedCornerShape(3.dp))
-                                .testTag("preview_progress_bar")
-                        )
-                        Text(
-                            text = progressTimeLabel,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = Color.White,
-                            maxLines = 1,
-                            softWrap = false,
-                            modifier = Modifier.testTag("preview_progress_time")
-                        )
-                    }
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        // Playback Speed Bar (0.75x / 1x / 1.25x / 1.5x)
-                        Surface(
-                            color = Color.Black.copy(alpha = 0.72f),
-                            shape = RoundedCornerShape(14.dp),
-                            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.24f)),
-                            modifier = Modifier
-                                .weight(1f)
-                                .testTag("preview_playback_speed_bar")
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 4.dp, vertical = 4.dp),
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                AudioPlaybackSpeed.entries.forEach { speed ->
-                                    val selected = playbackSpeed == speed
-                                    Surface(
-                                        onClick = { onPlaybackSpeedSelected(speed) },
-                                        color = if (selected) Color(0xFFFFD875) else Color.White.copy(alpha = 0.14f),
-                                        shape = RoundedCornerShape(10.dp),
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .height(40.dp)
-                                            .testTag("preview_speed_${speed.label}")
-                                    ) {
-                                        Box(contentAlignment = Alignment.Center) {
-                                            Text(
-                                                text = speed.label,
-                                                fontSize = 11.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                color = if (selected) Color.Black else Color.White,
-                                                maxLines = 1,
-                                                softWrap = false
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
-                        // Prominent Always-Visible Share Button (side-by-side with speed control)
-                        Button(
-                            onClick = onToggleSharePicker,
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFFFFD875),
-                                contentColor = Color.Black
-                            ),
-                            shape = RoundedCornerShape(14.dp),
-                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                            modifier = Modifier
-                                .height(48.dp)
-                                .testTag("fullscreen_preview_share_button")
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Share,
-                                contentDescription = tr(languageCode, "ভিডিও শেয়ার করুন", "Share video", "वीडियो शेयर करें"),
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = tr(languageCode, "শেয়ার", "Share", "शेयर"),
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                softWrap = false
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    ) { innerPadding ->
-        // Zone 2: Center Video Preview Card strictly constrained inside Scaffold innerPadding
-        BoxWithConstraints(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .clipToBounds()
-                .background(Color.Black),
-            contentAlignment = Alignment.Center
-        ) {
-            val videoAspect = ShareCardVideoGenerator.VIDEO_WIDTH.toFloat() /
-                ShareCardVideoGenerator.VIDEO_HEIGHT.toFloat()
-            val availW = (maxWidth - 16.dp).coerceAtLeast(0.dp)
-            val availH = (maxHeight - 8.dp).coerceAtLeast(0.dp)
-            val fittedW = minOf(availW, availH * videoAspect)
-            val fittedH = minOf(availH, if (videoAspect > 0f) fittedW / videoAspect else 0.dp)
-
-            if (scrollingRenderer != null) {
-                Canvas(
-                    modifier = Modifier
-                        .size(width = fittedW, height = fittedH)
-                        .clip(RoundedCornerShape(16.dp))
-                        .testTag("fullscreen_ayah_scrolling_canvas")
-                ) {
-                    val scaleX = size.width / ShareCardVideoGenerator.VIDEO_WIDTH.toFloat()
-                    val scaleY = size.height / ShareCardVideoGenerator.VIDEO_HEIGHT.toFloat()
-                    drawIntoCanvas { composeCanvas ->
-                        val native = composeCanvas.nativeCanvas
-                        native.save()
-                        native.scale(scaleX, scaleY)
-                        scrollingRenderer.drawFrameAt(native, clampedTimeMs)
-                        native.restore()
-                    }
-                }
-            } else if (bitmap != null) {
-                Image(
-                    bitmap = bitmap.asImageBitmap(),
-                    contentDescription = tr(languageCode, "ভিডিও প্রিভিউ", "Full-screen video preview"),
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier
-                        .size(width = fittedW, height = fittedH)
-                        .clip(RoundedCornerShape(16.dp))
-                        .graphicsLayer {
-                            scaleX = kenBurnsZoom
-                            scaleY = kenBurnsZoom
-                        }
-                )
-            } else {
-                CircularProgressIndicator(
-                    color = Color.White,
-                    modifier = Modifier.align(Alignment.Center)
-                )
-            }
-
-            // Compact overlay banners at top of center pane (never push bottom bar off-screen)
-            Column(
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                ayahCountIndicator?.takeIf { it.isNotBlank() }?.let { countText ->
-                    Surface(
-                        color = Color(0xCC122B23),
-                        shape = RoundedCornerShape(10.dp),
-                        border = BorderStroke(1.dp, Color(0x88E8C468)),
-                        modifier = Modifier
-                            .align(Alignment.CenterHorizontally)
-                            .testTag("fullscreen_preview_ayah_count_indicator")
-                    ) {
-                        Text(
-                            text = countText,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = Color(0xFFF3E6C3),
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                        )
-                    }
-                }
-
-                shortenedPassageNote?.let { shortNote ->
-                    Surface(
-                        color = Color(0xCC162922),
-                        shape = RoundedCornerShape(10.dp),
-                        border = BorderStroke(1.dp, Color(0x99FFD875)),
-                        modifier = Modifier
-                            .align(Alignment.CenterHorizontally)
-                            .testTag("fullscreen_preview_shortened_note")
-                    ) {
-                        Text(
-                            text = shortNote,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = Color(0xFFFFE59A),
-                            fontWeight = FontWeight.Medium,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-                        )
-                    }
-                }
-
-                recitationFailedMessage?.let { failMsg ->
-                    Surface(
-                        color = Color(0xD95D2A0C),
-                        shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, Color(0xFFFFB74D)),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(
-                            text = failMsg,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = Color.White,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                        )
-                    }
-                }
-
-                previewShareNotice?.let { noticeMsg ->
-                    Surface(
-                        color = Color(0xE6103B2C),
-                        shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, Color(0xFFFFD875)),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("fullscreen_preview_share_notice")
-                    ) {
-                        Text(
-                            text = noticeMsg,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = Color.White,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                        )
-                    }
-                }
-            }
-
-            // Share Platform Picker Panel (opened via the bottom-bar Share button)
-            if (showSharePicker) {
-                Surface(
-                    color = Color(0xF5121619),
-                    shape = RoundedCornerShape(20.dp),
-                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.28f)),
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .fillMaxWidth()
-                        .heightIn(max = (maxHeight - 12.dp).coerceAtLeast(220.dp))
-                        .padding(horizontal = 12.dp, vertical = 8.dp)
-                        .testTag("fullscreen_preview_share_panel")
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .verticalScroll(rememberScrollState())
-                            .padding(horizontal = 14.dp, vertical = 12.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = tr(
-                                    languageCode,
-                                    "প্রিভিউ ভিডিও শেয়ার করুন",
-                                    "Share Previewed Video",
-                                    "प्रीव्यू वीडियो शेयर करें"
-                                ),
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = Color(0xFFFFD875)
-                            )
-                            IconButton(
-                                onClick = onCloseSharePicker,
-                                modifier = Modifier.size(36.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Close,
-                                    contentDescription = tr(languageCode, "বন্ধ করুন", "Close"),
-                                    tint = Color.White,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
-                        }
-
-                        if (isEncodingForShare) {
-                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                LinearProgressIndicator(
-                                    progress = { shareEncodingProgress },
-                                    color = Color(0xFFFFD875),
-                                    trackColor = Color.White.copy(alpha = 0.20f),
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(6.dp)
-                                        .clip(RoundedCornerShape(4.dp))
-                                )
-                                val pct = (shareEncodingProgress * 100).toInt()
-                                Text(
-                                    text = tr(
-                                        languageCode,
-                                        "MP4 ভিডিও তৈরি হচ্ছে... ${BanglaUtils.toBanglaNumber(pct)}%",
-                                        "Preparing MP4 video... $pct%",
-                                        "MP4 वीडियो तैयार हो रहा है... ${BanglaUtils.toHindiNumber(pct)}%"
-                                    ),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = Color(0xFFFFD875),
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                            }
-                        }
-
-                        previewSharePlatforms.chunked(3).forEach { rowPlatforms ->
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                rowPlatforms.forEach { platform ->
-                                    OutlinedButton(
-                                        onClick = { onSharePlatform(platform) },
-                                        enabled = !isEncodingForShare,
-                                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
-                                        shape = RoundedCornerShape(12.dp),
-                                        colors = ButtonDefaults.outlinedButtonColors(
-                                            containerColor = Color.White.copy(alpha = 0.08f),
-                                            contentColor = Color.White
-                                        ),
-                                        border = BorderStroke(
-                                            1.2.dp,
-                                            Color(platform.badgeColorArgb).copy(alpha = 0.85f)
-                                        ),
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .height(48.dp)
-                                            .testTag("preview_social_share_${platform.id}")
-                                    ) {
-                                        Text(
-                                            text = platform.label(languageCode),
-                                            style = MaterialTheme.typography.labelMedium,
-                                            fontWeight = FontWeight.SemiBold,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    }
-                                }
-                            }
-                        }
-
-                        // Feature 8 (v1.18): Copy ready-to-post caption for any video platform
-                        val previewCopyFormats = remember {
-                            listOf(
-                                ShareCaptionFormat.FACEBOOK_REEL,
-                                ShareCaptionFormat.YOUTUBE,
-                                ShareCaptionFormat.INSTAGRAM,
-                                ShareCaptionFormat.X,
-                                ShareCaptionFormat.WHATSAPP,
-                                ShareCaptionFormat.TELEGRAM,
-                                ShareCaptionFormat.MESSENGER
-                            )
-                        }
-                        LazyRow(
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            items(previewCopyFormats, key = { it.name }) { fmt ->
-                                val isSel = selectedPreviewCopyFormat == fmt
-                                Surface(
-                                    onClick = { selectedPreviewCopyFormat = fmt },
-                                    color = if (isSel) Color(0xFFFFD875) else Color.White.copy(alpha = 0.12f),
-                                    shape = RoundedCornerShape(10.dp),
-                                    modifier = Modifier.testTag("preview_copy_chip_${fmt.name.lowercase()}")
-                                ) {
-                                    Text(
-                                        text = fmt.label(languageCode),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = if (isSel) Color.Black else Color.White,
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                                    )
-                                }
-                            }
-                        }
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            OutlinedButton(
-                                onClick = { onCopyPlatformCaption(selectedPreviewCopyFormat) },
-                                enabled = !isEncodingForShare,
-                                shape = RoundedCornerShape(12.dp),
-                                colors = ButtonDefaults.outlinedButtonColors(
-                                    containerColor = Color(0x33FFD875),
-                                    contentColor = Color(0xFFFFE59A)
-                                ),
-                                border = BorderStroke(1.dp, Color(0xFFFFD875)),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(48.dp)
-                                    .testTag("preview_copy_caption_button")
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.ContentCopy,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(
-                                    text = tr(languageCode, "কপি করুন", "Copy text", "कॉपी करें"),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-
-                            OutlinedButton(
-                                onClick = { onSharePlatform(null) },
-                                enabled = !isEncodingForShare,
-                                shape = RoundedCornerShape(12.dp),
-                                colors = ButtonDefaults.outlinedButtonColors(
-                                    containerColor = Color.White.copy(alpha = 0.12f),
-                                    contentColor = Color.White
-                                ),
-                                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.45f)),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(48.dp)
-                                    .testTag("preview_social_share_generic")
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Share,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(
-                                    text = tr(
-                                        languageCode,
-                                        "অন্যান্য অ্যাপ",
-                                        "More Apps",
-                                        "अन्य ऐप"
-                                    ),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        }
-
-                        Text(
-                            text = tr(
-                                languageCode,
-                                "YouTube নোট: ভিডিও সংযুক্ত হয়ে YouTube খুলবে; শিরোনাম ও বিবরণ কপি করা হবে — সেখানে পেস্ট করে দিন।",
-                                "YouTube note: Opens YouTube with the video file attached and copies Title/Description to clipboard to paste there.",
-                                "YouTube नोट: वीडियो फ़ाइल के साथ YouTube खुलेगा और शीर्षक/विवरण क्लिपबोर्ड पर कॉपी होंगे — वहाँ पेस्ट कर दें।"
-                            ),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = Color.White.copy(alpha = 0.78f)
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
 
 @Composable
 private fun DirectShareTargetChip(
