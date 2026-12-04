@@ -98,6 +98,14 @@ object HadithAudioRepository {
     const val DEFAULT_HADITH_AUDIO_BASE_URL: String =
         "https://github.com/ahmeddesignhouse-sys/nur-bangla-updates/releases/download/hadith-audio-v1"
 
+    /**
+     * Fallback GitHub Release base URL for Bangla Hadith narration `.opus` files
+     * beyond the 1,000-asset single-release cap (e.g. `h905.opus` .. `h999.opus`).
+     * Retried ONCE only when [DEFAULT_HADITH_AUDIO_BASE_URL] returns HTTP 404.
+     */
+    const val FALLBACK_HADITH_AUDIO_BASE_URL: String =
+        "https://github.com/ahmeddesignhouse-sys/nur-bangla-updates/releases/download/hadith-audio-v2"
+
     const val CACHE_SUBDIR: String = "hadith_audio"
     const val AUDIO_EXTENSION: String = "opus"
 
@@ -174,65 +182,105 @@ object HadithAudioRepository {
         }
 
         val urlStr = buildHadithAudioUrl(cleanId, baseUrl)
+        val fallbackUrlStr = buildHadithAudioUrl(cleanId, FALLBACK_HADITH_AUDIO_BASE_URL)
         return try {
             if (networkFetcher != null) {
                 val (code, bytes) = networkFetcher(urlStr)
-                if (code != HttpURLConnection.HTTP_OK || bytes == null || bytes.size <= 128) {
+                if (code == HttpURLConnection.HTTP_OK && bytes != null && bytes.size > 128) {
+                    writeAtomically(target, bytes)
+                    return HadithAudioFetchResult.Success(file = target, fromCache = false)
+                }
+                if (code == HttpURLConnection.HTTP_NOT_FOUND && fallbackUrlStr != urlStr) {
+                    val (fallbackCode, fallbackBytes) = networkFetcher(fallbackUrlStr)
+                    if (fallbackCode == HttpURLConnection.HTTP_OK &&
+                        fallbackBytes != null &&
+                        fallbackBytes.size > 128
+                    ) {
+                        writeAtomically(target, fallbackBytes)
+                        return HadithAudioFetchResult.Success(file = target, fromCache = false)
+                    }
                     return HadithAudioFetchResult.ComingSoon(
                         message = comingSoonMessage(languageCode),
-                        httpStatusCode = code,
-                        detail = "HTTP $code"
+                        httpStatusCode = fallbackCode,
+                        detail = "HTTP $fallbackCode"
                     )
                 }
-                writeAtomically(target, bytes)
-                return HadithAudioFetchResult.Success(file = target, fromCache = false)
+                return HadithAudioFetchResult.ComingSoon(
+                    message = comingSoonMessage(languageCode),
+                    httpStatusCode = code,
+                    detail = "HTTP $code"
+                )
             }
 
-            val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
-                connectTimeout = 9000
-                readTimeout = 15000
-                instanceFollowRedirects = true
-                requestMethod = "GET"
-                setRequestProperty("User-Agent", "NurBangla-Android/1.16")
-            }
-            try {
-                val code = conn.responseCode
-                if (code != HttpURLConnection.HTTP_OK) {
-                    return HadithAudioFetchResult.ComingSoon(
-                        message = comingSoonMessage(languageCode),
-                        httpStatusCode = code,
-                        detail = "HTTP $code"
-                    )
-                }
-                val tmp = File(target.parentFile, "${target.name}.tmp")
-                conn.inputStream.use { input ->
-                    FileOutputStream(tmp).use { out ->
-                        input.copyTo(out)
-                        out.flush()
-                    }
-                }
-                if (tmp.length() <= 128L) {
-                    tmp.delete()
-                    return HadithAudioFetchResult.ComingSoon(
-                        message = comingSoonMessage(languageCode),
-                        httpStatusCode = code,
-                        detail = "Empty audio response"
-                    )
-                }
-                if (target.exists()) target.delete()
-                if (!tmp.renameTo(target)) {
-                    tmp.copyTo(target, overwrite = true)
-                    tmp.delete()
-                }
-                HadithAudioFetchResult.Success(file = target, fromCache = false)
-            } finally {
-                conn.disconnect()
+            val primaryResult = downloadHadithAudioFromUrl(
+                urlStr = urlStr,
+                target = target,
+                languageCode = languageCode
+            )
+            if (primaryResult is HadithAudioFetchResult.ComingSoon &&
+                primaryResult.httpStatusCode == HttpURLConnection.HTTP_NOT_FOUND &&
+                fallbackUrlStr != urlStr
+            ) {
+                downloadHadithAudioFromUrl(
+                    urlStr = fallbackUrlStr,
+                    target = target,
+                    languageCode = languageCode
+                )
+            } else {
+                primaryResult
             }
         } catch (t: Throwable) {
             HadithAudioFetchResult.ComingSoon(
                 message = comingSoonMessage(languageCode),
                 detail = t.message ?: "Unavailable"
             )
+        }
+    }
+
+    private fun downloadHadithAudioFromUrl(
+        urlStr: String,
+        target: File,
+        languageCode: String
+    ): HadithAudioFetchResult {
+        val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 9000
+            readTimeout = 15000
+            instanceFollowRedirects = true
+            requestMethod = "GET"
+            setRequestProperty("User-Agent", "NurBangla-Android/1.16")
+        }
+        return try {
+            val code = conn.responseCode
+            if (code != HttpURLConnection.HTTP_OK) {
+                return HadithAudioFetchResult.ComingSoon(
+                    message = comingSoonMessage(languageCode),
+                    httpStatusCode = code,
+                    detail = "HTTP $code"
+                )
+            }
+            val tmp = File(target.parentFile, "${target.name}.tmp")
+            conn.inputStream.use { input ->
+                FileOutputStream(tmp).use { out ->
+                    input.copyTo(out)
+                    out.flush()
+                }
+            }
+            if (tmp.length() <= 128L) {
+                tmp.delete()
+                return HadithAudioFetchResult.ComingSoon(
+                    message = comingSoonMessage(languageCode),
+                    httpStatusCode = code,
+                    detail = "Empty audio response"
+                )
+            }
+            if (target.exists()) target.delete()
+            if (!tmp.renameTo(target)) {
+                tmp.copyTo(target, overwrite = true)
+                tmp.delete()
+            }
+            HadithAudioFetchResult.Success(file = target, fromCache = false)
+        } finally {
+            conn.disconnect()
         }
     }
 

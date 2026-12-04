@@ -1015,26 +1015,28 @@ internal fun FullScreenVideoPreviewContent(
                 IconButton(
                     onClick = onClose,
                     modifier = Modifier
-                        .size(48.dp)
+                        .size(50.dp)
                         .minimumInteractiveComponentSize()
-                        .background(Color.Black.copy(alpha = 0.78f), CircleShape)
-                        .border(1.dp, Color.White.copy(alpha = 0.4f), CircleShape)
+                        .background(Color.Black.copy(alpha = 0.82f), CircleShape)
+                        .border(1.2.dp, Color.White.copy(alpha = 0.48f), CircleShape)
                         .testTag("fullscreen_preview_close_x")
                 ) {
                     Icon(
                         imageVector = Icons.Default.Close,
                         contentDescription = tr(languageCode, "প্রিভিউ বন্ধ করুন", "Close preview", "प्रीव्यू बंद करें"),
-                        tint = Color.White
+                        tint = Color.White,
+                        modifier = Modifier.size(26.dp)
                     )
                 }
             }
         },
         bottomBar = {
-            // Zone 3: Material 3 Scaffold-pinned Bottom Control Bar inside the Activity window.
-            // Guaranteed visible on ALL real phones (navigationBarsPadding aware, zero Dialog window).
+            // Zone 3: Material 3 Scaffold-pinned Bottom Control Bar inside the Activity window (v1.21 enlarged).
+            // Guaranteed visible on ALL real phones (navigationBarsPadding aware, zero Dialog window)
+            // with comfortable >= 48dp touch targets for every speed chip and a prominent Share button.
             Surface(
                 color = Color(0xFF12161B),
-                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.16f)),
+                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.20f)),
                 modifier = Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding()
@@ -1043,29 +1045,29 @@ internal fun FullScreenVideoPreviewContent(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    // Preview-ONLY live progress bar + current / total time (e.g. 0:12 / 1:00)
+                    // Row 1: Preview-ONLY live progress bar (enlarged 10dp height) + crisp bold timer
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         LinearProgressIndicator(
                             progress = { progressFraction },
                             color = Color(0xFFFFD875),
-                            trackColor = Color.White.copy(alpha = 0.22f),
+                            trackColor = Color.White.copy(alpha = 0.28f),
                             modifier = Modifier
                                 .weight(1f)
-                                .height(5.dp)
-                                .clip(RoundedCornerShape(3.dp))
+                                .height(10.dp)
+                                .clip(RoundedCornerShape(5.dp))
                                 .testTag("preview_progress_bar")
                         )
                         Text(
                             text = progressTimeLabel,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
                             color = Color.White,
                             maxLines = 1,
                             softWrap = false,
@@ -1073,80 +1075,79 @@ internal fun FullScreenVideoPreviewContent(
                         )
                     }
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                    // Row 2: Full-width Playback Speed Selector (0.75x / 1x / 1.25x / 1.5x) — each chip >= 48dp tall & wide
+                    Surface(
+                        color = Color.Black.copy(alpha = 0.78f),
+                        shape = RoundedCornerShape(14.dp),
+                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.28f)),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("preview_playback_speed_bar")
                     ) {
-                        // Playback Speed Bar (0.75x / 1x / 1.25x / 1.5x)
-                        Surface(
-                            color = Color.Black.copy(alpha = 0.72f),
-                            shape = RoundedCornerShape(14.dp),
-                            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.24f)),
+                        Row(
                             modifier = Modifier
-                                .weight(1f)
-                                .testTag("preview_playback_speed_bar")
+                                .fillMaxWidth()
+                                .padding(horizontal = 6.dp, vertical = 5.dp),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 4.dp, vertical = 4.dp),
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                AudioPlaybackSpeed.entries.forEach { speed ->
-                                    val selected = playbackSpeed == speed
-                                    Surface(
-                                        onClick = { onPlaybackSpeedSelected(speed) },
-                                        color = if (selected) Color(0xFFFFD875) else Color.White.copy(alpha = 0.14f),
-                                        shape = RoundedCornerShape(10.dp),
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .height(40.dp)
-                                            .testTag("preview_speed_${speed.label}")
-                                    ) {
-                                        Box(contentAlignment = Alignment.Center) {
-                                            Text(
-                                                text = speed.label,
-                                                fontSize = 11.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                color = if (selected) Color.Black else Color.White,
-                                                maxLines = 1,
-                                                softWrap = false
-                                            )
-                                        }
+                            AudioPlaybackSpeed.entries.forEach { speed ->
+                                val selected = playbackSpeed == speed
+                                Surface(
+                                    onClick = { onPlaybackSpeedSelected(speed) },
+                                    color = if (selected) Color(0xFFFFD875) else Color.White.copy(alpha = 0.16f),
+                                    shape = RoundedCornerShape(12.dp),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .heightIn(min = 48.dp)
+                                        .height(48.dp)
+                                        .minimumInteractiveComponentSize()
+                                        .testTag("preview_speed_${speed.label}")
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Text(
+                                            text = speed.label,
+                                            fontSize = 15.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = if (selected) Color.Black else Color.White,
+                                            maxLines = 1,
+                                            softWrap = false
+                                        )
                                     }
                                 }
                             }
                         }
+                    }
 
-                        // Prominent Always-Visible Share Button (side-by-side with speed control)
-                        Button(
-                            onClick = onToggleSharePicker,
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFFFFD875),
-                                contentColor = Color.Black
-                            ),
-                            shape = RoundedCornerShape(14.dp),
-                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                            modifier = Modifier
-                                .height(48.dp)
-                                .testTag("fullscreen_preview_share_button")
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Share,
-                                contentDescription = tr(languageCode, "ভিডিও শেয়ার করুন", "Share video", "वीडियो शेयर करें"),
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = tr(languageCode, "শেয়ার", "Share", "शेयर"),
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                softWrap = false
-                            )
-                        }
+                    // Row 3: Large, prominent, always-visible Share Video button (54dp tall, full width)
+                    Button(
+                        onClick = onToggleSharePicker,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFFFFD875),
+                            contentColor = Color.Black
+                        ),
+                        shape = RoundedCornerShape(14.dp),
+                        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 54.dp)
+                            .height(54.dp)
+                            .minimumInteractiveComponentSize()
+                            .testTag("fullscreen_preview_share_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Share,
+                            contentDescription = tr(languageCode, "ভিডিও শেয়ার করুন", "Share video", "वीडियो शेयर करें"),
+                            modifier = Modifier.size(22.dp)
+                        )
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Text(
+                            text = tr(languageCode, "ভিডিও শেয়ার করুন", "Share Video", "वीडियो शेयर करें"),
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            softWrap = false
+                        )
                     }
                 }
             }

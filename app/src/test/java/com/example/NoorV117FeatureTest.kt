@@ -68,7 +68,7 @@ import java.util.Calendar
  *     and Daily Share sheet sharing the same persisted PreferencesDataStore choice.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
+@Config(sdk = [36], qualifiers = "w360dp-h800dp-xxhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class NoorV117FeatureTest {
 
