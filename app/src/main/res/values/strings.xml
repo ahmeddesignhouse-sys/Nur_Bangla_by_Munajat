@@ -11,4 +11,8 @@
     <string name="adhan_channel_desc">Daily prayer time and pre-prayer reminder notifications</string>
     <string name="widget_name">Nur Bangla Prayer Times</string>
     <string name="widget_description">Next prayer, live countdown, Sehri, Iftar &amp; Hijri date</string>
+    <string name="widget_compact_name">Nur Bangla Next Prayer (2x1)</string>
+    <string name="widget_compact_description">Compact 2x1 next prayer time &amp; live countdown</string>
+    <string name="widget_daily_name">Nur Bangla Daily Ayah &amp; Hadith</string>
+    <string name="widget_daily_description">Daily verified Quran Ayah or Hadith with Hijri date</string>
 </resources>

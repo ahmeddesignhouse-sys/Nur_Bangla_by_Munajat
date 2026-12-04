@@ -72,7 +72,12 @@ data class LocalAppSettings(
     val hajjCompletedStepIds: Set<String> = emptySet(),
     val isGuestMode: Boolean = false,
     val guestUserId: String = "",
-    val notificationPromptShown: Boolean = false
+    val notificationPromptShown: Boolean = false,
+    val prayerTrackerHistoryJson: String = "{}",
+    val jamaatTimesJson: String = "{}",
+    val quranLearningCompletedSteps: Set<String> = emptySet(),
+    val mosqueJamaatBoardsJson: String = "[]",
+    val prayerGuideGender: String = "man"
 ) {
     fun todayReadAyahKeys(todayDateKey: String): Set<String> =
         if (dailyQuranDateKey == todayDateKey) dailyQuranReadAyahKeys else emptySet()
@@ -132,6 +137,11 @@ class PreferencesDataStore(context: Context) {
         val IS_GUEST_MODE = booleanPreferencesKey("is_guest_mode")
         val GUEST_USER_ID = stringPreferencesKey("guest_user_id")
         val NOTIFICATION_PROMPT_SHOWN = booleanPreferencesKey("notification_prompt_shown")
+        val PRAYER_TRACKER_HISTORY_JSON = stringPreferencesKey("prayer_tracker_history_json")
+        val JAMAAT_TIMES_JSON = stringPreferencesKey("jamaat_times_json")
+        val QURAN_LEARNING_COMPLETED_STEPS = stringSetPreferencesKey("quran_learning_completed_steps")
+        val MOSQUE_JAMAAT_BOARDS_JSON = stringPreferencesKey("mosque_jamaat_boards_json")
+        val PRAYER_GUIDE_GENDER = stringPreferencesKey("prayer_guide_gender")
 
         fun waqtEnabledKey(waqt: WaqtType) = booleanPreferencesKey("waqt_${waqt.key}_enabled")
         fun waqtVoiceKey(waqt: WaqtType) = stringPreferencesKey("waqt_${waqt.key}_voice")
@@ -205,7 +215,12 @@ class PreferencesDataStore(context: Context) {
             hajjCompletedStepIds = prefs[Keys.HAJJ_COMPLETED_STEPS] ?: emptySet(),
             isGuestMode = prefs[Keys.IS_GUEST_MODE] ?: false,
             guestUserId = prefs[Keys.GUEST_USER_ID] ?: "",
-            notificationPromptShown = prefs[Keys.NOTIFICATION_PROMPT_SHOWN] ?: false
+            notificationPromptShown = prefs[Keys.NOTIFICATION_PROMPT_SHOWN] ?: false,
+            prayerTrackerHistoryJson = prefs[Keys.PRAYER_TRACKER_HISTORY_JSON] ?: "{}",
+            jamaatTimesJson = prefs[Keys.JAMAAT_TIMES_JSON] ?: "{}",
+            quranLearningCompletedSteps = prefs[Keys.QURAN_LEARNING_COMPLETED_STEPS] ?: emptySet(),
+            mosqueJamaatBoardsJson = prefs[Keys.MOSQUE_JAMAAT_BOARDS_JSON] ?: "[]",
+            prayerGuideGender = if (prefs[Keys.PRAYER_GUIDE_GENDER] == "woman") "woman" else "man"
         )
     }
 
@@ -487,6 +502,61 @@ class PreferencesDataStore(context: Context) {
     suspend fun resetHajjChecklist() {
         dataStore.edit { prefs ->
             prefs[Keys.HAJJ_COMPLETED_STEPS] = emptySet()
+        }
+    }
+
+    suspend fun togglePrayerTracked(dateKey: String, waqt: WaqtType): Boolean {
+        var nowChecked = false
+        dataStore.edit { prefs ->
+            val current = prefs[Keys.PRAYER_TRACKER_HISTORY_JSON] ?: "{}"
+            val (updatedJson, checked) = com.example.util.PrayerTrackerEngine.toggleWaqt(current, dateKey, waqt)
+            nowChecked = checked
+            prefs[Keys.PRAYER_TRACKER_HISTORY_JSON] = updatedJson
+        }
+        return nowChecked
+    }
+
+    suspend fun setJamaatTimesJson(json: String) {
+        dataStore.edit { prefs ->
+            prefs[Keys.JAMAAT_TIMES_JSON] = json
+        }
+    }
+
+    suspend fun setAllWaqtsAdhanVoice(voice: AdhanVoice) {
+        dataStore.edit { prefs ->
+            WaqtType.entries.forEach { waqt ->
+                prefs[Keys.waqtVoiceKey(waqt)] = voice.name
+                prefs[Keys.waqtEnabledKey(waqt)] = true
+            }
+        }
+    }
+
+    suspend fun toggleQuranLearningStep(stepId: String): Boolean {
+        var completed = false
+        dataStore.edit { prefs ->
+            val current = prefs[Keys.QURAN_LEARNING_COMPLETED_STEPS]?.toMutableSet() ?: mutableSetOf()
+            if (current.contains(stepId)) {
+                current.remove(stepId)
+                completed = false
+            } else {
+                current.add(stepId)
+                completed = true
+            }
+            prefs[Keys.QURAN_LEARNING_COMPLETED_STEPS] = current
+        }
+        return completed
+    }
+
+    suspend fun setMosqueJamaatBoardsJson(json: String) {
+        dataStore.edit { prefs ->
+            prefs[Keys.MOSQUE_JAMAAT_BOARDS_JSON] = json
+        }
+    }
+
+    suspend fun setPrayerGuideGender(gender: String) {
+        val normalized = if (gender.equals("woman", ignoreCase = true)) "woman" else "man"
+        dataStore.edit { prefs ->
+            prefs[Keys.PRAYER_GUIDE_GENDER] = normalized
         }
     }
 

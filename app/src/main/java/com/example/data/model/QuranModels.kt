@@ -9,7 +9,9 @@ data class Ayah(
     val number: Int,
     val arabic: String,
     val bangla: String,
-    val english: String = ""
+    val english: String = "",
+    val juz: Int = 1,
+    val page: Int = 1
 ) {
     fun translation(isEnglish: Boolean): String =
         if (isEnglish && english.isNotBlank()) english else bangla

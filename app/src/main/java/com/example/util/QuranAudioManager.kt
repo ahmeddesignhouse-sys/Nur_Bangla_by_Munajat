@@ -57,6 +57,24 @@ enum class QuranReciter(
         nameHi = "महमूद ख़लील अल-हुसरी",
         styleBn = "তাজবিদ • ১২৮ কেবিপিএস",
         styleEn = "Tajweed • 128 kbps"
+    ),
+    MUAIQLY(
+        id = "muaiqly",
+        everyAyahFolder = "MaherAlMuaiqly128kbps",
+        nameBn = "মাহের আল-মুআইকলি",
+        nameEn = "Maher Al-Muaiqly",
+        nameHi = "माहेर अल-मुअयक़ली",
+        styleBn = "হারামাইন • ১২৮ কেবিপিএস",
+        styleEn = "Haramain • 128 kbps"
+    ),
+    SHURAIM(
+        id = "shuraim",
+        everyAyahFolder = "Saood_ash-Shuraym_128kbps",
+        nameBn = "সাউদ আশ-শুরাইম",
+        nameEn = "Sa'ud Al-Shuraim",
+        nameHi = "सऊद अश-शुरैम",
+        styleBn = "হারামাইন • ১২৮ কেবিপিএস",
+        styleEn = "Haramain • 128 kbps"
     );
 
     fun displayName(isEnglish: Boolean): String = if (isEnglish) nameEn else nameBn

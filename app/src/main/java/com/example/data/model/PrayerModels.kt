@@ -370,6 +370,18 @@ enum class AdhanVoice(
         subtitleHi = "पूर्ण ऑफ़लाइन मस्जिद अल-अक़्सा अज़ान (~३ मिनट)",
         isFullAdhan = true
     ),
+    ADHAN_TONE(
+        titleBn = "ক্লাসিক আযান টোন (অফলাইন)",
+        titleEn = "Classic Adhan Tone (Offline)",
+        titleHi = "क्लासिक अज़ान टोन (ऑफ़लाइन)",
+        shortTitleBn = "আযান টোন",
+        shortTitleEn = "Adhan Tone",
+        shortTitleHi = "अज़ान टोन",
+        subtitleBn = "অ্যাপে সংযুক্ত সংক্ষিপ্ত আযান সুর (অফলাইন)",
+        subtitleEn = "Bundled short Adhan chime recording (offline)",
+        subtitleHi = "ऐप में संलग्न संक्षिप्त अज़ान सुर (ऑफ़लाइन)",
+        isFullAdhan = true
+    ),
     SHORT_BEEP(
         titleBn = "সংক্ষিপ্ত নোটিফিকেশন বিপ",
         titleEn = "Short Notification Beep",
@@ -405,13 +417,20 @@ enum class AdhanVoice(
     fun toLegacyAlertMode(enabled: Boolean): AdhanAlertMode {
         if (!enabled) return AdhanAlertMode.SILENT
         return when (this) {
-            MAKKAH, MADINAH, AL_AQSA -> AdhanAlertMode.FULL_ADHAN
+            MAKKAH, MADINAH, AL_AQSA, ADHAN_TONE -> AdhanAlertMode.FULL_ADHAN
             SHORT_BEEP -> AdhanAlertMode.BEEP
             SILENT_VIBRATE -> AdhanAlertMode.VIBRATE
         }
     }
 
     companion object {
+        /**
+         * Returns ONLY the azan audio recordings already bundled in res/raw/
+         * (adhan_makkah.mp3, adhan_madinah.mp3, adhan_alaqsa.mp3, adhan_tone.wav).
+         * Never downloads external/copyrighted audio.
+         */
+        fun bundledRecordings(): List<AdhanVoice> = listOf(MAKKAH, MADINAH, AL_AQSA, ADHAN_TONE)
+
         fun safeValueOf(raw: String?): AdhanVoice =
             entries.firstOrNull { it.name == raw } ?: MAKKAH
 

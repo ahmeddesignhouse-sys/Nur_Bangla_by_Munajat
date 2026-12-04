@@ -76,3 +76,51 @@ data class UserPreferencesDoc(
         "updatedAt" to FieldValue.serverTimestamp()
     )
 }
+
+@Keep
+@IgnoreExtraProperties
+data class MosqueJamaatBoardDoc(
+    @DocumentId val id: String = "",
+    val updatedByUid: String = "",
+    val mosqueName: String = "",
+    val areaLabel: String = "",
+    val fajrMinute: Long = -1L,
+    val dhuhrMinute: Long = -1L,
+    val asrMinute: Long = -1L,
+    val maghribMinute: Long = -1L,
+    val ishaMinute: Long = -1L,
+    val jumuahMinute: Long = -1L,
+    val note: String = "",
+    @ServerTimestamp val createdAt: Timestamp? = null,
+    @ServerTimestamp val updatedAt: Timestamp? = null
+) {
+    private fun clampMinute(m: Long): Long = if (m in 0L..1439L) m else -1L
+
+    fun toCreateMap(uid: String): Map<String, Any> = mapOf(
+        "updatedByUid" to uid,
+        "mosqueName" to mosqueName.trim().take(120),
+        "areaLabel" to areaLabel.trim().take(120),
+        "fajrMinute" to clampMinute(fajrMinute),
+        "dhuhrMinute" to clampMinute(dhuhrMinute),
+        "asrMinute" to clampMinute(asrMinute),
+        "maghribMinute" to clampMinute(maghribMinute),
+        "ishaMinute" to clampMinute(ishaMinute),
+        "jumuahMinute" to clampMinute(jumuahMinute),
+        "note" to note.trim().take(240),
+        "createdAt" to FieldValue.serverTimestamp(),
+        "updatedAt" to FieldValue.serverTimestamp()
+    )
+
+    fun toUpdateMap(): Map<String, Any> = mapOf(
+        "mosqueName" to mosqueName.trim().take(120),
+        "areaLabel" to areaLabel.trim().take(120),
+        "fajrMinute" to clampMinute(fajrMinute),
+        "dhuhrMinute" to clampMinute(dhuhrMinute),
+        "asrMinute" to clampMinute(asrMinute),
+        "maghribMinute" to clampMinute(maghribMinute),
+        "ishaMinute" to clampMinute(ishaMinute),
+        "jumuahMinute" to clampMinute(jumuahMinute),
+        "note" to note.trim().take(240),
+        "updatedAt" to FieldValue.serverTimestamp()
+    )
+}

@@ -1,0 +1,3152 @@
+[
+  {
+    "id": "b001",
+    "gender": "boy",
+    "arabic": "مُحَمَّد",
+    "nameBn": "মুহাম্মদ",
+    "nameEn": "Muhammad",
+    "meaningBn": "প্রশংসিত, চরম প্রশংসার যোগ্য",
+    "meaningEn": "Praised, praiseworthy"
+  },
+  {
+    "id": "b002",
+    "gender": "boy",
+    "arabic": "أَحْمَد",
+    "nameBn": "আহমদ",
+    "nameEn": "Ahmad",
+    "meaningBn": "অত্যধিক প্রশংসিত",
+    "meaningEn": "Most praised, highly commendable"
+  },
+  {
+    "id": "b003",
+    "gender": "boy",
+    "arabic": "عَبْدُ الله",
+    "nameBn": "আব্দুল্লাহ",
+    "nameEn": "Abdullah",
+    "meaningBn": "আল্লাহর বান্দা",
+    "meaningEn": "Servant of Allah"
+  },
+  {
+    "id": "b004",
+    "gender": "boy",
+    "arabic": "عَبْدُ الرَّحْمٰن",
+    "nameBn": "আব্দুর রহমান",
+    "nameEn": "Abdur Rahman",
+    "meaningBn": "পরম করুণাময়ের বান্দা",
+    "meaningEn": "Servant of the Most Merciful"
+  },
+  {
+    "id": "b005",
+    "gender": "boy",
+    "arabic": "عَبْدُ الرَّحِيم",
+    "nameBn": "আব্দুর রহীম",
+    "nameEn": "Abdur Rahim",
+    "meaningBn": "অসীম দয়ালুর বান্দা",
+    "meaningEn": "Servant of the Especially Merciful"
+  },
+  {
+    "id": "b006",
+    "gender": "boy",
+    "arabic": "عَبْدُ الْكَرِيم",
+    "nameBn": "আব্দুল করীম",
+    "nameEn": "Abdul Karim",
+    "meaningBn": "মহা সম্মানিত ও দানশীল আল্লাহর বান্দা",
+    "meaningEn": "Servant of the Most Generous"
+  },
+  {
+    "id": "b007",
+    "gender": "boy",
+    "arabic": "عَبْدُ الْعَزِيز",
+    "nameBn": "আব্দুল আযীয",
+    "nameEn": "Abdul Aziz",
+    "meaningBn": "মহাপরাক্রমশালীর বান্দা",
+    "meaningEn": "Servant of the Almighty"
+  },
+  {
+    "id": "b008",
+    "gender": "boy",
+    "arabic": "عَبْدُ الْمَلِك",
+    "nameBn": "আব্দুল মালিক",
+    "nameEn": "Abdul Malik",
+    "meaningBn": "সর্বভৌম অধিপতির বান্দা",
+    "meaningEn": "Servant of the Sovereign King"
+  },
+  {
+    "id": "b009",
+    "gender": "boy",
+    "arabic": "عَبْدُ الْحَكِيم",
+    "nameBn": "আব্দুল হাকীম",
+    "nameEn": "Abdul Hakim",
+    "meaningBn": "মহা প্রজ্ঞাময়ের বান্দা",
+    "meaningEn": "Servant of the All-Wise"
+  },
+  {
+    "id": "b010",
+    "gender": "boy",
+    "arabic": "عَبْدُ الْحَمِيد",
+    "nameBn": "আব্দুল হামিদ",
+    "nameEn": "Abdul Hamid",
+    "meaningBn": "চির প্রশংসিতের বান্দা",
+    "meaningEn": "Servant of the Praiseworthy"
+  },
+  {
+    "id": "b011",
+    "gender": "boy",
+    "arabic": "عَبْدُ الْعَلِيم",
+    "nameBn": "আব্দুল আলীম",
+    "nameEn": "Abdul Alim",
+    "meaningBn": "সর্বজ্ঞ আল্লাহর বান্দা",
+    "meaningEn": "Servant of the All-Knowing"
+  },
+  {
+    "id": "b012",
+    "gender": "boy",
+    "arabic": "عَبْدُ اللَّطِيف",
+    "nameBn": "আব্দুল লতীফ",
+    "nameEn": "Abdul Latif",
+    "meaningBn": "অতি সূক্ষ্মদর্শী ও দয়ালুর বান্দা",
+    "meaningEn": "Servant of the Subtle and Kind"
+  },
+  {
+    "id": "b013",
+    "gender": "boy",
+    "arabic": "عَبْدُ الْمَجِيد",
+    "nameBn": "আব্দুল মাজীদ",
+    "nameEn": "Abdul Majid",
+    "meaningBn": "মহা গৌরবান্বিতের বান্দা",
+    "meaningEn": "Servant of the Most Glorious"
+  },
+  {
+    "id": "b014",
+    "gender": "boy",
+    "arabic": "عَبْدُ الرَّشِيد",
+    "nameBn": "আব্দুর রশীদ",
+    "nameEn": "Abdur Rashid",
+    "meaningBn": "সঠিক পথপ্রদর্শকের বান্দা",
+    "meaningEn": "Servant of the Guide to the Right Path"
+  },
+  {
+    "id": "b015",
+    "gender": "boy",
+    "arabic": "عَبْدُ الرَّزَّاق",
+    "nameBn": "আব্দুর রাযযাক",
+    "nameEn": "Abdur Razzaq",
+    "meaningBn": "রিযিকদাতার বান্দা",
+    "meaningEn": "Servant of the Provider"
+  },
+  {
+    "id": "b016",
+    "gender": "boy",
+    "arabic": "عَبْدُ السَّلَام",
+    "nameBn": "আব্দুস সালাম",
+    "nameEn": "Abdus Salam",
+    "meaningBn": "শান্তিদাতার বান্দা",
+    "meaningEn": "Servant of the Source of Peace"
+  },
+  {
+    "id": "b017",
+    "gender": "boy",
+    "arabic": "عَبْدُ الْقَادِر",
+    "nameBn": "আব্দুল কাদের",
+    "nameEn": "Abdul Qadir",
+    "meaningBn": "সর্বশক্তিমানের বান্দা",
+    "meaningEn": "Servant of the All-Capable"
+  },
+  {
+    "id": "b018",
+    "gender": "boy",
+    "arabic": "عَبْدُ الْوَاحِد",
+    "nameBn": "আব্দুল ওয়াহিদ",
+    "nameEn": "Abdul Wahid",
+    "meaningBn": "একক ও অদ্বিতীয়ের বান্দা",
+    "meaningEn": "Servant of the One"
+  },
+  {
+    "id": "b019",
+    "gender": "boy",
+    "arabic": "عَبْدُ الْوَدُود",
+    "nameBn": "আব্দুল ওয়াদুদ",
+    "meaningBn": "অত্যন্ত ভালোবাসাময়ের বান্দা",
+    "meaningEn": "Servant of the Most Loving",
+    "nameEn": "Abdul Wadud"
+  },
+  {
+    "id": "b020",
+    "gender": "boy",
+    "arabic": "عَبْدُ الْغَفُور",
+    "nameBn": "আব্দুল গফুর",
+    "nameEn": "Abdul Ghafur",
+    "meaningBn": "অসীম ক্ষমাশীলের বান্দা",
+    "meaningEn": "Servant of the All-Forgiving"
+  },
+  {
+    "id": "b021",
+    "gender": "boy",
+    "arabic": "إِبْرَاهِيم",
+    "nameBn": "ইবরাহীম",
+    "nameEn": "Ibrahim",
+    "meaningBn": "বহু জাতির পিতা (নবীর নাম)",
+    "meaningEn": "Father of many nations (Prophet Abraham)"
+  },
+  {
+    "id": "b022",
+    "gender": "boy",
+    "arabic": "إِسْمَاعِيل",
+    "nameBn": "ইসমাঈল",
+    "nameEn": "Ismail",
+    "meaningBn": "আল্লাহ শোনেন (নবীর নাম)",
+    "meaningEn": "God hears (Prophet Ishmael)"
+  },
+  {
+    "id": "b023",
+    "gender": "boy",
+    "arabic": "إِسْحَاق",
+    "nameBn": "ইসহাক",
+    "nameEn": "Ishaq",
+    "meaningBn": "হাস্যোজ্জ্বল (নবীর নাম)",
+    "meaningEn": "One who laughs (Prophet Isaac)"
+  },
+  {
+    "id": "b024",
+    "gender": "boy",
+    "arabic": "يَعْقُوب",
+    "nameBn": "ইয়াকুব",
+    "nameEn": "Yaqub",
+    "meaningBn": "অনুসরণকারী (নবীর নাম)",
+    "meaningEn": "Supplanter, follower (Prophet Jacob)"
+  },
+  {
+    "id": "b025",
+    "gender": "boy",
+    "arabic": "يُوسُف",
+    "nameBn": "ইউসুফ",
+    "nameEn": "Yusuf",
+    "meaningBn": "আল্লাহ বৃদ্ধি করেন (নবীর নাম)",
+    "meaningEn": "God increases in blessing (Prophet Joseph)"
+  },
+  {
+    "id": "b026",
+    "gender": "boy",
+    "arabic": "مُوسَى",
+    "nameBn": "মূসা",
+    "nameEn": "Musa",
+    "meaningBn": "পানি থেকে উদ্ধারকৃত (নবীর নাম)",
+    "meaningEn": "Drawn from the water (Prophet Moses)"
+  },
+  {
+    "id": "b027",
+    "gender": "boy",
+    "arabic": "هَارُون",
+    "nameBn": "হারুন",
+    "nameEn": "Harun",
+    "meaningBn": "উচ্চ মর্যাদাসম্পন্ন (নবীর নাম)",
+    "meaningEn": "Exalted, lofty (Prophet Aaron)"
+  },
+  {
+    "id": "b028",
+    "gender": "boy",
+    "arabic": "دَاوُد",
+    "nameBn": "দাউদ",
+    "nameEn": "Dawud",
+    "meaningBn": "প্রিয়পাত্র (নবীর নাম)",
+    "meaningEn": "Beloved (Prophet David)"
+  },
+  {
+    "id": "b029",
+    "gender": "boy",
+    "arabic": "سُلَيْمَان",
+    "nameBn": "সুলাইমান",
+    "nameEn": "Sulaiman",
+    "meaningBn": "শান্তিপ্রিয় (নবীর নাম)",
+    "meaningEn": "Man of peace (Prophet Solomon)"
+  },
+  {
+    "id": "b030",
+    "gender": "boy",
+    "arabic": "زَكَرِيَّا",
+    "nameBn": "যাকারিয়া",
+    "nameEn": "Zakariya",
+    "meaningBn": "আল্লাহ স্মরণ করেছেন (নবীর নাম)",
+    "meaningEn": "God has remembered (Prophet Zechariah)"
+  },
+  {
+    "id": "b031",
+    "gender": "boy",
+    "arabic": "يَحْيَى",
+    "nameBn": "ইয়াহইয়া",
+    "nameEn": "Yahya",
+    "meaningBn": "জীবিত, প্রাণবন্ত (নবীর নাম)",
+    "meaningEn": "He lives (Prophet John)"
+  },
+  {
+    "id": "b032",
+    "gender": "boy",
+    "arabic": "عِيسَى",
+    "nameBn": "ঈসা",
+    "nameEn": "Isa",
+    "meaningBn": "আল্লাহর নবী ঈসা (আ.)",
+    "meaningEn": "Prophet Jesus (peace be upon him)"
+  },
+  {
+    "id": "b033",
+    "gender": "boy",
+    "arabic": "نُوح",
+    "nameBn": "নূহ",
+    "nameEn": "Nuh",
+    "meaningBn": "প্রশান্তি, বিশ্রাম (নবীর নাম)",
+    "meaningEn": "Rest, comfort (Prophet Noah)"
+  },
+  {
+    "id": "b034",
+    "gender": "boy",
+    "arabic": "يُونُس",
+    "nameBn": "ইউনুস",
+    "nameEn": "Yunus",
+    "meaningBn": "কপোত (নবীর নাম)",
+    "meaningEn": "Dove (Prophet Jonah)"
+  },
+  {
+    "id": "b035",
+    "gender": "boy",
+    "arabic": "أَيُّوب",
+    "nameBn": "আইয়ুব",
+    "nameEn": "Ayyub",
+    "meaningBn": "আল্লাহর দিকে প্রত্যাবর্তনকারী (নবীর নাম)",
+    "meaningEn": "Returning to God in repentance (Prophet Job)"
+  },
+  {
+    "id": "b036",
+    "gender": "boy",
+    "arabic": "إِدْرِيس",
+    "nameBn": "ইদরীস",
+    "nameEn": "Idris",
+    "meaningBn": "অধ্যয়নকারী, জ্ঞানী (নবীর নাম)",
+    "meaningEn": "Studious, learned (Prophet Enoch)"
+  },
+  {
+    "id": "b037",
+    "gender": "boy",
+    "arabic": "إِلْيَاس",
+    "nameBn": "ইলিয়াস",
+    "nameEn": "Ilyas",
+    "meaningBn": "আল্লাহ আমার প্রভু (নবীর নাম)",
+    "meaningEn": "The Lord is my God (Prophet Elijah)"
+  },
+  {
+    "id": "b038",
+    "gender": "boy",
+    "arabic": "آدَم",
+    "nameBn": "আদম",
+    "nameEn": "Adam",
+    "meaningBn": "মাটি থেকে সৃষ্ট প্রথম মানব ও নবী",
+    "meaningEn": "Created from earth; first human and prophet"
+  },
+  {
+    "id": "b039",
+    "gender": "boy",
+    "arabic": "صَالِح",
+    "nameBn": "সালিহ",
+    "nameEn": "Salih",
+    "meaningBn": "সৎকর্মশীল, ধার্মিক (নবীর নাম)",
+    "meaningEn": "Righteous, virtuous (Prophet Salih)"
+  },
+  {
+    "id": "b040",
+    "gender": "boy",
+    "arabic": "شُعَيْب",
+    "nameBn": "শুআইব",
+    "nameEn": "Shu'aib",
+    "meaningBn": "সঠিক পথ প্রদর্শনকারী (নবীর নাম)",
+    "meaningEn": "One who shows the right path (Prophet Shu'aib)"
+  },
+  {
+    "id": "b041",
+    "gender": "boy",
+    "arabic": "هُود",
+    "nameBn": "হুদ",
+    "nameEn": "Hud",
+    "meaningBn": "একজন প্রসিদ্ধ নবীর নাম",
+    "meaningEn": "Name of a Quranic prophet"
+  },
+  {
+    "id": "b042",
+    "gender": "boy",
+    "arabic": "أَبُو بَكْر",
+    "nameBn": "আবু বকর",
+    "nameEn": "Abu Bakr",
+    "meaningBn": "ইসলামের প্রথম খলীফার সম্মানজনক নাম",
+    "meaningEn": "Title of the First Caliph of Islam"
+  },
+  {
+    "id": "b043",
+    "gender": "boy",
+    "arabic": "عُمَر",
+    "nameBn": "উমর",
+    "nameEn": "Umar",
+    "meaningBn": "দীর্ঘায়ু, সমৃদ্ধ (দ্বিতীয় খলীফা)",
+    "meaningEn": "Flourishing, long-lived (Second Caliph)"
+  },
+  {
+    "id": "b044",
+    "gender": "boy",
+    "arabic": "عُثْمَان",
+    "nameBn": "উসমান",
+    "nameEn": "Uthman",
+    "meaningBn": "জ্ঞানী, সুশৃঙ্খল (তৃতীয় খলীফা)",
+    "meaningEn": "Wise, baby bustard (Third Caliph)"
+  },
+  {
+    "id": "b045",
+    "gender": "boy",
+    "arabic": "عَلِيّ",
+    "nameBn": "আলী",
+    "nameEn": "Ali",
+    "meaningBn": "উচ্চ, মহৎ, সমুন্নত (চতুর্থ খলীফা)",
+    "meaningEn": "High, exalted, noble (Fourth Caliph)"
+  },
+  {
+    "id": "b046",
+    "gender": "boy",
+    "arabic": "حَسَن",
+    "nameBn": "হাসান",
+    "nameEn": "Hasan",
+    "meaningBn": "সুন্দর, উত্তম, সচ্চরিত্র",
+    "meaningEn": "Handsome, good, virtuous"
+  },
+  {
+    "id": "b047",
+    "gender": "boy",
+    "arabic": "حُسَيْن",
+    "nameBn": "হুসাইন",
+    "nameEn": "Husain",
+    "meaningBn": "অতি সুন্দর, প্রিয়",
+    "meaningEn": "Handsome, good (diminutive of Hasan)"
+  },
+  {
+    "id": "b048",
+    "gender": "boy",
+    "arabic": "حَمْزَة",
+    "nameBn": "হামযা",
+    "nameEn": "Hamzah",
+    "meaningBn": "সিংহ, দৃঢ় ও সাহসী",
+    "meaningEn": "Lion, steadfast and brave"
+  },
+  {
+    "id": "b049",
+    "gender": "boy",
+    "arabic": "خَالِد",
+    "nameBn": "খালিদ",
+    "nameEn": "Khalid",
+    "meaningBn": "চিরস্থায়ী, অমর",
+    "meaningEn": "Eternal, enduring"
+  },
+  {
+    "id": "b050",
+    "gender": "boy",
+    "arabic": "بِلَال",
+    "nameBn": "বিলাল",
+    "nameEn": "Bilal",
+    "meaningBn": "সজীবতা, প্রশান্তিদায়ক আর্দ্রতা (প্রথম মুয়াযযিন)",
+    "meaningEn": "Moisture, freshness (first Mu'azzin)"
+  },
+  {
+    "id": "b051",
+    "gender": "boy",
+    "arabic": "طَارِق",
+    "nameBn": "তারিক",
+    "nameEn": "Tariq",
+    "meaningBn": "প্রভাতের উজ্জ্বল নক্ষত্র",
+    "meaningEn": "Morning star, night visitor"
+  },
+  {
+    "id": "b052",
+    "gender": "boy",
+    "arabic": "طَلْحَة",
+    "nameBn": "তালহা",
+    "nameEn": "Talhah",
+    "meaningBn": "ফলে ভরা বৃক্ষ (বিশিষ্ট সাহাবী)",
+    "meaningEn": "Fruitful tree (prominent Companion)"
+  },
+  {
+    "id": "b053",
+    "gender": "boy",
+    "arabic": "زُبَيْر",
+    "nameBn": "যুবায়ের",
+    "nameEn": "Zubair",
+    "meaningBn": "শক্তিশালী, বুদ্ধিমান ও দৃঢ়",
+    "meaningEn": "Strong, intelligent, firm"
+  },
+  {
+    "id": "b054",
+    "gender": "boy",
+    "arabic": "سَعْد",
+    "nameBn": "সা'দ",
+    "nameEn": "Sa'd",
+    "meaningBn": "সৌভাগ্য, সুখ, সফলতা",
+    "meaningEn": "Good fortune, happiness, felicity"
+  },
+  {
+    "id": "b055",
+    "gender": "boy",
+    "arabic": "سَعِيد",
+    "nameBn": "সাঈদ",
+    "nameEn": "Saeed",
+    "meaningBn": "সৌভাগ্যবান, সুখী",
+    "meaningEn": "Happy, fortunate, blessed"
+  },
+  {
+    "id": "b056",
+    "gender": "boy",
+    "arabic": "زَيْد",
+    "nameBn": "যায়দ",
+    "nameEn": "Zaid",
+    "meaningBn": "বৃদ্ধি, প্রাচুর্য",
+    "meaningEn": "Growth, abundance, increase"
+  },
+  {
+    "id": "b057",
+    "gender": "boy",
+    "arabic": "أَنَس",
+    "nameBn": "আনাস",
+    "nameEn": "Anas",
+    "meaningBn": "আন্তরিকতা, ভালোবাসা ও সান্নিধ্য",
+    "meaningEn": "Affection, friendliness, companionship"
+  },
+  {
+    "id": "b058",
+    "gender": "boy",
+    "arabic": "سَلْمَان",
+    "nameBn": "সালমান",
+    "nameEn": "Salman",
+    "meaningBn": "নিরাপদ, শান্তিময় ও নিষ্কলুষ",
+    "meaningEn": "Safe, peaceful, free from fault"
+  },
+  {
+    "id": "b059",
+    "gender": "boy",
+    "arabic": "مُعَاذ",
+    "nameBn": "মুআয",
+    "nameEn": "Mu'adh",
+    "meaningBn": "আল্লাহর আশ্রয়ে সুরক্ষিত",
+    "meaningEn": "Protected, sheltered by Allah"
+  },
+  {
+    "id": "b060",
+    "gender": "boy",
+    "arabic": "عَمَّار",
+    "nameBn": "আম্মার",
+    "nameEn": "Ammar",
+    "meaningBn": "দীর্ঘায়ু, দৃঢ় ঈমানদার ও নির্মাতা",
+    "meaningEn": "Long-lived, devout, builder"
+  },
+  {
+    "id": "b061",
+    "gender": "boy",
+    "arabic": "لُقْمَان",
+    "nameBn": "লুকমান",
+    "nameEn": "Luqman",
+    "meaningBn": "জ্ঞানী ও প্রজ্ঞাবান (কুরআনে উল্লিখিত)",
+    "meaningEn": "Wise man (mentioned in the Quran)"
+  },
+  {
+    "id": "b062",
+    "gender": "boy",
+    "arabic": "رَيَّان",
+    "nameBn": "রাইয়ান",
+    "nameEn": "Rayyan",
+    "meaningBn": "জান্নাতের একটি দরজার নাম (রোজাদারদের জন্য)",
+    "meaningEn": "Gate of Paradise for those who fast"
+  },
+  {
+    "id": "b063",
+    "gender": "boy",
+    "arabic": "زَيَّان",
+    "nameBn": "যাইয়ান",
+    "nameEn": "Zayyan",
+    "meaningBn": "সুন্দর, উজ্জ্বল ও সুশোভিত",
+    "meaningEn": "Beautifier, bright, graceful"
+  },
+  {
+    "id": "b064",
+    "gender": "boy",
+    "arabic": "أَرْحَم",
+    "nameBn": "আরহাম",
+    "nameEn": "Arham",
+    "meaningBn": "অত্যন্ত দয়ালু ও করুণাময়",
+    "meaningEn": "Most merciful, very compassionate"
+  },
+  {
+    "id": "b065",
+    "gender": "boy",
+    "arabic": "حَمْدَان",
+    "nameBn": "হামদান",
+    "nameEn": "Hamdan",
+    "meaningBn": "অত্যধিক প্রশংসাকারী",
+    "meaningEn": "One who praises much"
+  },
+  {
+    "id": "b066",
+    "gender": "boy",
+    "arabic": "فَرْحَان",
+    "nameBn": "ফারহান",
+    "nameEn": "Farhan",
+    "meaningBn": "আনন্দিত, প্রফুল্ল",
+    "meaningEn": "Joyful, happy, glad"
+  },
+  {
+    "id": "b067",
+    "gender": "boy",
+    "arabic": "عِمْرَان",
+    "nameBn": "ইমরান",
+    "nameEn": "Imran",
+    "meaningBn": "সমৃদ্ধি, উন্নতি (কুরআনিক সূরার নাম)",
+    "meaningEn": "Prosperity, civilization (Quranic surah)"
+  },
+  {
+    "id": "b068",
+    "gender": "boy",
+    "arabic": "عِرْفَان",
+    "nameBn": "ইরফান",
+    "nameEn": "Irfan",
+    "meaningBn": "গভীর জ্ঞান, প্রজ্ঞা ও কৃতজ্ঞতা",
+    "meaningEn": "Knowledge, awareness, gratitude"
+  },
+  {
+    "id": "b069",
+    "gender": "boy",
+    "arabic": "عَدْنَان",
+    "nameBn": "আদনান",
+    "nameEn": "Adnan",
+    "meaningBn": "স্থায়ী বসবাসকারী (আরব পূর্বপুরুষ)",
+    "meaningEn": "Settler, dweller"
+  },
+  {
+    "id": "b070",
+    "gender": "boy",
+    "arabic": "أَحْسَن",
+    "nameBn": "আহসান",
+    "nameEn": "Ahsan",
+    "meaningBn": "সর্বোত্তম, সবচেয়ে সুন্দর",
+    "meaningEn": "Best, most excellent"
+  },
+  {
+    "id": "b071",
+    "gender": "boy",
+    "arabic": "عَادِل",
+    "nameBn": "আদিল",
+    "nameEn": "Adil",
+    "meaningBn": "ন্যায়পরায়ণ, ইনসাফগার",
+    "meaningEn": "Just, fair, righteous"
+  },
+  {
+    "id": "b072",
+    "gender": "boy",
+    "arabic": "عَارِف",
+    "nameBn": "আরিফ",
+    "nameEn": "Arif",
+    "meaningBn": "জ্ঞানী, বিচক্ষণ ও পরিচিত",
+    "meaningEn": "Knowledgeable, wise, discerning"
+  },
+  {
+    "id": "b073",
+    "gender": "boy",
+    "arabic": "عَاصِم",
+    "nameBn": "আসিম",
+    "nameEn": "Asim",
+    "meaningBn": "রক্ষাকারী, সংযমী",
+    "meaningEn": "Protector, guardian, steadfast"
+  },
+  {
+    "id": "b074",
+    "gender": "boy",
+    "arabic": "أَمِين",
+    "nameBn": "আমীন",
+    "nameEn": "Amin",
+    "meaningBn": "বিশ্বস্ত, আমানতদার",
+    "meaningEn": "Trustworthy, faithful, honest"
+  },
+  {
+    "id": "b075",
+    "gender": "boy",
+    "arabic": "أَمِير",
+    "nameBn": "আমীর",
+    "nameEn": "Amir",
+    "meaningBn": "নেতা, রাজপুত্র, সমৃদ্ধ",
+    "meaningEn": "Commander, prince, prosperous"
+  },
+  {
+    "id": "b076",
+    "gender": "boy",
+    "arabic": "أَنْوَار",
+    "nameBn": "আনোয়ার",
+    "nameEn": "Anwar",
+    "meaningBn": "উজ্জ্বল আলো, জ্যোতির্ময়",
+    "meaningEn": "More luminous, radiant lights"
+  },
+  {
+    "id": "b077",
+    "gender": "boy",
+    "arabic": "أَشْرَف",
+    "nameBn": "আশরাফ",
+    "nameEn": "Ashraf",
+    "meaningBn": "অত্যন্ত সম্মানিত ও অভিজাত",
+    "meaningEn": "Most honorable, noblest"
+  },
+  {
+    "id": "b078",
+    "gender": "boy",
+    "arabic": "عَطَاء",
+    "nameBn": "আতা",
+    "nameEn": "Ata",
+    "meaningBn": "দান, উপহার, অনুগ্রহ",
+    "meaningEn": "Gift, bounty, blessing"
+  },
+  {
+    "id": "b079",
+    "gender": "boy",
+    "arabic": "أَيْمَن",
+    "nameBn": "আইমান",
+    "nameEn": "Ayman",
+    "meaningBn": "বরকতময়, সৌভাগ্যবান",
+    "meaningEn": "Blessed, fortunate, righteous"
+  },
+  {
+    "id": "b080",
+    "gender": "boy",
+    "arabic": "أَزْهَر",
+    "nameBn": "আযহার",
+    "nameEn": "Azhar",
+    "meaningBn": "অতি উজ্জ্বল, দীপ্তিমান",
+    "meaningEn": "Most radiant, shining, bright"
+  },
+  {
+    "id": "b081",
+    "gender": "boy",
+    "arabic": "بَدْر",
+    "nameBn": "বদর",
+    "nameEn": "Badr",
+    "meaningBn": "পূর্ণিমার চাঁদ",
+    "meaningEn": "Full moon"
+  },
+  {
+    "id": "b082",
+    "gender": "boy",
+    "arabic": "بَاسِل",
+    "nameBn": "বাসিল",
+    "nameEn": "Basil",
+    "meaningBn": "সাহসী, নির্ভীক",
+    "meaningEn": "Brave, fearless, valiant"
+  },
+  {
+    "id": "b083",
+    "gender": "boy",
+    "arabic": "بَاشِر",
+    "nameBn": "বাশির",
+    "nameEn": "Bashir",
+    "meaningBn": "সুসংবাদদাতা",
+    "meaningEn": "Bringer of glad tidings"
+  },
+  {
+    "id": "b084",
+    "gender": "boy",
+    "arabic": "بُرْهَان",
+    "nameBn": "বুরহান",
+    "nameEn": "Burhan",
+    "meaningBn": "স্পষ্ট প্রমাণ, দলিল",
+    "meaningEn": "Clear proof, evidence"
+  },
+  {
+    "id": "b085",
+    "gender": "boy",
+    "arabic": "دَانِيَال",
+    "nameBn": "দানিয়াল",
+    "nameEn": "Daniyal",
+    "meaningBn": "বুদ্ধিমান ও ন্যায়পরায়ণ",
+    "meaningEn": "Intelligent, God is my judge"
+  },
+  {
+    "id": "b086",
+    "gender": "boy",
+    "arabic": "إِحْسَان",
+    "nameBn": "ইহসান",
+    "nameEn": "Ihsan",
+    "meaningBn": "উত্তম আচরণ, পরোপকার ও উৎকর্ষ",
+    "meaningEn": "Excellence, kindness, benevolence"
+  },
+  {
+    "id": "b087",
+    "gender": "boy",
+    "arabic": "فَادِي",
+    "nameBn": "ফাদী",
+    "nameEn": "Fadi",
+    "meaningBn": "উদ্ধারকারী, ত্যাগী",
+    "meaningEn": "Redeemer, self-sacrificing"
+  },
+  {
+    "id": "b088",
+    "gender": "boy",
+    "arabic": "فَاهِد",
+    "nameBn": "ফাহদ",
+    "nameEn": "Fahd",
+    "meaningBn": "চিতাবাঘ (ক্ষিপ্র ও শক্তিশালী)",
+    "meaningEn": "Panther, lynx (swift and strong)"
+  },
+  {
+    "id": "b089",
+    "gender": "boy",
+    "arabic": "فَاهِيم",
+    "nameBn": "ফাহীম",
+    "nameEn": "Fahim",
+    "meaningBn": "বুদ্ধিমান, বিচক্ষণ ও বোঝার ক্ষমতাসম্পন্ন",
+    "meaningEn": "Intelligent, perceptive, understanding"
+  },
+  {
+    "id": "b090",
+    "gender": "boy",
+    "arabic": "فَيْصَل",
+    "nameBn": "ফয়সাল",
+    "nameEn": "Faisal",
+    "meaningBn": "সত্য-মিথ্যার পার্থক্যকারী, ন্যায়বিচারক",
+    "meaningEn": "Decisive arbiter, judge between truth and falsehood"
+  },
+  {
+    "id": "b091",
+    "gender": "boy",
+    "arabic": "فَائِز",
+    "nameBn": "ফাইয",
+    "nameEn": "Faiz",
+    "meaningBn": "বিজয়ী, সফল",
+    "meaningEn": "Victorious, successful"
+  },
+  {
+    "id": "b092",
+    "gender": "boy",
+    "arabic": "فَرِيد",
+    "nameBn": "ফরীদ",
+    "nameEn": "Farid",
+    "meaningBn": "অনন্য, অদ্বিতীয়, দুর্লভ মুক্তা",
+    "meaningEn": "Unique, matchless, precious pearl"
+  },
+  {
+    "id": "b093",
+    "gender": "boy",
+    "arabic": "فَارُوق",
+    "nameBn": "ফারুক",
+    "nameEn": "Faruq",
+    "meaningBn": "সত্য ও মিথ্যার পার্থক্যকারী",
+    "meaningEn": "One who distinguishes truth from falsehood"
+  },
+  {
+    "id": "b094",
+    "gender": "boy",
+    "arabic": "فَوَّاز",
+    "nameBn": "ফাওয়ায",
+    "nameEn": "Fawwaz",
+    "meaningBn": "সর্বদা বিজয়ী ও সফল",
+    "meaningEn": "Highly successful, triumphant"
+  },
+  {
+    "id": "b095",
+    "gender": "boy",
+    "arabic": "فُؤَاد",
+    "nameBn": "ফুয়াদ",
+    "nameEn": "Fuad",
+    "meaningBn": "হৃদয়, অন্তর",
+    "meaningEn": "Heart, mind"
+  },
+  {
+    "id": "b096",
+    "gender": "boy",
+    "arabic": "غَالِب",
+    "nameBn": "গালিব",
+    "nameEn": "Ghalib",
+    "meaningBn": "বিজয়ী, পরাক্রমশালী",
+    "meaningEn": "Conqueror, victor"
+  },
+  {
+    "id": "b097",
+    "gender": "boy",
+    "arabic": "غِيَاث",
+    "nameBn": "গিয়াস",
+    "nameEn": "Ghiyath",
+    "meaningBn": "সাহায্যকারী, উদ্ধারকারী",
+    "meaningEn": "Helper, aid, relief"
+  },
+  {
+    "id": "b098",
+    "gender": "boy",
+    "arabic": "حَبِيب",
+    "nameBn": "হাবীব",
+    "nameEn": "Habib",
+    "meaningBn": "প্রিয়, ভালোবাসার পাত্র",
+    "meaningEn": "Beloved, dear friend"
+  },
+  {
+    "id": "b099",
+    "gender": "boy",
+    "arabic": "هَادِي",
+    "nameBn": "হাদী",
+    "nameEn": "Hadi",
+    "meaningBn": "পথপ্রদর্শক, নেতা",
+    "meaningEn": "Guide to righteousness"
+  },
+  {
+    "id": "b100",
+    "gender": "boy",
+    "arabic": "حَافِظ",
+    "nameBn": "হাফিয",
+    "nameEn": "Hafiz",
+    "meaningBn": "রক্ষক, কুরআন সংরক্ষণকারী",
+    "meaningEn": "Guardian, memorizer of the Quran"
+  },
+  {
+    "id": "b101",
+    "gender": "boy",
+    "arabic": "حَيْدَر",
+    "nameBn": "হায়দার",
+    "nameEn": "Haidar",
+    "meaningBn": "সিংহ, সাহসী বীর",
+    "meaningEn": "Lion, brave warrior"
+  },
+  {
+    "id": "b102",
+    "gender": "boy",
+    "arabic": "حَكِيم",
+    "nameBn": "হাকীম",
+    "nameEn": "Hakim",
+    "meaningBn": "প্রজ্ঞাবান, জ্ঞানী",
+    "meaningEn": "Wise, judicious"
+  },
+  {
+    "id": "b103",
+    "gender": "boy",
+    "arabic": "حَلِيم",
+    "nameBn": "হালীম",
+    "nameEn": "Halim",
+    "meaningBn": "ধৈর্যশীল, সহনশীল ও কোমল",
+    "meaningEn": "Patient, gentle, forbearing"
+  },
+  {
+    "id": "b104",
+    "gender": "boy",
+    "arabic": "حَامِد",
+    "nameBn": "হামিদ",
+    "nameEn": "Hamid",
+    "meaningBn": "আল্লাহর প্রশংসাকারী",
+    "meaningEn": "One who praises Allah"
+  },
+  {
+    "id": "b105",
+    "gender": "boy",
+    "arabic": "حَنِيف",
+    "nameBn": "হানীফ",
+    "nameEn": "Hanif",
+    "meaningBn": "একনিষ্ঠ সত্যপন্থী",
+    "meaningEn": "True believer, upright"
+  },
+  {
+    "id": "b106",
+    "gender": "boy",
+    "arabic": "حَارِث",
+    "nameBn": "হারিস",
+    "nameEn": "Harith",
+    "meaningBn": "উপার্জনকারী, পরিশ্রমী (রাসূল সা.-এর পছন্দের নাম)",
+    "meaningEn": "Cultivator, earner (praised in hadith)"
+  },
+  {
+    "id": "b107",
+    "gender": "boy",
+    "arabic": "هَاشِم",
+    "nameBn": "হাশিম",
+    "nameEn": "Hashim",
+    "meaningBn": "উদার ও দানশীল (নবী সা.-এর প্রপিতামহ)",
+    "meaningEn": "Generous, breaker of bread for guests"
+  },
+  {
+    "id": "b108",
+    "gender": "boy",
+    "arabic": "حَاتِم",
+    "nameBn": "হাতিম",
+    "nameEn": "Hatim",
+    "meaningBn": "বিচারক, দৃঢ়প্রতিজ্ঞ ও দানশীল",
+    "meaningEn": "Judge, decisive, generous"
+  },
+  {
+    "id": "b109",
+    "gender": "boy",
+    "arabic": "حَازِم",
+    "nameBn": "হাযিম",
+    "nameEn": "Hazim",
+    "meaningBn": "দৃঢ়সংকল্প, বিচক্ষণ",
+    "meaningEn": "Resolute, firm, prudent"
+  },
+  {
+    "id": "b110",
+    "gender": "boy",
+    "arabic": "هِلَال",
+    "nameBn": "হিলাল",
+    "nameEn": "Hilal",
+    "meaningBn": "নতুন চাঁদ",
+    "meaningEn": "Crescent moon"
+  },
+  {
+    "id": "b111",
+    "gender": "boy",
+    "arabic": "هِشَام",
+    "nameBn": "হিশাম",
+    "nameEn": "Hisham",
+    "meaningBn": "উদারতা, বদান্যতা",
+    "meaningEn": "Generosity, beneficence"
+  },
+  {
+    "id": "b112",
+    "gender": "boy",
+    "arabic": "حُذَيْفَة",
+    "nameBn": "হুযাইফা",
+    "nameEn": "Hudhaifah",
+    "meaningBn": "বিশিষ্ট সাহাবীর নাম",
+    "meaningEn": "Name of a distinguished Companion"
+  },
+  {
+    "id": "b113",
+    "gender": "boy",
+    "arabic": "حُسَام",
+    "nameBn": "হুসাম",
+    "nameEn": "Husam",
+    "meaningBn": "তীক্ষ্ণ তরবারি",
+    "meaningEn": "Sharp sword"
+  },
+  {
+    "id": "b114",
+    "gender": "boy",
+    "arabic": "إِكْرَام",
+    "nameBn": "ইকরাম",
+    "nameEn": "Ikram",
+    "meaningBn": "সম্মান, মর্যাদা, আতিথেয়তা",
+    "meaningEn": "Honor, respect, hospitality"
+  },
+  {
+    "id": "b115",
+    "gender": "boy",
+    "arabic": "عِمَاد",
+    "nameBn": "ইমাদ",
+    "nameEn": "Imad",
+    "meaningBn": "স্তম্ভ, অবলম্বন, সহায়ক",
+    "meaningEn": "Pillar, support, mainstay"
+  },
+  {
+    "id": "b116",
+    "gender": "boy",
+    "arabic": "إِقْبَال",
+    "nameBn": "ইকবাল",
+    "nameEn": "Iqbal",
+    "meaningBn": "সমৃদ্ধি, সৌভাগ্য ও অগ্রগতি",
+    "meaningEn": "Prosperity, good fortune, advancement"
+  },
+  {
+    "id": "b117",
+    "gender": "boy",
+    "arabic": "إِسْلَام",
+    "nameBn": "ইসলাম",
+    "nameEn": "Islam",
+    "meaningBn": "আল্লাহর কাছে আত্মসমর্পণ, শান্তি",
+    "meaningEn": "Submission to Allah, peace"
+  },
+  {
+    "id": "b118",
+    "gender": "boy",
+    "arabic": "جَابِر",
+    "nameBn": "জাবির",
+    "nameEn": "Jabir",
+    "meaningBn": "সান্ত্বনাদাতা, ক্ষতিপূরণকারী (বিশিষ্ট সাহাবী)",
+    "meaningEn": "Comforter, restorer (prominent Companion)"
+  },
+  {
+    "id": "b119",
+    "gender": "boy",
+    "arabic": "جَعْفَر",
+    "nameBn": "জাফর",
+    "nameEn": "Ja'far",
+    "meaningBn": "প্রবহমান ঝরনা বা নদী",
+    "meaningEn": "Stream, rivulet"
+  },
+  {
+    "id": "b120",
+    "gender": "boy",
+    "arabic": "جَلَال",
+    "nameBn": "জালাল",
+    "nameEn": "Jalal",
+    "meaningBn": "মহিমা, গৌরব ও মর্যাদা",
+    "meaningEn": "Majesty, glory, grandeur"
+  },
+  {
+    "id": "b121",
+    "gender": "boy",
+    "arabic": "جَمَال",
+    "nameBn": "জামাল",
+    "nameEn": "Jamal",
+    "meaningBn": "সৌন্দর্য, মাধুর্য",
+    "meaningEn": "Beauty, grace"
+  },
+  {
+    "id": "b122",
+    "gender": "boy",
+    "arabic": "جَمِيل",
+    "nameBn": "জামীল",
+    "nameEn": "Jamil",
+    "meaningBn": "সুন্দর, সুদর্শন",
+    "meaningEn": "Handsome, beautiful"
+  },
+  {
+    "id": "b123",
+    "gender": "boy",
+    "arabic": "جَوَاد",
+    "nameBn": "জাওয়াদ",
+    "nameEn": "Jawad",
+    "meaningBn": "অত্যন্ত উদার ও দানশীল",
+    "meaningEn": "Generous, liberal, open-handed"
+  },
+  {
+    "id": "b124",
+    "gender": "boy",
+    "arabic": "جُنَيْد",
+    "nameBn": "জুনাইদ",
+    "nameEn": "Junaid",
+    "meaningBn": "সৈনিক, যোদ্ধা",
+    "meaningEn": "Soldier, warrior"
+  },
+  {
+    "id": "b125",
+    "gender": "boy",
+    "arabic": "كَبِير",
+    "nameBn": "কবীর",
+    "nameEn": "Kabir",
+    "meaningBn": "মহান, বড় ও মর্যাদাবান",
+    "meaningEn": "Great, grand, noble"
+  },
+  {
+    "id": "b126",
+    "gender": "boy",
+    "arabic": "كَمَال",
+    "nameBn": "কামাল",
+    "nameEn": "Kamal",
+    "meaningBn": "পূর্ণতা, উৎকর্ষ",
+    "meaningEn": "Perfection, completeness"
+  },
+  {
+    "id": "b127",
+    "gender": "boy",
+    "arabic": "كَامِل",
+    "nameBn": "কামিল",
+    "nameEn": "Kamil",
+    "meaningBn": "পরিপূর্ণ, নিখুঁত",
+    "meaningEn": "Complete, perfect"
+  },
+  {
+    "id": "b128",
+    "gender": "boy",
+    "arabic": "كَرِيم",
+    "nameBn": "করীম",
+    "nameEn": "Karim",
+    "meaningBn": "সম্মানিত, উদার ও দানশীল",
+    "meaningEn": "Generous, noble, honorable"
+  },
+  {
+    "id": "b129",
+    "gender": "boy",
+    "arabic": "كَاشِف",
+    "nameBn": "কাশিফ",
+    "nameEn": "Kashif",
+    "meaningBn": "উদ্ঘাটনকারী, সত্য প্রকাশকারী",
+    "meaningEn": "Discoverer, revealer"
+  },
+  {
+    "id": "b130",
+    "gender": "boy",
+    "arabic": "خَلِيل",
+    "nameBn": "খলীল",
+    "nameEn": "Khalil",
+    "meaningBn": "অন্তরঙ্গ বন্ধু",
+    "meaningEn": "Close friend, intimate companion"
+  },
+  {
+    "id": "b131",
+    "gender": "boy",
+    "arabic": "لَبِيب",
+    "nameBn": "লাবীব",
+    "nameEn": "Labib",
+    "meaningBn": "বুদ্ধিমান, জ্ঞানী ও বিচক্ষণ",
+    "meaningEn": "Intelligent, sensible, wise"
+  },
+  {
+    "id": "b132",
+    "gender": "boy",
+    "arabic": "لَطِيف",
+    "nameBn": "লতীফ",
+    "nameEn": "Latif",
+    "meaningBn": "কোমল, দয়ালু ও ভদ্র",
+    "meaningEn": "Kind, gentle, courteous"
+  },
+  {
+    "id": "b133",
+    "gender": "boy",
+    "arabic": "مَاهِر",
+    "nameBn": "মাহির",
+    "nameEn": "Mahir",
+    "meaningBn": "দক্ষ, নিপুণ ও পারদর্শী",
+    "meaningEn": "Skilled, proficient, expert"
+  },
+  {
+    "id": "b134",
+    "gender": "boy",
+    "arabic": "مَحْمُود",
+    "nameBn": "মাহমুদ",
+    "nameEn": "Mahmud",
+    "meaningBn": "প্রশংসিত",
+    "meaningEn": "Praised, commendable"
+  },
+  {
+    "id": "b135",
+    "gender": "boy",
+    "arabic": "مَاجِد",
+    "nameBn": "মাজিদ",
+    "nameEn": "Majid",
+    "meaningBn": "গৌরবান্বিত, মহৎ ও সম্মানিত",
+    "meaningEn": "Glorious, noble, honorable"
+  },
+  {
+    "id": "b136",
+    "gender": "boy",
+    "arabic": "مَالِك",
+    "nameBn": "মালিক",
+    "nameEn": "Malik",
+    "meaningBn": "অধিপতি, নেতা",
+    "meaningEn": "Master, owner, leader"
+  },
+  {
+    "id": "b137",
+    "gender": "boy",
+    "arabic": "مَأْمُون",
+    "nameBn": "মামুন",
+    "nameEn": "Mamun",
+    "meaningBn": "বিশ্বস্ত, নিরাপদ",
+    "meaningEn": "Trustworthy, reliable, secure"
+  },
+  {
+    "id": "b138",
+    "gender": "boy",
+    "arabic": "مَنْصُور",
+    "nameBn": "মানসুর",
+    "nameEn": "Mansur",
+    "meaningBn": "আল্লাহর সাহায্যে বিজয়ী",
+    "meaningEn": "Victorious, divinely aided"
+  },
+  {
+    "id": "b139",
+    "gender": "boy",
+    "arabic": "مَرْوَان",
+    "nameBn": "মারওয়ান",
+    "nameEn": "Marwan",
+    "meaningBn": "দৃঢ় পাথর, সুগন্ধি বৃক্ষ",
+    "meaningEn": "Solid flint stone, aromatic plant"
+  },
+  {
+    "id": "b140",
+    "gender": "boy",
+    "arabic": "مَسْعُود",
+    "nameBn": "মাসউদ",
+    "nameEn": "Masud",
+    "meaningBn": "সৌভাগ্যবান, সুখী",
+    "meaningEn": "Fortunate, happy, blessed"
+  },
+  {
+    "id": "b141",
+    "gender": "boy",
+    "arabic": "مَتِين",
+    "nameBn": "মতীন",
+    "nameEn": "Matin",
+    "meaningBn": "দৃঢ়, শক্তিশালী ও অটল",
+    "meaningEn": "Firm, strong, steadfast"
+  },
+  {
+    "id": "b142",
+    "gender": "boy",
+    "arabic": "مِصْبَاح",
+    "nameBn": "মিসবাহ",
+    "nameEn": "Misbah",
+    "meaningBn": "প্রদীপ, আলোকবর্তিকা",
+    "meaningEn": "Lamp, lantern, light"
+  },
+  {
+    "id": "b143",
+    "gender": "boy",
+    "arabic": "مُبَارَك",
+    "nameBn": "মুবারক",
+    "nameEn": "Mubarak",
+    "meaningBn": "বরকতময়, আশীর্বাদপুষ্ট",
+    "meaningEn": "Blessed, auspicious"
+  },
+  {
+    "id": "b144",
+    "gender": "boy",
+    "arabic": "مُحْسِن",
+    "nameBn": "মুহসিন",
+    "nameEn": "Muhsin",
+    "meaningBn": "সৎকর্মশীল, উপকারী ও দানশীল",
+    "meaningEn": "Benefactor, doer of good"
+  },
+  {
+    "id": "b145",
+    "gender": "boy",
+    "arabic": "مُجَاهِد",
+    "nameBn": "মুজাহিদ",
+    "nameEn": "Mujahid",
+    "meaningBn": "সত্যের পথে সংগ্রামকারী",
+    "meaningEn": "Striver in a noble cause"
+  },
+  {
+    "id": "b146",
+    "gender": "boy",
+    "arabic": "مُخْتَار",
+    "nameBn": "মুখতার",
+    "nameEn": "Mukhtar",
+    "meaningBn": "মনোনীত, নির্বাচিত",
+    "meaningEn": "Chosen, selected"
+  },
+  {
+    "id": "b147",
+    "gender": "boy",
+    "arabic": "مُنِير",
+    "nameBn": "মুনীর",
+    "nameEn": "Munir",
+    "meaningBn": "উজ্জ্বল, আলোকময়",
+    "meaningEn": "Shining, luminous, radiant"
+  },
+  {
+    "id": "b148",
+    "gender": "boy",
+    "arabic": "مُرَاد",
+    "nameBn": "মুরাদ",
+    "nameEn": "Murad",
+    "meaningBn": "কাম্য, অভিলাষিত, লক্ষ্য",
+    "meaningEn": "Desired, wished for, purpose"
+  },
+  {
+    "id": "b149",
+    "gender": "boy",
+    "arabic": "مُصْعَب",
+    "nameBn": "মুসআব",
+    "nameEn": "Mus'ab",
+    "meaningBn": "দৃঢ় ও কষ্টসহিষ্ণু (মদীনার প্রথম শিক্ষক সাহাবী)",
+    "meaningEn": "Resilient, strong (first ambassador to Madinah)"
+  },
+  {
+    "id": "b150",
+    "gender": "boy",
+    "arabic": "مُصْطَفَى",
+    "nameBn": "মুস্তফা",
+    "nameEn": "Mustafa",
+    "meaningBn": "মনোনীত, শ্রেষ্ঠ (নবী সা.-এর উপাধি)",
+    "meaningEn": "The Chosen One"
+  },
+  {
+    "id": "b151",
+    "gender": "boy",
+    "arabic": "نَبِيل",
+    "nameBn": "নাবীল",
+    "nameEn": "Nabil",
+    "meaningBn": "ভদ্র, অভিজাত ও মহৎ",
+    "meaningEn": "Noble, honorable, dignified"
+  },
+  {
+    "id": "b152",
+    "gender": "boy",
+    "arabic": "نَدِيم",
+    "nameBn": "নাদীম",
+    "nameEn": "Nadim",
+    "meaningBn": "সঙ্গী, সুহৃদ",
+    "meaningEn": "Companion, confidant"
+  },
+  {
+    "id": "b153",
+    "gender": "boy",
+    "arabic": "نَافِع",
+    "nameBn": "নাফি",
+    "nameEn": "Nafi",
+    "meaningBn": "উপকারী, কল্যাণকর",
+    "meaningEn": "Beneficial, useful"
+  },
+  {
+    "id": "b154",
+    "gender": "boy",
+    "arabic": "نَعِيم",
+    "nameBn": "নাঈম",
+    "nameEn": "Naeem",
+    "meaningBn": "সুখ, শান্তি ও নিআমত",
+    "meaningEn": "Comfort, tranquility, blessing"
+  },
+  {
+    "id": "b155",
+    "gender": "boy",
+    "arabic": "نَاصِر",
+    "nameBn": "নাসির",
+    "nameEn": "Nasir",
+    "meaningBn": "সাহায্যকারী, রক্ষাকারী",
+    "meaningEn": "Helper, supporter, protector"
+  },
+  {
+    "id": "b156",
+    "gender": "boy",
+    "arabic": "نَسِيم",
+    "nameBn": "নাসীম",
+    "nameEn": "Nasim",
+    "meaningBn": "মৃদু ও স্নিগ্ধ বাতাস",
+    "meaningEn": "Gentle breeze"
+  },
+  {
+    "id": "b157",
+    "gender": "boy",
+    "arabic": "نَوَّاف",
+    "nameBn": "নাওয়াফ",
+    "nameEn": "Nawwaf",
+    "meaningBn": "উচ্চ, সমুন্নত",
+    "meaningEn": "High, lofty, elevated"
+  },
+  {
+    "id": "b158",
+    "gender": "boy",
+    "arabic": "نِظَام",
+    "nameBn": "নিযাম",
+    "nameEn": "Nizam",
+    "meaningBn": "শৃঙ্খলা, সুব্যবস্থা",
+    "meaningEn": "Order, discipline, system"
+  },
+  {
+    "id": "b159",
+    "gender": "boy",
+    "arabic": "نُعْمَان",
+    "nameBn": "নুমান",
+    "nameEn": "Nu'man",
+    "meaningBn": "অনুগ্রহ, রক্তিম পুষ্প (ইমাম আবু হানীফার নাম)",
+    "meaningEn": "Blessing, crimson flower"
+  },
+  {
+    "id": "b160",
+    "gender": "boy",
+    "arabic": "قَاسِم",
+    "nameBn": "কাসিম",
+    "nameEn": "Qasim",
+    "meaningBn": "বণ্টনকারী (নবী সা.-এর পুত্রের নাম)",
+    "meaningEn": "Distributor, generous giver"
+  },
+  {
+    "id": "b161",
+    "gender": "boy",
+    "arabic": "رَافِع",
+    "nameBn": "রাফি",
+    "nameEn": "Rafi",
+    "meaningBn": "উন্নত, উচ্চ মর্যাদাসম্পন্ন",
+    "meaningEn": "Elevated, exalted, noble"
+  },
+  {
+    "id": "b162",
+    "gender": "boy",
+    "arabic": "رَاحِيل",
+    "nameBn": "রাহীল",
+    "nameEn": "Rahil",
+    "meaningBn": "পথপ্রদর্শক, ভ্রমণকারী",
+    "meaningEn": "Wayfarer, traveler"
+  },
+  {
+    "id": "b163",
+    "gender": "boy",
+    "arabic": "رَاشِد",
+    "nameBn": "রাশিদ",
+    "nameEn": "Rashid",
+    "meaningBn": "সঠিক পথপ্রাপ্ত, প্রজ্ঞাবান",
+    "meaningEn": "Rightly guided, wise"
+  },
+  {
+    "id": "b164",
+    "gender": "boy",
+    "arabic": "رِضْوَان",
+    "nameBn": "রিদওয়ান",
+    "nameEn": "Ridwan",
+    "meaningBn": "সন্তুষ্টি (জান্নাতের প্রহরী ফেরেশতার নাম)",
+    "meaningEn": "Contentment, pleasure (keeper of Paradise)"
+  },
+  {
+    "id": "b165",
+    "gender": "boy",
+    "arabic": "صَابِر",
+    "nameBn": "সাবির",
+    "nameEn": "Sabir",
+    "meaningBn": "ধৈর্যশীল, সহনশীল",
+    "meaningEn": "Patient, persevering"
+  },
+  {
+    "id": "b166",
+    "gender": "boy",
+    "arabic": "صَادِق",
+    "nameBn": "সাদিক",
+    "nameEn": "Sadiq",
+    "meaningBn": "সত্যবাদী, একনিষ্ঠ",
+    "meaningEn": "Truthful, sincere, honest"
+  },
+  {
+    "id": "b167",
+    "gender": "boy",
+    "arabic": "صَفْوَان",
+    "nameBn": "সাফওয়ান",
+    "nameEn": "Safwan",
+    "meaningBn": "মসৃণ পাথর, স্বচ্ছ ও পবিত্র",
+    "meaningEn": "Smooth rock, pure, clear"
+  },
+  {
+    "id": "b168",
+    "gender": "boy",
+    "arabic": "سَلَاحُ الدِّين",
+    "nameBn": "সালাহউদ্দীন",
+    "nameEn": "Salahuddin",
+    "meaningBn": "দ্বীনের কল্যাণ ও ন্যায়নিষ্ঠা",
+    "meaningEn": "Righteousness of the faith"
+  },
+  {
+    "id": "b169",
+    "gender": "boy",
+    "arabic": "سَلِيم",
+    "nameBn": "সালীম",
+    "nameEn": "Salim",
+    "meaningBn": "নিরাপদ, সুস্থ ও নিষ্কলুষ হৃদয়",
+    "meaningEn": "Safe, sound, pure-hearted"
+  },
+  {
+    "id": "b170",
+    "gender": "boy",
+    "arabic": "سَمِير",
+    "nameBn": "সমীর",
+    "nameEn": "Samir",
+    "meaningBn": "সন্ধ্যার আনন্দদায়ক সঙ্গী",
+    "meaningEn": "Pleasant evening companion"
+  },
+  {
+    "id": "b171",
+    "gender": "boy",
+    "arabic": "شَاكِر",
+    "nameBn": "শাকির",
+    "nameEn": "Shakir",
+    "meaningBn": "কৃতজ্ঞ, শুকরিয়া আদায়কারী",
+    "meaningEn": "Thankful, grateful"
+  },
+  {
+    "id": "b172",
+    "gender": "boy",
+    "arabic": "شَرِيف",
+    "nameBn": "শরীফ",
+    "nameEn": "Sharif",
+    "meaningBn": "সম্মানিত, ভদ্র ও অভিজাত",
+    "meaningEn": "Honorable, noble, eminent"
+  },
+  {
+    "id": "b173",
+    "gender": "boy",
+    "arabic": "سُهَيْل",
+    "nameBn": "সুহাইল",
+    "nameEn": "Suhail",
+    "meaningBn": "উজ্জ্বল নক্ষত্র, সহজ ও কোমল",
+    "meaningEn": "Canopus star, gentle, easy"
+  },
+  {
+    "id": "b174",
+    "gender": "boy",
+    "arabic": "طَاهِر",
+    "nameBn": "তাহির",
+    "nameEn": "Tahir",
+    "meaningBn": "পবিত্র, নিষ্কলুষ",
+    "meaningEn": "Pure, chaste, clean"
+  },
+  {
+    "id": "b175",
+    "gender": "boy",
+    "arabic": "تَمِيم",
+    "nameBn": "তামীম",
+    "nameEn": "Tamim",
+    "meaningBn": "পরিপূর্ণ, দৃঢ় ও শক্তিশালী",
+    "meaningEn": "Complete, strong, perfect"
+  },
+  {
+    "id": "b176",
+    "gender": "boy",
+    "arabic": "تَوْفِيق",
+    "nameBn": "তৌফিক",
+    "nameEn": "Tawfiq",
+    "meaningBn": "সফলতা, আল্লাহর তাওফীক ও অনুগ্রহ",
+    "meaningEn": "Success, reconciliation, divine guidance"
+  },
+  {
+    "id": "b177",
+    "gender": "boy",
+    "arabic": "أُسَامَة",
+    "nameBn": "উসামা",
+    "nameEn": "Usamah",
+    "meaningBn": "সিংহ (রাসূল সা.-এর প্রিয় সাহাবী)",
+    "meaningEn": "Lion (beloved young Companion)"
+  },
+  {
+    "id": "b178",
+    "gender": "boy",
+    "arabic": "وَلِيد",
+    "nameBn": "ওয়ালিদ",
+    "nameEn": "Walid",
+    "meaningBn": "নবজাতক (বিশিষ্ট সাহাবীর পিতার নাম)",
+    "meaningEn": "Newborn child"
+  },
+  {
+    "id": "b179",
+    "gender": "boy",
+    "arabic": "يَاسِر",
+    "nameBn": "ইয়াসির",
+    "nameEn": "Yasir",
+    "meaningBn": "সহজ, স্বাচ্ছন্দ্যময় ও ধনী",
+    "meaningEn": "Easy, prosperous, wealthy"
+  },
+  {
+    "id": "b180",
+    "gender": "boy",
+    "arabic": "زَاهِد",
+    "nameBn": "যাহিদ",
+    "nameEn": "Zahid",
+    "meaningBn": "সংযমী, দুনিয়াবিমুখ ও ইবাদতগুজার",
+    "meaningEn": "Ascetic, devout, self-restrained"
+  },
+  {
+    "id": "g001",
+    "gender": "girl",
+    "arabic": "عَائِشَة",
+    "nameBn": "আয়েশা",
+    "nameEn": "Aisha",
+    "meaningBn": "জীবন্ত, প্রাণবন্ত ও সমৃদ্ধ (উম্মুল মুমিনীন)",
+    "meaningEn": "Alive, living, prosperous (Mother of the Believers)"
+  },
+  {
+    "id": "g002",
+    "gender": "girl",
+    "arabic": "فَاطِمَة",
+    "nameBn": "ফাতিমা",
+    "nameEn": "Fatimah",
+    "meaningBn": "আকর্ষণীয়, শিশুর দুধ ছাড়ানো (নবী সা.-এর কন্যা)",
+    "meaningEn": "Captivating, one who weans (daughter of the Prophet)"
+  },
+  {
+    "id": "g003",
+    "gender": "girl",
+    "arabic": "خَدِيجَة",
+    "nameBn": "খাদীজা",
+    "nameEn": "Khadijah",
+    "meaningBn": "সম্মানিতা ও অগ্রগামী (উম্মুল মুমিনীন)",
+    "meaningEn": "Prematurely born; honored first Mother of the Believers"
+  },
+  {
+    "id": "g004",
+    "gender": "girl",
+    "arabic": "مَرْيَم",
+    "nameBn": "মারইয়াম",
+    "nameEn": "Maryam",
+    "meaningBn": "আল্লাহর ইবাদতকারিণী, পবিত্রা (ঈসা আ.-এর মাতা)",
+    "meaningEn": "Devout worshiper of God (mother of Prophet Isa)"
+  },
+  {
+    "id": "g005",
+    "gender": "girl",
+    "arabic": "زَيْنَب",
+    "nameBn": "যয়নব",
+    "nameEn": "Zainab",
+    "meaningBn": "সুগন্ধি ও সুন্দর বৃক্ষ (নবী সা.-এর কন্যা ও স্ত্রী)",
+    "meaningEn": "Fragrant flowering tree"
+  },
+  {
+    "id": "g006",
+    "gender": "girl",
+    "arabic": "حَفْصَة",
+    "nameBn": "হাফসা",
+    "nameEn": "Hafsah",
+    "meaningBn": "সিংহশাবক, সাহসিনী (উম্মুল মুমিনীন)",
+    "meaningEn": "Young lioness (Mother of the Believers)"
+  },
+  {
+    "id": "g007",
+    "gender": "girl",
+    "arabic": "آمِنَة",
+    "nameBn": "আমিনা",
+    "nameEn": "Aminah",
+    "meaningBn": "নিরাপদ, বিশ্বস্তা ও শান্ত (নবী সা.-এর মাতা)",
+    "meaningEn": "Safe, trustworthy, peaceful (mother of the Prophet)"
+  },
+  {
+    "id": "g008",
+    "gender": "girl",
+    "arabic": "أَسْمَاء",
+    "nameBn": "আসমা",
+    "nameEn": "Asma",
+    "meaningBn": "উচ্চ মর্যাদাসম্পন্না, মহিয়সী (সাহাবীয়া)",
+    "meaningEn": "Lofty, eminent, supreme"
+  },
+  {
+    "id": "g009",
+    "gender": "girl",
+    "arabic": "سُمَيَّة",
+    "nameBn": "সুমাইয়া",
+    "nameEn": "Sumayyah",
+    "meaningBn": "উচ্চ মর্যাদাশীলা (ইসলামের প্রথম শহীদ)",
+    "meaningEn": "High above, lofty (first martyr in Islam)"
+  },
+  {
+    "id": "g010",
+    "gender": "girl",
+    "arabic": "رُقَيَّة",
+    "nameBn": "রুকাইয়া",
+    "nameEn": "Ruqayyah",
+    "meaningBn": "উন্নতিশীলা, কোমলা (নবী সা.-এর কন্যা)",
+    "meaningEn": "Ascent, gentle, refined (daughter of the Prophet)"
+  },
+  {
+    "id": "g011",
+    "gender": "girl",
+    "arabic": "صَفِيَّة",
+    "nameBn": "সাফিয়া",
+    "nameEn": "Safiyyah",
+    "meaningBn": "পবিত্রা, নির্মলা ও খাঁটি বন্ধু (উম্মুল মুমিনীন)",
+    "meaningEn": "Pure, serene, sincere friend"
+  },
+  {
+    "id": "g012",
+    "gender": "girl",
+    "arabic": "جُوَيْرِيَة",
+    "nameBn": "জুওয়াইরিয়া",
+    "nameEn": "Juwayriyah",
+    "meaningBn": "ছোট গোলাপ, তরুণী (উম্মুল মুমিনীন)",
+    "meaningEn": "Small rose, young woman (Mother of the Believers)"
+  },
+  {
+    "id": "g013",
+    "gender": "girl",
+    "arabic": "حَلِيمَة",
+    "nameBn": "হালীমা",
+    "nameEn": "Halimah",
+    "meaningBn": "ধৈর্যশীলা, কোমলা ও সহনশীলা (নবী সা.-এর দুধমাতা)",
+    "meaningEn": "Gentle, patient, mild-tempered"
+  },
+  {
+    "id": "g014",
+    "gender": "girl",
+    "arabic": "هَاجَر",
+    "nameBn": "হাজেরা",
+    "nameEn": "Hajar",
+    "meaningBn": "সম্মানিতা ও মর্যাদাবতী (ইসমাঈল আ.-এর মাতা)",
+    "meaningEn": "Honored mother of Prophet Ismail"
+  },
+  {
+    "id": "g015",
+    "gender": "girl",
+    "arabic": "سَارَة",
+    "nameBn": "সারা",
+    "nameEn": "Sarah",
+    "meaningBn": "সম্ভ্রান্ত নারী, রাজকুমারী (ইসহাক আ.-এর মাতা)",
+    "meaningEn": "Noblewoman, princess (mother of Prophet Ishaq)"
+  },
+  {
+    "id": "g016",
+    "gender": "girl",
+    "arabic": "آسِيَة",
+    "nameBn": "আসিয়া",
+    "nameEn": "Asiyah",
+    "meaningBn": "সান্ত্বনাদায়িনী, আরোগ্যকারিণী (কুরআনে প্রশংসিত মুমিনা)",
+    "meaningEn": "One who comforts and heals (honored believer in Quran)"
+  },
+  {
+    "id": "g017",
+    "gender": "girl",
+    "arabic": "أَمِيرَة",
+    "nameBn": "আমীরা",
+    "nameEn": "Amirah",
+    "meaningBn": "রাজকুমারী, নেত্রী",
+    "meaningEn": "Princess, leader"
+  },
+  {
+    "id": "g018",
+    "gender": "girl",
+    "arabic": "عَالِيَة",
+    "nameBn": "আলিয়া",
+    "nameEn": "Aliyah",
+    "meaningBn": "উচ্চ মর্যাদাসম্পন্না, মহতী",
+    "meaningEn": "Exalted, high, sublime"
+  },
+  {
+    "id": "g019",
+    "gender": "girl",
+    "arabic": "أَنِيسَة",
+    "nameBn": "আনিসা",
+    "nameEn": "Anisa",
+    "meaningBn": "আন্তরিক, স্নেহশীলা ও উত্তম সঙ্গিনী",
+    "meaningEn": "Friendly, affectionate, good companion"
+  },
+  {
+    "id": "g020",
+    "gender": "girl",
+    "arabic": "عَفِيفَة",
+    "nameBn": "আফিফা",
+    "nameEn": "Afifah",
+    "meaningBn": "পবিত্রা, সতী-সাধ্বী ও শালীন",
+    "meaningEn": "Chaste, virtuous, modest"
+  },
+  {
+    "id": "g021",
+    "gender": "girl",
+    "arabic": "أَفْنَان",
+    "nameBn": "আফনান",
+    "nameEn": "Afnan",
+    "meaningBn": "জান্নাতের বৃক্ষের সবুজ শাখা (সূরা আর-রহমান ৫৫:৪৮)",
+    "meaningEn": "Lush branches of trees in Paradise (Quran 55:48)"
+  },
+  {
+    "id": "g022",
+    "gender": "girl",
+    "arabic": "عَابِدَة",
+    "nameBn": "আবিদা",
+    "nameEn": "Abidah",
+    "meaningBn": "আল্লাহর ইবাদতকারিণী",
+    "meaningEn": "Worshiper of Allah"
+  },
+  {
+    "id": "g023",
+    "gender": "girl",
+    "arabic": "عَادِلَة",
+    "nameBn": "আদিলা",
+    "nameEn": "Adilah",
+    "meaningBn": "ন্যায়পরায়ণা, ইনসাফকারিণী",
+    "meaningEn": "Just, fair, equitable"
+  },
+  {
+    "id": "g024",
+    "gender": "girl",
+    "arabic": "عَفْرَاء",
+    "nameBn": "আফরা",
+    "nameEn": "Afra",
+    "meaningBn": "শুভ্র ভূমি, পূর্ণিমার রজনী (সাহাবীয়ার নাম)",
+    "meaningEn": "Fair earth, white deer (Companion's name)"
+  },
+  {
+    "id": "g025",
+    "gender": "girl",
+    "arabic": "عَائِدَة",
+    "nameBn": "আইদা",
+    "nameEn": "Aida",
+    "meaningBn": "আগমনকারিণী, পুরস্কারপ্রাপ্তা",
+    "meaningEn": "Visitor, returning, reward"
+  },
+  {
+    "id": "g026",
+    "gender": "girl",
+    "arabic": "عَلِيمَة",
+    "nameBn": "আলীমা",
+    "nameEn": "Alimah",
+    "meaningBn": "জ্ঞানী, বিদুষী",
+    "meaningEn": "Learned, scholar, knowledgeable"
+  },
+  {
+    "id": "g027",
+    "gender": "girl",
+    "arabic": "أَمَل",
+    "nameBn": "আমাল",
+    "nameEn": "Amal",
+    "meaningBn": "আশা, প্রত্যাশা",
+    "meaningEn": "Hope, aspiration"
+  },
+  {
+    "id": "g028",
+    "gender": "girl",
+    "arabic": "أَمَانِي",
+    "nameBn": "আমানী",
+    "nameEn": "Amani",
+    "meaningBn": "সৎ ইচ্ছা, কামনা",
+    "meaningEn": "Wishes, aspirations"
+  },
+  {
+    "id": "g029",
+    "gender": "girl",
+    "arabic": "عَارِفَة",
+    "nameBn": "আরিফা",
+    "nameEn": "Arifah",
+    "meaningBn": "জ্ঞানী, বিচক্ষণা",
+    "meaningEn": "Wise, knowledgeable, discerning"
+  },
+  {
+    "id": "g030",
+    "gender": "girl",
+    "arabic": "أَرْوَى",
+    "nameBn": "আরওয়া",
+    "nameEn": "Arwa",
+    "meaningBn": "সুন্দরী, কোমলা ও তৃপ্তিদায়িনী",
+    "meaningEn": "Graceful, mountain gazelle, satisfying"
+  },
+  {
+    "id": "g031",
+    "gender": "girl",
+    "arabic": "عَاتِكَة",
+    "nameBn": "আতিকা",
+    "nameEn": "Atikah",
+    "meaningBn": "সম্ভ্রান্ত, পবিত্রা ও সুগন্ধিযুক্তা",
+    "meaningEn": "Noble, pure, generous"
+  },
+  {
+    "id": "g032",
+    "gender": "girl",
+    "arabic": "عَطِيَّة",
+    "nameBn": "আতিয়া",
+    "nameEn": "Atiyah",
+    "meaningBn": "উপহার, আল্লাহর দান",
+    "meaningEn": "Gift, present, bounty"
+  },
+  {
+    "id": "g033",
+    "gender": "girl",
+    "arabic": "آيَة",
+    "nameBn": "আয়াত",
+    "nameEn": "Ayah",
+    "meaningBn": "নিদর্শন, কুরআনের আয়াত",
+    "meaningEn": "Sign, miracle, verse of the Quran"
+  },
+  {
+    "id": "g034",
+    "gender": "girl",
+    "arabic": "بَاسِمَة",
+    "nameBn": "বাসিমা",
+    "nameEn": "Basimah",
+    "meaningBn": "হাসিমুখী, স্মিতহাস্যময়ী",
+    "meaningEn": "Smiling, cheerful"
+  },
+  {
+    "id": "g035",
+    "gender": "girl",
+    "arabic": "بَتُول",
+    "nameBn": "বাতুল",
+    "nameEn": "Batul",
+    "meaningBn": "পবিত্রা, আল্লাহর ইবাদতে নিবেদিতা",
+    "meaningEn": "Chaste, pure, devoted to Allah"
+  },
+  {
+    "id": "g036",
+    "gender": "girl",
+    "arabic": "بُشْرَى",
+    "nameBn": "বুশরা",
+    "nameEn": "Bushra",
+    "meaningBn": "সুসংবাদ, শুভ বার্তা",
+    "meaningEn": "Good news, glad tidings"
+  },
+  {
+    "id": "g037",
+    "gender": "girl",
+    "arabic": "دُعَاء",
+    "nameBn": "দোয়া",
+    "nameEn": "Dua",
+    "meaningBn": "প্রার্থনা, আল্লাহর কাছে মিনতি",
+    "meaningEn": "Supplication, prayer"
+  },
+  {
+    "id": "g038",
+    "gender": "girl",
+    "arabic": "فَاضِلَة",
+    "nameBn": "ফাজিলা",
+    "nameEn": "Fadilah",
+    "meaningBn": "গুণবতী, মর্যাদাবতী ও উত্তমা",
+    "meaningEn": "Virtuous, eminent, superior"
+  },
+  {
+    "id": "g039",
+    "gender": "girl",
+    "arabic": "فَهِيمَة",
+    "nameBn": "ফাহীমা",
+    "nameEn": "Fahimah",
+    "meaningBn": "বুদ্ধিমতী, বিচক্ষণা",
+    "meaningEn": "Intelligent, perceptive"
+  },
+  {
+    "id": "g040",
+    "gender": "girl",
+    "arabic": "فَائِزَة",
+    "nameBn": "ফাইযা",
+    "nameEn": "Faizah",
+    "meaningBn": "বিজয়িনী, সফলা",
+    "meaningEn": "Victorious, successful"
+  },
+  {
+    "id": "g041",
+    "gender": "girl",
+    "arabic": "فَرَح",
+    "nameBn": "ফারাহ",
+    "nameEn": "Farah",
+    "meaningBn": "আনন্দ, খুশি",
+    "meaningEn": "Joy, happiness, delight"
+  },
+  {
+    "id": "g042",
+    "gender": "girl",
+    "arabic": "فَرْحَانَة",
+    "nameBn": "ফারহানা",
+    "nameEn": "Farhanah",
+    "meaningBn": "আনন্দিতা, প্রফুল্ল",
+    "meaningEn": "Joyful, glad, cheerful"
+  },
+  {
+    "id": "g043",
+    "gender": "girl",
+    "arabic": "فَرِيدَة",
+    "nameBn": "ফরীদা",
+    "nameEn": "Faridah",
+    "meaningBn": "অনন্যা, অদ্বিতীয়া মুক্তা",
+    "meaningEn": "Unique, precious pearl"
+  },
+  {
+    "id": "g044",
+    "gender": "girl",
+    "arabic": "فَوْزِيَّة",
+    "nameBn": "ফওজিয়া",
+    "nameEn": "Fawziyah",
+    "meaningBn": "সফলা, বিজয়িনী",
+    "meaningEn": "Triumphant, victorious"
+  },
+  {
+    "id": "g045",
+    "gender": "girl",
+    "arabic": "فِرْدَوْس",
+    "nameBn": "ফিরদাউস",
+    "nameEn": "Firdaus",
+    "meaningBn": "সর্বোচ্চ জান্নাতের উদ্যান",
+    "meaningEn": "Highest garden of Paradise"
+  },
+  {
+    "id": "g046",
+    "gender": "girl",
+    "arabic": "حَبِيبَة",
+    "nameBn": "হাবীবা",
+    "nameEn": "Habibah",
+    "meaningBn": "প্রিয়তমা, ভালোবাসার পাত্রী",
+    "meaningEn": "Beloved, dear"
+  },
+  {
+    "id": "g047",
+    "gender": "girl",
+    "arabic": "هَادِيَة",
+    "nameBn": "হাদিয়া",
+    "nameEn": "Hadiyah",
+    "meaningBn": "সঠিক পথপ্রদর্শিকা, উপহার",
+    "meaningEn": "Guide to righteousness; gift"
+  },
+  {
+    "id": "g048",
+    "gender": "girl",
+    "arabic": "حَافِظَة",
+    "nameBn": "হাফিযা",
+    "nameEn": "Hafizah",
+    "meaningBn": "সংরক্ষণকারিণী, কুরআনের হাফিযা",
+    "meaningEn": "Guardian, female memorizer of the Quran"
+  },
+  {
+    "id": "g049",
+    "gender": "girl",
+    "arabic": "حَمِيدَة",
+    "nameBn": "হামিদা",
+    "nameEn": "Hamidah",
+    "meaningBn": "প্রশংসিতা, আল্লাহর প্রশংসাকারিণী",
+    "meaningEn": "Praiseworthy, one who praises Allah"
+  },
+  {
+    "id": "g050",
+    "gender": "girl",
+    "arabic": "هَنَاء",
+    "nameBn": "হানা",
+    "nameEn": "Hana",
+    "meaningBn": "সুখ, প্রশান্তি ও আনন্দ",
+    "meaningEn": "Bliss, happiness, tranquility"
+  },
+  {
+    "id": "g051",
+    "gender": "girl",
+    "arabic": "حَنَان",
+    "nameBn": "হানান",
+    "nameEn": "Hanan",
+    "meaningBn": "দয়া, মমতা ও করুণা",
+    "meaningEn": "Compassion, tenderness, mercy"
+  },
+  {
+    "id": "g052",
+    "gender": "girl",
+    "arabic": "هَانِيَة",
+    "nameBn": "হানিয়া",
+    "nameEn": "Haniyah",
+    "meaningBn": "সুখী, সন্তুষ্টা ও প্রশান্ত",
+    "meaningEn": "Happy, delighted, content"
+  },
+  {
+    "id": "g053",
+    "gender": "girl",
+    "arabic": "حَسْنَاء",
+    "nameBn": "হাসনা",
+    "nameEn": "Hasna",
+    "meaningBn": "সুন্দরী, সচ্চরিত্রা",
+    "meaningEn": "Beautiful, virtuous woman"
+  },
+  {
+    "id": "g054",
+    "gender": "girl",
+    "arabic": "حَوَّاء",
+    "nameBn": "হাওয়া",
+    "nameEn": "Hawwa",
+    "meaningBn": "জীবনদায়িনী (প্রথম মানবী ও আদম আ.-এর স্ত্রী)",
+    "meaningEn": "Source of life (Eve)"
+  },
+  {
+    "id": "g055",
+    "gender": "girl",
+    "arabic": "حَيَاة",
+    "nameBn": "হায়াত",
+    "nameEn": "Hayat",
+    "meaningBn": "জীবন, প্রাণচাঞ্চল্য",
+    "meaningEn": "Life"
+  },
+  {
+    "id": "g056",
+    "gender": "girl",
+    "arabic": "هِبَة",
+    "nameBn": "হিবা",
+    "nameEn": "Hibah",
+    "meaningBn": "আল্লাহর দান, উপহার",
+    "meaningEn": "Gift, grant from Allah"
+  },
+  {
+    "id": "g057",
+    "gender": "girl",
+    "arabic": "هُدَى",
+    "nameBn": "হুদা",
+    "nameEn": "Huda",
+    "meaningBn": "সঠিক পথনির্দেশ, হেদায়েত",
+    "meaningEn": "Right guidance"
+  },
+  {
+    "id": "g058",
+    "gender": "girl",
+    "arabic": "حُمَيْرَاء",
+    "nameBn": "হুমাইরা",
+    "nameEn": "Humaira",
+    "meaningBn": "গোলাপি আভাযুক্ত শুভ্র সুন্দরী",
+    "meaningEn": "Rosy-cheeked, reddish-white"
+  },
+  {
+    "id": "g059",
+    "gender": "girl",
+    "arabic": "حُسْنَى",
+    "nameBn": "হুসনা",
+    "nameEn": "Husna",
+    "meaningBn": "সর্বোত্তম, অতি সুন্দর",
+    "meaningEn": "Most beautiful, finest"
+  },
+  {
+    "id": "g060",
+    "gender": "girl",
+    "arabic": "إِيمَان",
+    "nameBn": "ঈমান",
+    "nameEn": "Iman",
+    "meaningBn": "বিশ্বাস, দৃঢ় প্রত্যয়",
+    "meaningEn": "Faith, belief"
+  },
+  {
+    "id": "g061",
+    "gender": "girl",
+    "arabic": "عِنَايَة",
+    "nameBn": "ইনায়া",
+    "nameEn": "Inayah",
+    "meaningBn": "যত্ন, অনুগ্রহ ও তত্ত্বাবধান",
+    "meaningEn": "Care, concern, providence"
+  },
+  {
+    "id": "g062",
+    "gender": "girl",
+    "arabic": "إِشْرَاق",
+    "nameBn": "ইশরাক",
+    "nameEn": "Ishraq",
+    "meaningBn": "সূর্যোদয়ের আলো, দীপ্তি",
+    "meaningEn": "Radiance, sunrise brilliance"
+  },
+  {
+    "id": "g063",
+    "gender": "girl",
+    "arabic": "عِصْمَت",
+    "nameBn": "ইসমত",
+    "nameEn": "Ismat",
+    "meaningBn": "পবিত্রতা, সুরক্ষা ও সতীত্ব",
+    "meaningEn": "Purity, protection, modesty"
+  },
+  {
+    "id": "g064",
+    "gender": "girl",
+    "arabic": "جَمِيلَة",
+    "nameBn": "জামীলা",
+    "nameEn": "Jamilah",
+    "meaningBn": "সুন্দরী, লাবণ্যময়ী",
+    "meaningEn": "Beautiful, graceful"
+  },
+  {
+    "id": "g065",
+    "gender": "girl",
+    "arabic": "جَنَّة",
+    "nameBn": "জান্নাত",
+    "nameEn": "Jannah",
+    "meaningBn": "বাগান, বেহেশত",
+    "meaningEn": "Garden, Paradise"
+  },
+  {
+    "id": "g066",
+    "gender": "girl",
+    "arabic": "جَازِيَة",
+    "nameBn": "জাযিয়া",
+    "nameEn": "Jaziyah",
+    "meaningBn": "পুরস্কারদায়িনী, যথেষ্ট",
+    "meaningEn": "Rewarding, sufficient"
+  },
+  {
+    "id": "g067",
+    "gender": "girl",
+    "arabic": "كَرِيمَة",
+    "nameBn": "করীমা",
+    "nameEn": "Karimah",
+    "meaningBn": "উদার, সম্মানিতা ও দানশীলা",
+    "meaningEn": "Generous, noble, precious"
+  },
+  {
+    "id": "g068",
+    "gender": "girl",
+    "arabic": "كَوْثَر",
+    "nameBn": "কাওসার",
+    "nameEn": "Kawthar",
+    "meaningBn": "অফুরন্ত কল্যাণ, জান্নাতের নহর",
+    "meaningEn": "Abundance, river in Paradise"
+  },
+  {
+    "id": "g069",
+    "gender": "girl",
+    "arabic": "خَوْلَة",
+    "nameBn": "খাওলা",
+    "nameEn": "Khawlah",
+    "meaningBn": "হরিণী (বিশিষ্ট সাহাবীয়ার নাম)",
+    "meaningEn": "Gazelle (name of noble female Companions)"
+  },
+  {
+    "id": "g070",
+    "gender": "girl",
+    "arabic": "لَبِيبَة",
+    "nameBn": "লাবীবা",
+    "nameEn": "Labibah",
+    "meaningBn": "বুদ্ধিমতী, বিচক্ষণা",
+    "meaningEn": "Intelligent, wise, sensible"
+  },
+  {
+    "id": "g071",
+    "gender": "girl",
+    "arabic": "لَطِيفَة",
+    "nameBn": "লতীফা",
+    "nameEn": "Latifah",
+    "meaningBn": "কোমলা, স্নিগ্ধা ও ভদ্র",
+    "meaningEn": "Gentle, kind, refined"
+  },
+  {
+    "id": "g072",
+    "gender": "girl",
+    "arabic": "لَيْلَى",
+    "nameBn": "লায়লা",
+    "nameEn": "Layla",
+    "meaningBn": "সুন্দর রজনী",
+    "meaningEn": "Night, dark beauty"
+  },
+  {
+    "id": "g073",
+    "gender": "girl",
+    "arabic": "لُبْنَى",
+    "nameBn": "লুবনা",
+    "nameEn": "Lubna",
+    "meaningBn": "সুগন্ধি রসযুক্ত বৃক্ষ",
+    "meaningEn": "Storax tree yielding sweet resin"
+  },
+  {
+    "id": "g074",
+    "gender": "girl",
+    "arabic": "مَدِيحَة",
+    "nameBn": "মাদীহা",
+    "nameEn": "Madihah",
+    "meaningBn": "প্রশংসিতা",
+    "meaningEn": "Praiseworthy, commendable"
+  },
+  {
+    "id": "g075",
+    "gender": "girl",
+    "arabic": "مَاهِرَة",
+    "nameBn": "মাহিরা",
+    "nameEn": "Mahirah",
+    "meaningBn": "দক্ষ, নিপুণা ও মেধাবী",
+    "meaningEn": "Skilled, talented, expert"
+  },
+  {
+    "id": "g076",
+    "gender": "girl",
+    "arabic": "مَيْمُونَة",
+    "nameBn": "মায়মুনা",
+    "nameEn": "Maymunah",
+    "meaningBn": "বরকতময়ী, সৌভাগ্যবতী (উম্মুল মুমিনীন)",
+    "meaningEn": "Blessed, auspicious (Mother of the Believers)"
+  },
+  {
+    "id": "g077",
+    "gender": "girl",
+    "arabic": "مَلِيحَة",
+    "nameBn": "মালিহা",
+    "nameEn": "Malihah",
+    "meaningBn": "সুন্দরী, লাবণ্যময়ী",
+    "meaningEn": "Beautiful, graceful, charming"
+  },
+  {
+    "id": "g078",
+    "gender": "girl",
+    "arabic": "مَرْوَة",
+    "nameBn": "মারওয়া",
+    "nameEn": "Marwah",
+    "meaningBn": "মক্কার পবিত্র পাহাড়",
+    "meaningEn": "Sacred hill of Marwah in Makkah"
+  },
+  {
+    "id": "g079",
+    "gender": "girl",
+    "arabic": "مَسْعُودَة",
+    "nameBn": "মাসউদা",
+    "nameEn": "Masudah",
+    "meaningBn": "সৌভাগ্যবতী, সুখী",
+    "meaningEn": "Fortunate, happy, blessed"
+  },
+  {
+    "id": "g080",
+    "gender": "girl",
+    "arabic": "مُنَى",
+    "nameBn": "মুনা",
+    "nameEn": "Muna",
+    "meaningBn": "সৎ অভিলাষ, প্রত্যাশা",
+    "meaningEn": "Wishes, desires"
+  },
+  {
+    "id": "g081",
+    "gender": "girl",
+    "arabic": "مُنِيرَة",
+    "nameBn": "মুনীরা",
+    "nameEn": "Munirah",
+    "meaningBn": "আলোকিত, উজ্জ্বল ও দীপ্তিময়ী",
+    "meaningEn": "Illuminating, radiant, bright"
+  },
+  {
+    "id": "g082",
+    "gender": "girl",
+    "arabic": "نَبِيلَة",
+    "nameBn": "নাবীলা",
+    "nameEn": "Nabilah",
+    "meaningBn": "ভদ্র, সম্ভ্রান্ত ও মহতী",
+    "meaningEn": "Noble, honorable"
+  },
+  {
+    "id": "g083",
+    "gender": "girl",
+    "arabic": "نَادِيَة",
+    "nameBn": "নাদিয়া",
+    "nameEn": "Nadiyah",
+    "meaningBn": "আহ্বানকারিণী, শিশিরসিক্তা",
+    "meaningEn": "Caller, announcer, tender"
+  },
+  {
+    "id": "g084",
+    "gender": "girl",
+    "arabic": "نَفِيسَة",
+    "nameBn": "নাফীসা",
+    "nameEn": "Nafisah",
+    "meaningBn": "মূল্যবান, দুষ্প্রাপ্য ও সূক্ষ্ম",
+    "meaningEn": "Precious, gem, refined"
+  },
+  {
+    "id": "g085",
+    "gender": "girl",
+    "arabic": "نَائِلَة",
+    "nameBn": "নাইলা",
+    "nameEn": "Nailah",
+    "meaningBn": "অর্জনকারিণী, সফলা",
+    "meaningEn": "Attainer, achiever"
+  },
+  {
+    "id": "g086",
+    "gender": "girl",
+    "arabic": "نَعِيمَة",
+    "nameBn": "নাঈমা",
+    "nameEn": "Naeemah",
+    "meaningBn": "সুখময়ী, শান্তিময়ী ও নিআমতপ্রাপ্তা",
+    "meaningEn": "Tranquil, blessed, living in comfort"
+  },
+  {
+    "id": "g087",
+    "gender": "girl",
+    "arabic": "نَجْمَة",
+    "nameBn": "নাজমা",
+    "nameEn": "Najmah",
+    "meaningBn": "উজ্জ্বল তারা, নক্ষত্র",
+    "meaningEn": "Star"
+  },
+  {
+    "id": "g088",
+    "gender": "girl",
+    "arabic": "نَسِيمَة",
+    "nameBn": "নাসীমা",
+    "nameEn": "Nasimah",
+    "meaningBn": "মৃদু স্নিগ্ধ বাতাস",
+    "meaningEn": "Gentle breeze"
+  },
+  {
+    "id": "g089",
+    "gender": "girl",
+    "arabic": "نَوَال",
+    "nameBn": "নাওয়াল",
+    "meaningBn": "দান, উপহার ও অনুগ্রহ",
+    "meaningEn": "Gift, favor, bounty",
+    "nameEn": "Nawal"
+  },
+  {
+    "id": "g090",
+    "gender": "girl",
+    "arabic": "نِدَاء",
+    "nameBn": "নিদা",
+    "nameEn": "Nida",
+    "meaningBn": "আহ্বান, ডাক",
+    "meaningEn": "Call, voice"
+  },
+  {
+    "id": "g091",
+    "gender": "girl",
+    "arabic": "نِعْمَة",
+    "nameBn": "নিআমত",
+    "nameEn": "Ni'mah",
+    "meaningBn": "আল্লাহর অনুগ্রহ ও আশীর্বাদ",
+    "meaningEn": "Blessing, grace, favor"
+  },
+  {
+    "id": "g092",
+    "gender": "girl",
+    "arabic": "نُور",
+    "nameBn": "নূর",
+    "nameEn": "Noor",
+    "meaningBn": "আলো, জ্যোতি",
+    "meaningEn": "Light, radiance"
+  },
+  {
+    "id": "g093",
+    "gender": "girl",
+    "arabic": "نُزْهَة",
+    "nameBn": "নুযহাত",
+    "nameEn": "Nuzhat",
+    "meaningBn": "পবিত্রতা, আনন্দ ও প্রফুল্লতা",
+    "meaningEn": "Purity, cheerfulness, pleasure"
+  },
+  {
+    "id": "g094",
+    "gender": "girl",
+    "arabic": "قَمَر",
+    "nameBn": "কামার",
+    "nameEn": "Qamar",
+    "meaningBn": "চাঁদ",
+    "meaningEn": "Moon"
+  },
+  {
+    "id": "g095",
+    "gender": "girl",
+    "arabic": "قُرَّةُ الْعَيْن",
+    "nameBn": "কুররাতুল আইন",
+    "nameEn": "Quratulain",
+    "meaningBn": "চোখের শীতলতা, হৃদয়ের প্রশান্তি",
+    "meaningEn": "Coolness of the eyes, delight"
+  },
+  {
+    "id": "g096",
+    "gender": "girl",
+    "arabic": "رَابِعَة",
+    "nameBn": "রাবিয়া",
+    "nameEn": "Rabiah",
+    "meaningBn": "বসন্তকালীন বাগান, চতুর্থ কন্যা",
+    "meaningEn": "Spring garden, fourth"
+  },
+  {
+    "id": "g097",
+    "gender": "girl",
+    "arabic": "رَحِيمَة",
+    "nameBn": "রহীমা",
+    "nameEn": "Rahimah",
+    "meaningBn": "দয়ালু, করুণাময়ী",
+    "meaningEn": "Merciful, compassionate"
+  },
+  {
+    "id": "g098",
+    "gender": "girl",
+    "arabic": "رَحْمَة",
+    "nameBn": "রহমত",
+    "nameEn": "Rahmah",
+    "meaningBn": "দয়া, করুণা ও অনুগ্রহ",
+    "meaningEn": "Mercy, compassion, blessing"
+  },
+  {
+    "id": "g099",
+    "gender": "girl",
+    "arabic": "رَيْحَانَة",
+    "nameBn": "রায়হানা",
+    "nameEn": "Raihanah",
+    "meaningBn": "সুগন্ধি ফুল, জান্নাতের সুবাস",
+    "meaningEn": "Sweet basil, fragrant flower"
+  },
+  {
+    "id": "g100",
+    "gender": "girl",
+    "arabic": "رَانِيَة",
+    "nameBn": "রানিয়া",
+    "nameEn": "Raniyah",
+    "meaningBn": "মগ্ন দৃষ্টি, প্রিয়দর্শিনী",
+    "meaningEn": "Gazing with wonder"
+  },
+  {
+    "id": "g101",
+    "gender": "girl",
+    "arabic": "رَاشِدَة",
+    "nameBn": "রাশিদা",
+    "nameEn": "Rashidah",
+    "meaningBn": "সঠিক পথপ্রাপ্তা, বিচক্ষণা",
+    "meaningEn": "Rightly guided, wise"
+  },
+  {
+    "id": "g102",
+    "gender": "girl",
+    "arabic": "رِضَا",
+    "nameBn": "রিদা",
+    "nameEn": "Rida",
+    "meaningBn": "সন্তুষ্টি, আল্লাহর রেযামন্দি",
+    "meaningEn": "Contentment, Allah's pleasure"
+  },
+  {
+    "id": "g103",
+    "gender": "girl",
+    "arabic": "رُمَيْصَاء",
+    "nameBn": "রুমাইসা",
+    "nameEn": "Rumaisa",
+    "meaningBn": "ফুলের তোড়া (বিশিষ্ট সাহাবীয়া উম্মে সুলাইমের নাম)",
+    "meaningEn": "Bouquet of flowers (Companion Umm Sulaym)"
+  },
+  {
+    "id": "g104",
+    "gender": "girl",
+    "arabic": "صَبَا",
+    "nameBn": "সাবা",
+    "nameEn": "Saba",
+    "meaningBn": "প্রভাতের মৃদু পূবালী বাতাস",
+    "meaningEn": "Gentle morning east breeze"
+  },
+  {
+    "id": "g105",
+    "gender": "girl",
+    "arabic": "صَبِيحَة",
+    "nameBn": "সাবীহা",
+    "nameEn": "Sabihah",
+    "meaningBn": "সুন্দরী, প্রভাতের মতো উজ্জ্বল",
+    "meaningEn": "Beautiful, radiant like morning"
+  },
+  {
+    "id": "g106",
+    "gender": "girl",
+    "arabic": "صَابِرَة",
+    "nameBn": "সাবিরা",
+    "nameEn": "Sabirah",
+    "meaningBn": "ধৈর্যশীলা, সহনশীলা",
+    "meaningEn": "Patient, steadfast"
+  },
+  {
+    "id": "g107",
+    "gender": "girl",
+    "arabic": "سَعْدِيَة",
+    "nameBn": "সাদিয়া",
+    "nameEn": "Sadiyah",
+    "meaningBn": "সৌভাগ্যবতী, বরকতময়ী",
+    "meaningEn": "Fortunate, blessed"
+  },
+  {
+    "id": "g108",
+    "gender": "girl",
+    "arabic": "صَفَاء",
+    "nameBn": "সাফা",
+    "nameEn": "Safa",
+    "meaningBn": "স্বচ্ছতা, পবিত্রতা ও মক্কার পাহাড়",
+    "meaningEn": "Purity, serenity, hill of Safa in Makkah"
+  },
+  {
+    "id": "g109",
+    "gender": "girl",
+    "arabic": "سَحَر",
+    "nameBn": "সাহার",
+    "nameEn": "Sahar",
+    "meaningBn": "ভোরবেলা, উষালগ্ন",
+    "meaningEn": "Dawn, just before sunrise"
+  },
+  {
+    "id": "g110",
+    "gender": "girl",
+    "arabic": "سَعِيدَة",
+    "nameBn": "সাঈদা",
+    "nameEn": "Saeedah",
+    "meaningBn": "সৌভাগ্যবতী, সুখী",
+    "meaningEn": "Happy, fortunate"
+  },
+  {
+    "id": "g111",
+    "gender": "girl",
+    "arabic": "صَائِمَة",
+    "nameBn": "সাইমা",
+    "nameEn": "Saimah",
+    "meaningBn": "রোজাদার নারী",
+    "meaningEn": "One who fasts"
+  },
+  {
+    "id": "g112",
+    "gender": "girl",
+    "arabic": "سَاجِدَة",
+    "nameBn": "সাজিদা",
+    "nameEn": "Sajidah",
+    "meaningBn": "আল্লাহর উদ্দেশ্যে সিজদাকারিণী",
+    "meaningEn": "One who prostrates to Allah"
+  },
+  {
+    "id": "g113",
+    "gender": "girl",
+    "arabic": "سَكِينَة",
+    "nameBn": "সাকীনা",
+    "nameEn": "Sakinah",
+    "meaningBn": "হৃদয়ের গভীর প্রশান্তি ও স্থিরতা",
+    "meaningEn": "Peace of mind, divine tranquility"
+  },
+  {
+    "id": "g114",
+    "gender": "girl",
+    "arabic": "سَلِيمَة",
+    "nameBn": "সালীমা",
+    "nameEn": "Salimah",
+    "meaningBn": "নিরাপদ, সুস্থ ও নিষ্কলুষ",
+    "meaningEn": "Safe, healthy, sound"
+  },
+  {
+    "id": "g115",
+    "gender": "girl",
+    "arabic": "سَلْمَى",
+    "nameBn": "সালমা",
+    "nameEn": "Salma",
+    "meaningBn": "নিরাপদ, শান্তিময়ী",
+    "meaningEn": "Peaceful, safe"
+  },
+  {
+    "id": "g116",
+    "gender": "girl",
+    "arabic": "سَلْوَى",
+    "nameBn": "সালওয়া",
+    "nameEn": "Salwa",
+    "meaningBn": "সান্ত্বনা, প্রশান্তি (কুরআনে উল্লিখিত)",
+    "meaningEn": "Solace, comfort (mentioned in the Quran)"
+  },
+  {
+    "id": "g117",
+    "gender": "girl",
+    "arabic": "سَامِيَة",
+    "nameBn": "সামিয়া",
+    "nameEn": "Samiyah",
+    "meaningBn": "উচ্চ মর্যাদাসম্পন্না, মহতী",
+    "meaningEn": "Elevated, exalted, noble"
+  },
+  {
+    "id": "g118",
+    "gender": "girl",
+    "arabic": "ثَمِينَة",
+    "nameBn": "সামিনা",
+    "nameEn": "Saminah",
+    "meaningBn": "অত্যন্ত মূল্যবান, অমূল্য",
+    "meaningEn": "Precious, valuable"
+  },
+  {
+    "id": "g119",
+    "gender": "girl",
+    "arabic": "سَمِيرَة",
+    "nameBn": "সমীরা",
+    "nameEn": "Samirah",
+    "meaningBn": "আনন্দদায়ক ও সুহৃদ সঙ্গিনী",
+    "meaningEn": "Pleasant companion"
+  },
+  {
+    "id": "g120",
+    "gender": "girl",
+    "arabic": "سَنَاء",
+    "nameBn": "সানা",
+    "nameEn": "Sana",
+    "meaningBn": "উজ্জ্বলতা, দীপ্তি ও উচ্চতা",
+    "meaningEn": "Brilliance, splendor, loftiness"
+  },
+  {
+    "id": "g121",
+    "gender": "girl",
+    "arabic": "سَنِيَّة",
+    "nameBn": "সানিয়া",
+    "nameEn": "Saniyah",
+    "meaningBn": "উজ্জ্বল, মহিমাময়ী ও সমুন্নত",
+    "meaningEn": "Radiant, splendid, exalted"
+  },
+  {
+    "id": "g122",
+    "gender": "girl",
+    "arabic": "سَوْدَة",
+    "nameBn": "সাওদা",
+    "nameEn": "Sawdah",
+    "meaningBn": "উম্মুল মুমিনীন সাওদা (রা.)-এর নাম",
+    "meaningEn": "Name of Mother of the Believers Sawdah (RA)"
+  },
+  {
+    "id": "g123",
+    "gender": "girl",
+    "arabic": "شَاكِرَة",
+    "nameBn": "শাকিরা",
+    "nameEn": "Shakirah",
+    "meaningBn": "কৃতজ্ঞ, আল্লাহর শুকরিয়া আদায়কারিণী",
+    "meaningEn": "Thankful, grateful"
+  },
+  {
+    "id": "g124",
+    "gender": "girl",
+    "arabic": "شَمِيمَة",
+    "nameBn": "শামীমা",
+    "nameEn": "Shamimah",
+    "meaningBn": "সুগন্ধি, সুবাসিত বাতাস",
+    "meaningEn": "Fragrant breeze, sweet scent"
+  },
+  {
+    "id": "g125",
+    "gender": "girl",
+    "arabic": "شَرِيفَة",
+    "nameBn": "শরীফা",
+    "nameEn": "Sharifah",
+    "meaningBn": "সম্মানিতা, অভিজাত ও ভদ্র",
+    "meaningEn": "Honorable, noble, distinguished"
+  },
+  {
+    "id": "g126",
+    "gender": "girl",
+    "arabic": "شِفَاء",
+    "nameBn": "শিফা",
+    "nameEn": "Shifa",
+    "meaningBn": "আরোগ্য, সুস্থতা (সাহাবীয়ার নাম)",
+    "meaningEn": "Healing, cure, recovery"
+  },
+  {
+    "id": "g127",
+    "gender": "girl",
+    "arabic": "سِدْرَة",
+    "nameBn": "সিদরা",
+    "nameEn": "Sidrah",
+    "meaningBn": "কুলবৃক্ষ (সিদরাতুল মুনতাহা)",
+    "meaningEn": "Lote tree (as in Sidrat al-Muntaha)"
+  },
+  {
+    "id": "g128",
+    "gender": "girl",
+    "arabic": "سُهَى",
+    "nameBn": "সুহা",
+    "nameEn": "Suha",
+    "meaningBn": "একটি সূক্ষ্ম ও পরিচিত নক্ষত্র",
+    "meaningEn": "A small, faint star (Alcor)"
+  },
+  {
+    "id": "g129",
+    "gender": "girl",
+    "arabic": "سُهَيْلَة",
+    "nameBn": "সুহাইলা",
+    "nameEn": "Suhailah",
+    "meaningBn": "কোমলা, সহজ ও মসৃণ",
+    "meaningEn": "Gentle, smooth, easygoing"
+  },
+  {
+    "id": "g130",
+    "gender": "girl",
+    "arabic": "ثُرَيَّا",
+    "nameBn": "সুরাইয়া",
+    "nameEn": "Suraiya",
+    "meaningBn": "সপ্তর্ষি নক্ষত্রপুঞ্জ",
+    "meaningEn": "Pleiades star cluster"
+  },
+  {
+    "id": "g131",
+    "gender": "girl",
+    "arabic": "تَبَسُّم",
+    "nameBn": "তাবাসসুম",
+    "nameEn": "Tabassum",
+    "meaningBn": "মিষ্টি হাসি, স্মিতহাস্য",
+    "meaningEn": "Gentle smile"
+  },
+  {
+    "id": "g132",
+    "gender": "girl",
+    "arabic": "طَاهِرَة",
+    "nameBn": "তাহিরা",
+    "nameEn": "Tahirah",
+    "meaningBn": "পবিত্রা, নিষ্কলুষা ও সতী",
+    "meaningEn": "Pure, chaste, clean"
+  },
+  {
+    "id": "g133",
+    "gender": "girl",
+    "arabic": "تَحْمِيدَة",
+    "nameBn": "তাহমিদা",
+    "nameEn": "Tahmidah",
+    "meaningBn": "আল্লাহর প্রশংসাকারিণী",
+    "meaningEn": "One who praises Allah continuously"
+  },
+  {
+    "id": "g134",
+    "gender": "girl",
+    "arabic": "تَحْسِين",
+    "nameBn": "তাহসীন",
+    "nameEn": "Tahsin",
+    "meaningBn": "সৌন্দর্যবর্ধন, উৎকর্ষ সাধন",
+    "meaningEn": "Beautification, improvement"
+  },
+  {
+    "id": "g135",
+    "gender": "girl",
+    "arabic": "تَنْزِيلَة",
+    "nameBn": "তানযীলা",
+    "nameEn": "Tanzilah",
+    "meaningBn": "অবতীর্ণ, সম্মানজনক আগমন",
+    "meaningEn": "Revelation, gracious sending down"
+  },
+  {
+    "id": "g136",
+    "gender": "girl",
+    "arabic": "تَسْنِيم",
+    "nameBn": "তাসনীম",
+    "nameEn": "Tasnim",
+    "meaningBn": "জান্নাতের সুউচ্চ ঝরনা (সূরা মুতাফফিফীন ৮৩:২৭)",
+    "meaningEn": "Elevated spring in Paradise (Quran 83:27)"
+  },
+  {
+    "id": "g137",
+    "gender": "girl",
+    "arabic": "طَيِّبَة",
+    "nameBn": "তাইয়িবা",
+    "nameEn": "Tayyibah",
+    "meaningBn": "পবিত্রা, উত্তমা ও সৎ",
+    "meaningEn": "Good, pure, virtuous"
+  },
+  {
+    "id": "g138",
+    "gender": "girl",
+    "arabic": "طُوبَى",
+    "nameBn": "তুবা",
+    "nameEn": "Tuba",
+    "meaningBn": "পরম সুখ, কল্যাণ ও জান্নাতের বৃক্ষ (সূরা রা'দ ১৩:২৯)",
+    "meaningEn": "Blessedness, bliss, tree in Paradise (Quran 13:29)"
+  },
+  {
+    "id": "g139",
+    "gender": "girl",
+    "arabic": "أُمَامَة",
+    "nameBn": "উমামা",
+    "nameEn": "Umamah",
+    "meaningBn": "রাসূলুল্লাহ (সা.)-এর নাতনির নাম",
+    "meaningEn": "Name of the Prophet's granddaughter"
+  },
+  {
+    "id": "g140",
+    "gender": "girl",
+    "arabic": "أُمُّ كُلْثُوم",
+    "nameBn": "উম্মে কুলসুম",
+    "nameEn": "Umm Kulthum",
+    "meaningBn": "নবী (সা.)-এর কন্যার সম্মানজনক নাম",
+    "meaningEn": "Name of a daughter of Prophet Muhammad (PBUH)"
+  },
+  {
+    "id": "g141",
+    "gender": "girl",
+    "arabic": "وَفَاء",
+    "nameBn": "ওয়াফা",
+    "nameEn": "Wafa",
+    "meaningBn": "বিশ্বস্ততা, অঙ্গীকার পূরণ",
+    "meaningEn": "Loyalty, faithfulness, fidelity"
+  },
+  {
+    "id": "g142",
+    "gender": "girl",
+    "arabic": "وَجِيهَة",
+    "nameBn": "ওয়াজিহা",
+    "nameEn": "Wajihah",
+    "meaningBn": "মর্যাদাবতী, সম্মানিতা ও সুদর্শনা",
+    "meaningEn": "Eminent, distinguished, noble"
+  },
+  {
+    "id": "g143",
+    "gender": "girl",
+    "arabic": "وَرْدَة",
+    "nameBn": "ওয়ারদা",
+    "nameEn": "Wardah",
+    "meaningBn": "গোলাপ ফুল",
+    "meaningEn": "Rose"
+  },
+  {
+    "id": "g144",
+    "gender": "girl",
+    "arabic": "يَاسَمِين",
+    "nameBn": "ইয়াসমিন",
+    "nameEn": "Yasmin",
+    "meaningBn": "জুঁই বা চামেলি ফুল",
+    "meaningEn": "Jasmine flower"
+  },
+  {
+    "id": "g145",
+    "gender": "girl",
+    "arabic": "يُسْرَى",
+    "nameBn": "ইউসরা",
+    "nameEn": "Yusra",
+    "meaningBn": "সহজতা, স্বাচ্ছন্দ্য ও সমৃদ্ধি",
+    "meaningEn": "Ease, prosperity, convenience"
+  },
+  {
+    "id": "g146",
+    "gender": "girl",
+    "arabic": "زَاهِدَة",
+    "nameBn": "যাহিদা",
+    "nameEn": "Zahidah",
+    "meaningBn": "সংযমী, ইবাদতগুজার ও পরহেজগার",
+    "meaningEn": "Devout, self-restrained, ascetic"
+  },
+  {
+    "id": "g147",
+    "gender": "girl",
+    "arabic": "زَاهِرَة",
+    "nameBn": "যাহিরা",
+    "nameEn": "Zahirah",
+    "meaningBn": "উজ্জ্বল, প্রস্ফুটিত ও দীপ্তিময়ী",
+    "meaningEn": "Shining, luminous, blooming"
+  },
+  {
+    "id": "g148",
+    "gender": "girl",
+    "arabic": "زَهْرَاء",
+    "nameBn": "যাহরা",
+    "nameEn": "Zahra",
+    "meaningBn": "উজ্জ্বল, শুভ্র ফুল (ফাতিমা রা.-এর উপাধি)",
+    "meaningEn": "Radiant, bright flower (title of Fatimah RA)"
+  },
+  {
+    "id": "g149",
+    "gender": "girl",
+    "arabic": "زَكِيَّة",
+    "nameBn": "যাকিয়া",
+    "nameEn": "Zakiyah",
+    "meaningBn": "পবিত্রা, বুদ্ধিমতী ও নিষ্পাপ",
+    "meaningEn": "Pure, intelligent, virtuous"
+  },
+  {
+    "id": "g150",
+    "gender": "girl",
+    "arabic": "زُبَيْدَة",
+    "nameBn": "যুবাইদা",
+    "nameEn": "Zubaidah",
+    "meaningBn": "সর্বোৎকৃষ্ট অংশ, সম্ভ্রান্ত",
+    "meaningEn": "Cream, best part, noble"
+  },
+  {
+    "id": "g151",
+    "gender": "girl",
+    "arabic": "زُلَيْخَا",
+    "nameBn": "যুলাইখা",
+    "nameEn": "Zulaikha",
+    "meaningBn": "অনিন্দ্য সুন্দরী",
+    "meaningEn": "Brilliant beauty"
+  },
+  {
+    "id": "g152",
+    "gender": "girl",
+    "arabic": "بَارِعَة",
+    "nameBn": "বারিয়া",
+    "nameEn": "Bari'ah",
+    "meaningBn": "মেধাবী, উৎকৃষ্ট ও গুণবতী",
+    "meaningEn": "Excelling, brilliant, accomplished"
+  },
+  {
+    "id": "g153",
+    "gender": "girl",
+    "arabic": "بَهِيجَة",
+    "nameBn": "বাহীজা",
+    "nameEn": "Bahijah",
+    "meaningBn": "আনন্দময়ী, প্রফুল্ল ও সুন্দরী",
+    "meaningEn": "Joyful, radiant, delightful"
+  },
+  {
+    "id": "g154",
+    "gender": "girl",
+    "arabic": "دُرَّة",
+    "nameBn": "দুররা",
+    "nameEn": "Durrah",
+    "meaningBn": "মূল্যবান মুক্তা",
+    "meaningEn": "Precious pearl"
+  },
+  {
+    "id": "g155",
+    "gender": "girl",
+    "arabic": "فَخْرِيَّة",
+    "nameBn": "ফাখরিয়া",
+    "nameEn": "Fakhriyah",
+    "meaningBn": "গৌরবময়ী, সম্মানিতা",
+    "meaningEn": "Honorable, proud, glorious"
+  },
+  {
+    "id": "g156",
+    "gender": "girl",
+    "arabic": "غَزَالَة",
+    "nameBn": "গাযালা",
+    "nameEn": "Ghazalah",
+    "meaningBn": "হরিণী, উদীয়মান সূর্য",
+    "meaningEn": "Gazelle, rising sun"
+  },
+  {
+    "id": "g157",
+    "gender": "girl",
+    "arabic": "حَسِينَة",
+    "nameBn": "হাসিনা",
+    "nameEn": "Hasinah",
+    "meaningBn": "সুন্দরী, সচ্চরিত্রা ও গুণবতী",
+    "meaningEn": "Beautiful, virtuous, good"
+  },
+  {
+    "id": "g158",
+    "gender": "girl",
+    "arabic": "إِكْرَام",
+    "nameBn": "ইকরাম",
+    "nameEn": "Ikram",
+    "meaningBn": "সম্মান, মর্যাদা ও আতিথেয়তা",
+    "meaningEn": "Honor, generosity, hospitality"
+  },
+  {
+    "id": "g159",
+    "gender": "girl",
+    "arabic": "جَوْهَرَة",
+    "nameBn": "জাওহারা",
+    "nameEn": "Jawharah",
+    "meaningBn": "মূল্যবান রত্ন, মণি",
+    "meaningEn": "Jewel, precious gem"
+  },
+  {
+    "id": "g160",
+    "gender": "girl",
+    "arabic": "خَالِدَة",
+    "nameBn": "খালিদা",
+    "nameEn": "Khalidah",
+    "meaningBn": "চিরস্থায়ী, অমর",
+    "meaningEn": "Eternal, enduring"
+  },
+  {
+    "id": "g161",
+    "gender": "girl",
+    "arabic": "مَاجِدَة",
+    "nameBn": "মাজিদা",
+    "nameEn": "Majidah",
+    "meaningBn": "গৌরবান্বিতা, মহতী",
+    "meaningEn": "Glorious, noble"
+  },
+  {
+    "id": "g162",
+    "gender": "girl",
+    "arabic": "مَرْضِيَّة",
+    "nameBn": "মারদিয়া",
+    "nameEn": "Mardiyah",
+    "meaningBn": "আল্লাহর সন্তুষ্টিপ্রাপ্তা (সূরা ফাজর ৮৯:২৮)",
+    "meaningEn": "Well-pleasing to Allah (Quran 89:28)"
+  },
+  {
+    "id": "g163",
+    "gender": "girl",
+    "arabic": "مُبَشِّرَة",
+    "nameBn": "মুবাশশিরা",
+    "nameEn": "Mubashirah",
+    "meaningBn": "সুসংবাদদায়িনী",
+    "meaningEn": "Bringer of good news"
+  },
+  {
+    "id": "g164",
+    "gender": "girl",
+    "arabic": "مُحْسِنَة",
+    "nameBn": "মুহসিনা",
+    "nameEn": "Muhsinah",
+    "meaningBn": "সৎকর্মশীলা, পরোপকারিণী",
+    "meaningEn": "Charitable, benevolent, virtuous"
+  },
+  {
+    "id": "g165",
+    "gender": "girl",
+    "arabic": "نَاجِيَة",
+    "nameBn": "নাজিয়া",
+    "nameEn": "Najiyah",
+    "meaningBn": "নিরাপদ, মুক্তিপ্রাপ্তা",
+    "meaningEn": "Safe, saved, rescued"
+  },
+  {
+    "id": "g166",
+    "gender": "girl",
+    "arabic": "نَاصِرَة",
+    "nameBn": "নাসিরা",
+    "nameEn": "Nasirah",
+    "meaningBn": "সাহায্যকারিণী, রক্ষাকারিণী",
+    "meaningEn": "Helper, supporter"
+  },
+  {
+    "id": "g167",
+    "gender": "girl",
+    "arabic": "رَاضِيَة",
+    "nameBn": "রাদিয়া",
+    "nameEn": "Radiyah",
+    "meaningBn": "সন্তুষ্টা, পরিতৃপ্ত (সূরা ফাজর ৮৯:২৮)",
+    "meaningEn": "Content, satisfied (Quran 89:28)"
+  },
+  {
+    "id": "g168",
+    "gender": "girl",
+    "arabic": "صَادِقَة",
+    "nameBn": "সাদিকা",
+    "nameEn": "Sadiqah",
+    "meaningBn": "সত্যবাদিনী, একনিষ্ঠ বন্ধু",
+    "meaningEn": "Truthful, sincere friend"
+  },
+  {
+    "id": "g169",
+    "gender": "girl",
+    "arabic": "صَالِحَة",
+    "nameBn": "সালিহা",
+    "nameEn": "Salihah",
+    "meaningBn": "সৎকর্মশীলা, ধার্মিক নারী",
+    "meaningEn": "Righteous, pious, virtuous"
+  },
+  {
+    "id": "g170",
+    "gender": "girl",
+    "arabic": "تَقِيَّة",
+    "nameBn": "তাকিয়া",
+    "nameEn": "Taqiyah",
+    "meaningBn": "আল্লাহভীরু, মুত্তাকী নারী",
+    "meaningEn": "God-fearing, pious, righteous"
+  }
+]

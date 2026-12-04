@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -35,7 +36,9 @@ import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.filled.WifiOff
@@ -43,6 +46,7 @@ import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -73,11 +77,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.model.Surah
 import com.example.ui.NoorUiState
+import com.example.ui.components.DailyShareSheet
 import com.example.ui.theme.AmiriFontFamily
 import com.example.util.AudioPlaybackSpeed
+import com.example.util.AyahPassageLength
 import com.example.util.BanglaUtils
+import com.example.util.DailyInspirationEntry
 import com.example.util.LocalAppLanguage
 import com.example.util.QuranAudioState
+import com.example.util.QuranReciter
+import com.example.util.ShareCardDesign
+import com.example.util.ShareCardItemType
 import com.example.util.isHindiLang
 import com.example.util.tr
 
@@ -95,12 +105,20 @@ fun QuranSearchScreen(
     onPreviousAudioAyah: () -> Unit,
     onStopAudio: () -> Unit,
     onAudioPlaybackSpeedChanged: (AudioPlaybackSpeed) -> Unit = {},
-    onToggleAyahReadToday: (Int, Int) -> Unit
+    onToggleAyahReadToday: (Int, Int) -> Unit,
+    onQuranReciterChanged: (QuranReciter) -> Unit = {},
+    onShareCardDesignChanged: (ShareCardDesign) -> Unit = {},
+    onAyahPassageLengthChanged: (AyahPassageLength) -> Unit = {},
+    onOpenVideoPreview: (VideoPreviewRequest) -> Unit = {},
+    onOpenQuranLearning: () -> Unit = {},
+    onStatusMessage: (String) -> Unit = {}
 ) {
     val lang = LocalAppLanguage.current
     var selectedSurah by remember { mutableStateOf<Surah?>(null) }
+    var showHafeziMode by remember { mutableStateOf(false) }
     var showOnlyBookmarks by remember { mutableStateOf(false) }
     var showReaderSettings by remember { mutableStateOf(false) }
+    var shareAyahEntry by remember { mutableStateOf<DailyInspirationEntry?>(null) }
     val audioState = uiState.quranAudioState
 
     val quranDark = uiState.settings.quranDarkMode
@@ -108,6 +126,18 @@ fun QuranSearchScreen(
     val readerCard = if (quranDark) Color(0xFF1A2320) else MaterialTheme.colorScheme.surface
     val readerText = if (quranDark) Color(0xFFE7EDE9) else MaterialTheme.colorScheme.onSurface
     val readerSubText = if (quranDark) Color(0xFFAEC0B9) else MaterialTheme.colorScheme.onSurfaceVariant
+
+    if (showHafeziMode) {
+        HafeziQuranView(
+            surahs = uiState.surahs,
+            quranDark = quranDark,
+            fontSize = uiState.settings.quranFontSize,
+            onQuranDarkModeChanged = onQuranDarkModeChanged,
+            onQuranFontSizeChanged = onQuranFontSizeChanged,
+            onBack = { showHafeziMode = false }
+        )
+        return
+    }
 
     if (selectedSurah != null) {
         val surah = selectedSurah!!
@@ -460,47 +490,188 @@ fun QuranSearchScreen(
                 }
             }
 
-            // Daily Quran Goal Progress Strip
-            item {
+            // Daily Ayah Card at Top of Quran Tab (moved from Prayer tab)
+            val dailyInspiration = uiState.todayInspiration
+            if (dailyInspiration != null) {
+                item(key = "quran_todays_ayah_card") {
+                    val todayAyah = dailyInspiration.ayah
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("quran_todays_ayah_card"),
+                        shape = RoundedCornerShape(20.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.42f)
+                        ),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.28f))
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Surface(
+                                    color = MaterialTheme.colorScheme.primary,
+                                    shape = RoundedCornerShape(10.dp)
+                                ) {
+                                    Text(
+                                        text = tr(lang, "আজকের আয়াত", "Daily Ayah", "आज की आयत"),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onPrimary,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                    )
+                                }
+                                Text(
+                                    text = dailyInspiration.hijriDate(lang),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+
+                            dailyInspiration.specialDayLabel(lang)?.let { specialLabel ->
+                                Surface(
+                                    color = MaterialTheme.colorScheme.secondaryContainer,
+                                    shape = RoundedCornerShape(8.dp)
+                                ) {
+                                    Text(
+                                        text = "★ $specialLabel",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                    )
+                                }
+                            }
+
+                            Text(
+                                text = todayAyah.arabic,
+                                fontFamily = AmiriFontFamily,
+                                fontSize = 21.sp,
+                                lineHeight = 34.sp,
+                                textAlign = TextAlign.End,
+                                color = readerText,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+
+                            Text(
+                                text = todayAyah.meaning(lang),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = readerText,
+                                modifier = Modifier.testTag("quran_today_ayah_meaning")
+                            )
+
+                            Text(
+                                text = "— ${todayAyah.source(lang)}",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+
+                            FilledTonalButton(
+                                onClick = { shareAyahEntry = dailyInspiration },
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("quran_share_ayah_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Share,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = ShareCardItemType.AYAH.shareActionLabel(lang),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Daily Quran Goal Card (lives ONLY in Quran tab)
+            item(key = "quran_daily_goal_card") {
                 val goal = uiState.settings.dailyQuranGoal.coerceAtLeast(1)
                 val readCount = uiState.dailyQuranReadCount
                 val progress = (readCount.toFloat() / goal.toFloat()).coerceIn(0f, 1f)
+                val completed = readCount >= goal
                 Surface(
                     color = readerCard,
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(16.dp),
                     tonalElevation = 1.dp,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("quran_daily_goal_card")
                 ) {
                     Column(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text(
-                                text = tr(
-                                    lang,
-                                    "আজকের লক্ষ্য: ${BanglaUtils.toBanglaNumber(readCount)} / ${BanglaUtils.toBanglaNumber(goal)} আয়াত",
-                                    "Today: $readCount / $goal Ayahs",
-                                    "आज का लक्ष्य: ${BanglaUtils.toHindiNumber(readCount)} / ${BanglaUtils.toHindiNumber(goal)} आयत"
-                                ),
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.MenuBook,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(18.dp)
                             )
+                            Text(
+                                text = tr(lang, "দৈনিক কুরআন তিলাওয়াত লক্ষ্য", "Daily Quran Goal", "दैनिक क़ुरआन लक्ष्य"),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = readerText,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Surface(
+                                color = if (completed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer,
+                                shape = RoundedCornerShape(10.dp)
+                            ) {
+                                Text(
+                                    text = tr(
+                                        lang,
+                                        "আজ: ${BanglaUtils.toBanglaNumber(readCount)} / ${BanglaUtils.toBanglaNumber(goal)} আয়াত",
+                                        "Today: $readCount / $goal Ayahs",
+                                        "आज: ${BanglaUtils.toHindiNumber(readCount)} / ${BanglaUtils.toHindiNumber(goal)} आयत"
+                                    ),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (completed) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                )
+                            }
                             Text(
                                 text = audioState.reciter.displayName(lang),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = readerSubText
+                                color = readerSubText,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                         LinearProgressIndicator(
                             progress = { progress },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(6.dp)
+                                .height(7.dp)
                                 .clip(RoundedCornerShape(4.dp))
                         )
                     }
@@ -595,23 +766,82 @@ fun QuranSearchScreen(
             }
         } else {
             item {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(
-                        selected = !showOnlyBookmarks,
-                        onClick = { showOnlyBookmarks = false },
-                        label = {
-                            Text("${tr(lang, "সকল সূরা", "All Surahs")} (${BanglaUtils.formatNumber(uiState.surahs.size, lang)})")
-                        },
-                        leadingIcon = { Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null, modifier = Modifier.size(16.dp)) }
+                LazyRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    item {
+                        FilterChip(
+                            selected = !showOnlyBookmarks,
+                            onClick = { showOnlyBookmarks = false },
+                            label = {
+                                Text("${tr(lang, "সকল সূরা", "All Surahs")} (${BanglaUtils.formatNumber(uiState.surahs.size, lang)})")
+                            },
+                            leadingIcon = { Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                            modifier = Modifier.testTag("quran_filter_all_surahs")
+                        )
+                    }
+                    item {
+                        FilterChip(
+                            selected = false,
+                            onClick = { showHafeziMode = true },
+                            label = {
+                                Text(tr(lang, "হাফেজি কুরআন (৩০ পারা)", "Hafezi View (30 Juz)"))
+                            },
+                            leadingIcon = { Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                            modifier = Modifier.testTag("quran_open_hafezi_view")
+                        )
+                    }
+                    item {
+                        FilterChip(
+                            selected = false,
+                            onClick = onOpenQuranLearning,
+                            label = {
+                                Text(tr(lang, "কুরআন শিখুন", "Learn Quran", "क़ुरआन सीखें"))
+                            },
+                            leadingIcon = { Icon(Icons.Default.School, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                            modifier = Modifier.testTag("quran_open_learning_chip")
+                        )
+                    }
+                    item {
+                        FilterChip(
+                            selected = showOnlyBookmarks,
+                            onClick = { showOnlyBookmarks = true },
+                            label = {
+                                Text("${tr(lang, "বুকমার্ক", "Bookmarks")} (${BanglaUtils.formatNumber(uiState.bookmarks.size, lang)})")
+                            },
+                            leadingIcon = { Icon(Icons.Default.Bookmark, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                            modifier = Modifier.testTag("quran_filter_bookmarks")
+                        )
+                    }
+                }
+            }
+
+            // Feature 13 — Quick 6-Reciter Selector right inside Quran tab
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = tr(lang, "ক্বারী বাছাই করুন (৬ জন)", "Choose Reciter (6 Qaris)"),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = readerSubText
                     )
-                    FilterChip(
-                        selected = showOnlyBookmarks,
-                        onClick = { showOnlyBookmarks = true },
-                        label = {
-                            Text("${tr(lang, "বুকমার্ক", "Bookmarks")} (${BanglaUtils.formatNumber(uiState.bookmarks.size, lang)})")
-                        },
-                        leadingIcon = { Icon(Icons.Default.Bookmark, contentDescription = null, modifier = Modifier.size(16.dp)) }
-                    )
+                    LazyRow(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("quran_reciter_selector_row"),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        items(QuranReciter.entries, key = { it.id }) { reciter ->
+                            val isSelected = uiState.settings.quranReciterId == reciter.id
+                            FilterChip(
+                                selected = isSelected,
+                                onClick = { onQuranReciterChanged(reciter) },
+                                label = { Text(reciter.displayName(lang)) },
+                                modifier = Modifier.testTag("quran_reciter_chip_${reciter.id}")
+                            )
+                        }
+                    }
                 }
             }
 
@@ -808,6 +1038,24 @@ fun QuranSearchScreen(
                 onClose = onStopAudio
             )
         }
+    }
+
+    shareAyahEntry?.let { entry ->
+        DailyShareSheet(
+            entry = entry,
+            languageCode = lang,
+            initialItemType = ShareCardItemType.AYAH,
+            initialDesignId = uiState.settings.shareCardDesignId,
+            initialAyahPassageLengthId = uiState.settings.ayahPassageLengthId,
+            initialPlaybackSpeed = AudioPlaybackSpeed.fromRate(uiState.settings.audioPlaybackSpeed),
+            quranReciterId = uiState.settings.quranReciterId,
+            onDesignSelected = onShareCardDesignChanged,
+            onAyahPassageLengthSelected = onAyahPassageLengthChanged,
+            onPlaybackSpeedSelected = onAudioPlaybackSpeedChanged,
+            onOpenVideoPreview = onOpenVideoPreview,
+            onStatusMessage = onStatusMessage,
+            onDismiss = { shareAyahEntry = null }
+        )
     }
 }
 

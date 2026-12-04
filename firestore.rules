@@ -104,5 +104,56 @@ service cloud.firestore {
                        ]);
       allow delete: if isOwner(userId) && isValidId(prefId);
     }
+
+    function isValidMinuteOrUnset(v) {
+      return v is int && v >= -1 && v <= 1439;
+    }
+
+    function isValidMosqueJamaatBoard(data) {
+      return data.updatedByUid is string && data.updatedByUid == request.auth.uid &&
+             data.mosqueName is string && data.mosqueName.size() >= 1 && data.mosqueName.size() <= 120 &&
+             data.areaLabel is string && data.areaLabel.size() <= 120 &&
+             isValidMinuteOrUnset(data.fajrMinute) &&
+             isValidMinuteOrUnset(data.dhuhrMinute) &&
+             isValidMinuteOrUnset(data.asrMinute) &&
+             isValidMinuteOrUnset(data.maghribMinute) &&
+             isValidMinuteOrUnset(data.ishaMinute) &&
+             isValidMinuteOrUnset(data.jumuahMinute) &&
+             data.note is string && data.note.size() <= 240 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /mosque_jamaat_boards/{boardId} {
+      allow get: if isSignedIn() && isValidId(boardId);
+      allow list: if isSignedIn();
+      allow create: if isSignedIn() &&
+                       isValidId(boardId) &&
+                       incoming().keys().hasAll([
+                         'updatedByUid', 'mosqueName', 'areaLabel',
+                         'fajrMinute', 'dhuhrMinute', 'asrMinute',
+                         'maghribMinute', 'ishaMinute', 'jumuahMinute',
+                         'note', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'updatedByUid', 'mosqueName', 'areaLabel',
+                         'fajrMinute', 'dhuhrMinute', 'asrMinute',
+                         'maghribMinute', 'ishaMinute', 'jumuahMinute',
+                         'note', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidMosqueJamaatBoard(incoming());
+      allow update: if isSignedIn() &&
+                       isValidId(boardId) &&
+                       isOwner(existing().updatedByUid) &&
+                       incoming().updatedByUid == existing().updatedByUid &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidMosqueJamaatBoard(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'mosqueName', 'areaLabel', 'fajrMinute', 'dhuhrMinute',
+                         'asrMinute', 'maghribMinute', 'ishaMinute', 'jumuahMinute',
+                         'note', 'updatedAt'
+                       ]);
+      allow delete: if isSignedIn() && isValidId(boardId) && isOwner(existing().updatedByUid);
+    }
   }
 }

@@ -47,7 +47,7 @@ class ExampleRobolectricTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val repo = QuranRepository(context)
         val surahs = repo.loadSurahs()
-        assertEquals(18, surahs.size)
+        assertEquals(114, surahs.size)
         surahs.forEach { surah ->
             assertTrue("Missing English Surah name for ${surah.number}", surah.nameEnglish.isNotBlank())
             surah.ayahs.forEach { ayah ->
@@ -57,7 +57,7 @@ class ExampleRobolectricTest {
             }
         }
 
-        val bnHits = repo.searchVerses("করুণাময়")
+        val bnHits = repo.searchVerses("আল্লাহ")
         assertTrue(bnHits.isNotEmpty())
 
         val enHits = repo.searchVerses("straight path")

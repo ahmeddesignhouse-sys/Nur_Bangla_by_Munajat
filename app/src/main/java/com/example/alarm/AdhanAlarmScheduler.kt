@@ -36,6 +36,9 @@ object AdhanAlarmScheduler {
     const val EXTRA_PRE_MINUTES = "extra_pre_minutes"
     const val EXTRA_LANGUAGE_CODE = "extra_language_code"
     const val EXTRA_WAQT_END_MINUTE = "extra_waqt_end_minute"
+    const val EXTRA_IS_JAMAAT_REMINDER = "extra_is_jamaat_reminder"
+    const val EXTRA_JAMAAT_MINUTE = "extra_jamaat_minute"
+    const val EXTRA_JAMAAT_MOSQUE_NAME = "extra_jamaat_mosque_name"
 
     fun ensureNotificationChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -179,6 +182,23 @@ object AdhanAlarmScheduler {
         return planned
     }
 
+    fun planUpcomingJamaatAlarms(
+        settings: LocalAppSettings,
+        nowEpoch: Long = System.currentTimeMillis()
+    ): List<com.example.util.ScheduledJamaatAlarm> {
+        val config = com.example.util.JamaatReminderEngine.parseConfig(settings.jamaatTimesJson)
+        if (!config.hasAnyKnownTime) return emptyList()
+        val district = BangladeshiDistricts.findById(settings.districtId)
+        val gpsLat = settings.gpsLatitude
+        val gpsLon = settings.gpsLongitude
+        val isManual = !settings.useGps || gpsLat == null || gpsLon == null
+        val lat = if (!isManual) gpsLat else district.latitude
+        val lon = if (!isManual) gpsLon else district.longitude
+        val targetTz = PrayerTimeCalculator.resolveTimeZone(lat, lon, isManualDistrict = isManual, atMillis = nowEpoch)
+        val now = Calendar.getInstance(targetTz).apply { timeInMillis = nowEpoch }
+        return com.example.util.JamaatReminderEngine.planAlarms(config, now)
+    }
+
     fun scheduleUpcomingAlarms(context: Context, settings: LocalAppSettings) {
         ensureNotificationChannel(context)
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
@@ -187,6 +207,7 @@ object AdhanAlarmScheduler {
         WaqtType.entries.forEachIndexed { index, _ ->
             cancelAlarm(context, alarmManager, 100 + index)
             cancelAlarm(context, alarmManager, 200 + index)
+            cancelAlarm(context, alarmManager, 300 + index)
         }
 
         val planned = planUpcomingAlarms(settings)
@@ -206,7 +227,62 @@ object AdhanAlarmScheduler {
                 endMinuteOfDay = item.endMinuteOfDay
             )
         }
+
+        // Feature 2: 5-minute-before Jamaat reminders for known jamaat times (skip unknown waqts silently)
+        val jamaatAlarms = planUpcomingJamaatAlarms(settings)
+        jamaatAlarms.forEach { item ->
+            scheduleJamaatReminderAlarm(
+                context = context,
+                alarmManager = alarmManager,
+                requestCode = 300 + item.waqt.ordinal,
+                triggerAtMillis = item.triggerAtMillis,
+                waqt = item.waqt,
+                jamaatMinuteOfDay = item.jamaatMinuteOfDay,
+                mosqueName = item.mosqueName,
+                languageCode = settings.languageCode
+            )
+        }
+
         com.example.widget.PrayerTimesWidgetProvider.requestWidgetUpdate(context, settings)
+    }
+
+    private fun scheduleJamaatReminderAlarm(
+        context: Context,
+        alarmManager: AlarmManager,
+        requestCode: Int,
+        triggerAtMillis: Long,
+        waqt: WaqtType,
+        jamaatMinuteOfDay: Int,
+        mosqueName: String,
+        languageCode: String
+    ) {
+        val intent = Intent(context, AdhanAlarmReceiver::class.java).apply {
+            putExtra(EXTRA_WAQT_KEY, waqt.key)
+            putExtra(EXTRA_IS_JAMAAT_REMINDER, true)
+            putExtra(EXTRA_JAMAAT_MINUTE, jamaatMinuteOfDay)
+            putExtra(EXTRA_JAMAAT_MOSQUE_NAME, mosqueName)
+            putExtra(EXTRA_LANGUAGE_CODE, languageCode)
+        }
+        val pi = PendingIntent.getBroadcast(
+            context,
+            requestCode,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val canExact = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            alarmManager.canScheduleExactAlarms()
+        } else {
+            true
+        }
+        try {
+            if (canExact) {
+                alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi)
+            } else {
+                alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi)
+            }
+        } catch (_: SecurityException) {
+            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi)
+        }
     }
 
     private fun triggerCalendar(baseDate: Calendar, minuteOfDay: Int): Calendar {

@@ -1798,10 +1798,11 @@ fun DailyShareSheet(
                         }
                     }
 
-                    // Feature 1 (v1.20): Side-by-side Preview Video (real full-screen screen) + Direct Share Video
-                    Row(
+                    // Preview Video (real full-screen screen) and Direct Share Video stacked vertically at full width
+                    // so full Bangla / English / Hindi labels display cleanly with zero truncation.
+                    Column(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         FilledTonalButton(
                             onClick = {
@@ -1825,9 +1826,9 @@ fun DailyShareSheet(
                                 onOpenVideoPreview(req)
                             },
                             enabled = !isWorking && !isEncodingVideo,
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                             modifier = Modifier
-                                .weight(1f)
+                                .fillMaxWidth()
                                 .heightIn(min = 52.dp)
                                 .testTag("video_preview_toggle_button"),
                             shape = RoundedCornerShape(12.dp)
@@ -1835,15 +1836,15 @@ fun DailyShareSheet(
                             Icon(
                                 imageVector = Icons.Default.PlayArrow,
                                 contentDescription = null,
-                                modifier = Modifier.size(18.dp)
+                                modifier = Modifier.size(20.dp)
                             )
-                            Spacer(modifier = Modifier.width(6.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = tr(lang, "প্রিভিউ দেখুন", "Preview Video", "प्रीव्यू देखें"),
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                softWrap = false
                             )
                         }
 
@@ -1852,9 +1853,9 @@ fun DailyShareSheet(
                                 generateAndHandleVideo(destination = null, saveOnly = false)
                             },
                             enabled = !isWorking && !isEncodingVideo,
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                             modifier = Modifier
-                                .weight(1f)
+                                .fillMaxWidth()
                                 .heightIn(min = 52.dp)
                                 .testTag("share_video_direct_button"),
                             shape = RoundedCornerShape(12.dp)
@@ -1862,15 +1863,15 @@ fun DailyShareSheet(
                             Icon(
                                 imageVector = Icons.Default.Share,
                                 contentDescription = null,
-                                modifier = Modifier.size(18.dp)
+                                modifier = Modifier.size(20.dp)
                             )
-                            Spacer(modifier = Modifier.width(6.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = tr(lang, "ভিডিও শেয়ার", "Share Video", "वीडियो शेयर"),
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                softWrap = false
                             )
                         }
                     }

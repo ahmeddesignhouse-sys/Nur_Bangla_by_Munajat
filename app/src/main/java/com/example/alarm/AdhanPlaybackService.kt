@@ -415,7 +415,8 @@ class AdhanPlaybackService : Service() {
             AdhanVoice.MAKKAH -> R.raw.adhan_makkah
             AdhanVoice.MADINAH -> R.raw.adhan_madinah
             AdhanVoice.AL_AQSA -> R.raw.adhan_alaqsa
-            AdhanVoice.SHORT_BEEP, AdhanVoice.SILENT_VIBRATE -> R.raw.adhan_makkah
+            AdhanVoice.ADHAN_TONE -> R.raw.adhan_tone
+            AdhanVoice.SHORT_BEEP, AdhanVoice.SILENT_VIBRATE -> R.raw.adhan_tone
         }
 
         fun ensurePlaybackChannel(context: Context) {

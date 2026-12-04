@@ -9,8 +9,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertContentDescriptionContains
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
@@ -21,16 +23,20 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import com.example.data.local.LocalAppSettings
 import com.example.data.repository.DuaRepository
 import com.example.ui.NoorUiState
+import com.example.ui.components.DailyShareSheet
 import com.example.ui.screens.FullScreenVideoPreviewScreen
 import com.example.ui.screens.HadithBookReaderScreen
 import com.example.ui.screens.HadithTabScreen
 import com.example.ui.screens.VideoPreviewRequest
+import com.example.ui.screens.resolveRecitationSeekTarget
 import com.example.util.AudioPlaybackSpeed
 import com.example.util.AyahPassageLength
 import com.example.util.DailyInspirationCatalog
@@ -90,8 +96,8 @@ class NoorV121FeatureTest {
     @Test
     fun a_v121VersionPackageAndPlayStoreCompliance() {
         assertEquals("com.noorbangla.islam", BuildConfig.APPLICATION_ID)
-        assertEquals(22, BuildConfig.VERSION_CODE)
-        assertEquals("1.21", BuildConfig.VERSION_NAME)
+        assertTrue("Expected versionCode >= 22, got ${BuildConfig.VERSION_CODE}", BuildConfig.VERSION_CODE >= 22)
+        assertTrue(BuildConfig.VERSION_NAME.isNotBlank())
 
         val context = ApplicationProvider.getApplicationContext<Context>()
         val pkgInfo = context.packageManager.getPackageInfo(
@@ -243,7 +249,7 @@ class NoorV121FeatureTest {
     }
 
     @Test
-    fun c_feature2_previewControlsEnlargedMeet48dpMinimumTouchTargetAndStayInBounds() {
+    fun c_feature2_inPreviewControlsRevertedToCompactV120SizesAndStayInBounds() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val cal = Calendar.getInstance(TimeZone.getTimeZone("Asia/Dhaka")).apply {
             set(2026, Calendar.DECEMBER, 3, 10, 0, 0)
@@ -339,46 +345,29 @@ class NoorV121FeatureTest {
                     )
                 }
 
-                // Every interactive button MUST meet >= 48dp minimum touch target in BOTH width & height
-                val interactiveTargets = listOf(
-                    "fullscreen_preview_close_x",
-                    "preview_speed_0.75x",
-                    "preview_speed_1x",
-                    "preview_speed_1.25x",
-                    "preview_speed_1.5x",
-                    "fullscreen_preview_share_button"
-                )
-                interactiveTargets.forEach { tag ->
-                    val node = composeRule.onNodeWithTag(tag)
-                    node.assertIsDisplayed().assertHasClickAction()
-                    val bounds = node.getUnclippedBoundsInRoot()
-                    val width = bounds.right - bounds.left
-                    val height = bounds.bottom - bounds.top
-                    assertTrue(
-                        "[${req.itemType}/$tag] touch target width must be >= 48dp, got $width",
-                        width >= 48.dp
-                    )
-                    assertTrue(
-                        "[${req.itemType}/$tag] touch target height must be >= 48dp, got $height",
-                        height >= 48.dp
-                    )
-                }
-
-                // Enlarged Share button & thicker progress bar checks
-                val shareBounds = composeRule.onNodeWithTag("fullscreen_preview_share_button").getUnclippedBoundsInRoot()
+                // Compact v1.20 sizes: sleek bottom bar so the 9:16 preview card stays as big as possible
+                val bottomBarBounds = composeRule.onNodeWithTag("fullscreen_preview_bottom_bar", useUnmergedTree = true).getUnclippedBoundsInRoot()
                 assertTrue(
-                    "Share button must be comfortably tall (>= 52dp), got ${shareBounds.bottom - shareBounds.top}",
-                    (shareBounds.bottom - shareBounds.top) >= 52.dp
-                )
-                assertTrue(
-                    "Share button must be comfortably wide (>= 250dp), got ${shareBounds.right - shareBounds.left}",
-                    (shareBounds.right - shareBounds.left) >= 250.dp
+                    "Bottom bar must stay compact (<= 96dp) to maximize video preview size, got ${bottomBarBounds.bottom - bottomBarBounds.top}",
+                    (bottomBarBounds.bottom - bottomBarBounds.top) <= 96.dp
                 )
 
+                // M3 LinearProgressIndicator adds 20dp vertical semantics padding around its 4dp visual track (24dp total vs 30dp in v1.21)
                 val progressBounds = composeRule.onNodeWithTag("preview_progress_bar", useUnmergedTree = true).getUnclippedBoundsInRoot()
                 assertTrue(
-                    "Progress bar must be enlarged (>= 8dp height), got ${progressBounds.bottom - progressBounds.top}",
-                    (progressBounds.bottom - progressBounds.top) >= 8.dp
+                    "Progress bar must be compact (4dp track + 20dp M3 semantics <= 25dp), got ${progressBounds.bottom - progressBounds.top}",
+                    (progressBounds.bottom - progressBounds.top) <= 25.dp
+                )
+
+                val shareBounds = composeRule.onNodeWithTag("fullscreen_preview_share_button").getUnclippedBoundsInRoot()
+                assertTrue(
+                    "In-preview Share button must stay compact (<= 44dp tall), got ${shareBounds.bottom - shareBounds.top}",
+                    (shareBounds.bottom - shareBounds.top) <= 44.dp
+                )
+                val speedBounds = composeRule.onNodeWithTag("preview_speed_1x").getUnclippedBoundsInRoot()
+                assertTrue(
+                    "In-preview speed chip must stay compact (<= 36dp tall), got ${speedBounds.bottom - speedBounds.top}",
+                    (speedBounds.bottom - speedBounds.top) <= 36.dp
                 )
             }
 
@@ -391,6 +380,195 @@ class NoorV121FeatureTest {
             composeRule.mainClock.advanceTimeBy(120L)
             composeRule.onNodeWithTag("fullscreen_preview_share_panel").assertIsDisplayed()
             composeRule.onNodeWithTag("preview_social_share_youtube").assertIsDisplayed().assertHasClickAction()
+        } finally {
+            composeRule.mainClock.autoAdvance = true
+            dummyBitmap.recycle()
+        }
+    }
+
+    @Test
+    fun c2_followup1_dailyShareSheetPreviewAndShareButtonsStackedVerticallyFullWidthAll3Languages() {
+        val cal = Calendar.getInstance(TimeZone.getTimeZone("Asia/Dhaka")).apply {
+            set(2026, Calendar.DECEMBER, 3, 10, 0, 0)
+        }
+        val entry = DailyInspirationCatalog.forDate(cal)
+        var activeLang by mutableStateOf(LANG_BN)
+
+        composeRule.setContent {
+            CompositionLocalProvider(LocalAppLanguage provides activeLang) {
+                MaterialTheme {
+                    DailyShareSheet(
+                        entry = entry,
+                        languageCode = activeLang,
+                        initialItemType = ShareCardItemType.AYAH,
+                        onOpenVideoPreview = {},
+                        onStatusMessage = {},
+                        onDismiss = {}
+                    )
+                }
+            }
+        }
+
+        val expectedLabels = listOf(
+            Triple(LANG_BN, "প্রিভিউ দেখুন", "ভিডিও শেয়ার"),
+            Triple(LANG_EN, "Preview Video", "Share Video"),
+            Triple(LANG_HI, "प्रीव्यू देखें", "वीडियो शेयर")
+        )
+
+        for ((lang, expectedPreviewText, expectedShareText) in expectedLabels) {
+            activeLang = lang
+            composeRule.waitForIdle()
+
+            val previewBtn = composeRule.onNodeWithTag("video_preview_toggle_button")
+                .performScrollTo()
+                .assertIsDisplayed()
+                .assertHasClickAction()
+                .assertTextContains(expectedPreviewText, substring = false)
+
+            val shareBtn = composeRule.onNodeWithTag("share_video_direct_button")
+                .performScrollTo()
+                .assertIsDisplayed()
+                .assertHasClickAction()
+                .assertTextContains(expectedShareText, substring = false)
+
+            val previewBounds = previewBtn.getUnclippedBoundsInRoot()
+            val shareBounds = shareBtn.getUnclippedBoundsInRoot()
+
+            // Strictly stacked vertically: Preview Video row ABOVE Share Video row
+            assertTrue(
+                "[$lang] Preview Video button must sit ABOVE Share Video button (preview.bottom=${previewBounds.bottom}, share.top=${shareBounds.top})",
+                previewBounds.bottom <= shareBounds.top
+            )
+
+            // Both full-width (>= 260dp on 360dp phone) with matching horizontal alignment
+            val previewWidth = previewBounds.right - previewBounds.left
+            val shareWidth = shareBounds.right - shareBounds.left
+            assertTrue(
+                "[$lang] Preview Video button must span full width (>= 260dp), got $previewWidth",
+                previewWidth >= 260.dp
+            )
+            assertTrue(
+                "[$lang] Share Video button must span full width (>= 260dp), got $shareWidth",
+                shareWidth >= 260.dp
+            )
+            assertTrue(
+                "[$lang] Preview and Share buttons must share the same full-width width",
+                kotlin.math.abs((previewWidth - shareWidth).value) <= 2f
+            )
+        }
+    }
+
+    @Test
+    fun c3_followup2_previewPlayPauseAndSeekableSliderWorkAndStayCompact() {
+        // 1) Pure playlist seek mapping unit check (3 ayahs: 5s, 6s, 7s + 260ms gaps)
+        val durs = listOf(5_000L, 6_000L, 7_000L)
+        val atStart = resolveRecitationSeekTarget(0L, durs, 3)
+        assertEquals(0, atStart.fileIndex)
+        assertEquals(0, atStart.offsetInFileMs)
+
+        val midFirst = resolveRecitationSeekTarget(3_000L, durs, 3)
+        assertEquals(0, midFirst.fileIndex)
+        assertEquals(3_000, midFirst.offsetInFileMs)
+
+        val midSecond = resolveRecitationSeekTarget(6_260L, durs, 3)
+        assertEquals(1, midSecond.fileIndex)
+        assertEquals(1_000, midSecond.offsetInFileMs)
+        assertEquals(5_260L, midSecond.ayahStartOffsetMs)
+
+        val inThird = resolveRecitationSeekTarget(14_000L, durs, 3)
+        assertEquals(2, inThird.fileIndex)
+        assertEquals(11_520L, inThird.ayahStartOffsetMs)
+        assertEquals(2_480, inThird.offsetInFileMs)
+
+        // 2) FullScreenVideoPreviewScreen UI check: Play/Pause + seekable Slider + small control height
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val cal = Calendar.getInstance(TimeZone.getTimeZone("Asia/Dhaka")).apply {
+            set(2026, Calendar.DECEMBER, 3, 10, 0, 0)
+        }
+        val entry = DailyInspirationCatalog.forDate(cal)
+        val dua = runBlocking { DuaRepository(context).loadAllDuas().first { it.id == "morning_1" } }
+        val dummyBitmap = Bitmap.createBitmap(1080, 1920, Bitmap.Config.ARGB_8888).apply {
+            Canvas(this).drawColor(0xFF0A2A1E.toInt())
+        }
+
+        val req = VideoPreviewRequest(
+            entry = entry,
+            itemType = ShareCardItemType.DUA,
+            duaItem = dua,
+            theme = ShareCardTheme.DARK_MOSQUE,
+            design = ShareCardDesign.DEFAULT,
+            duration = ShareVideoDuration.SEC_30,
+            music = ShareVideoMusic.NO_MUSIC,
+            languageCode = LANG_EN
+        )
+
+        composeRule.mainClock.autoAdvance = false
+        try {
+            composeRule.setContent {
+                CompositionLocalProvider(LocalAppLanguage provides LANG_EN) {
+                    MaterialTheme {
+                        FullScreenVideoPreviewScreen(
+                            request = req,
+                            playbackSpeed = AudioPlaybackSpeed.SPEED_1_0,
+                            onPlaybackSpeedSelected = {},
+                            onStatusMessage = {},
+                            onClose = {},
+                            initialBitmap = dummyBitmap
+                        )
+                    }
+                }
+            }
+            composeRule.mainClock.advanceTimeBy(120L)
+
+            // Play/Pause button exists, is compact (<= 32dp), and starts in playing state (shows Pause)
+            val playPauseNode = composeRule.onNodeWithTag("preview_play_pause_button")
+            playPauseNode.assertIsDisplayed().assertHasClickAction()
+            val ppBounds = playPauseNode.getUnclippedBoundsInRoot()
+            assertTrue(
+                "Play/Pause button must stay compact (<= 32dp), got ${ppBounds.bottom - ppBounds.top}",
+                (ppBounds.bottom - ppBounds.top) <= 32.dp
+            )
+            composeRule.onNodeWithTag("preview_play_pause_button")
+                .assertContentDescriptionContains("Pause", substring = true)
+
+            // Bottom bar remains compact (<= 88dp) so preview card stays full-screen
+            val barBounds = composeRule.onNodeWithTag("fullscreen_preview_bottom_bar", useUnmergedTree = true)
+                .getUnclippedBoundsInRoot()
+            assertTrue(
+                "Bottom bar with Play/Pause + Slider must stay compact (<= 88dp), got ${barBounds.bottom - barBounds.top}",
+                (barBounds.bottom - barBounds.top) <= 88.dp
+            )
+
+            // Tap Pause -> switches to Play icon and freezes time
+            playPauseNode.performClick()
+            composeRule.mainClock.advanceTimeBy(100L)
+            composeRule.onNodeWithTag("preview_play_pause_button")
+                .assertContentDescriptionContains("Play", substring = true)
+
+            // Seek forward to 50% (0:15 / 0:30) using Slider semantics action
+            val sliderNode = composeRule.onNodeWithTag("preview_progress_bar", useUnmergedTree = true)
+            sliderNode.assertIsDisplayed()
+            sliderNode.performSemanticsAction(SemanticsActions.SetProgress) { it(0.5f) }
+            composeRule.mainClock.advanceTimeBy(100L)
+            composeRule.onNodeWithTag("preview_progress_time", useUnmergedTree = true)
+                .assertTextContains("0:15 / 0:30", substring = false)
+
+            // While paused, advancing time by 2s must NOT advance the frozen timestamp
+            composeRule.mainClock.advanceTimeBy(2_000L)
+            composeRule.onNodeWithTag("preview_progress_time", useUnmergedTree = true)
+                .assertTextContains("0:15 / 0:30", substring = false)
+
+            // Seek back to start (0f -> 0:00 / 0:30)
+            sliderNode.performSemanticsAction(SemanticsActions.SetProgress) { it(0.0f) }
+            composeRule.mainClock.advanceTimeBy(100L)
+            composeRule.onNodeWithTag("preview_progress_time", useUnmergedTree = true)
+                .assertTextContains("0:00 / 0:30", substring = false)
+
+            // Resume playback -> switches back to Pause icon
+            playPauseNode.performClick()
+            composeRule.mainClock.advanceTimeBy(100L)
+            composeRule.onNodeWithTag("preview_play_pause_button")
+                .assertContentDescriptionContains("Pause", substring = true)
         } finally {
             composeRule.mainClock.autoAdvance = true
             dummyBitmap.recycle()

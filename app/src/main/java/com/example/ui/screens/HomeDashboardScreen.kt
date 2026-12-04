@@ -43,8 +43,9 @@ import androidx.compose.material.icons.filled.NightsStay
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.NotificationsOff
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Restaurant
-import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.material.icons.filled.WbSunny
@@ -53,7 +54,6 @@ import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -64,6 +64,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -93,8 +94,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.R
+import com.example.alarm.AdhanPlaybackService
 import com.example.data.model.AccentTheme
 import com.example.data.model.AdhanAlertMode
+import com.example.data.model.AdhanVoice
 import com.example.data.model.AsrMethod
 import com.example.data.model.BdDistrict
 import com.example.data.model.CalculationMethod
@@ -103,19 +106,14 @@ import com.example.data.model.NextWaqtInfo
 import com.example.data.model.ThemeMode
 import com.example.data.model.WaqtType
 import com.example.ui.NoorUiState
-import com.example.ui.components.DailyShareSheet
 import com.example.ui.components.DistrictPickerSheet
 import com.example.util.BanglaUtils
-import com.example.util.DailyInspirationCatalog
-import com.example.util.DailyInspirationEntry
 import com.example.util.LocalAppLanguage
 import com.example.util.LocationHelper
 import com.example.util.ShareCardDesign
-import com.example.util.ShareCardItemType
 import com.example.util.AudioPlaybackSpeed
 import com.example.util.AyahPassageLength
 import com.example.util.isBanglaLang
-import com.example.util.isHindiLang
 import com.example.util.PrayerTimeCalculator
 import com.example.util.tr
 
@@ -170,14 +168,20 @@ fun HomeDashboardScreen(
     onAccentThemeChanged: (AccentTheme) -> Unit,
     onOpenHijriCalendar: () -> Unit,
     onOpenRamadanCalendar: () -> Unit,
-    onOpenDailyInspiration: () -> Unit,
-    onOpenQuranTab: () -> Unit,
+    onOpenDailyInspiration: () -> Unit = {},
+    onOpenQuranTab: () -> Unit = {},
     onRamadanModeChanged: (Boolean) -> Unit,
     onShareCardDesignChanged: (ShareCardDesign) -> Unit = {},
     onAyahPassageLengthChanged: (AyahPassageLength) -> Unit = {},
     onAudioPlaybackSpeedChanged: (AudioPlaybackSpeed) -> Unit = {},
     onOpenLocationSettings: () -> Unit = {},
     onOpenVideoPreview: (VideoPreviewRequest) -> Unit = {},
+    onTogglePrayerTracked: (WaqtType) -> Unit = {},
+    onUpdateJamaatTimes: (com.example.util.JamaatTimesConfig) -> Unit = {},
+    onOpenPermanentTimetable: () -> Unit = {},
+    onOpenMosqueJamaatBoard: () -> Unit = {},
+    onApplyAllWaqtsAdhanVoice: (AdhanVoice) -> Unit = {},
+    onOpenPrayerGuide: (WaqtType) -> Unit = {},
     onStatusMessage: (String) -> Unit
 ) {
     val context = LocalContext.current
@@ -186,9 +190,9 @@ fun HomeDashboardScreen(
     val lang = LocalAppLanguage.current
 
     var showMethodSheet by remember { mutableStateOf(false) }
+    var showJamaatSheet by remember { mutableStateOf(false) }
+    var showAzanVoiceSheet by remember { mutableStateOf(false) }
     var alertDialogWaqt by remember { mutableStateOf<WaqtType?>(null) }
-    var shareEntry by remember { mutableStateOf<DailyInspirationEntry?>(null) }
-    var shareItemType by remember { mutableStateOf(ShareCardItemType.HADITH) }
     val isDarkSurface = MaterialTheme.colorScheme.background.luminance() < 0.5f
 
     val fetchGps: (Boolean) -> Unit = { showToast ->
@@ -258,7 +262,9 @@ fun HomeDashboardScreen(
     }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .testTag("home_dashboard_list"),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -590,6 +596,66 @@ fun HomeDashboardScreen(
             }
         }
 
+        // Active 5-minute Jamaat Reminder Card (Feature 2) — shown only when a known jamaat is <= 5 min away
+        val activeJamaat = uiState.activeJamaatReminder
+        if (activeJamaat != null) {
+            item {
+                val announcement = com.example.util.JamaatReminderEngine.formatAnnouncement(
+                    waqt = activeJamaat.waqt,
+                    jamaatMinuteOfDay = activeJamaat.jamaatMinuteOfDay,
+                    mosqueName = activeJamaat.mosqueName,
+                    languageCode = lang
+                )
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("home_jamaat_reminder_card"),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer),
+                    shape = RoundedCornerShape(18.dp),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(14.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.NotificationsActive,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                            modifier = Modifier.size(26.dp)
+                        )
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = tr(lang, "জামাত রিমাইন্ডার", "Jamaat Reminder", "जमात रिमाइंडर"),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onTertiaryContainer
+                            )
+                            Text(
+                                text = announcement,
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                modifier = Modifier.testTag("home_jamaat_reminder_text")
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // Daily Prayer Tracker (নামাজ ট্র্যাকার) — one tap per waqt, today's status, 7-day weekly view & streak
+        item {
+            PrayerTrackerCard(
+                summary = uiState.prayerTrackerSummary,
+                lang = lang,
+                onToggleWaqt = onTogglePrayerTracked
+            )
+        }
+
         // Ramadan Mode / Live Sehri & Iftar Countdown Banner (shown during Ramadan or when Ramadan Mode is ON)
         if (schedule != null && (uiState.settings.ramadanMode || uiState.isCurrentlyRamadan)) {
             item {
@@ -790,302 +856,7 @@ fun HomeDashboardScreen(
             }
         }
 
-        // Daily Quran Goal Progress Card (Resets Daily)
-        item {
-            val goal = uiState.settings.dailyQuranGoal.coerceAtLeast(1)
-            val readCount = uiState.dailyQuranReadCount
-            val progress = (readCount.toFloat() / goal.toFloat()).coerceIn(0f, 1f)
-            val completed = readCount >= goal
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(onClick = onOpenQuranTab)
-                    .testTag("home_daily_quran_goal_card"),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                shape = RoundedCornerShape(18.dp),
-                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-            ) {
-                Column(
-                    modifier = Modifier.padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.MenuBook,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Text(
-                                text = tr(lang, "দৈনিক কুরআন তিলাওয়াত লক্ষ্য", "Daily Quran Goal"),
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
-                        Surface(
-                            color = if (completed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer,
-                            shape = RoundedCornerShape(10.dp)
-                        ) {
-                            Text(
-                                text = tr(
-                                    lang,
-                                    "আজ: ${BanglaUtils.toBanglaNumber(readCount)} / ${BanglaUtils.toBanglaNumber(goal)} আয়াত",
-                                    "Today: $readCount / $goal Ayahs",
-                                    "आज: ${BanglaUtils.toHindiNumber(readCount)} / ${BanglaUtils.toHindiNumber(goal)} आयत"
-                                ),
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = if (completed) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                            )
-                        }
-                    }
-                    LinearProgressIndicator(
-                        progress = { progress },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(7.dp)
-                            .clip(RoundedCornerShape(4.dp))
-                    )
-                }
-            }
-        }
-
-        // Daily Hadith + Daily Ayah Card (Rotates daily; tap for full view & 7-day archive)
-        val dailyInspiration = uiState.todayInspiration
-        if (dailyInspiration != null) {
-            item {
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable(onClick = onOpenDailyInspiration)
-                        .testTag("home_daily_inspiration_card"),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.35f)
-                    ),
-                    shape = RoundedCornerShape(20.dp),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.AutoAwesome,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                                Text(
-                                    text = tr(lang, "আজকের হাদিস ও আয়াত", "Hadith of the Day & Daily Ayah"),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                        }
-
-                        // Special-day badge (Friday / Ramadan / Eid / Arafah / Ashura / Shab-e-Barat) + Slot & Countdown
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            dailyInspiration.specialDayLabel(lang)?.let { specialLabel ->
-                                Surface(
-                                    color = MaterialTheme.colorScheme.primary,
-                                    shape = RoundedCornerShape(10.dp),
-                                    modifier = Modifier.testTag("home_daily_special_day_badge")
-                                ) {
-                                    Text(
-                                        text = "★ $specialLabel",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onPrimary,
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                                    )
-                                }
-                            }
-                            Surface(
-                                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
-                                shape = RoundedCornerShape(10.dp),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .testTag("home_daily_slot_countdown_bar")
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                    verticalArrangement = Arrangement.spacedBy(2.dp)
-                                ) {
-                                    Text(
-                                        text = "${tr(lang, "বর্তমান স্লট", "Current Slot")}: ${dailyInspiration.slotLabel(lang)}",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = MaterialTheme.colorScheme.primary
-                                    )
-                                    if (uiState.nextInspirationCountdown.isNotBlank()) {
-                                        Text(
-                                            text = uiState.nextInspirationCountdown,
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                }
-                            }
-                        }
-
-                        // Hadith preview
-                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text(
-                                text = tr(lang, "হাদিস", "HADITH"),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                            Text(
-                                text = dailyInspiration.hadith.meaning(lang),
-                                style = MaterialTheme.typography.bodyMedium,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            if (isHindiLang(lang) && !dailyInspiration.hadith.hasHindiTranslation) {
-                                Text(
-                                    text = DailyInspirationCatalog.HINDI_FALLBACK_NOTE,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                            Text(
-                                text = dailyInspiration.hadith.source(lang),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-
-                        // Ayah preview
-                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text(
-                                text = tr(lang, "আয়াত", "DAILY AYAH"),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.secondary
-                            )
-                            Text(
-                                text = dailyInspiration.ayah.meaning(lang),
-                                style = MaterialTheme.typography.bodyMedium,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Column(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Text(
-                                    text = dailyInspiration.ayah.source(lang),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(
-                                        text = tr(lang, "পূর্ণ বিবরণ ও বিগত ৭ দিন", "Full View & Last 7 Days"),
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.primary
-                                    )
-                                    Icon(
-                                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                }
-                            }
-                        }
-
-                        // Separate single-item Share Hadith & Share Ayah actions (one item per post)
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            FilledTonalButton(
-                                onClick = {
-                                    shareItemType = ShareCardItemType.HADITH
-                                    shareEntry = dailyInspiration
-                                },
-                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
-                                shape = RoundedCornerShape(12.dp),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .testTag("home_share_hadith_button")
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Share,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(
-                                    text = ShareCardItemType.HADITH.shareActionLabel(lang),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                            OutlinedButton(
-                                onClick = {
-                                    shareItemType = ShareCardItemType.AYAH
-                                    shareEntry = dailyInspiration
-                                },
-                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
-                                shape = RoundedCornerShape(12.dp),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .testTag("home_share_ayah_button")
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Share,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(
-                                    text = ShareCardItemType.AYAH.shareActionLabel(lang),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        // Asr Method & Calculation Method Row
+        // Asr Method & Calculation Method Row (Prayer tab holds ONLY prayer/timetable features)
         item {
             LazyRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -1124,6 +895,42 @@ fun HomeDashboardScreen(
                         leadingIcon = { Icon(Icons.Default.NightsStay, contentDescription = null, modifier = Modifier.size(16.dp)) },
                         label = { Text(tr(lang, "রমজান মোড", "Ramadan Mode")) },
                         modifier = Modifier.testTag("home_ramadan_mode_chip")
+                    )
+                }
+                item {
+                    FilterChip(
+                        selected = uiState.jamaatConfig.hasAnyKnownTime,
+                        onClick = { showJamaatSheet = true },
+                        leadingIcon = { Icon(Icons.Default.NotificationsActive, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                        label = { Text(tr(lang, "জামাত সময়", "Jamaat Times", "जमात समय")) },
+                        modifier = Modifier.testTag("home_jamaat_times_chip")
+                    )
+                }
+                item {
+                    FilterChip(
+                        selected = false,
+                        onClick = onOpenPermanentTimetable,
+                        leadingIcon = { Icon(Icons.Default.CalendarMonth, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                        label = { Text(tr(lang, "স্থায়ী ক্যালেন্ডার", "12-Month Timetable", "स्थायी कैलेंडर")) },
+                        modifier = Modifier.testTag("home_permanent_timetable_chip")
+                    )
+                }
+                item {
+                    FilterChip(
+                        selected = false,
+                        onClick = onOpenMosqueJamaatBoard,
+                        leadingIcon = { Icon(Icons.Default.Schedule, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                        label = { Text(tr(lang, "লাইভ জামাত বোর্ড", "Live Jamaat Board", "लाइव जमात बोर्ड")) },
+                        modifier = Modifier.testTag("home_mosque_jamaat_board_chip")
+                    )
+                }
+                item {
+                    FilterChip(
+                        selected = false,
+                        onClick = { showAzanVoiceSheet = true },
+                        leadingIcon = { Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                        label = { Text(tr(lang, "আজান বাছাই", "Azan Voice", "अज़ान आवाज़")) },
+                        modifier = Modifier.testTag("home_azan_voice_chip")
                     )
                 }
             }
@@ -1336,6 +1143,44 @@ fun HomeDashboardScreen(
                                 }
                             }
                         }
+                        val knownJamaatMin = uiState.jamaatConfig.minuteFor(waqt)
+                        if (knownJamaatMin != null) {
+                            Text(
+                                text = tr(
+                                    lang,
+                                    "জামাত: ${BanglaUtils.formatTime12h(knownJamaatMin, lang)} (৫ মিনিট আগে রিমাইন্ডার)",
+                                    "Jamaat: ${BanglaUtils.formatTime12h(knownJamaatMin, lang)} (5 min reminder)",
+                                    "जमात: ${BanglaUtils.formatTime12h(knownJamaatMin, lang)} (५ मिनट पहले रिमाइंडर)"
+                                ),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.testTag("waqt_jamaat_time_${waqt.key}")
+                            )
+                        }
+
+                        // Beginner Prayer Guide entry button on EACH prayer row (Prayer tab ONLY)
+                        OutlinedButton(
+                            onClick = { onOpenPrayerGuide(waqt) },
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .minimumInteractiveComponentSize()
+                                .testTag("waqt_how_to_pray_${waqt.key}")
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.MenuBook,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = tr(lang, "কীভাবে পড়বেন", "How to Pray", "कैसे पढ़ें"),
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
                     }
                 }
             }
@@ -1544,22 +1389,216 @@ fun HomeDashboardScreen(
         }
     }
 
-    shareEntry?.let { entry ->
-        DailyShareSheet(
-            entry = entry,
-            languageCode = lang,
-            initialItemType = shareItemType,
-            initialDesignId = uiState.settings.shareCardDesignId,
-            initialAyahPassageLengthId = uiState.settings.ayahPassageLengthId,
-            initialPlaybackSpeed = AudioPlaybackSpeed.fromRate(uiState.settings.audioPlaybackSpeed),
-            quranReciterId = uiState.settings.quranReciterId,
-            onDesignSelected = onShareCardDesignChanged,
-            onAyahPassageLengthSelected = onAyahPassageLengthChanged,
-            onPlaybackSpeedSelected = onAudioPlaybackSpeedChanged,
-            onOpenVideoPreview = onOpenVideoPreview,
-            onStatusMessage = onStatusMessage,
-            onDismiss = { shareEntry = null }
+    if (showAzanVoiceSheet) {
+        ModalBottomSheet(onDismissRequest = { showAzanVoiceSheet = false }) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 12.dp)
+                    .testTag("home_azan_voice_sheet"),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(
+                    text = tr(
+                        lang,
+                        "আজান বাছাই (সব ওয়াক্তের জন্য একসাথে প্রয়োগ করুন)",
+                        "Azan Voice Choice (Apply to All Prayers)",
+                        "अज़ान आवाज़ चुनें (सभी नमाज़ों के लिए)"
+                    ),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = tr(
+                        lang,
+                        "অ্যাপে সংযুক্ত ৪টি অফলাইন আজান রেকর্ডিং থেকে পছন্দ করুন — ইন্টারনেট বা ডাউনলোড ছাড়াই বাজবে।",
+                        "Pick from all 4 offline bundled Azan recordings — works completely offline.",
+                        "ऐप में संलग्न ४ ऑफ़लाइन अज़ान रिकॉर्डिंग में से चुनें।"
+                    ),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                val allSameVoice = WaqtType.entries
+                    .map { uiState.settings.alertConfig.settingFor(it).voice }
+                    .distinct()
+                    .singleOrNull()
+                AdhanVoice.bundledRecordings().forEach { voice ->
+                    val isGlobalSelected = allSameVoice == voice
+                    Surface(
+                        color = if (isGlobalSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable {
+                                onApplyAllWaqtsAdhanVoice(voice)
+                                showAzanVoiceSheet = false
+                            }
+                            .testTag("global_azan_voice_${voice.name.lowercase()}")
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = voice.title(lang),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Text(
+                                    text = voice.subtitle(lang),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            TextButton(
+                                onClick = {
+                                    AdhanPlaybackService.startPlayback(
+                                        context = context,
+                                        waqt = WaqtType.FAJR,
+                                        voice = voice,
+                                        languageCode = lang,
+                                        isTestMode = true
+                                    )
+                                },
+                                modifier = Modifier.testTag("preview_azan_voice_${voice.name.lowercase()}")
+                            ) {
+                                Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Text(tr(lang, "শুনুন", "Play", "सुनें"))
+                            }
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(12.dp))
+            }
+        }
+    }
+
+    if (showJamaatSheet) {
+        JamaatTimesEditorSheet(
+            initialConfig = uiState.jamaatConfig,
+            lang = lang,
+            onSave = { updated ->
+                onUpdateJamaatTimes(updated)
+                showJamaatSheet = false
+            },
+            onDismiss = { showJamaatSheet = false }
         )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun JamaatTimesEditorSheet(
+    initialConfig: com.example.util.JamaatTimesConfig,
+    lang: String,
+    onSave: (com.example.util.JamaatTimesConfig) -> Unit,
+    onDismiss: () -> Unit
+) {
+    fun formatForEdit(min: Int?): String {
+        if (min == null) return ""
+        val h24 = (min / 60) % 24
+        val m = min % 60
+        return String.format(java.util.Locale.US, "%02d:%02d", h24, m)
+    }
+    var mosqueName by remember { mutableStateOf(initialConfig.mosqueName) }
+    var fajrInput by remember { mutableStateOf(formatForEdit(initialConfig.minuteFor(WaqtType.FAJR))) }
+    var dhuhrInput by remember { mutableStateOf(formatForEdit(initialConfig.minuteFor(WaqtType.DHUHR))) }
+    var asrInput by remember { mutableStateOf(formatForEdit(initialConfig.minuteFor(WaqtType.ASR))) }
+    var maghribInput by remember { mutableStateOf(formatForEdit(initialConfig.minuteFor(WaqtType.MAGHRIB))) }
+    var ishaInput by remember { mutableStateOf(formatForEdit(initialConfig.minuteFor(WaqtType.ISHA))) }
+
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = tr(lang, "মসজিদের জামাত সময় (৫ মিনিট আগে রিমাইন্ডার)", "Mosque Jamaat Times (5-min Reminder)", "मस्जिद जमात समय (५ मिनट पहले रिमाइंडर)"),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = tr(
+                    lang,
+                    "যে ওয়াক্তের জামাত সময় জানা নেই তা খালি রাখুন — সেই ওয়াক্ত স্বয়ংক্রিয়ভাবে বাদ থাকবে। ফরম্যাট: 05:15 বা 1:30 PM",
+                    "Leave unknown waqts blank — they will be skipped silently. Format: 05:15 or 1:30 PM",
+                    "अज्ञात वक़्त खाली छोड़ें — वे स्वचालित रूप से छूट जाएंगे।"
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            androidx.compose.material3.OutlinedTextField(
+                value = mosqueName,
+                onValueChange = { mosqueName = it },
+                label = { Text(tr(lang, "মসজিদের নাম (ঐচ্ছিক)", "Mosque Name (Optional)", "मस्जिद का नाम (वैकल्पिक)")) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+            val rows = listOf(
+                Triple(WaqtType.FAJR, fajrInput) { v: String -> fajrInput = v },
+                Triple(WaqtType.DHUHR, dhuhrInput) { v: String -> dhuhrInput = v },
+                Triple(WaqtType.ASR, asrInput) { v: String -> asrInput = v },
+                Triple(WaqtType.MAGHRIB, maghribInput) { v: String -> maghribInput = v },
+                Triple(WaqtType.ISHA, ishaInput) { v: String -> ishaInput = v }
+            )
+            rows.forEach { (waqt, value, setter) ->
+                androidx.compose.material3.OutlinedTextField(
+                    value = value,
+                    onValueChange = setter,
+                    label = { Text("${waqt.title(lang)} (${tr(lang, "যেমন 13:30 বা 1:30 PM", "e.g. 13:30 or 1:30 PM", "जैसे 13:30")})") },
+                    singleLine = true,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("jamaat_input_${waqt.key}")
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                OutlinedButton(
+                    onClick = { onSave(com.example.util.JamaatTimesConfig()) },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(tr(lang, "সব মুছুন", "Clear All", "साफ़ करें"))
+                }
+                androidx.compose.material3.Button(
+                    onClick = {
+                        val map = linkedMapOf<WaqtType, Int>()
+                        listOf(
+                            WaqtType.FAJR to fajrInput,
+                            WaqtType.DHUHR to dhuhrInput,
+                            WaqtType.ASR to asrInput,
+                            WaqtType.MAGHRIB to maghribInput,
+                            WaqtType.ISHA to ishaInput
+                        ).forEach { (waqt, raw) ->
+                            com.example.util.JamaatReminderEngine.parseTimeToMinuteOfDay(raw)?.let { m ->
+                                map[waqt] = m
+                            }
+                        }
+                        onSave(
+                            com.example.util.JamaatTimesConfig(
+                                mosqueName = mosqueName.trim(),
+                                timesByWaqtMinute = map
+                            )
+                        )
+                    },
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("jamaat_save_button")
+                ) {
+                    Text(tr(lang, "সংরক্ষণ", "Save", "सहेजें"))
+                }
+            }
+            Spacer(modifier = Modifier.height(16.dp))
+        }
     }
 }
 
@@ -1641,4 +1680,175 @@ fun alertIconFor(mode: AdhanAlertMode): ImageVector = when (mode) {
     AdhanAlertMode.BEEP -> Icons.Default.NotificationsActive
     AdhanAlertMode.VIBRATE -> Icons.Default.Vibration
     AdhanAlertMode.SILENT -> Icons.Default.NotificationsOff
+}
+
+@Composable
+private fun PrayerTrackerCard(
+    summary: com.example.util.PrayerTrackerSummary,
+    lang: String,
+    onToggleWaqt: (WaqtType) -> Unit
+) {
+    val prayedCount = summary.todayPrayedCount
+    val streak = summary.currentStreakDays
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("home_prayer_tracker_card"),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        shape = RoundedCornerShape(20.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.CheckCircle,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Column {
+                        Text(
+                            text = tr(lang, "নামাজ ট্র্যাকার", "Prayer Tracker", "नमाज़ ट्रैकर"),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = tr(
+                                lang,
+                                "আজ: ${BanglaUtils.formatNumber(prayedCount, lang)}/${BanglaUtils.formatNumber(5, lang)} ওয়াক্ত",
+                                "Today: $prayedCount/5 prayers",
+                                "आज: ${BanglaUtils.formatNumber(prayedCount, lang)}/${BanglaUtils.formatNumber(5, lang)} नमाज़"
+                            ),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.testTag("prayer_tracker_today_status")
+                        )
+                    }
+                }
+                Surface(
+                    color = if (streak > 0) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier.testTag("prayer_tracker_streak_badge")
+                ) {
+                    Text(
+                        text = tr(
+                            lang,
+                            "স্ট্রিক: ${BanglaUtils.formatNumber(streak, lang)} দিন",
+                            "Streak: $streak d",
+                            "स्ट्रीक: ${BanglaUtils.formatNumber(streak, lang)} दिन"
+                        ),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = if (streak > 0) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                    )
+                }
+            }
+
+            // One-tap row for all 5 waqts (48dp+ min touch height)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                WaqtType.entries.forEach { waqt ->
+                    val prayed = summary.todayPrayed.contains(waqt)
+                    Surface(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable { onToggleWaqt(waqt) }
+                            .minimumInteractiveComponentSize()
+                            .testTag("prayer_tracker_toggle_${waqt.key}"),
+                        color = if (prayed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 8.dp, horizontal = 2.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.CheckCircle,
+                                contentDescription = waqt.title(lang),
+                                tint = if (prayed) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Text(
+                                text = waqt.title(lang),
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = if (prayed) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Simple 7-day weekly overview
+            if (summary.weeklyDays.isNotEmpty()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("prayer_tracker_weekly_row"),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    summary.weeklyDays.forEach { day ->
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Surface(
+                                color = when {
+                                    day.isAllFivePrayed -> MaterialTheme.colorScheme.primary
+                                    day.prayedCount > 0 -> MaterialTheme.colorScheme.primaryContainer
+                                    else -> MaterialTheme.colorScheme.surfaceVariant
+                                },
+                                shape = CircleShape,
+                                modifier = Modifier.size(28.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Text(
+                                        text = BanglaUtils.formatNumber(day.prayedCount, lang),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = when {
+                                            day.isAllFivePrayed -> MaterialTheme.colorScheme.onPrimary
+                                            day.prayedCount > 0 -> MaterialTheme.colorScheme.onPrimaryContainer
+                                            else -> MaterialTheme.colorScheme.onSurfaceVariant
+                                        }
+                                    )
+                                }
+                            }
+                            Text(
+                                text = day.dayShort(lang),
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = if (day.isToday) FontWeight.Bold else FontWeight.Normal,
+                                color = if (day.isToday) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
 }

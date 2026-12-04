@@ -43,19 +43,34 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
             intent.getStringExtra(AdhanAlarmScheduler.EXTRA_LANGUAGE_CODE) ?: DEFAULT_LANGUAGE_CODE
         )
 
+        val isJamaatReminder = intent.getBooleanExtra(AdhanAlarmScheduler.EXTRA_IS_JAMAAT_REMINDER, false)
         val waqt = WaqtType.fromKey(waqtKey)
-        val mode = AdhanAlertMode.safeValueOf(modeName)
-        val voice = if (voiceName != null) AdhanVoice.safeValueOf(voiceName) else AdhanVoice.fromLegacyMode(mode)
+        if (isJamaatReminder) {
+            val jamaatMinute = intent.getIntExtra(AdhanAlarmScheduler.EXTRA_JAMAAT_MINUTE, -1)
+            val mosqueName = intent.getStringExtra(AdhanAlarmScheduler.EXTRA_JAMAAT_MOSQUE_NAME).orEmpty()
+            if (jamaatMinute in 0..1439) {
+                triggerJamaatReminder(
+                    context = context,
+                    waqt = waqt,
+                    jamaatMinuteOfDay = jamaatMinute,
+                    mosqueName = mosqueName,
+                    languageCode = languageCode
+                )
+            }
+        } else {
+            val mode = AdhanAlertMode.safeValueOf(modeName)
+            val voice = if (voiceName != null) AdhanVoice.safeValueOf(voiceName) else AdhanVoice.fromLegacyMode(mode)
 
-        triggerAlert(
-            context = context,
-            waqt = waqt,
-            voice = voice,
-            isPreReminder = isPreReminder,
-            preMinutes = preMinutes,
-            languageCode = languageCode,
-            endMinuteOfDay = endMinuteOfDay
-        )
+            triggerAlert(
+                context = context,
+                waqt = waqt,
+                voice = voice,
+                isPreReminder = isPreReminder,
+                preMinutes = preMinutes,
+                languageCode = languageCode,
+                endMinuteOfDay = endMinuteOfDay
+            )
+        }
 
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
@@ -284,6 +299,62 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
                 voice == AdhanVoice.SILENT_VIBRATE -> triggerVibration(context)
                 else -> playBeepSound(context)
             }
+        }
+
+        fun triggerJamaatReminder(
+            context: Context,
+            waqt: WaqtType,
+            jamaatMinuteOfDay: Int,
+            mosqueName: String = "",
+            languageCode: String = DEFAULT_LANGUAGE_CODE
+        ) {
+            val lang = normalizeLanguageCode(languageCode)
+            AdhanAlarmScheduler.ensureNotificationChannel(context)
+            val title = com.example.util.JamaatReminderEngine.formatTitle(waqt, lang)
+            val body = com.example.util.JamaatReminderEngine.formatAnnouncement(
+                waqt = waqt,
+                jamaatMinuteOfDay = jamaatMinuteOfDay,
+                mosqueName = mosqueName,
+                languageCode = lang
+            )
+            val canNotify = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.POST_NOTIFICATIONS
+                ) == PackageManager.PERMISSION_GRANTED
+            } else {
+                true
+            }
+            if (canNotify) {
+                try {
+                    val openAppIntent = Intent(context, com.example.MainActivity::class.java).apply {
+                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                    }
+                    val openAppPendingIntent = android.app.PendingIntent.getActivity(
+                        context,
+                        3500 + waqt.ordinal,
+                        openAppIntent,
+                        android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
+                    )
+                    val notification = NotificationCompat.Builder(context, AdhanAlarmScheduler.CHANNEL_ID)
+                        .setSmallIcon(R.mipmap.ic_launcher)
+                        .setContentTitle(title)
+                        .setContentText(body)
+                        .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+                        .setPriority(NotificationCompat.PRIORITY_HIGH)
+                        .setCategory(NotificationCompat.CATEGORY_REMINDER)
+                        .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                        .setContentIntent(openAppPendingIntent)
+                        .setAutoCancel(true)
+                        .build()
+                    NotificationManagerCompat.from(context).notify(
+                        (waqt.ordinal * 10) + 5,
+                        notification
+                    )
+                } catch (_: SecurityException) {
+                }
+            }
+            playBeepSound(context)
         }
 
         private fun playBeepSound(context: Context) {

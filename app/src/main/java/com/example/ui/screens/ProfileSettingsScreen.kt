@@ -131,6 +131,7 @@ fun ProfileSettingsScreen(
     onAccentThemeChanged: (AccentTheme) -> Unit,
     onWaqtEnabledChanged: (WaqtType, Boolean) -> Unit,
     onWaqtAdhanVoiceChanged: (WaqtType, AdhanVoice) -> Unit,
+    onApplyAllWaqtsAdhanVoice: (AdhanVoice) -> Unit = {},
     onWaqtReminderMinutesChanged: (WaqtType, Int) -> Unit,
     onGuestGoogleSignInSuccess: (String) -> Unit,
     onSignOutClick: () -> Unit,
@@ -1009,6 +1010,54 @@ fun ProfileSettingsScreen(
                             Text(tr(lang, "নিয়ম", "Guide"))
                         }
                     }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        OutlinedButton(
+                            onClick = {
+                                val pinned = com.example.widget.CompactPrayerCountdownWidgetProvider.requestPinWidget(context)
+                                if (pinned) {
+                                    onStatusMessage(
+                                        tr(
+                                            lang,
+                                            "কম্প্যাক্ট ২×১ উইজেট যোগ করার পপ-আপ খোলা হয়েছে",
+                                            "System prompt opened to pin Compact 2x1 widget"
+                                        )
+                                    )
+                                } else {
+                                    showWidgetGuideDialog = true
+                                }
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("add_compact_widget_home_button")
+                        ) {
+                            Text(tr(lang, "কম্প্যাক্ট (২×১)", "Compact (2×1)"))
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                val pinned = com.example.widget.DailyInspirationWidgetProvider.requestPinWidget(context)
+                                if (pinned) {
+                                    onStatusMessage(
+                                        tr(
+                                            lang,
+                                            "দৈনিক আয়াত/হাদিস উইজেট যোগ করার পপ-আপ খোলা হয়েছে",
+                                            "System prompt opened to pin Daily Ayah/Hadith widget"
+                                        )
+                                    )
+                                } else {
+                                    showWidgetGuideDialog = true
+                                }
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("add_daily_widget_home_button")
+                        ) {
+                            Text(tr(lang, "দৈনিক আয়াত/হাদিস", "Daily Ayah/Hadith"))
+                        }
+                    }
                 }
             }
         }
@@ -1579,16 +1628,16 @@ fun ProfileSettingsScreen(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                                     ) {
-                                        listOf(AdhanVoice.SHORT_BEEP, AdhanVoice.SILENT_VIBRATE).forEach { voice ->
+                                        listOf(AdhanVoice.ADHAN_TONE, AdhanVoice.SHORT_BEEP, AdhanVoice.SILENT_VIBRATE).forEach { voice ->
                                             FilterChip(
                                                 selected = setting.voice == voice,
                                                 onClick = { onWaqtAdhanVoiceChanged(waqt, voice) },
                                                 label = {
                                                     Text(
-                                                        text = if (voice == AdhanVoice.SILENT_VIBRATE) {
-                                                            tr(lang, "নীরব / ভাইব্রেট", "Silent / Vibrate")
-                                                        } else {
-                                                            tr(lang, "সংক্ষিপ্ত বিপ", "Short Beep")
+                                                        text = when (voice) {
+                                                            AdhanVoice.ADHAN_TONE -> voice.shortTitle(lang)
+                                                            AdhanVoice.SILENT_VIBRATE -> tr(lang, "ভাইব্রেট", "Vibrate")
+                                                            else -> tr(lang, "বিপ", "Beep")
                                                         },
                                                         style = MaterialTheme.typography.labelSmall,
                                                         maxLines = 1

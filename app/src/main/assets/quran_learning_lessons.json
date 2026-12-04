@@ -1,0 +1,176 @@
+{
+  "lessons": [
+    {
+      "id": "l01_huruf",
+      "stepNumber": 1,
+      "stage": "FOUNDATION",
+      "titleBn": "আরবি ২৯টি হরফ ও পরিচিতি",
+      "titleEn": "The 29 Arabic Letters (Huruf)",
+      "summaryBn": "কুরআন শেখার প্রথম ধাপ হলো ২৯টি আরবি হরফের সঠিক নাম, আকৃতি ও উচ্চারণ চেনা। প্রতিটি হরফ পরিষ্কারভাবে উচ্চারণ অনুশীলন করুন।",
+      "summaryEn": "The first step of learning the Quran is recognizing all 29 Arabic letters with their shapes and accurate pronunciation.",
+      "items": [
+        {"arabic": "ا", "translitBn": "আলিফ", "translitEn": "Alif", "noteBn": "মুখের খালি অংশ থেকে টেনে উচ্চারিত হয়", "noteEn": "Pronounced from the empty space of the mouth"},
+        {"arabic": "ب", "translitBn": "বা", "translitEn": "Ba", "noteBn": "দুই ঠোঁটের ভেজা অংশ মিলিয়ে", "noteEn": "Closing the inner wet part of both lips"},
+        {"arabic": "ت", "translitBn": "তা", "translitEn": "Ta", "noteBn": "জিহ্বার আগা উপরের সামনের দুই দাঁতের গোড়ায় লাগিয়ে", "noteEn": "Tip of tongue touching roots of upper front incisors"},
+        {"arabic": "ث", "translitBn": "ছা", "translitEn": "Tha", "noteBn": "জিহ্বার আগা উপরের সামনের দুই দাঁতের কিনারায় নরমভাবে", "noteEn": "Tip of tongue gently against edges of upper front teeth"},
+        {"arabic": "ج", "translitBn": "জীম", "translitEn": "Jeem", "noteBn": "জিহ্বার মধ্যভাগ উপরের তালুর সাথে মিলিয়ে", "noteEn": "Middle of tongue meeting the hard palate"},
+        {"arabic": "ح", "translitBn": "হা (বড়)", "translitEn": "Ha", "noteBn": "কণ্ঠনালীর মধ্যভাগ থেকে পরিষ্কার বাতাসসহ", "noteEn": "Middle of the throat with clear breath"},
+        {"arabic": "خ", "translitBn": "খা", "translitEn": "Kha", "noteBn": "কণ্ঠনালীর শুরুর অংশ (মুখের দিক) থেকে মোটা করে", "noteEn": "Top of the throat with heavy sound"},
+        {"arabic": "د", "translitBn": "দাল", "translitEn": "Dal", "noteBn": "জিহ্বার আগা উপরের সামনের দুই দাঁতের গোড়ায়", "noteEn": "Tip of tongue against roots of upper incisors"},
+        {"arabic": "ذ", "translitBn": "যাল", "translitEn": "Dhal", "noteBn": "জিহ্বার আগা উপরের সামনের দুই দাঁতের আগায় নরমভাবে", "noteEn": "Tip of tongue gently at edges of upper front teeth"},
+        {"arabic": "ر", "translitBn": "রা", "translitEn": "Ra", "noteBn": "জিহ্বার আগার পিঠ উপরের তালুর গোড়ায় লাগিয়ে", "noteEn": "Tip and top edge of tongue touching upper gums"},
+        {"arabic": "ز", "translitBn": "ঝা", "translitEn": "Zay", "noteBn": "জিহ্বার আগা নিচের সামনের দাঁতের ভেতরের দিকে, শিসসহ", "noteEn": "Tip of tongue near lower incisors with buzzing sound"},
+        {"arabic": "س", "translitBn": "সীন", "translitEn": "Seen", "noteBn": "জিহ্বার আগা নিচের সামনের দাঁতের কাছে, পাতলা শিসসহ", "noteEn": "Tip of tongue near lower incisors with light whistling"},
+        {"arabic": "ش", "translitBn": "শীন", "translitEn": "Sheen", "noteBn": "জিহ্বার মধ্যভাগ উপরের তালু বরাবর বাতাস ছড়িয়ে", "noteEn": "Middle of tongue spreading airflow across palate"},
+        {"arabic": "ص", "translitBn": "ছোয়াদ", "translitEn": "Sad", "noteBn": "সীন-এর মাখরাজ থেকে জিহ্বার পেছন উঁচু করে মোটা উচ্চারণ", "noteEn": "Heavy, elevated sound from the Seen articulation point"},
+        {"arabic": "ض", "translitBn": "দোয়াদ", "translitEn": "Dad", "noteBn": "জিহ্বার পাশের কিনারা উপরের মাড়ির দাঁতের গোড়ায় লাগিয়ে", "noteEn": "Side edge of tongue against upper molar gums"},
+        {"arabic": "ط", "translitBn": "তোয়া", "translitEn": "Ta (heavy)", "noteBn": "তা-এর মাখরাজ থেকে মোটা ও পূর্ণ মুখ ভরে", "noteEn": "Heavy elevated sound from the Ta articulation point"},
+        {"arabic": "ظ", "translitBn": "যোয়া", "translitEn": "Za (heavy)", "noteBn": "যাল-এর মাখরাজ থেকে জিহ্বা উঁচু করে মোটা উচ্চারণ", "noteEn": "Heavy elevated sound from the Dhal articulation point"},
+        {"arabic": "ع", "translitBn": "আইন", "translitEn": "Ayn", "noteBn": "কণ্ঠনালীর মধ্যভাগ চেপে গভীরভাবে", "noteEn": "Deep sound from the middle of the throat"},
+        {"arabic": "غ", "translitBn": "গাইন", "translitEn": "Ghayn", "noteBn": "কণ্ঠনালীর শুরুর দিক থেকে মোটা করে", "noteEn": "Top of the throat with voiced heavy resonance"},
+        {"arabic": "ف", "translitBn": "ফা", "translitEn": "Fa", "noteBn": "উপরের সামনের দুই দাঁতের আগা নিচের ঠোঁটের পেটে লাগিয়ে", "noteEn": "Edges of upper front teeth touching inner lower lip"},
+        {"arabic": "ق", "translitBn": "ক্বাফ", "translitEn": "Qaf", "noteBn": "জিহ্বার একেবারে গোড়া উপরের নরম তালুতে লাগিয়ে মোটা করে", "noteEn": "Deepest back of tongue touching soft palate"},
+        {"arabic": "ك", "translitBn": "কাফ", "translitEn": "Kaf", "noteBn": "ক্বাফ-এর একটু সামনের অংশ উপরের তালুতে লাগিয়ে", "noteEn": "Back of tongue slightly forward of Qaf against palate"},
+        {"arabic": "ل", "translitBn": "লাম", "translitEn": "Lam", "noteBn": "জিহ্বার সামনের কিনারা উপরের দাঁতের মাড়িতে লাগিয়ে", "noteEn": "Front edges of tongue touching upper gums"},
+        {"arabic": "م", "translitBn": "মীম", "translitEn": "Meem", "noteBn": "দুই ঠোঁটের শুকনো অংশ মিলিয়ে", "noteEn": "Closing the outer dry part of both lips"},
+        {"arabic": "ن", "translitBn": "নূন", "translitEn": "Noon", "noteBn": "জিহ্বার আগা উপরের দাঁতের মাড়িতে লাগিয়ে হালকা গুন্নাসহ", "noteEn": "Tip of tongue on upper gums with gentle nasal resonance"},
+        {"arabic": "و", "translitBn": "ওয়াও", "translitEn": "Waw", "noteBn": "দুই ঠোঁট গোল করে (না লাগিয়ে)", "noteEn": "Rounding both lips without closing them"},
+        {"arabic": "ه", "translitBn": "হা (গোল)", "translitEn": "Ha (soft)", "noteBn": "কণ্ঠনালীর একেবারে নিচ (বুকের দিক) থেকে হালকাভাবে", "noteEn": "Deepest part of the throat softly"},
+        {"arabic": "ء", "translitBn": "হামযাহ", "translitEn": "Hamzah", "noteBn": "কণ্ঠনালীর একেবারে নিচ থেকে স্পষ্ট ঝাঁকুনি দিয়ে", "noteEn": "Glottal stop from deepest part of the throat"},
+        {"arabic": "ي", "translitBn": "ইয়া", "translitEn": "Ya", "noteBn": "জিহ্বার মধ্যভাগ উপরের তালুর দিকে উঠিয়ে", "noteEn": "Middle of tongue raised toward the hard palate"}
+      ]
+    },
+    {
+      "id": "l02_makhraj",
+      "stepNumber": 2,
+      "stage": "FOUNDATION",
+      "titleBn": "মাখরাজের ৫টি মূল স্থান",
+      "titleEn": "The 5 Main Articulation Areas (Makharij)",
+      "summaryBn": "সমস্ত ২৯টি আরবি হরফ ১৭টি মাখরাজ থেকে উচ্চারিত হয়, যা ৫টি প্রধান স্থানে বিভক্ত। শুদ্ধ তিলাওয়াতের জন্য এই ৫ স্থান জানা জরুরি।",
+      "summaryEn": "All 29 letters emerge from 17 articulation points grouped into 5 primary regions essential for accurate Tajweed.",
+      "items": [
+        {"arabic": "ا و ي", "translitBn": "আল-জাওফ (মুখের খালি অংশ)", "translitEn": "Al-Jawf (Oral Cavity)", "noteBn": "মাদের ৩টি হরফ (আলিফ, ওয়াও, ইয়া) টেনে পড়ার স্থান।", "noteEn": "Empty space of mouth & throat for the 3 elongated Madd letters."},
+        {"arabic": "ء ه • ع ح • غ خ", "translitBn": "আল-হালক (কণ্ঠনালী — ৬ হরফ)", "translitEn": "Al-Halq (Throat — 6 letters)", "noteBn": "নিচের অংশ: ء ه | মধ্যভাগ: ع ح | উপরের অংশ: غ خ", "noteEn": "Deep throat: ء ه | Middle: ع ح | Upper throat: غ خ"},
+        {"arabic": "ق ك ج ش ي ض ل ن ر ط د ت ص ز س ظ ذ ث", "translitBn": "আল-লিসান (জিহ্বা — ১৮ হরফ)", "translitEn": "Al-Lisan (Tongue — 18 letters)", "noteBn": "সবচেয়ে বেশি হরফ জিহ্বার গোড়া, মধ্যভাগ, পাশ ও আগা থেকে উচ্চারিত হয়।", "noteEn": "Most Arabic letters are articulated using the root, middle, sides, and tip of the tongue."},
+        {"arabic": "ف ب م و", "translitBn": "আশ-শাফাতান (দুই ঠোঁট — ৪ হরফ)", "translitEn": "Ash-Shafatan (Two Lips — 4 letters)", "noteBn": "দুই ঠোঁট দিয়ে ب م و এবং উপরের দাঁত ও নিচের ঠোঁট দিয়ে ف উচ্চারিত হয়।", "noteEn": "Both lips form Ba, Meem, Waw; upper teeth on lower lip form Fa."},
+        {"arabic": "نّ مّ", "translitBn": "আল-খাইশূম (নাকের বাঁশি — গুন্নাহ)", "translitEn": "Al-Khayshum (Nasal Passage)", "noteBn": "নূন ও মীমে গুন্নাহ করার সময় ধ্বনি নাকের বাঁশি দিয়ে বের হয়।", "noteEn": "Produces nasalization (Ghunnah) for Noon and Meem."}
+      ]
+    },
+    {
+      "id": "l03_harakat",
+      "stepNumber": 3,
+      "stage": "VOWELS",
+      "titleBn": "হরকত: যবর (َ), যের (ِ), পেশ (ُ)",
+      "titleEn": "Short Vowels (Harakat): Fatha, Kasra, Damma",
+      "summaryBn": "যবর, যের ও পেশকে হরকত বলে। হরকতের উচ্চারণ তাড়াতাড়ি করতে হয়—টানা যাবে না।",
+      "summaryEn": "Fatha (Zabar), Kasra (Zer), and Damma (Pesh) are short vowel marks pronounced crisply without stretching.",
+      "items": [
+        {"arabic": "بَ تَ ثَ جَ حَ", "translitBn": "যবর (ফাতহাহ): বা, তা, ছা, জা, হা", "translitEn": "Zabar (Fatha): Ba, Ta, Tha, Ja, Ha", "noteBn": "হরফের উপরে বসে এবং বাংলা 'আ-কার' এর মতো শর্ট উচ্চারণ দেয়।", "noteEn": "Placed above the letter; gives a short 'a' vowel sound."},
+        {"arabic": "بِ تِ ثِ جِ حِ", "translitBn": "যের (কাসরাহ): বি, তি, ছি, জি, হি", "translitEn": "Zer (Kasra): Bi, Ti, Thi, Ji, Hi", "noteBn": "হরফের নিচে বসে এবং বাংলা 'ই-কার' এর মতো শর্ট উচ্চারণ দেয়।", "noteEn": "Placed below the letter; gives a short 'i' vowel sound."},
+        {"arabic": "بُ تُ ثُ جُ حُ", "translitBn": "পেশ (দাম্মাহ): বু, তু, ছু, জু, হু", "translitEn": "Pesh (Damma): Bu, Tu, Thu, Ju, Hu", "noteBn": "হরফের উপরে বসে এবং ঠোঁট গোল করে 'উ-কার' এর মতো শর্ট উচ্চারণ দেয়।", "noteEn": "Placed above the letter; rounds lips for a short 'u' sound."},
+        {"arabic": "كَتَبَ • عَلِمَ • كُتِبَ", "translitBn": "কাতাবা • আলিমা • কুতিবা", "translitEn": "Kataba • Alima • Kutiba", "noteBn": "তিন অক্ষরের পূর্ণ শব্দে হরকতের দ্রুত ও স্পষ্ট অনুশীলন।", "noteEn": "Three-letter practice words combining Zabar, Zer, and Pesh."}
+      ]
+    },
+    {
+      "id": "l04_tanween",
+      "stepNumber": 4,
+      "stage": "VOWELS",
+      "titleBn": "তানবিন: দুই যবর (ً), দুই যের (ٍ), দুই পেশ (ٌ)",
+      "titleEn": "Tanween (Nunation): An, In, Un",
+      "summaryBn": "দুই যবর, দুই যের ও দুই পেশকে তানবিন বলে। তানবিনের শেষে একটি লুকানো নূন সাকিন (ন্) ধ্বনি যুক্ত হয়।",
+      "summaryEn": "Double vowel marks (Tanween) add a gentle 'n' sound at the end of a noun.",
+      "items": [
+        {"arabic": "بًا تًا ثًا • كِتَابًا", "translitBn": "বান, তান, ছান • কিতাবান", "translitEn": "Ban, Tan, Than • Kitaban", "noteBn": "দুই যবরের শেষে সাধারণত একটি অতিরিক্ত আলিফ লেখা থাকে।", "noteEn": "Fathatayn gives an '-an' ending, usually written with a trailing Alif."},
+        {"arabic": "بٍ تٍ ثٍ • كِتَابٍ", "translitBn": "বিন, তিন, ছিন • কিতাবিন", "translitEn": "Bin, Tin, Thin • Kitabin", "noteBn": "দুই যের হরফের নিচে বসে '-ইন' ধ্বনি দেয়।", "noteEn": "Kasratayn below the letter produces an '-in' sound."},
+        {"arabic": "بٌ تٌ ثٌ • كِتَابٌ", "translitBn": "বুন, তুন, ছুন • কিতাবুন", "translitEn": "Bun, Tun, Thun • Kitabun", "noteBn": "দুই পেশ হরফের উপরে বসে '-উন' ধ্বনি দেয়।", "noteEn": "Dammatayn above the letter produces an '-un' sound."},
+        {"arabic": "عَلِيمٌ حَكِيمٌ", "translitBn": "আলীমুন হাকীমুন", "translitEn": "Aleemun Hakeemun", "noteBn": "কুরআনের পরিচিত আয়াতাংশে তানবিনের অনুশীলন।", "noteEn": "Common Quranic phrase practicing Dammatayn."}
+      ]
+    },
+    {
+      "id": "l05_sukun_qalqalah",
+      "stepNumber": 5,
+      "stage": "JOINING",
+      "titleBn": "জযম/সুকূন (ْ) ও কলকলাহর ৫ হরফ",
+      "titleEn": "Sukun (Jazm) & The 5 Qalqalah Letters",
+      "summaryBn": "জযমযুক্ত (সাকিন) হরফ তার পূর্বের হরকতযুক্ত হরফের সাথে মিলিয়ে একবার পড়তে হয়। কলকলাহর ৫ হরফে (ق ط ب ج د) সাকিন হলে প্রতিধ্বনি (ঝাঁকুনি) হয়।",
+      "summaryEn": "A letter with Sukun connects to the preceding voweled letter. When any of the 5 Qalqalah letters (ق ط ب ج د) has Sukun, it echoes lightly.",
+      "items": [
+        {"arabic": "أَبْ • اِنْ • قُلْ • أَلَمْ", "translitBn": "আব • ইন • কুল • আলাম", "translitEn": "Ab • In • Qul • Alam", "noteBn": "সাকিন হরফ পূর্বের হরফের সাথে মিশে স্পষ্টভাবে থেমে যায়।", "noteEn": "The silent letter locks smoothly with the preceding voweled letter."},
+        {"arabic": "ق ط ب ج د (قُطْبُ جَدٍّ)", "translitBn": "কলকলাহর ৫ হরফ: ক্বাফ, তোয়া, বা, জীম, দাল", "translitEn": "5 Qalqalah Letters: Qaf, Ta, Ba, Jeem, Dal", "noteBn": "মনে রাখার সূত্র: 'কুতবু জাদ্দিন' — এগুলোতে সাকিন হলে হালকা প্রতিধ্বনি হয়।", "noteEn": "Mnemonic 'Qutbu Jaddin' — bounce gently when carrying Sukun or stopping."},
+        {"arabic": "قُلْ هُوَ اللَّهُ أَحَدٌ", "translitBn": "কুল হুওয়াল্লাহু আহাদ", "translitEn": "Qul Huwallahu Ahad", "noteBn": "সূরা ইখলাসের শেষে দাল (د) এর উপর থামলে সুন্দর কলকলাহ হয়।", "noteEn": "Stopping on Dal at the end of Surah Al-Ikhlas demonstrates clear Qalqalah."},
+        {"arabic": "أَلَمْ نَشْرَحْ لَكَ صَدْرَكَ", "translitBn": "আলাম নাশরাহ লাকা সদরাকা", "translitEn": "Alam nashrah laka sadrak", "noteBn": "সদরাকা শব্দে দাল (د)-এ কলকলাহ এবং অন্যান্য জযমের অনুশীলন।", "noteEn": "Practice Sukun on Meem, Sheen, Ha, and Qalqalah on Dal (Surah Ash-Sharh 94:1)."}
+      ]
+    },
+    {
+      "id": "l06_tashdid",
+      "stepNumber": 6,
+      "stage": "JOINING",
+      "titleBn": "তাশদীদ (ّ) ও ওয়াজিব গুন্নাহ",
+      "titleEn": "Tashdid (Shaddah) & Mandatory Ghunnah",
+      "summaryBn": "তাশদীদযুক্ত হরফ দুইবার পড়া হয়—প্রথমবার পূর্বের হরফের সাথে মিলিয়ে, দ্বিতীয়বার নিজ হরকতসহ। নূন (نّ) ও মীম (مّ)-এ তাশদীদ হলে ১ আলিফ গুন্নাহ করা ওয়াজিব।",
+      "summaryEn": "A letter with Shaddah is doubled (first silent, then voweled). Shaddah on Noon (نّ) or Meem (مّ) requires 2 counts of nasal Ghunnah.",
+      "items": [
+        {"arabic": "رَبِّ • حَقَّ • تَبَّتْ", "translitBn": "রব্বি • হাক্ক্বা • তাব্বাত", "translitEn": "Rabbi • Haqqa • Tabbat", "noteBn": "তাশদীদযুক্ত হরফে সামান্য জোর দিয়ে দ্বিগুণ উচ্চারণ করতে হয়।", "noteEn": "Emphasize the doubled consonant cleanly before releasing its vowel."},
+        {"arabic": "إِنَّ • أَنَّ • ثُمَّ • عَمَّ", "translitBn": "ইন্না • আন্না • ছুম্মা • আম্মা", "translitEn": "Inna • Anna • Thumma • Amma", "noteBn": "তাশদীদযুক্ত নূন ও মীমে নাকের বাঁশি থেকে ১ আলিফ পরিমাণ গুন্নাহ করা ওয়াজিব।", "noteEn": "Hold the nasal resonance (Ghunnah) for 2 counts on Mushaddad Noon & Meem."},
+        {"arabic": "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ", "translitBn": "আলহামদুলিল্লাহি রব্বিল আলামীন", "translitEn": "Al-hamdu lillahi Rabbil-alameen", "noteBn": "লিল্লাহি ও রব্বি শব্দে তাশদীদ অনুশীলন করুন (সূরা ফাতিহা ১:২)।", "noteEn": "Practice Shaddah in 'lillahi' and 'Rabbi' (Surah Al-Fatihah 1:2)."}
+      ]
+    },
+    {
+      "id": "l07_madd",
+      "stepNumber": 7,
+      "stage": "TAJWEED",
+      "titleBn": "মাদের হরফ ও টেনে পড়ার নিয়ম",
+      "titleEn": "Madd Letters & Elongation Rules",
+      "summaryBn": "মাদের হরফ ৩টি: যবরের পর খালি আলিফ (ـَا), যেরের পর ইয়া সাকিন (ـِي), পেশের পর ওয়াও সাকিন (ـُو)। এতে স্বাভাবিক ১ আলিফ (২ হরকত) টানতে হয়।",
+      "summaryEn": "The 3 Madd letters stretch a vowel for 2 counts (Madd Asli), or 4–6 counts when followed by Hamzah or Sukun.",
+      "items": [
+        {"arabic": "بَا • بِي • بُو • نُوحِيهَا", "translitBn": "বা- • বী- • বূ- • নূ-হী-হা-", "translitEn": "Baa • Bee • Boo • Noo-hee-haa", "noteBn": "'নূহীহা' (সূরা হূদ ১১:৪৯) শব্দে তিনটি মাদের হরফ একসাথে রয়েছে—প্রতিটিতে ১ আলিফ টান।", "noteEn": "The Quranic word 'Nooheehaa' (11:49) contains all three natural Madd letters."},
+        {"arabic": "جَاءَ • السَّمَاءِ • يَا أَيُّهَا", "translitBn": "জা---আ • আস্-সামা---ই • ইয়া---আইয়্যুহা", "translitEn": "Jaaa'a • As-samaaa'i • Yaaa ayyuha", "noteBn": "মাদের হরফের পর হামযাহ (ء) এলে ৩–৪ আলিফ (মাদ্দে মুত্তাসিল / মুনফাসিল) টানতে হয়।", "noteEn": "When Hamzah follows a Madd letter, elongate 4–5 counts (Muttasil/Munfasil)."},
+        {"arabic": "وَلَا الضَّالِّينَ", "translitBn": "ওয়ালাদ-দোয়া----ল্লীন", "translitEn": "Wa lad-daaaaalleen", "noteBn": "মাদের হরফের পর তাশদীদ এলে মাদ্দে লাযিম হয়—৪ থেকে ৬ আলিফ লম্বা টানতে হয়।", "noteEn": "When Shaddah follows a Madd letter (Madd Lazim), stretch for 6 counts (Surah Al-Fatihah 1:7)."}
+      ]
+    },
+    {
+      "id": "l08_nun_sakin",
+      "stepNumber": 8,
+      "stage": "TAJWEED",
+      "titleBn": "নূন সাকিন (نْ) ও তানবিনের ৪টি তাজবীদ নিয়ম",
+      "titleEn": "4 Rules of Noon Sakin & Tanween",
+      "summaryBn": "কুরআনে নূন সাকিন বা তানবিনের পর কোন হরফ আসছে তার উপর ভিত্তি করে ৪টি নিয়ম প্রযোজ্য হয়: ইযহার, ইদগাম, ইকলাব ও ইখফা।",
+      "summaryEn": "Depending on the letter following Noon Sakin or Tanween, apply Izhar (clear), Idgham (merge), Iqlab (convert to Meem), or Ikhfa (conceal).",
+      "items": [
+        {"arabic": "مِنْ خَوْفٍ • مِنْهُمْ", "translitBn": "ইযহার (স্পষ্ট পড়া): ৬ হালকি হরফ (ء ه ع ح غ خ)", "translitEn": "Izhar (Clear): 6 Throat Letters (ء ه ع ح غ خ)", "noteBn": "নূন সাকিন/তানবিনের পর হালকি হরফ এলে গুন্নাহ ছাড়া স্পষ্ট পড়তে হয়।", "noteEn": "Pronounce Noon clearly without extra nasalization before any throat letter."},
+        {"arabic": "مَنْ يَقُولُ • مِنْ رَبِّهِمْ", "translitBn": "ইদগাম (মিলিয়ে পড়া): ৬ হরফ (ي ر م ل و ن)", "translitEn": "Idgham (Merge): 6 Letters (ي ر م ل و ن)", "noteBn": "ي ن م و-তে গুন্নাসহ এবং ل ر-তে গুন্নাহ ছাড়া মিলিয়ে পড়তে হয়।", "noteEn": "Merge with Ghunnah into ي ن م و, and without Ghunnah into ل ر."},
+        {"arabic": "مِنْ بَعْدِ • سَمِيعٌ بَصِيرٌ", "translitBn": "ইকলাব (মীমে পরিবর্তন): ১ হরফ (ب)", "translitEn": "Iqlab (Convert): Letter Ba (ب)", "noteBn": "নূন সাকিন/তানবিনের পর 'ব' (ب) এলে ছোট মীমে বদলে গুন্নাসহ পড়তে হয়।", "noteEn": "Convert the Noon sound into a soft Meem with 2-count Ghunnah before Ba."},
+        {"arabic": "مِنْ قَبْلِ • أَنْزَلْنَا", "translitBn": "ইখফা (লুকিয়ে গুন্নাহ): বাকি ১৫ হরফ", "translitEn": "Ikhfa (Conceal): Remaining 15 Letters", "noteBn": "উপরের ১৩ হরফ ছাড়া বাকি ১৫ হরফ এলে নূনকে হালকা গোপন করে ১ আলিফ গুন্নাহ করতে হয়।", "noteEn": "Conceal Noon with 2-count Ghunnah before the remaining 15 letters."}
+      ]
+    },
+    {
+      "id": "l09_joining_letters",
+      "stepNumber": 9,
+      "stage": "PRACTICE",
+      "titleBn": "হরফ মিলিয়ে শব্দ গঠন ও অনুশীলন",
+      "titleEn": "Joining Letters & Word Reading Practice",
+      "summaryBn": "আরবিতে ৬টি হরফ (ا د ذ ر ز و) পরের হরফের সাথে যুক্ত হয় না। বাকি সব হরফ শুরু, মাঝখান ও শেষে যুক্ত হয়ে শব্দ গঠন করে।",
+      "summaryEn": "Six Arabic letters (ا د ذ ر ز و) never connect to the letter after them; all others connect seamlessly to form words.",
+      "items": [
+        {"arabic": "ا • د • ذ • ر • ز • و", "translitBn": "৬টি অ-সংযোজক হরফ", "translitEn": "6 Non-Connecting (Right-Join Only) Letters", "noteBn": "এই ৬টি হরফ আগের হরফের সাথে যুক্ত হতে পারে, কিন্তু পরের হরফের সাথে যুক্ত হয় না।", "noteEn": "These 6 letters join from the right but always leave a small visual break on the left."},
+        {"arabic": "بِسْمِ • اللَّهِ • الرَّحْمٰنِ • الرَّحِيمِ", "translitBn": "বিসমি • ল্লাহি • র-রহমানি • র-রহীম", "translitEn": "Bismi • Allahi • Ar-Rahmani • Ar-Raheem", "noteBn": "শব্দ ভেঙে ও মিলিয়ে বিসমিল্লাহির রহমানির রহীম শুদ্ধভাবে অনুশীলন করুন।", "noteEn": "Practice joining letters across the opening Basmalah phrase."},
+        {"arabic": "مَالِكِ يَوْمِ الدِّينِ", "translitBn": "মালিকি ইয়াওমিদ্-দীন", "translitEn": "Maliki Yawmid-Deen", "noteBn": "এখানে আলিফ, ওয়াও ও দাল অ-সংযোজক হরফগুলোর সঠিক রূপ লক্ষ করুন।", "noteEn": "Observe how Alif, Waw, and Dal keep their break inside Surah Al-Fatihah 1:4."}
+      ]
+    },
+    {
+      "id": "l10_waqf_surah_fatihah",
+      "stepNumber": 10,
+      "stage": "PRACTICE",
+      "titleBn": "ওয়াকফ (থামার চিহ্ন) ও সূরা ফাতিহা অনুশীলন",
+      "titleEn": "Stopping Signs (Waqf) & Surah Al-Fatihah Practice",
+      "summaryBn": "কুরআন তিলাওয়াতে কোথায় থামতে হবে এবং কোথায় মিলিয়ে পড়তে হবে তা ওয়াকফের চিহ্ন দ্বারা বোঝা যায়। শেষে সম্পূর্ণ সূরা ফাতিহা অনুশীলন করুন।",
+      "summaryEn": "Waqf symbols guide proper pauses while reciting. Conclude by applying all rules to Surah Al-Fatihah.",
+      "items": [
+        {"arabic": "مـ (لازم) • ط (مطلق) • ج (جائز) • لا (لا تقف)", "translitBn": "মীম (আবশ্যক থামা) • তোয়া (পূর্ণ থামা) • জীম (থামা বৈধ) • লা (না থামা উত্তম)", "translitEn": "Meem (Must stop) • Ta (Full stop) • Jeem (Permissible) • La (Do not stop)", "noteBn": "আয়াতের শেষে গোল চিহ্নে (۝) শ্বাস নিয়ে থামা সুন্নত; থামলে শেষ হরফে সাকিন হয়।", "noteEn": "Pausing at each verse-end marker is Sunnah; the final vowel becomes silent (Sukun)."},
+        {"arabic": "بِسْمِ اللَّهِ الرَّحْمٰنِ الرَّحِيمِ ۝ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ۝ الرَّحْمٰنِ الرَّحِيمِ ۝ مَالِكِ يَوْمِ الدِّينِ", "translitBn": "বিসমিল্লাহির রহমানির রহীম • আলহামদুলিল্লাহি রব্বিল আলামীন • আর-রহমানির রহীম • মালিকি ইয়াওমিদ্-দীন", "translitEn": "Surah Al-Fatihah (Verses 1–4)", "noteBn": "প্রতিটি আয়াত শেষে ১ আলিফ মাদ্দে আরিদী (স্বাভাবিক টান) দিয়ে থামুন।", "noteEn": "Apply natural pause elongation (Madd Arid lis-Sukun) at each verse ending."},
+        {"arabic": "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ۝ اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ۝ صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ", "translitBn": "ইয়্যাকা না'বুদু ওয়া ইয়্যাকা নাসতাঈন • ইহদিনাস সিরাতাল মুস্তাকীম • সিরাতাল্লাযীনা আন'আমতা আলাইহিম গাইরিল মাগদূবি আলাইহিম ওয়ালাদ-দোয়াল্লীন", "translitEn": "Surah Al-Fatihah (Verses 5–7)", "noteBn": "'ইয়্যাকা'-তে তাশদীদ, 'আন'আমতা'-তে ইযহার এবং 'দোয়াল্লীন'-এ মাদ্দে লাযিম সঠিকভাবে আদায় করুন।", "noteEn": "Apply Shaddah in Iyyaka, Izhar in An'amta, and 6-count Madd Lazim in Ad-Daaalleen."}
+      ]
+    }
+  ]
+}

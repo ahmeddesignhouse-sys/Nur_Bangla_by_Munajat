@@ -35,11 +35,18 @@ import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.ChildCare
 import androidx.compose.material.icons.filled.Explore
+import androidx.compose.material.icons.filled.HealthAndSafety
+import androidx.compose.material.icons.filled.LibraryBooks
+import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Mosque
 import androidx.compose.material.icons.filled.NightsStay
+import androidx.compose.material.icons.filled.Quiz
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Restaurant
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.TravelExplore
 import androidx.compose.material3.AlertDialog
@@ -114,7 +121,15 @@ fun IslamicToolsScreen(
     onOpenZakatCalculator: () -> Unit,
     onOpenMosqueFinder: () -> Unit,
     onOpenHajjUmrahGuide: () -> Unit,
-    onOpenHalalFinder: () -> Unit
+    onOpenHalalFinder: () -> Unit,
+    onOpenIslamicQuiz: () -> Unit = {},
+    onOpenIslamicNames: () -> Unit = {},
+    onOpenRuqyah: () -> Unit = {},
+    onOpenDailyTalim: () -> Unit = {},
+    onOpenQuranLearning: () -> Unit = {},
+    onOpenPermanentTimetable: () -> Unit = {},
+    onOpenIslamicBooks: () -> Unit = {},
+    onOpenMosqueJamaatBoard: () -> Unit = {}
 ) {
     val lang = LocalAppLanguage.current
 
@@ -198,7 +213,7 @@ fun IslamicToolsScreen(
                     )
                 }
 
-                // Row 3: Hajj & Umrah Guide, Halal Food Finder
+                // Row 3: Hajj & Umrah Guide, Halal Food Finder, Islamic Quiz
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -218,6 +233,60 @@ fun IslamicToolsScreen(
                         modifier = Modifier
                             .weight(1f)
                             .testTag("tools_open_halal_finder")
+                    )
+                    ToolFeatureShortcutCard(
+                        icon = Icons.Default.Quiz,
+                        title = tr(lang, "ইসলামিক\nকুইজ", "Islamic\nQuiz", "इस्लामिक\nक्विज़"),
+                        onClick = onOpenIslamicQuiz,
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("tools_open_islamic_quiz")
+                    )
+                }
+
+                // Row 4: Islamic Baby Names, Ruqyah Shariah
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    ToolFeatureShortcutCard(
+                        icon = Icons.Default.ChildCare,
+                        title = tr(lang, "ইসলামিক\nনাম", "Islamic\nNames", "इस्लामिक\nनाम"),
+                        onClick = onOpenIslamicNames,
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("tools_open_islamic_names")
+                    )
+                    ToolFeatureShortcutCard(
+                        icon = Icons.Default.HealthAndSafety,
+                        title = tr(lang, "রুকইয়াহ\nশারইয়াহ", "Ruqyah\nShariah", "रुक़याह\nशरीयह"),
+                        onClick = onOpenRuqyah,
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("tools_open_ruqyah")
+                    )
+                }
+
+                // Row 5: Daily Talim, Offline Islamic Book Library
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    ToolFeatureShortcutCard(
+                        icon = Icons.Default.Lightbulb,
+                        title = tr(lang, "দৈনিক\nতালিম", "Daily\nTalim", "दैनिक\nतालीम"),
+                        onClick = onOpenDailyTalim,
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("tools_open_daily_talim")
+                    )
+                    ToolFeatureShortcutCard(
+                        icon = Icons.Default.LibraryBooks,
+                        title = tr(lang, "ইসলামিক\nবই লাইব্রেরি", "Islamic\nBooks", "इस्लामिक\nकिताबें"),
+                        onClick = onOpenIslamicBooks,
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("tools_open_islamic_books")
                     )
                 }
             }

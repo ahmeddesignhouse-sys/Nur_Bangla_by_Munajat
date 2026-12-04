@@ -1,0 +1,224 @@
+{
+  "books": [
+    {
+      "id": "nawawi_40",
+      "category": "HADITH",
+      "titleBn": "ইমাম নববীর চল্লিশ হাদিস (নির্বাচিত অধ্যায়)",
+      "titleEn": "Imam An-Nawawi's Forty Hadith (Selected)",
+      "authorBn": "ইমাম ইয়াহইয়া ইবনে শরফ আন-নববী (রহ.) — ৬৭৬ হি.",
+      "authorEn": "Imam Yahya ibn Sharaf An-Nawawi (d. 676 AH)",
+      "descriptionBn": "ইসলামের মৌলিক আকীদা, ইবাদত ও চরিত্রের ভিত্তিস্বরূপ প্রসিদ্ধ সহীহ হাদিসসমূহের সংকলন।",
+      "descriptionEn": "A foundational classical collection of authentic Prophetic narrations covering creed, worship, and ethics.",
+      "chapters": [
+        {
+          "id": "n40_ch1",
+          "number": 1,
+          "titleBn": "হাদিস ১: নিয়তের বিশুদ্ধতা",
+          "titleEn": "Hadith 1: Actions Are Judged by Intentions",
+          "bodyBn": "আমীরুল মুমিনীন উমর ইবনুল খাত্তাব (রা.) থেকে বর্ণিত, আমি রাসূলুল্লাহ (সা.)-কে বলতে শুনেছি: 'নিশ্চয়ই সকল আমল নিয়তের উপর নির্ভরশীল, আর প্রত্যেক ব্যক্তি তাই পাবে যা সে নিয়ত করবে। সুতরাং যার হিজরত আল্লাহ ও তাঁর রাসূলের উদ্দেশ্যে হবে, তার হিজরত আল্লাহ ও তাঁর রাসূলের জন্যই গণ্য হবে; আর যার হিজরত দুনিয়া অর্জন কিংবা কোনো নারীকে বিবাহ করার উদ্দেশ্যে হবে, তার হিজরত সেই উদ্দেশ্যেই গণ্য হবে।'\n\nশিক্ষা: প্রতিটি নেক কাজের আগে মনকে একমাত্র আল্লাহর সন্তুষ্টির জন্য খাঁটি করা আবশ্যক।",
+          "bodyEn": "Narrated by Umar ibn al-Khattab (RA): I heard the Messenger of Allah (peace be upon him) say: 'Actions are judged by intentions, and every person will have what they intended. Whoever emigrates for Allah and His Messenger, their emigration is for Allah and His Messenger; and whoever emigrates for worldly gain or to marry a woman, their emigration is for what they emigrated toward.'\n\nTakeaway: Purify your intention solely for Allah before every act of worship and daily work.",
+          "sourceBn": "সহীহ বুখারী ১; সহীহ মুসলিম ১৯০৭",
+          "sourceEn": "Sahih al-Bukhari 1; Sahih Muslim 1907"
+        },
+        {
+          "id": "n40_ch2",
+          "number": 2,
+          "titleBn": "হাদিস ২: ইসলাম, ঈমান ও ইহসান (হাদিসে জিবরীল)",
+          "titleEn": "Hadith 2: Islam, Iman, and Ihsan (Hadith of Jibril)",
+          "bodyBn": "উমর (রা.) বর্ণনা করেন, একদিন জিবরীল (আ.) মানুষের বেশে এসে নবী (সা.)-কে ইসলাম, ঈমান ও ইহসান সম্পর্কে প্রশ্ন করেন। রাসূলুল্লাহ (সা.) উত্তরে বলেন:\n• ইসলাম: আল্লাহ ছাড়া কোনো সত্য উপাস্য নেই এবং মুহাম্মাদ (সা.) আল্লাহর রাসূল—এই সাক্ষ্য দেওয়া, সালাত কায়েম করা, যাকাত আদায় করা, রমজানের রোজা রাখা এবং সামর্থ্য থাকলে বাইতুল্লাহর হজ্জ করা।\n• ঈমান: আল্লাহ, তাঁর ফেরেশতাগণ, তাঁর কিতাবসমূহ, তাঁর রাসূলগণ, আখিরাত এবং তাকদীরের ভালো-মন্দের প্রতি বিশ্বাস স্থাপন করা।\n• ইহসান: এমনভাবে আল্লাহর ইবাদত করা যেন তুমি তাঁকে দেখছো; আর তুমি তাঁকে না দেখলেও তিনি তোমাকে অবশ্যই দেখছেন।",
+          "bodyEn": "Umar (RA) narrated that Angel Jibril came in human form and asked the Prophet (peace be upon him) about Islam, Iman, and Ihsan. The Prophet replied:\n• Islam: Bearing witness that none has the right to be worshipped except Allah and Muhammad is His Messenger, establishing prayer, paying Zakat, fasting Ramadan, and performing Hajj if able.\n• Iman: Believing in Allah, His angels, His revealed books, His messengers, the Last Day, and divine decree (Qadr), both good and difficult.\n• Ihsan: Worshipping Allah as though you see Him, for even though you do not see Him, He surely sees you.",
+          "sourceBn": "সহীহ মুসলিম ৮",
+          "sourceEn": "Sahih Muslim 8"
+        },
+        {
+          "id": "n40_ch3",
+          "number": 3,
+          "titleBn": "হাদিস ৭: দ্বীন হলো কল্যাণকামিতা (নসীহত)",
+          "titleEn": "Hadith 7: Religion Is Sincere Advice (Nasihah)",
+          "bodyBn": "তামীম আদ-দারী (রা.) থেকে বর্ণিত, নবী (সা.) বলেন: 'দ্বীন হলো কল্যাণকামিতা (নসীহত)।' আমরা বললাম: কার প্রতি? তিনি বললেন: 'আল্লাহর প্রতি, তাঁর কিতাবের প্রতি, তাঁর রাসূলের প্রতি, মুসলিম নেতৃবৃন্দের প্রতি এবং সর্বসাধারণ মুসলিমদের প্রতি।'\n\nশিক্ষা: একজন মুমিনের হৃদয় সকল মানুষের কল্যাণ, সত্যের অনুসরণ ও আমানতদারিতায় পূর্ণ থাকে।",
+          "bodyEn": "Tamim ad-Dari (RA) reported that the Prophet (peace be upon him) said: 'The religion is sincere advice (Nasihah).' We asked: 'To whom?' He replied: 'To Allah, His Book, His Messenger, the leaders of the Muslims, and the general Muslim public.'\n\nTakeaway: A believer carries sincerity, loyalty to truth, and goodwill toward all people.",
+          "sourceBn": "সহীহ মুসলিম ৫৫",
+          "sourceEn": "Sahih Muslim 55"
+        },
+        {
+          "id": "n40_ch4",
+          "number": 4,
+          "titleBn": "হাদিস ১৩ ও ১৫: ভ্রাতৃত্ব ও সুন্দর কথা",
+          "titleEn": "Hadiths 13 & 15: Brotherhood and Good Speech",
+          "bodyBn": "আনাস (রা.) থেকে বর্ণিত, নবী (সা.) বলেন: 'তোমাদের কেউ পূর্ণ মুমিন হতে পারবে না, যতক্ষণ না সে নিজের জন্য যা পছন্দ করে তার ভাইয়ের জন্যও তাই পছন্দ করে।' (বুখারী ১৩, মুসলিম ৪৫)\n\nআবু হুরাইরাহ (রা.) থেকে বর্ণিত, রাসূলুল্লাহ (সা.) বলেন: 'যে ব্যক্তি আল্লাহ ও আখিরাতের প্রতি ঈমান রাখে, সে যেন উত্তম কথা বলে অথবা চুপ থাকে; সে যেন তার প্রতিবেশীকে সম্মান করে; এবং সে যেন তার অতিথিকে সম্মান করে।'",
+          "bodyEn": "Anas (RA) reported that the Prophet (peace be upon him) said: 'None of you truly believes until he loves for his brother what he loves for himself.' (Bukhari 13, Muslim 45)\n\nAbu Hurairah (RA) reported that the Prophet (peace be upon him) said: 'Whoever believes in Allah and the Last Day should speak what is good or remain silent; whoever believes in Allah and the Last Day should honor his neighbor; and whoever believes in Allah and the Last Day should honor his guest.'",
+          "sourceBn": "সহীহ বুখারী ১৩, ৬০১৮; সহীহ মুসলিম ৪৫, ৪৭",
+          "sourceEn": "Sahih al-Bukhari 13, 6018; Sahih Muslim 45, 47"
+        }
+      ]
+    },
+    {
+      "id": "riyad_salihin",
+      "category": "SPIRITUALITY",
+      "titleBn": "রিয়াদুস সালেহীন (নির্বাচিত অধ্যায়)",
+      "titleEn": "Riyad us-Salihin (Selected Chapters)",
+      "authorBn": "ইমাম আন-নববী (রহ.)",
+      "authorEn": "Imam An-Nawawi (d. 676 AH)",
+      "descriptionBn": "কুরআনের আয়াত ও সহীহ হাদিসের আলোকে ইখলাস, তাওবা, ধৈর্য, সত্যবাদিতা ও সচ্চরিত্র গঠনের প্রামাণ্য গ্রন্থ।",
+      "descriptionEn": "A renowned classical compendium of Quranic verses and authentic Hadiths on sincerity, repentance, patience, and righteous conduct.",
+      "chapters": [
+        {
+          "id": "rs_ch1",
+          "number": 1,
+          "titleBn": "অধ্যায় ১: ইখলাস ও তাওবা",
+          "titleEn": "Chapter 1: Sincerity and Repentance",
+          "bodyBn": "আল্লাহ তাআলা বলেন: 'তাদেরকে তো কেবল এই আদেশই দেওয়া হয়েছিল যে, তারা খাঁটি মনে একনিষ্ঠভাবে আল্লাহর ইবাদত করবে।' (সূরা আল-বাইয়িনাহ ৯৮:৫)\n\nআবু মূসা আশআরী (রা.) থেকে বর্ণিত, নবী (সা.) বলেন: 'নিশ্চয়ই আল্লাহ তাআলা রাতে তাঁর রহমতের হাত প্রসারিত করেন যাতে দিনের পাপী তাওবা করে, এবং দিনে তাঁর হাত প্রসারিত করেন যাতে রাতের পাপী তাওবা করে—যতক্ষণ না পশ্চিম দিক থেকে সূর্য উদিত হয়।'",
+          "bodyEn": "Allah says: 'And they were not commanded except to worship Allah, being sincere to Him in religion.' (Surah Al-Bayyinah 98:5)\n\nAbu Musa al-Ash'ari (RA) reported that the Prophet (peace be upon him) said: 'Allah stretches out His Hand of mercy at night to accept the repentance of those who sinned during the day, and stretches it out during the day to accept the repentance of those who sinned at night, until the sun rises from the west.'",
+          "sourceBn": "সূরা আল-বাইয়িনাহ ৯৮:৫; সহীহ মুসলিম ২৭৫৯",
+          "sourceEn": "Surah Al-Bayyinah 98:5; Sahih Muslim 2759"
+        },
+        {
+          "id": "rs_ch2",
+          "number": 2,
+          "titleBn": "অধ্যায় ২: সবর (ধৈর্য) ও শোকর (কৃতজ্ঞতা)",
+          "titleEn": "Chapter 2: Patience (Sabr) and Gratitude (Shukr)",
+          "bodyBn": "আল্লাহ তাআলা বলেন: 'হে মুমিনগণ! তোমরা ধৈর্য ও সালাতের মাধ্যমে সাহায্য প্রার্থনা করো। নিশ্চয়ই আল্লাহ ধৈর্যশীলদের সাথে আছেন।' (সূরা আল-বাকারাহ ২:১৫৩)\n\nসুহাইব (রা.) থেকে বর্ণিত, রাসূলুল্লাহ (সা.) বলেন: 'মুমিনের বিষয়টি কতই না বিস্ময়কর! তার প্রতিটি কাজেই কল্যাণ রয়েছে, আর তা কেবল মুমিনের জন্যই। সুখ এলে সে কৃতজ্ঞতা প্রকাশ করে, ফলে তা তার জন্য কল্যাণকর হয়; আর দুঃখ-কষ্ট এলে সে ধৈর্য ধারণ করে, ফলে তাও তার জন্য কল্যাণকর হয়।'",
+          "bodyEn": "Allah says: 'O you who have believed, seek help through patience and prayer. Indeed, Allah is with the patient.' (Surah Al-Baqarah 2:153)\n\nSuhaib (RA) reported that the Messenger of Allah (peace be upon him) said: 'How wondrous is the affair of the believer! All of his affairs are good, and this is only for the believer: if prosperity reaches him, he is grateful and that is good for him; if hardship befalls him, he is patient and that is good for him.'",
+          "sourceBn": "সূরা আল-বাকারাহ ২:১৫৩; সহীহ মুসলিম ২৯৯৯",
+          "sourceEn": "Surah Al-Baqarah 2:153; Sahih Muslim 2999"
+        },
+        {
+          "id": "rs_ch3",
+          "number": 3,
+          "titleBn": "অধ্যায় ৩: সত্যবাদিতা ও আমানতদারিতা",
+          "titleEn": "Chapter 3: Truthfulness and Honesty",
+          "bodyBn": "আল্লাহ তাআলা বলেন: 'হে মুমিনগণ! তোমরা আল্লাহকে ভয় করো এবং সত্যবাদীদের সাথে থাকো।' (সূরা আত-তাওবাহ ৯:১১৯)\n\nআব্দুল্লাহ ইবনে মাসঊদ (রা.) থেকে বর্ণিত, নবী (সা.) বলেন: 'তোমরা সর্বদা সত্য কথা বলো; কেননা সত্য পুণ্যের পথ দেখায়, আর পুণ্য জান্নাতের পথ দেখায়। মানুষ সত্য বলতে থাকলে এবং সত্যের অনুসন্ধান করতে থাকলে আল্লাহর কাছে সে সিদ্দীক (পরম সত্যবাদী) হিসেবে লিখিত হয়।'",
+          "bodyEn": "Allah says: 'O you who have believed, fear Allah and be with those who are true.' (Surah At-Tawbah 9:119)\n\nAbdullah ibn Mas'ud (RA) reported that the Prophet (peace be upon him) said: 'Hold fast to truthfulness, for truthfulness leads to righteousness, and righteousness leads to Paradise. A person continues speaking the truth and striving for truth until they are recorded with Allah as truthful (Siddiq).'",
+          "sourceBn": "সূরা আত-তাওবাহ ৯:১১৯; সহীহ বুখারী ৬০৯৪; সহীহ মুসলিম ২৬০৭",
+          "sourceEn": "Surah At-Tawbah 9:119; Sahih al-Bukhari 6094; Sahih Muslim 2607"
+        }
+      ]
+    },
+    {
+      "id": "adab_mufrad",
+      "category": "CHARACTER",
+      "titleBn": "আল-আদাবুল মুফরাদ (নির্বাচিত অধ্যায়)",
+      "titleEn": "Al-Adab Al-Mufrad (Selected Chapters)",
+      "authorBn": "ইমাম মুহাম্মাদ ইবনে ইসমাঈল আল-বুখারী (রহ.) — ২৫৬ হি.",
+      "authorEn": "Imam Muhammad ibn Ismail Al-Bukhari (d. 256 AH)",
+      "descriptionBn": "পিতা-মাতা, আত্মীয়স্বজন, প্রতিবেশী ও সমাজের সকলের সাথে উত্তম আচার-ব্যবহার বিষয়ে ইমাম বুখারী (রহ.)-এর কালজয়ী গ্রন্থ।",
+      "descriptionEn": "Imam Al-Bukhari's classic work devoted exclusively to Islamic manners, family bonds, and everyday social courtesy.",
+      "chapters": [
+        {
+          "id": "am_ch1",
+          "number": 1,
+          "titleBn": "অধ্যায় ১: পিতা-মাতার সাথে সদ্ব্যবহার",
+          "titleEn": "Chapter 1: Kindness to Parents",
+          "bodyBn": "আল্লাহ তাআলা বলেন: 'তোমার রব আদেশ দিয়েছেন যে, তোমরা কেবল তাঁরই ইবাদত করবে এবং পিতা-মাতার সাথে সদ্ব্যবহার করবে।' (সূরা বনী ইসরাঈল ১৭:২৩)\n\nআবু হুরাইরাহ (রা.) বলেন, এক ব্যক্তি রাসূলুল্লাহ (সা.)-এর কাছে এসে জিজ্ঞেস করলেন: হে আল্লাহর রাসূল! আমার উত্তম আচরণের সবচেয়ে বেশি হকদার কে? তিনি বললেন: 'তোমার মা।' লোকটি বললেন: তারপর কে? তিনি বললেন: 'তোমার মা।' লোকটি বললেন: তারপর কে? তিনি বললেন: 'তোমার মা।' লোকটি বললেন: তারপর কে? তিনি বললেন: 'তোমার পিতা।'",
+          "bodyEn": "Allah says: 'And your Lord has decreed that you not worship except Him, and to parents, good treatment.' (Surah Al-Isra 17:23)\n\nAbu Hurairah (RA) narrated that a man asked the Prophet (peace be upon him): 'Who is most deserving of my good companionship?' He replied: 'Your mother.' The man asked: 'Then who?' He said: 'Your mother.' The man asked: 'Then who?' He said: 'Your mother.' The man asked: 'Then who?' He said: 'Then your father.'",
+          "sourceBn": "সূরা বনী ইসরাঈল ১৭:২৩; সহীহ বুখারী ৫৯৭১; আল-আদাবুল মুফরাদ ৫",
+          "sourceEn": "Surah Al-Isra 17:23; Sahih al-Bukhari 5971; Al-Adab Al-Mufrad 5"
+        },
+        {
+          "id": "am_ch2",
+          "number": 2,
+          "titleBn": "অধ্যায় ২: আত্মীয়তার সম্পর্ক বজায় রাখা",
+          "titleEn": "Chapter 2: Maintaining Ties of Kinship",
+          "bodyBn": "আনাস ইবনে মালিক (রা.) থেকে বর্ণিত, রাসূলুল্লাহ (সা.) বলেন: 'যে ব্যক্তি কামনা করে যে তার রিযিক প্রশস্ত হোক এবং তার আয়ু (বরকত) বৃদ্ধি পাক, সে যেন আত্মীয়তার সম্পর্ক বজায় রাখে।'\n\nআব্দুল্লাহ ইবনে আমর (রা.) থেকে বর্ণিত, নবী (সা.) বলেন: 'যে ব্যক্তি কেবল প্রতিদান হিসেবে সদ্ব্যবহার করে সে প্রকৃত সম্পর্ক রক্ষাকারী নয়; বরং প্রকৃত সম্পর্ক রক্ষাকারী সেই ব্যক্তি, যার সাথে সম্পর্ক ছিন্ন করা হলেও সে তা জোড়া দেয়।'",
+          "bodyEn": "Anas ibn Malik (RA) reported that the Messenger of Allah (peace be upon him) said: 'Whoever wishes for their provision to be expanded and their lifespan to be blessed should uphold the ties of kinship.'\n\nAbdullah ibn Amr (RA) reported that the Prophet (peace be upon him) said: 'The one who upholds ties of kinship is not merely the one who reciprocates, but the one who reconnects when relatives cut ties.'",
+          "sourceBn": "সহীহ বুখারী ৫৯৮৫, ৫৯৯১; আল-আদাবুল মুফরাদ ৫৬",
+          "sourceEn": "Sahih al-Bukhari 5985, 5991; Al-Adab Al-Mufrad 56"
+        },
+        {
+          "id": "am_ch3",
+          "number": 3,
+          "titleBn": "অধ্যায় ৩: প্রতিবেশীর অধিকার ও হাসিমুখে কথা",
+          "titleEn": "Chapter 3: Rights of Neighbors & Gentle Conduct",
+          "bodyBn": "আয়িশা (রা.) থেকে বর্ণিত, নবী (সা.) বলেন: 'জিবরীল (আ.) আমাকে প্রতিবেশীর ব্যাপারে এত বেশি উপদেশ দিচ্ছিলেন যে, আমার মনে হলো তিনি হয়তো প্রতিবেশীকে উত্তরাধিকারী বানিয়ে দেবেন।'\n\nআবু যার (রা.) থেকে বর্ণিত, রাসূলুল্লাহ (সা.) বলেন: 'কোনো ভালো কাজকে তুচ্ছ মনে করো না—যদিও তা তোমার ভাইয়ের সাথে হাসিমুখে সাক্ষাৎ করা হয়।'",
+          "bodyEn": "Aisha (RA) reported that the Prophet (peace be upon him) said: 'Jibril kept advising me regarding the neighbor until I thought he would make the neighbor an heir.'\n\nAbu Dharr (RA) reported that the Messenger of Allah (peace be upon him) said: 'Do not belittle any good deed, even meeting your brother with a cheerful face.'",
+          "sourceBn": "সহীহ বুখারী ৬০১৪; সহীহ মুসলিম ২৬২৫, ২৬২৬",
+          "sourceEn": "Sahih al-Bukhari 6014; Sahih Muslim 2625, 2626"
+        }
+      ]
+    },
+    {
+      "id": "hisn_muslim",
+      "category": "DUA",
+      "titleBn": "হিসনুল মুসলিম (দৈনন্দিন মাসনূন আমল ও দোয়া)",
+      "titleEn": "Hisn al-Muslim (Fortress of the Muslim — Selected)",
+      "authorBn": "শাইখ সাঈদ ইবনে আলী আল-কাহতানী (রহ.) — সহীহ হাদিস সংকলন",
+      "authorEn": "Compiled from Sahih Collections by Sa'id al-Qahtani",
+      "descriptionBn": "সকাল-সন্ধ্যা, ঘুম, মসজিদ ও ঘরে প্রবেশ-বের হওয়ার সময় পঠিতব্য প্রামাণ্য মাসনূন যিকির ও দোয়া।",
+      "descriptionEn": "Authentic daily remembrances and supplications drawn strictly from Sahih Hadith collections.",
+      "chapters": [
+        {
+          "id": "hm_ch1",
+          "number": 1,
+          "titleBn": "অধ্যায় ১: সকাল-সন্ধ্যার সুরক্ষা যিকির",
+          "titleEn": "Chapter 1: Morning & Evening Adhkar",
+          "bodyBn": "১. আয়াতুল কুরসী (সূরা আল-বাকারাহ ২:২৫৫) সকাল ও সন্ধ্যায় ১ বার পাঠ করলে পরবর্তী সময় পর্যন্ত আল্লাহর পক্ষ থেকে হেফাজত লাভ হয়। (নাসাঈ)\n\n২. সূরা ইখলাস, সূরা ফালাক ও সূরা নাস সকাল-সন্ধ্যায় ৩ বার করে পাঠ করলে সব অনিষ্ট থেকে যথেষ্ট সুরক্ষা হয়। (আবু দাউদ ৫০৮২, তিরমিযী ৩৫৭৫)\n\n৩. সায়্যিদুল ইস্তিগফার (আল্লাহুম্মা আনতা রব্বী লা ইলাহা ইল্লা আনতা...) দৃঢ় বিশ্বাসের সাথে সকালে বা সন্ধ্যায় পড়লে জান্নাতের সুসংবাদ রয়েছে।",
+          "bodyEn": "1. Reciting Ayat al-Kursi (Surah Al-Baqarah 2:255) once in the morning and evening brings divine protection until the next period.\n\n2. Reciting Surah Al-Ikhlas, Al-Falaq, and An-Nas three times each morning and evening suffices for protection from harm. (Abu Dawud 5082, Tirmidhi 3575)\n\n3. Reciting Sayyidul Istighfar with conviction each morning and evening carries the glad tidings of Paradise.",
+          "sourceBn": "সহীহ বুখারী ৬৩০৬; সুনান আবু দাউদ ৫০৮২; জামে তিরমিযী ৩৫৭৫",
+          "sourceEn": "Sahih al-Bukhari 6306; Sunan Abu Dawud 5082; Jami at-Tirmidhi 3575"
+        },
+        {
+          "id": "hm_ch2",
+          "number": 2,
+          "titleBn": "অধ্যায় ২: মসজিদে প্রবেশ ও বের হওয়ার দোয়া",
+          "titleEn": "Chapter 2: Entering & Leaving the Mosque",
+          "bodyBn": "মসজিদে ডান পা দিয়ে প্রবেশ করার সময় পাঠ করুন:\n'আল্লাহুম্মাফতাহ লী আবওয়াবা রাহমাতিক' — হে আল্লাহ! আমার জন্য আপনার রহমতের দরজাসমূহ খুলে দিন।\n\nমসজিদ থেকে বাম পা দিয়ে বের হওয়ার সময় পাঠ করুন:\n'আল্লাহুম্মা ইন্নী আসআলুকা মিন ফাদলিক' — হে আল্লাহ! আমি আপনার নিকট আপনার অনুগ্রহ প্রার্থনা করছি।",
+          "bodyEn": "When entering the mosque with the right foot, say:\n'Allahumma-ftah li abwaba rahmatik' — O Allah, open for me the gates of Your mercy.\n\nWhen leaving the mosque with the left foot, say:\n'Allahumma inni as'aluka min fadlik' — O Allah, I ask You from Your bounty.",
+          "sourceBn": "সহীহ মুসলিম ৭১৩",
+          "sourceEn": "Sahih Muslim 713"
+        },
+        {
+          "id": "hm_ch3",
+          "number": 3,
+          "titleBn": "অধ্যায় ৩: ঘুমানো ও ঘুম থেকে ওঠার মাসনূন আমল",
+          "titleEn": "Chapter 3: Before Sleeping & Upon Waking",
+          "bodyBn": "ঘুমানোর আগে ডান কাতে শুয়ে পড়া সুন্নত:\n'বিসমিকা আল্লাহুম্মা আমূতু ওয়া আহইয়া' — হে আল্লাহ! আপনার নামেই আমি মৃত্যুবরণ করি (ঘুমাই) এবং জীবিত হই (জাগি)।\n\nঘুম থেকে জেগে পাঠ করুন:\n'আলহামদুলিল্লাহিল্লাযী আহইয়ানা বা'দা মা আমাতানা ওয়া ইলাইহিন নুশূর' — সমস্ত প্রশংসা সেই আল্লাহর জন্য যিনি আমাদেরকে মৃত্যুর পর পুনরায় জীবন দান করলেন, আর তাঁর কাছেই প্রত্যাবর্তন।",
+          "bodyEn": "Before sleeping, lie on your right side and say:\n'Bismika Allahumma amutu wa ahya' — In Your Name, O Allah, I die (sleep) and I live (wake).\n\nUpon waking up, say:\n'Alhamdu lillahil-ladhi ahyana ba'da ma amatana wa ilayhin-nushur' — All praise is due to Allah Who gave us life after causing us to sleep, and to Him is the resurrection.",
+          "sourceBn": "সহীহ বুখারী ৬৩১৪, ৬৩২৪",
+          "sourceEn": "Sahih al-Bukhari 6314, 6324"
+        }
+      ]
+    },
+    {
+      "id": "concise_seerah",
+      "category": "SEERAH",
+      "titleBn": "সীরাতুন নবী (সা.) — সংক্ষিপ্ত জীবনী",
+      "titleEn": "Concise Seerah of Prophet Muhammad (PBUH)",
+      "authorBn": "সহীহ বুখারী, সহীহ মুসলিম ও ইবনে হিশাম সূত্রে সংকলিত",
+      "authorEn": "Compiled from Sahih al-Bukhari, Sahih Muslim & Classical Seerah",
+      "descriptionBn": "রাসূলুল্লাহ (সা.)-এর জন্ম, ওহী লাভ, হিজরত, মদীনা জীবন ও বিদায় হজ্জের প্রামাণ্য ঐতিহাসিক বিবরণ।",
+      "descriptionEn": "Verified milestones from the life of the Prophet Muhammad (PBUH): Makkan years, revelation, Hijrah, Madinah, and Farewell Sermon.",
+      "chapters": [
+        {
+          "id": "sr_ch1",
+          "number": 1,
+          "titleBn": "অধ্যায় ১: জন্ম, শৈশব ও আল-আমীন উপাধি",
+          "titleEn": "Chapter 1: Birth, Early Life & Al-Amin",
+          "bodyBn": "আমুল ফীল (হস্তী বর্ষ — আনুমানিক ৫৭০ খ্রিস্টাব্দ) রবিউল আউয়াল মাসে পবিত্র মক্কা নগরীতে কুরাইশ বংশের বনু হাশিম গোত্রে রাসূলুল্লাহ (সা.)-এর জন্ম হয়। তাঁর পিতা আব্দুল্লাহ (রা.) জন্মের আগেই ইন্তেকাল করেন এবং মাতা আমিনাহ (রা.) তাঁর ৬ বছর বয়সে ইন্তেকাল করেন। এরপর দাদা আব্দুল মুত্তালিব ও চাচা আবু তালিব তাঁকে লালন-পালন করেন।\n\nশৈশব থেকেই সত্যবাদিতা ও আমানতদারিতার কারণে মক্কাবাসী তাঁকে 'আস-সাদিক' (সত্যবাদী) ও 'আল-আমীন' (বিশ্বস্ত) উপাধিতে ভূষিত করে।",
+          "bodyEn": "Prophet Muhammad (peace be upon him) was born in Makkah in the Year of the Elephant (c. 570 CE) into the noble Banu Hashim clan of Quraysh. His father Abdullah passed away before his birth and his mother Aminah when he was six, after which he was cared for by his grandfather Abdul-Muttalib and uncle Abu Talib.\n\nFrom his youth, his honesty and integrity earned him the titles 'As-Sadiq' (the Truthful) and 'Al-Amin' (the Trustworthy) throughout Makkah.",
+          "sourceBn": "সীরাতে ইবনে হিশাম; সহীহ বুখারী ৩৮২৯",
+          "sourceEn": "Sirat Ibn Hisham; Sahih al-Bukhari 3829"
+        },
+        {
+          "id": "sr_ch2",
+          "number": 2,
+          "titleBn": "অধ্যায় ২: হেরা গুহায় প্রথম ওহী নাযিল",
+          "titleEn": "Chapter 2: First Revelation in Cave Hira",
+          "bodyBn": "৪০ বছর বয়সে রমজান মাসে জাবালে নূরের হেরা গুহায় ইবাদতরত অবস্থায় ফেরেশতা জিবরীল (আ.) প্রথম ওহী নিয়ে আগমন করেন এবং সূরা আল-আলাকের প্রথম পাঁচটি আয়াত পাঠ করেন: 'পড়ো তোমার প্রভুর নামে, যিনি সৃষ্টি করেছেন...' (সূরা আল-আলাক ৯৬:১-৫)।\n\nউম্মুল মুমিনীন খাদীজা (রা.) তাঁকে সান্ত্বনা দিয়ে বলেন: 'আল্লাহর কসম! আল্লাহ কখনো আপনাকে অপমানিত করবেন না; আপনি তো আত্মীয়তার সম্পর্ক রক্ষা করেন, অসহায়ের বোঝা বহন করেন, মেহমানের আপ্যায়ন করেন এবং সত্যের পথে বিপদগ্রস্তদের সাহায্য করেন।'",
+          "bodyEn": "At age forty during Ramadan, while worshipping in Cave Hira on Mount Noor, Angel Jibril brought the first revelation—the opening five verses of Surah Al-Alaq (96:1–5): 'Read in the name of your Lord who created...'\n\nHis wife Khadijah (RA) comforted him, saying: 'Never! By Allah, Allah will never disgrace you. You keep good relations with your kin, help the poor and destitute, serve your guests generously, and assist those afflicted by calamity.'",
+          "sourceBn": "সূরা আল-আলাক ৯৬:১-৫; সহীহ বুখারী ৩",
+          "sourceEn": "Surah Al-Alaq 96:1–5; Sahih al-Bukhari 3"
+        },
+        {
+          "id": "sr_ch3",
+          "number": 3,
+          "titleBn": "অধ্যায় ৩: মদীনায় হিজরত ও বিদায় হজ্জের ভাষণ",
+          "titleEn": "Chapter 3: Hijrah to Madinah & Farewell Sermon",
+          "bodyBn": "মক্কায় ১৩ বছর দাওয়াতের পর আল্লাহর নির্দেশে রাসূলুল্লাহ (সা.) আবু বকর সিদ্দীক (রা.)-কে সঙ্গে নিয়ে মদীনায় হিজরত করেন। সেখানে মসজিদে নববী প্রতিষ্ঠা এবং মুহাজির ও আনসারদের মাঝে ঐতিহাসিক ভ্রাতৃত্ব বন্ধন গড়ে তোলেন।\n\n১০ম হিজরীতে আরাফার ময়দানে বিদায় হজ্জের ভাষণে তিনি ঘোষণা করেন: 'আমি তোমাদের মাঝে এমন বিষয় রেখে যাচ্ছি যা দৃঢ়ভাবে ধারণ করলে তোমরা কখনো পথভ্রষ্ট হবে না—তা হলো আল্লাহর কিতাব (আল-কুরআন)।' তিনি মানুষের জান, মাল ও সম্মানের পবিত্রতা, নারীদের অধিকার এবং বর্ণ-গোত্র নির্বিশেষে সকল মানুষের সাম্যের কথা স্পষ্টভাবে ঘোষণা করেন।",
+          "bodyEn": "After thirteen years of calling to Islam in Makkah, the Prophet (peace be upon him) migrated to Madinah accompanied by Abu Bakr as-Siddiq (RA), established Al-Masjid an-Nabawi, and forged the historic brotherhood between the Muhajirun and Ansar.\n\nIn 10 AH during the Farewell Pilgrimage at Arafah, he declared the sanctity of human life, property, and honor, affirmed women's rights, abolished racial superiority, and said: 'I have left among you that which if you hold fast to it, you will never go astray: the Book of Allah.'",
+          "sourceBn": "সহীহ বুখারী ১৭৩৯, ৩৯০৫; সহীহ মুসলিম ১২১৮",
+          "sourceEn": "Sahih al-Bukhari 1739, 3905; Sahih Muslim 1218"
+        }
+      ]
+    }
+  ]
+}

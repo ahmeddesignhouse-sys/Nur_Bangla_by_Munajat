@@ -236,15 +236,18 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
             val appContext = context.applicationContext
             val manager = AppWidgetManager.getInstance(appContext)
             val ids = manager.getAppWidgetIds(ComponentName(appContext, PrayerTimesWidgetProvider::class.java))
-            if (ids.isEmpty()) return
-            if (settings != null) {
-                updateWidgetsNow(appContext, manager, ids, settings)
-            } else {
-                CoroutineScope(Dispatchers.IO).launch {
-                    val latest = PreferencesDataStore(appContext).settingsFlow.first()
-                    updateWidgetsNow(appContext, manager, ids, latest)
+            if (ids.isNotEmpty()) {
+                if (settings != null) {
+                    updateWidgetsNow(appContext, manager, ids, settings)
+                } else {
+                    CoroutineScope(Dispatchers.IO).launch {
+                        val latest = PreferencesDataStore(appContext).settingsFlow.first()
+                        updateWidgetsNow(appContext, manager, ids, latest)
+                    }
                 }
             }
+            CompactPrayerCountdownWidgetProvider.requestWidgetUpdate(appContext, settings)
+            DailyInspirationWidgetProvider.requestWidgetUpdate(appContext, settings)
         }
 
         fun isPinWidgetSupported(context: Context): Boolean {

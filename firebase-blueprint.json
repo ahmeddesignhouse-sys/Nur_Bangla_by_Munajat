@@ -119,6 +119,31 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "MosqueJamaatBoard": {
+      "title": "MosqueJamaatBoard",
+      "description": "Community-maintained mosque Jamaat timetable entry synced via Firestore.",
+      "type": "object",
+      "properties": {
+        "updatedByUid": { "type": "string", "description": "Firebase UID of the contributor." },
+        "mosqueName": { "type": "string", "description": "Mosque display name." },
+        "areaLabel": { "type": "string", "description": "Area, neighborhood, or district label." },
+        "fajrMinute": { "type": "integer", "description": "Fajr Jamaat minute of day (-1 if unset)." },
+        "dhuhrMinute": { "type": "integer", "description": "Dhuhr Jamaat minute of day (-1 if unset)." },
+        "asrMinute": { "type": "integer", "description": "Asr Jamaat minute of day (-1 if unset)." },
+        "maghribMinute": { "type": "integer", "description": "Maghrib Jamaat minute of day (-1 if unset)." },
+        "ishaMinute": { "type": "integer", "description": "Isha Jamaat minute of day (-1 if unset)." },
+        "jumuahMinute": { "type": "integer", "description": "Jumu'ah Jamaat minute of day (-1 if unset)." },
+        "note": { "type": "string", "description": "Optional notice or khutbah note." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "updatedByUid", "mosqueName", "areaLabel",
+        "fajrMinute", "dhuhrMinute", "asrMinute",
+        "maghribMinute", "ishaMinute", "jumuahMinute",
+        "note", "createdAt", "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -129,6 +154,10 @@
     "/users/{userId}/preferences/{prefId}": {
       "schema": { "$ref": "#/entities/UserPreferences" },
       "description": "User-scoped app preferences synced across devices."
+    },
+    "/mosque_jamaat_boards/{boardId}": {
+      "schema": { "$ref": "#/entities/MosqueJamaatBoard" },
+      "description": "Community mosque Jamaat timetables."
     }
   }
 }

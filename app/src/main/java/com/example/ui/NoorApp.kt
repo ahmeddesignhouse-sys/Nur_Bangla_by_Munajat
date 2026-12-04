@@ -121,6 +121,16 @@ private const val ROUTE_MOSQUE_FINDER = "mosque_finder"
 private const val ROUTE_DAILY_INSPIRATION = "daily_inspiration"
 private const val ROUTE_HAJJ_UMRAH_GUIDE = "hajj_umrah_guide"
 private const val ROUTE_HALAL_FINDER = "halal_finder"
+private const val ROUTE_PERMANENT_TIMETABLE = "permanent_timetable"
+private const val ROUTE_ISLAMIC_QUIZ = "islamic_quiz"
+private const val ROUTE_ISLAMIC_NAMES = "islamic_names"
+private const val ROUTE_RUQYAH = "ruqyah_shariah"
+private const val ROUTE_DAILY_TALIM = "daily_talim"
+private const val ROUTE_QURAN_LEARNING = "quran_learning"
+private const val ROUTE_ISLAMIC_BOOKS = "islamic_books"
+private const val ROUTE_MOSQUE_JAMAAT_BOARD = "mosque_jamaat_board"
+private const val ROUTE_PRAYER_GUIDE = "prayer_guide/{waqtKey}"
+private fun prayerGuideRoute(waqt: com.example.data.model.WaqtType): String = "prayer_guide/${waqt.key}"
 internal const val ROUTE_VIDEO_PREVIEW = "video_preview"
 
 internal enum class NoorRoute(
@@ -597,16 +607,27 @@ private fun MainNoorContent(
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route ?: NoorRoute.HOME.route
 
-    val activeTabRoute = when (currentRoute) {
-        ROUTE_DAILY_INSPIRATION -> NoorRoute.HOME.route
-        ROUTE_HIJRI_CALENDAR,
-        ROUTE_DUA_AZKAR,
-        ROUTE_ASMAUL_HUSNA,
-        ROUTE_RAMADAN_CALENDAR,
-        ROUTE_ZAKAT_CALCULATOR,
-        ROUTE_MOSQUE_FINDER,
-        ROUTE_HAJJ_UMRAH_GUIDE,
-        ROUTE_HALAL_FINDER -> NoorRoute.TOOLS.route
+    val activeTabRoute = when {
+        currentRoute == ROUTE_PERMANENT_TIMETABLE ||
+            currentRoute == ROUTE_MOSQUE_JAMAAT_BOARD ||
+            currentRoute.startsWith("prayer_guide/") -> NoorRoute.HOME.route
+        currentRoute == ROUTE_QURAN_LEARNING ||
+            currentRoute == ROUTE_DAILY_INSPIRATION -> NoorRoute.QURAN.route
+        currentRoute in setOf(
+            ROUTE_HIJRI_CALENDAR,
+            ROUTE_DUA_AZKAR,
+            ROUTE_ASMAUL_HUSNA,
+            ROUTE_RAMADAN_CALENDAR,
+            ROUTE_ZAKAT_CALCULATOR,
+            ROUTE_MOSQUE_FINDER,
+            ROUTE_HAJJ_UMRAH_GUIDE,
+            ROUTE_HALAL_FINDER,
+            ROUTE_ISLAMIC_QUIZ,
+            ROUTE_ISLAMIC_NAMES,
+            ROUTE_RUQYAH,
+            ROUTE_DAILY_TALIM,
+            ROUTE_ISLAMIC_BOOKS
+        ) -> NoorRoute.TOOLS.route
         else -> currentRoute
     }
 
@@ -767,7 +788,46 @@ private fun MainNoorContent(
                                     navigateToTab(NoorRoute.PROFILE.route)
                                 },
                                 onOpenVideoPreview = openVideoPreview,
+                                onTogglePrayerTracked = viewModel::togglePrayerTrackedToday,
+                                onUpdateJamaatTimes = { cfg ->
+                                    viewModel.updateJamaatTimes(cfg) { updated ->
+                                        AdhanAlarmScheduler.scheduleUpcomingAlarms(context, updated)
+                                    }
+                                },
+                                onOpenPermanentTimetable = {
+                                    navController.navigate(ROUTE_PERMANENT_TIMETABLE) {
+                                        launchSingleTop = true
+                                    }
+                                },
+                                onOpenMosqueJamaatBoard = {
+                                    navController.navigate(ROUTE_MOSQUE_JAMAAT_BOARD) {
+                                        launchSingleTop = true
+                                    }
+                                },
+                                onApplyAllWaqtsAdhanVoice = { voice ->
+                                    viewModel.setAllWaqtsAdhanVoice(voice) { updated ->
+                                        AdhanAlarmScheduler.scheduleUpcomingAlarms(context, updated)
+                                    }
+                                },
+                                onOpenPrayerGuide = { waqt ->
+                                    navController.navigate(prayerGuideRoute(waqt)) {
+                                        launchSingleTop = true
+                                    }
+                                },
                                 onStatusMessage = viewModel::showMessage
+                            )
+                        }
+
+                        composable(ROUTE_PRAYER_GUIDE) { entry ->
+                            val waqtKey = entry.arguments?.getString("waqtKey") ?: com.example.data.model.WaqtType.FAJR.key
+                            val waqt = com.example.data.model.WaqtType.fromKey(waqtKey)
+                            com.example.ui.screens.PrayerGuideScreen(
+                                waqt = waqt,
+                                selectedGender = com.example.util.PrayerGuideGender.fromKey(uiState.settings.prayerGuideGender),
+                                onGenderChanged = { gender ->
+                                    viewModel.setPrayerGuideGender(gender.key)
+                                },
+                                onBack = { navController.popBackStack() }
                             )
                         }
 
@@ -802,7 +862,17 @@ private fun MainNoorContent(
                                 onPreviousAudioAyah = viewModel::previousQuranAudioAyah,
                                 onStopAudio = viewModel::stopQuranAudio,
                                 onAudioPlaybackSpeedChanged = viewModel::setAudioPlaybackSpeed,
-                                onToggleAyahReadToday = viewModel::toggleAyahReadToday
+                                onToggleAyahReadToday = viewModel::toggleAyahReadToday,
+                                onQuranReciterChanged = viewModel::setQuranReciter,
+                                onShareCardDesignChanged = viewModel::setShareCardDesign,
+                                onAyahPassageLengthChanged = viewModel::setAyahPassageLength,
+                                onOpenVideoPreview = openVideoPreview,
+                                onOpenQuranLearning = {
+                                    navController.navigate(ROUTE_QURAN_LEARNING) {
+                                        launchSingleTop = true
+                                    }
+                                },
+                                onStatusMessage = viewModel::showMessage
                             )
                         }
 
@@ -865,6 +935,31 @@ private fun MainNoorContent(
                                 },
                                 onOpenHalalFinder = {
                                     navController.navigate(ROUTE_HALAL_FINDER) {
+                                        launchSingleTop = true
+                                    }
+                                },
+                                onOpenIslamicQuiz = {
+                                    navController.navigate(ROUTE_ISLAMIC_QUIZ) {
+                                        launchSingleTop = true
+                                    }
+                                },
+                                onOpenIslamicNames = {
+                                    navController.navigate(ROUTE_ISLAMIC_NAMES) {
+                                        launchSingleTop = true
+                                    }
+                                },
+                                onOpenRuqyah = {
+                                    navController.navigate(ROUTE_RUQYAH) {
+                                        launchSingleTop = true
+                                    }
+                                },
+                                onOpenDailyTalim = {
+                                    navController.navigate(ROUTE_DAILY_TALIM) {
+                                        launchSingleTop = true
+                                    }
+                                },
+                                onOpenIslamicBooks = {
+                                    navController.navigate(ROUTE_ISLAMIC_BOOKS) {
                                         launchSingleTop = true
                                     }
                                 }
@@ -969,6 +1064,67 @@ private fun MainNoorContent(
                             )
                         }
 
+                        composable(ROUTE_PERMANENT_TIMETABLE) {
+                            com.example.ui.screens.PermanentTimetableScreen(
+                                uiState = uiState,
+                                onBack = { navController.popBackStack() }
+                            )
+                        }
+
+                        composable(ROUTE_ISLAMIC_QUIZ) {
+                            com.example.ui.screens.IslamicQuizScreen(
+                                onBack = { navController.popBackStack() }
+                            )
+                        }
+
+                        composable(ROUTE_ISLAMIC_NAMES) {
+                            com.example.ui.screens.IslamicNamesScreen(
+                                onBack = { navController.popBackStack() }
+                            )
+                        }
+
+                        composable(ROUTE_RUQYAH) {
+                            com.example.ui.screens.RuqyahScreen(
+                                onBack = { navController.popBackStack() }
+                            )
+                        }
+
+                        composable(ROUTE_DAILY_TALIM) {
+                            com.example.ui.screens.DailyTalimScreen(
+                                onBack = { navController.popBackStack() }
+                            )
+                        }
+
+                        composable(ROUTE_QURAN_LEARNING) {
+                            com.example.ui.screens.QuranLearningScreen(
+                                completedLessonIds = uiState.settings.quranLearningCompletedSteps,
+                                onToggleLessonCompleted = viewModel::toggleQuranLearningStep,
+                                onBack = { navController.popBackStack() }
+                            )
+                        }
+
+                        composable(ROUTE_ISLAMIC_BOOKS) {
+                            com.example.ui.screens.IslamicBooksScreen(
+                                onBack = { navController.popBackStack() }
+                            )
+                        }
+
+                        composable(ROUTE_MOSQUE_JAMAAT_BOARD) {
+                            com.example.ui.screens.MosqueJamaatBoardScreen(
+                                localBoardsJson = uiState.settings.mosqueJamaatBoardsJson,
+                                defaultAreaLabel = uiState.locationDisplayTitle,
+                                isGuest = isGuest,
+                                currentUserId = currentUserId,
+                                onApplyJamaatSchedule = { cfg ->
+                                    viewModel.updateJamaatTimes(cfg) { updated ->
+                                        AdhanAlarmScheduler.scheduleUpcomingAlarms(context, updated)
+                                    }
+                                },
+                                onStatusMessage = viewModel::showMessage,
+                                onBack = { navController.popBackStack() }
+                            )
+                        }
+
                         composable(NoorRoute.PROFILE.route) {
                             ProfileSettingsScreen(
                                 uiState = uiState,
@@ -1017,6 +1173,11 @@ private fun MainNoorContent(
                                 },
                                 onWaqtAdhanVoiceChanged = { waqt, voice ->
                                     viewModel.setWaqtAdhanVoice(waqt, voice) { updated ->
+                                        AdhanAlarmScheduler.scheduleUpcomingAlarms(context, updated)
+                                    }
+                                },
+                                onApplyAllWaqtsAdhanVoice = { voice ->
+                                    viewModel.setAllWaqtsAdhanVoice(voice) { updated ->
                                         AdhanAlarmScheduler.scheduleUpcomingAlarms(context, updated)
                                     }
                                 },

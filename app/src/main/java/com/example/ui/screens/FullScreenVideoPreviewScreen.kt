@@ -18,6 +18,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -45,20 +47,25 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -68,6 +75,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
@@ -150,6 +158,40 @@ internal fun duaVideoMusicOnlyNote(lang: String): String = tr(
     "Dua narration audio is not available yet — playing and sharing with background music",
     "दुआ का ऑडियो वर्णन अभी उपलब्ध नहीं है — बैकग्राउंड संगीत के साथ वीडियो चल और शेयर हो रहा है"
 )
+
+internal data class RecitationSeekTarget(
+    val fileIndex: Int,
+    val offsetInFileMs: Int,
+    val ayahStartOffsetMs: Long
+)
+
+/**
+ * Maps a timeline seek position [targetMs] across a sequential playlist of ayah/narration audio files
+ * (with 260ms inter-ayah gap matching sequential playback offsets).
+ */
+internal fun resolveRecitationSeekTarget(
+    targetMs: Long,
+    ayahDurationsMs: List<Long>,
+    fileCount: Int
+): RecitationSeekTarget {
+    if (fileCount <= 0) return RecitationSeekTarget(0, 0, 0L)
+    val clamped = targetMs.coerceAtLeast(0L)
+    var cursor = 0L
+    for (i in 0 until fileCount) {
+        val dur = ayahDurationsMs.getOrElse(i) { 4_000L }.coerceAtLeast(1L)
+        val nextCursor = cursor + dur + 260L
+        if (clamped < nextCursor || i == fileCount - 1) {
+            val within = (clamped - cursor).coerceIn(0L, (dur - 50L).coerceAtLeast(0L)).toInt()
+            return RecitationSeekTarget(
+                fileIndex = i,
+                offsetInFileMs = within,
+                ayahStartOffsetMs = cursor
+            )
+        }
+        cursor = nextCursor
+    }
+    return RecitationSeekTarget(0, 0, 0L)
+}
 
 /**
  * Real full-screen video preview destination (NO Dialog window!).
@@ -648,12 +690,21 @@ fun FullScreenVideoPreviewScreen(
         }
     }
 
+    // Playback controls state: Play/Pause + live seekable position across audio & canvas
+    var isPlaying by remember(entry.dateKey, entry.slot, itemType, duaItem?.id, passageLength, reciter) {
+        mutableStateOf(true)
+    }
+    var isUserScrubbing by remember { mutableStateOf(false) }
+    val latestIsPlaying by rememberUpdatedState(isPlaying)
+    val latestPlaybackSpeed by rememberUpdatedState(playbackSpeed)
+
     // Background music player (full chosen volume for fallback/Dua; soft ~10% underneath recitation/narration)
     val effectivePreviewMusic = if (!hasRecitation && music == ShareVideoMusic.NO_MUSIC && itemType == ShareCardItemType.DUA) {
         ShareVideoMusic.DEFAULT
     } else {
         music
     }
+    var activeMusicPlayer by remember { mutableStateOf<MediaPlayer?>(null) }
     DisposableEffect(effectivePreviewMusic, volumePercent, hasRecitation) {
         var musicPlayer: MediaPlayer? = null
         val resId = effectivePreviewMusic.rawResId
@@ -667,11 +718,15 @@ fun FullScreenVideoPreviewScreen(
                 MediaPlayer.create(context, resId)?.apply {
                     isLooping = true
                     setVolume(gain, gain)
-                    start()
+                    if (latestIsPlaying) {
+                        start()
+                    }
                 }
             }.getOrNull()
         }
+        activeMusicPlayer = musicPlayer
         onDispose {
+            activeMusicPlayer = null
             runCatching {
                 if (musicPlayer?.isPlaying == true) {
                     musicPlayer.stop()
@@ -681,18 +736,43 @@ fun FullScreenVideoPreviewScreen(
         }
     }
 
-    // Sequential EveryAyah recitation / Hadith narration player at FULL volume (1.0f) + live speed + clock sync
+    LaunchedEffect(isPlaying, activeMusicPlayer) {
+        val mp = activeMusicPlayer ?: return@LaunchedEffect
+        runCatching {
+            if (isPlaying) {
+                if (!mp.isPlaying) mp.start()
+            } else {
+                if (mp.isPlaying) mp.pause()
+            }
+        }
+    }
+
+    // Sequential EveryAyah recitation / Hadith narration player at FULL volume (1.0f) + live speed + pause/seek sync
     var activeRecitationPlayer by remember { mutableStateOf<MediaPlayer?>(null) }
     var activeAyahOffsetMs by remember { mutableLongStateOf(0L) }
     var recitationCompleted by remember { mutableStateOf(false) }
+    var recitationSeekHandler by remember { mutableStateOf<((Long, Boolean) -> Unit)?>(null) }
 
-    LaunchedEffect(playbackSpeed, activeRecitationPlayer) {
+    LaunchedEffect(playbackSpeed, isPlaying, activeRecitationPlayer) {
         val p = activeRecitationPlayer ?: return@LaunchedEffect
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        if (isPlaying) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                runCatching {
+                    val params = p.playbackParams
+                    params.speed = playbackSpeed.rate
+                    p.playbackParams = params
+                }
+            }
             runCatching {
-                val params = p.playbackParams
-                params.speed = playbackSpeed.rate
-                p.playbackParams = params
+                if (!p.isPlaying && !recitationCompleted) {
+                    p.start()
+                }
+            }
+        } else {
+            runCatching {
+                if (p.isPlaying) {
+                    p.pause()
+                }
             }
         }
     }
@@ -701,6 +781,7 @@ fun FullScreenVideoPreviewScreen(
         val files = recitationFiles.orEmpty()
         val durs = resolvedAyahDurationsMs
         var currentPlayer: MediaPlayer? = null
+        var currentFileIndex = -1
         var disposed = false
         recitationCompleted = false
 
@@ -712,13 +793,14 @@ fun FullScreenVideoPreviewScreen(
             return sum
         }
 
-        fun playAt(index: Int) {
+        fun playAt(index: Int, startOffsetMs: Int = 0, autoStart: Boolean = latestIsPlaying) {
             if (disposed || index !in files.indices) return
             runCatching {
                 currentPlayer?.stop()
                 currentPlayer?.release()
             }
             val file = files[index]
+            currentFileIndex = index
             activeAyahOffsetMs = cumulativeOffsetBefore(index)
             currentPlayer = runCatching {
                 MediaPlayer().apply {
@@ -728,21 +810,25 @@ fun FullScreenVideoPreviewScreen(
                         if (!disposed) {
                             val nextIdx = index + 1
                             if (nextIdx in files.indices) {
-                                playAt(nextIdx)
+                                playAt(nextIdx, startOffsetMs = 0, autoStart = latestIsPlaying)
                             } else {
                                 recitationCompleted = true
+                                isPlaying = false
                             }
                         }
                     }
                     prepare()
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                        runCatching {
-                            val params = playbackParams
-                            params.speed = playbackSpeed.rate
-                            playbackParams = params
-                        }
+                    if (startOffsetMs > 0) {
+                        runCatching { seekTo(startOffsetMs) }
                     }
-                    if (!disposed) {
+                    if (!disposed && autoStart) {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                            runCatching {
+                                val params = playbackParams
+                                params.speed = latestPlaybackSpeed.rate
+                                playbackParams = params
+                            }
+                        }
                         start()
                     }
                 }
@@ -750,12 +836,49 @@ fun FullScreenVideoPreviewScreen(
             activeRecitationPlayer = currentPlayer
         }
 
+        recitationSeekHandler = if (files.isNotEmpty()) {
+            { targetMs, shouldPlay ->
+                if (!disposed) {
+                    val target = resolveRecitationSeekTarget(targetMs, durs, files.size)
+                    recitationCompleted = false
+                    val existing = currentPlayer
+                    if (target.fileIndex == currentFileIndex && existing != null) {
+                        activeAyahOffsetMs = target.ayahStartOffsetMs
+                        runCatching {
+                            existing.seekTo(target.offsetInFileMs)
+                            if (shouldPlay) {
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                                    runCatching {
+                                        val params = existing.playbackParams
+                                        params.speed = latestPlaybackSpeed.rate
+                                        existing.playbackParams = params
+                                    }
+                                }
+                                if (!existing.isPlaying) existing.start()
+                            } else {
+                                if (existing.isPlaying) existing.pause()
+                            }
+                        }
+                    } else {
+                        playAt(
+                            index = target.fileIndex,
+                            startOffsetMs = target.offsetInFileMs,
+                            autoStart = shouldPlay
+                        )
+                    }
+                }
+            }
+        } else {
+            null
+        }
+
         if (files.isNotEmpty()) {
-            playAt(0)
+            playAt(0, startOffsetMs = 0, autoStart = latestIsPlaying)
         }
 
         onDispose {
             disposed = true
+            recitationSeekHandler = null
             runCatching {
                 if (currentPlayer?.isPlaying == true) {
                     currentPlayer?.stop()
@@ -767,31 +890,41 @@ fun FullScreenVideoPreviewScreen(
         }
     }
 
-    // Live preview clock synced to real MediaPlayer position (or smooth duration clock when offline / music-only)
+    // Live preview clock synced to real MediaPlayer position (or smooth pause/seek-aware delta clock)
     val totalPreviewMs = (scrollingRenderer?.totalDurationMs ?: (resolvedDurationSec.toLong() * 1_000L))
         .coerceAtLeast(1_000L)
-    var previewTimeMs by remember { mutableLongStateOf(0L) }
-    LaunchedEffect(scrollingRenderer, hasRecitation, resolvedDurationSec, playbackSpeed) {
-        val startFrameMs = withFrameMillis { it }
+    var previewTimeMs by remember(entry.dateKey, entry.slot, itemType, duaItem?.id, passageLength, reciter) {
+        mutableLongStateOf(0L)
+    }
+    LaunchedEffect(scrollingRenderer, hasRecitation, resolvedDurationSec, isPlaying, isUserScrubbing) {
+        if (!isPlaying || isUserScrubbing) return@LaunchedEffect
+        var lastFrameMs = withFrameMillis { it }
         while (true) {
             val frameNow = withFrameMillis { it }
-            previewTimeMs = if (hasRecitation) {
+            val deltaMs = (frameNow - lastFrameMs).coerceIn(0L, 120L)
+            lastFrameMs = frameNow
+            if (hasRecitation) {
                 val p = activeRecitationPlayer
                 if (recitationCompleted) {
-                    totalPreviewMs
+                    previewTimeMs = totalPreviewMs
+                    isPlaying = false
+                    break
+                } else if (p != null) {
+                    val pos = runCatching { p.currentPosition.toLong() }.getOrDefault(0L)
+                    previewTimeMs = (activeAyahOffsetMs + pos).coerceIn(0L, totalPreviewMs)
                 } else {
-                    val pos = runCatching { p?.currentPosition?.toLong() ?: 0L }.getOrDefault(0L)
-                    (activeAyahOffsetMs + pos).coerceIn(0L, totalPreviewMs)
+                    val next = previewTimeMs + (deltaMs * latestPlaybackSpeed.rate).toLong()
+                    previewTimeMs = if (next >= totalPreviewMs) next % totalPreviewMs else next
                 }
             } else {
-                val scaledElapsed = ((frameNow - startFrameMs) * playbackSpeed.rate).toLong()
-                scaledElapsed % totalPreviewMs
+                val next = previewTimeMs + (deltaMs * latestPlaybackSpeed.rate).toLong()
+                previewTimeMs = if (next >= totalPreviewMs) next % totalPreviewMs else next
             }
         }
     }
 
     val transition = rememberInfiniteTransition(label = "fullscreen_ken_burns")
-    val kenBurnsZoom by transition.animateFloat(
+    val animatedKenBurnsZoom by transition.animateFloat(
         initialValue = 1.0f,
         targetValue = 1.06f,
         animationSpec = infiniteRepeatable(
@@ -800,6 +933,13 @@ fun FullScreenVideoPreviewScreen(
         ),
         label = "fullscreen_zoom"
     )
+    var frozenZoom by remember { mutableFloatStateOf(1.0f) }
+    val kenBurnsZoom = if (isPlaying) {
+        frozenZoom = animatedKenBurnsZoom
+        animatedKenBurnsZoom
+    } else {
+        frozenZoom
+    }
 
     val badgeText = when {
         recitationLoading -> when (itemType) {
@@ -866,6 +1006,37 @@ fun FullScreenVideoPreviewScreen(
         previewTimeMs = previewTimeMs,
         totalDurationMs = totalPreviewMs,
         kenBurnsZoom = kenBurnsZoom,
+        isPlaying = isPlaying,
+        onTogglePlayPause = {
+            if (isPlaying) {
+                isPlaying = false
+            } else {
+                val atEnd = recitationCompleted || previewTimeMs >= (totalPreviewMs - 250L)
+                if (atEnd) {
+                    previewTimeMs = 0L
+                    recitationCompleted = false
+                    recitationSeekHandler?.invoke(0L, true)
+                }
+                isPlaying = true
+            }
+        },
+        onSeekChange = { targetMs, commitImmediately ->
+            val clampedTarget = targetMs.coerceIn(0L, totalPreviewMs)
+            previewTimeMs = clampedTarget
+            recitationCompleted = false
+            if (commitImmediately) {
+                isUserScrubbing = false
+                recitationSeekHandler?.invoke(clampedTarget, isPlaying)
+            } else {
+                isUserScrubbing = true
+            }
+        },
+        onSeekFinished = {
+            isUserScrubbing = false
+            val clampedTarget = previewTimeMs.coerceIn(0L, totalPreviewMs)
+            recitationCompleted = false
+            recitationSeekHandler?.invoke(clampedTarget, isPlaying)
+        },
         playbackSpeed = playbackSpeed,
         onPlaybackSpeedSelected = onPlaybackSpeedSelected,
         recitationFailedMessage = recitationFailedMessage,
@@ -930,6 +1101,7 @@ internal fun formatPreviewTimeMmSs(timeMs: Long, lang: String): String {
  * - Zone 3 (Bottom Control Bar): Preview-ONLY progress bar + `elapsed / total` timer + playback
  *   speed selector (`0.75x..1.5x`) + prominent always-visible Share button.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun FullScreenVideoPreviewContent(
     languageCode: String,
@@ -955,13 +1127,19 @@ internal fun FullScreenVideoPreviewContent(
     onClose: () -> Unit,
     extraTopInset: Dp = 0.dp,
     extraBottomInset: Dp = 0.dp,
-    ayahCountIndicator: String? = null
+    ayahCountIndicator: String? = null,
+    isPlaying: Boolean = true,
+    onTogglePlayPause: () -> Unit = {},
+    onSeekChange: (targetMs: Long, commitImmediately: Boolean) -> Unit = { _, _ -> },
+    onSeekFinished: () -> Unit = {}
 ) {
     val safeTotalMs = totalDurationMs.coerceAtLeast(1_000L)
     val clampedTimeMs = previewTimeMs.coerceIn(0L, safeTotalMs)
     val progressFraction = (clampedTimeMs.toFloat() / safeTotalMs.toFloat()).coerceIn(0f, 1f)
     val progressTimeLabel = "${formatPreviewTimeMmSs(clampedTimeMs, languageCode)} / ${formatPreviewTimeMmSs(safeTotalMs, languageCode)}"
     var selectedPreviewCopyFormat by remember { mutableStateOf(ShareCaptionFormat.FACEBOOK_REEL) }
+    val sliderInteractionSource = remember { MutableInteractionSource() }
+    val isSliderDragged by sliderInteractionSource.collectIsDraggedAsState()
 
     Scaffold(
         modifier = Modifier
@@ -972,36 +1150,36 @@ internal fun FullScreenVideoPreviewContent(
         containerColor = Color.Black,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            // Zone 1: Pinned Top Bar (audio/reciter status pill + Close X button)
+            // Zone 1: Compact Pinned Top Bar (audio/reciter status pill + Close X button)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(Color.Black)
                     .statusBarsPadding()
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                    .padding(horizontal = 10.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Surface(
                     color = Color.Black.copy(alpha = 0.78f),
-                    shape = RoundedCornerShape(20.dp),
-                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.28f)),
+                    shape = RoundedCornerShape(16.dp),
+                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.25f)),
                     modifier = Modifier.weight(1f, fill = false)
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.MusicNote,
                             contentDescription = null,
                             tint = Color(0xFFFFD875),
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(14.dp)
                         )
                         Text(
                             text = badgeText,
-                            style = MaterialTheme.typography.labelMedium,
+                            style = MaterialTheme.typography.labelSmall,
                             color = Color.White,
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
@@ -1010,33 +1188,31 @@ internal fun FullScreenVideoPreviewContent(
                     }
                 }
 
-                Spacer(modifier = Modifier.width(10.dp))
+                Spacer(modifier = Modifier.width(8.dp))
 
                 IconButton(
                     onClick = onClose,
                     modifier = Modifier
-                        .size(50.dp)
-                        .minimumInteractiveComponentSize()
-                        .background(Color.Black.copy(alpha = 0.82f), CircleShape)
-                        .border(1.2.dp, Color.White.copy(alpha = 0.48f), CircleShape)
+                        .size(40.dp)
+                        .background(Color.Black.copy(alpha = 0.80f), CircleShape)
+                        .border(1.dp, Color.White.copy(alpha = 0.42f), CircleShape)
                         .testTag("fullscreen_preview_close_x")
                 ) {
                     Icon(
                         imageVector = Icons.Default.Close,
                         contentDescription = tr(languageCode, "প্রিভিউ বন্ধ করুন", "Close preview", "प्रीव्यू बंद करें"),
                         tint = Color.White,
-                        modifier = Modifier.size(26.dp)
+                        modifier = Modifier.size(20.dp)
                     )
                 }
             }
         },
         bottomBar = {
-            // Zone 3: Material 3 Scaffold-pinned Bottom Control Bar inside the Activity window (v1.21 enlarged).
-            // Guaranteed visible on ALL real phones (navigationBarsPadding aware, zero Dialog window)
-            // with comfortable >= 48dp touch targets for every speed chip and a prominent Share button.
+            // Zone 3: Compact Material 3 Scaffold-pinned Bottom Control Bar (small v1.20 sizing)
+            // Includes compact Play/Pause + seekable Slider + timer, plus small speed chips & Share button.
             Surface(
                 color = Color(0xFF12161B),
-                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.20f)),
+                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.18f)),
                 modifier = Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding()
@@ -1045,109 +1221,166 @@ internal fun FullScreenVideoPreviewContent(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                        .padding(horizontal = 10.dp, vertical = 5.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    // Row 1: Preview-ONLY live progress bar (enlarged 10dp height) + crisp bold timer
+                    // Row 1: Compact Play/Pause button + seekable draggable Slider + small current/total timer
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        LinearProgressIndicator(
-                            progress = { progressFraction },
-                            color = Color(0xFFFFD875),
-                            trackColor = Color.White.copy(alpha = 0.28f),
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(10.dp)
-                                .clip(RoundedCornerShape(5.dp))
-                                .testTag("preview_progress_bar")
-                        )
+                        CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
+                            Surface(
+                                onClick = onTogglePlayPause,
+                                color = Color(0xFFFFD875),
+                                shape = CircleShape,
+                                modifier = Modifier
+                                    .size(26.dp)
+                                    .testTag("preview_play_pause_button")
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                                        contentDescription = if (isPlaying) {
+                                            tr(languageCode, "বিরতি", "Pause", "रोकें")
+                                        } else {
+                                            tr(languageCode, "চালান", "Play", "चलाएँ")
+                                        },
+                                        tint = Color.Black,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                }
+                            }
+
+                            Slider(
+                                value = progressFraction,
+                                onValueChange = { fraction ->
+                                    val targetMs = (fraction.coerceIn(0f, 1f) * safeTotalMs).toLong()
+                                    onSeekChange(targetMs, !isSliderDragged)
+                                },
+                                onValueChangeFinished = onSeekFinished,
+                                valueRange = 0f..1f,
+                                interactionSource = sliderInteractionSource,
+                                thumb = {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(12.dp)
+                                            .background(Color(0xFFFFD875), CircleShape)
+                                            .border(1.dp, Color.Black.copy(alpha = 0.45f), CircleShape)
+                                    )
+                                },
+                                track = { sliderState ->
+                                    val span = (sliderState.valueRange.endInclusive - sliderState.valueRange.start)
+                                        .coerceAtLeast(0.0001f)
+                                    val frac = ((sliderState.value - sliderState.valueRange.start) / span)
+                                        .coerceIn(0f, 1f)
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(4.dp)
+                                            .clip(RoundedCornerShape(2.dp))
+                                            .background(Color.White.copy(alpha = 0.25f))
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth(frac)
+                                                .height(4.dp)
+                                                .clip(RoundedCornerShape(2.dp))
+                                                .background(Color(0xFFFFD875))
+                                        )
+                                    }
+                                },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(22.dp)
+                                    .testTag("preview_progress_bar")
+                            )
+                        }
                         Text(
                             text = progressTimeLabel,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color.White.copy(alpha = 0.92f),
                             maxLines = 1,
                             softWrap = false,
                             modifier = Modifier.testTag("preview_progress_time")
                         )
                     }
 
-                    // Row 2: Full-width Playback Speed Selector (0.75x / 1x / 1.25x / 1.5x) — each chip >= 48dp tall & wide
-                    Surface(
-                        color = Color.Black.copy(alpha = 0.78f),
-                        shape = RoundedCornerShape(14.dp),
-                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.28f)),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("preview_playback_speed_bar")
+                    // Row 2: Compact single row with small speed chips (0.75x / 1x / 1.25x / 1.5x) + small Share button
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 6.dp, vertical = 5.dp),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                        Surface(
+                            color = Color.Black.copy(alpha = 0.72f),
+                            shape = RoundedCornerShape(10.dp),
+                            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.24f)),
+                            modifier = Modifier.testTag("preview_playback_speed_bar")
                         ) {
-                            AudioPlaybackSpeed.entries.forEach { speed ->
-                                val selected = playbackSpeed == speed
-                                Surface(
-                                    onClick = { onPlaybackSpeedSelected(speed) },
-                                    color = if (selected) Color(0xFFFFD875) else Color.White.copy(alpha = 0.16f),
-                                    shape = RoundedCornerShape(12.dp),
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .heightIn(min = 48.dp)
-                                        .height(48.dp)
-                                        .minimumInteractiveComponentSize()
-                                        .testTag("preview_speed_${speed.label}")
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Text(
-                                            text = speed.label,
-                                            fontSize = 15.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = if (selected) Color.Black else Color.White,
-                                            maxLines = 1,
-                                            softWrap = false
-                                        )
+                            Row(
+                                modifier = Modifier.padding(horizontal = 3.dp, vertical = 3.dp),
+                                horizontalArrangement = Arrangement.spacedBy(3.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                AudioPlaybackSpeed.entries.forEach { speed ->
+                                    val selected = playbackSpeed == speed
+                                    Surface(
+                                        onClick = { onPlaybackSpeedSelected(speed) },
+                                        color = if (selected) Color(0xFFFFD875) else Color.White.copy(alpha = 0.14f),
+                                        shape = RoundedCornerShape(8.dp),
+                                        modifier = Modifier
+                                            .height(28.dp)
+                                            .testTag("preview_speed_${speed.label}")
+                                    ) {
+                                        Box(
+                                            contentAlignment = Alignment.Center,
+                                            modifier = Modifier.padding(horizontal = 8.dp)
+                                        ) {
+                                            Text(
+                                                text = speed.label,
+                                                fontSize = 11.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = if (selected) Color.Black else Color.White,
+                                                maxLines = 1,
+                                                softWrap = false
+                                            )
+                                        }
                                     }
                                 }
                             }
                         }
-                    }
 
-                    // Row 3: Large, prominent, always-visible Share Video button (54dp tall, full width)
-                    Button(
-                        onClick = onToggleSharePicker,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFFFFD875),
-                            contentColor = Color.Black
-                        ),
-                        shape = RoundedCornerShape(14.dp),
-                        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 54.dp)
-                            .height(54.dp)
-                            .minimumInteractiveComponentSize()
-                            .testTag("fullscreen_preview_share_button")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Share,
-                            contentDescription = tr(languageCode, "ভিডিও শেয়ার করুন", "Share video", "वीडियो शेयर करें"),
-                            modifier = Modifier.size(22.dp)
-                        )
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Text(
-                            text = tr(languageCode, "ভিডিও শেয়ার করুন", "Share Video", "वीडियो शेयर करें"),
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            softWrap = false
-                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+
+                        Button(
+                            onClick = onToggleSharePicker,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFFFFD875),
+                                contentColor = Color.Black
+                            ),
+                            shape = RoundedCornerShape(10.dp),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                            modifier = Modifier
+                                .height(34.dp)
+                                .testTag("fullscreen_preview_share_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Share,
+                                contentDescription = tr(languageCode, "ভিডিও শেয়ার করুন", "Share video", "वीडियो शेयर करें"),
+                                modifier = Modifier.size(15.dp)
+                            )
+                            Spacer(modifier = Modifier.width(5.dp))
+                            Text(
+                                text = tr(languageCode, "শেয়ার", "Share", "शेयर"),
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                        }
                     }
                 }
             }

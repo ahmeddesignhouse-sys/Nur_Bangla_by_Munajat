@@ -31,9 +31,14 @@ import com.example.util.DailyInspirationCatalog
 import com.example.util.DailyInspirationEntry
 import com.example.util.HadithAudioController
 import com.example.util.HadithAudioState
+import com.example.util.ActiveJamaatReminder
+import com.example.util.JamaatReminderEngine
+import com.example.util.JamaatTimesConfig
 import com.example.util.LANG_BN
 import com.example.util.LANG_HI
 import com.example.util.PrayerTimeCalculator
+import com.example.util.PrayerTrackerEngine
+import com.example.util.PrayerTrackerSummary
 import com.example.util.QuranAudioController
 import com.example.util.QuranAudioState
 import com.example.util.QuranReciter
@@ -96,6 +101,9 @@ data class NoorUiState(
     val bookmarks: List<QuranBookmarkEntity> = emptyList(),
     val globalSearchQuery: String = "",
     val quranSearchResults: List<QuranSearchHit> = emptyList(),
+    val prayerTrackerSummary: PrayerTrackerSummary = PrayerTrackerSummary(),
+    val jamaatConfig: JamaatTimesConfig = JamaatTimesConfig(),
+    val activeJamaatReminder: ActiveJamaatReminder? = null,
     val cloudSyncError: String? = null,
     val statusMessage: String? = null
 )
@@ -207,6 +215,9 @@ class NoorViewModel(
                 )
                 val zakatHistory = ZakatCalculator.parseHistoryJson(settings.zakatHistoryJson)
                 val todayDateKey = DailyInspirationCatalog.dateKeyFor(now)
+                val prayerTrackerSummary = PrayerTrackerEngine.computeSummary(settings.prayerTrackerHistoryJson, now)
+                val jamaatConfig = JamaatReminderEngine.parseConfig(settings.jamaatTimesJson)
+                val activeJamaatReminder = JamaatReminderEngine.findActiveReminder(now, jamaatConfig)
                 val todayReadKeys = settings.todayReadAyahKeys(todayDateKey)
                 val activeSlotKey = DailyInspirationCatalog.slotKeyFor(now)
                 val nextSlotCountdown = DailyInspirationCatalog.formatNextSlotCountdown(now, lang)
@@ -273,7 +284,10 @@ class NoorViewModel(
                     hijriDate = BanglaUtils.getHijriDate(now, lang, settings.hijriDayOffset),
                     qiblaBearing = PrayerTimeCalculator.calculateQiblaBearing(lat, lon),
                     distanceToKaabaKm = PrayerTimeCalculator.distanceToKaabaKm(lat, lon),
-                    bookmarks = bookmarks
+                    bookmarks = bookmarks,
+                    prayerTrackerSummary = prayerTrackerSummary,
+                    jamaatConfig = jamaatConfig,
+                    activeJamaatReminder = activeJamaatReminder
                 )
             }
                 .flowOn(Dispatchers.Default)
@@ -382,12 +396,14 @@ class NoorViewModel(
                 } else {
                     null
                 }
+                val activeJamaat = JamaatReminderEngine.findActiveReminder(now, state.jamaatConfig)
                 _uiState.update {
                     it.copy(
                         nextWaqtInfo = nextWaqt,
                         currentWaqt = currentWaqt,
                         currentForbiddenWindow = currentForbiddenWindow,
                         sehriIftarCountdown = sehriIftarCd,
+                        activeJamaatReminder = activeJamaat,
                         activeInspirationSlotKey = currentSlotKey,
                         nextInspirationCountdown = nextSlotCountdown,
                         todayInspiration = refreshedInspirations?.firstOrNull() ?: it.todayInspiration,
@@ -911,6 +927,78 @@ class NoorViewModel(
             repository.preferences.resetHajjChecklist()
             val lang = _uiState.value.settings.languageCode
             showMessage(tr(lang, "হজ্জ ও উমরাহ চেকলিস্ট রিসেট করা হয়েছে", "Hajj & Umrah checklist reset"))
+        }
+    }
+
+    fun togglePrayerTrackedToday(waqt: WaqtType) {
+        viewModelScope.launch {
+            val tz = TimeZone.getTimeZone(_uiState.value.activeTimeZoneId)
+            val todayKey = PrayerTrackerEngine.dateKeyFor(Calendar.getInstance(tz))
+            val checked = repository.preferences.togglePrayerTracked(todayKey, waqt)
+            val lang = _uiState.value.settings.languageCode
+            showMessage(
+                if (checked) {
+                    tr(
+                        lang,
+                        "${waqt.titleBn} আদায় হিসেবে চিহ্নিত হয়েছে",
+                        "${waqt.titleEn} marked as prayed",
+                        "${waqt.titleHi} अदा के रूप में चिह्नित"
+                    )
+                } else {
+                    tr(
+                        lang,
+                        "${waqt.titleBn} চিহ্ন সরানো হয়েছে",
+                        "${waqt.titleEn} unmarked",
+                        "${waqt.titleHi} चिह्न हटाया गया"
+                    )
+                }
+            )
+        }
+    }
+
+    fun updateJamaatTimes(config: JamaatTimesConfig, onAlarmsNeedUpdate: (LocalAppSettings) -> Unit) {
+        viewModelScope.launch {
+            repository.preferences.setJamaatTimesJson(JamaatReminderEngine.serializeConfig(config))
+            val latest = repository.settingsFlow.first()
+            onAlarmsNeedUpdate(latest)
+            val lang = latest.languageCode
+            showMessage(
+                tr(
+                    lang,
+                    "জামাতের সময়সূচী সংরক্ষিত হয়েছে — জামাতের ৫ মিনিট আগে রিমাইন্ডার পাবেন",
+                    "Jamaat times saved — reminders set 5 min before each known Jamaat",
+                    "जमात का समय सहेजा गया — ५ मिनट पहले रिमाइंडर मिलेगा"
+                )
+            )
+        }
+    }
+
+    fun setAllWaqtsAdhanVoice(voice: AdhanVoice, onAlarmsNeedUpdate: (LocalAppSettings) -> Unit) {
+        viewModelScope.launch {
+            repository.preferences.setAllWaqtsAdhanVoice(voice)
+            val latest = repository.settingsFlow.first()
+            onAlarmsNeedUpdate(latest)
+            val lang = latest.languageCode
+            showMessage(
+                tr(
+                    lang,
+                    "সব ওয়াক্তের আযান: ${voice.titleBn}",
+                    "All prayers Adhan: ${voice.titleEn}",
+                    "सभी नमाज़ों की अज़ान: ${voice.titleHi}"
+                )
+            )
+        }
+    }
+
+    fun toggleQuranLearningStep(stepId: String) {
+        viewModelScope.launch {
+            repository.preferences.toggleQuranLearningStep(stepId)
+        }
+    }
+
+    fun setPrayerGuideGender(gender: String) {
+        viewModelScope.launch {
+            repository.preferences.setPrayerGuideGender(gender)
         }
     }
 
