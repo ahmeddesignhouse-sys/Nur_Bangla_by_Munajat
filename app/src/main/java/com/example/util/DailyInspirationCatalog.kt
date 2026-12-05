@@ -443,14 +443,17 @@ enum class HadithBook(
     val titleEn: String,
     val titleBn: String,
     val titleHi: String,
-    val sourcePrefixEn: String
+    val sourcePrefixEn: String,
+    // One-line toggle per book: set true when that book's Bangla narration audio is released.
+    val bookReaderAudioEnabled: Boolean = false
 ) {
     BUKHARI(
         id = "bukhari",
         titleEn = "Sahih al-Bukhari",
         titleBn = "সহিহ বুখারী",
         titleHi = "सहीह अल-बुख़ारी",
-        sourcePrefixEn = "Sahih al-Bukhari"
+        sourcePrefixEn = "Sahih al-Bukhari",
+        bookReaderAudioEnabled = true
     ),
     MUSLIM(
         id = "muslim",

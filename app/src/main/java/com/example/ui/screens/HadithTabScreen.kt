@@ -131,6 +131,11 @@ fun HadithTabScreen(
             book = activeReaderBook,
             languageCode = normLang,
             fontSizeSp = uiState.settings.quranFontSize,
+            audioState = audioState,
+            onPlayHadithAudio = onPlayHadithAudio,
+            onToggleHadithAudioPlayPause = onToggleHadithAudioPlayPause,
+            onAudioPlaybackSpeedChanged = onAudioPlaybackSpeedChanged,
+            onStopHadithAudio = onStopHadithAudio,
             onBack = { readingBook = null }
         )
     } else if (selectedReadingHadith != null) {
@@ -1222,7 +1227,7 @@ fun PlaybackSpeedChipRow(
 }
 
 @Composable
-private fun HadithAudioPlayerBar(
+internal fun HadithAudioPlayerBar(
     audioState: HadithAudioState,
     languageCode: String,
     onTogglePlayPause: () -> Unit,

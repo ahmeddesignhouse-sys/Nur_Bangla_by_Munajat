@@ -308,7 +308,8 @@ object HadithAudioRepository {
  */
 class HadithAudioController(
     private val context: Context,
-    private val baseUrl: String = HadithAudioRepository.DEFAULT_HADITH_AUDIO_BASE_URL
+    private val baseUrl: String = HadithAudioRepository.DEFAULT_HADITH_AUDIO_BASE_URL,
+    private val networkFetcher: ((String) -> Pair<Int, ByteArray?>)? = null
 ) {
     private val appContext = context.applicationContext
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -356,7 +357,8 @@ class HadithAudioController(
                     context = appContext,
                     hadithId = item.id,
                     languageCode = languageCode,
-                    baseUrl = baseUrl
+                    baseUrl = baseUrl,
+                    networkFetcher = networkFetcher
                 )
             }
 
