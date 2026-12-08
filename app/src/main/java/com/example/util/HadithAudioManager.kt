@@ -35,10 +35,50 @@ enum class AudioPlaybackSpeed(
 
     companion object {
         val DEFAULT: AudioPlaybackSpeed = SPEED_1_0
+        const val MIN_CUSTOM_SPEED: Float = 0.50f
+        const val MAX_CUSTOM_SPEED: Float = 2.00f
 
         fun fromRate(rate: Float?): AudioPlaybackSpeed {
             if (rate == null || !rate.isFinite()) return DEFAULT
             return entries.minByOrNull { abs(it.rate - rate) } ?: DEFAULT
+        }
+
+        fun sanitizeRate(rate: Float?): Float {
+            if (rate == null || !rate.isFinite()) return DEFAULT.rate
+            val clamped = rate.coerceIn(MIN_CUSTOM_SPEED, MAX_CUSTOM_SPEED)
+            return kotlin.math.round(clamped * 100f) / 100f
+        }
+
+        fun isPresetRate(rate: Float): Boolean {
+            if (!rate.isFinite()) return false
+            return entries.any { abs(it.rate - rate) < 0.005f }
+        }
+
+        fun parseCustomSpeed(rawInput: String): Float? {
+            val ascii = buildString(rawInput.length) {
+                rawInput.forEach { ch ->
+                    when (ch) {
+                        in '০'..'৯' -> append(('0'.code + (ch.code - '০'.code)).toChar())
+                        in '०'..'९' -> append(('0'.code + (ch.code - '०'.code)).toChar())
+                        ',' -> append('.')
+                        else -> append(ch)
+                    }
+                }
+            }.trim().removeSuffix("x").removeSuffix("X").trim()
+            if (ascii.isEmpty()) return null
+            val parsed = ascii.toFloatOrNull() ?: return null
+            if (!parsed.isFinite() || parsed < MIN_CUSTOM_SPEED || parsed > MAX_CUSTOM_SPEED) return null
+            return sanitizeRate(parsed)
+        }
+
+        fun formatSpeedLabel(rate: Float): String {
+            val safe = sanitizeRate(rate)
+            val preset = entries.firstOrNull { abs(it.rate - safe) < 0.005f }
+            if (preset != null) return preset.label
+            val formatted = String.format(java.util.Locale.US, "%.2f", safe)
+                .trimEnd('0')
+                .trimEnd('.')
+            return "${formatted}x"
         }
     }
 }
@@ -106,8 +146,60 @@ object HadithAudioRepository {
     const val FALLBACK_HADITH_AUDIO_BASE_URL: String =
         "https://github.com/ahmeddesignhouse-sys/nur-bangla-updates/releases/download/hadith-audio-v2"
 
+    /**
+     * Base URL prefix for full Sahih al-Bukhari (7,563 hadiths) hosted across 8 GitHub Releases:
+     * `hadith-audio-bukhari-1/bukhari-<n>.opus` .. `hadith-audio-bukhari-8/bukhari-<n>.opus`.
+     */
+    const val BUKHARI_AUDIO_RELEASE_URL_PREFIX: String =
+        "https://github.com/ahmeddesignhouse-sys/nur-bangla-updates/releases/download/hadith-audio-bukhari-"
+
+    /**
+     * 34 Sahih al-Bukhari hadith numbers with no Bangla text (and therefore no Bangla audio).
+     */
+    val BUKHARI_NO_BANGLA_NUMBERS: Set<Int> = setOf(
+        183, 221, 875, 1246, 1956, 2126, 2245, 2828, 3562, 3756,
+        3820, 3828, 3840, 3846, 3906, 3913, 3955, 3994, 4202, 4472,
+        4473, 4485, 5257, 5334, 5471, 5710, 5711, 5774, 5775, 5944,
+        6074, 6075, 6150, 7050
+    )
+
+    const val BUKHARI_NO_BANGLA_TEXT: String = "text নেই"
+
     const val CACHE_SUBDIR: String = "hadith_audio"
     const val AUDIO_EXTENSION: String = "opus"
+
+    private val BUKHARI_ID_REGEX = Regex("^bukhari[-_](\\d+)$", RegexOption.IGNORE_CASE)
+
+    fun bukhariHadithId(hadithNumber: Int): String = "bukhari-$hadithNumber"
+
+    fun parseBukhariHadithNumber(hadithId: String): Int? {
+        val match = BUKHARI_ID_REGEX.matchEntire(hadithId.trim()) ?: return null
+        val num = match.groupValues[1].toIntOrNull() ?: return null
+        return num.takeIf { it in 1..7563 }
+    }
+
+    fun isBukhariNoBanglaNumber(hadithNumber: Int?): Boolean =
+        hadithNumber != null && hadithNumber in BUKHARI_NO_BANGLA_NUMBERS
+
+    /**
+     * Maps a Sahih al-Bukhari hadith number (1..7563) to its hosted GitHub Release index (1..8).
+     */
+    fun bukhariReleaseNumberFor(hadithNumber: Int): Int? = when (hadithNumber) {
+        in 1..945 -> 1
+        in 946..1890 -> 2
+        in 1891..2835 -> 3
+        in 2836..3780 -> 4
+        in 3781..4725 -> 5
+        in 4726..5670 -> 6
+        in 5671..6615 -> 7
+        in 6616..7563 -> 8
+        else -> null
+    }
+
+    fun buildBukhariAudioUrl(hadithNumber: Int): String? {
+        val release = bukhariReleaseNumberFor(hadithNumber) ?: return null
+        return "${BUKHARI_AUDIO_RELEASE_URL_PREFIX}$release/bukhari-$hadithNumber.opus"
+    }
 
     fun normalizeHadithId(hadithId: String): String {
         return hadithId.trim().lowercase().replace(Regex("[^a-z0-9_-]"), "")
@@ -122,8 +214,15 @@ object HadithAudioRepository {
         hadithId: String,
         baseUrl: String = DEFAULT_HADITH_AUDIO_BASE_URL
     ): String {
+        val clean = normalizeHadithId(hadithId)
+        if (baseUrl == DEFAULT_HADITH_AUDIO_BASE_URL) {
+            val bukhariNum = parseBukhariHadithNumber(clean)
+            if (bukhariNum != null) {
+                buildBukhariAudioUrl(bukhariNum)?.let { return it }
+            }
+        }
         val trimmedBase = baseUrl.trimEnd('/')
-        return "$trimmedBase/${audioFileName(hadithId)}"
+        return "$trimmedBase/${audioFileName(clean)}"
     }
 
     fun cacheDir(context: Context): File {
@@ -176,13 +275,26 @@ object HadithAudioRepository {
             )
         }
 
+        val bukhariNum = parseBukhariHadithNumber(cleanId)
+        if (bukhariNum != null && isBukhariNoBanglaNumber(bukhariNum)) {
+            return HadithAudioFetchResult.ComingSoon(
+                message = comingSoonMessage(languageCode),
+                detail = "No Bangla audio for Bukhari #$bukhariNum"
+            )
+        }
+
         val target = cacheFileFor(context, cleanId)
         if (target.exists() && target.isFile && target.length() > 128L) {
             return HadithAudioFetchResult.Success(file = target, fromCache = true)
         }
 
         val urlStr = buildHadithAudioUrl(cleanId, baseUrl)
-        val fallbackUrlStr = buildHadithAudioUrl(cleanId, FALLBACK_HADITH_AUDIO_BASE_URL)
+        // Bukhari full catalog numbers map deterministically to hadith-audio-bukhari-1..8 (no v2 fallback)
+        val fallbackUrlStr = if (bukhariNum != null) {
+            urlStr
+        } else {
+            buildHadithAudioUrl(cleanId, FALLBACK_HADITH_AUDIO_BASE_URL)
+        }
         return try {
             if (networkFetcher != null) {
                 val (code, bytes) = networkFetcher(urlStr)

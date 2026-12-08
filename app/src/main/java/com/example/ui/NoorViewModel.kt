@@ -847,10 +847,16 @@ class NoorViewModel(
     }
 
     fun setAudioPlaybackSpeed(speed: AudioPlaybackSpeed) {
-        quranAudioController.setPlaybackSpeed(speed)
-        hadithAudioController.setPlaybackSpeed(speed)
+        setAudioPlaybackSpeedRate(speed.rate)
+    }
+
+    fun setAudioPlaybackSpeedRate(rate: Float) {
+        val safeRate = AudioPlaybackSpeed.sanitizeRate(rate)
+        val nearestPreset = AudioPlaybackSpeed.fromRate(safeRate)
+        quranAudioController.setPlaybackSpeed(nearestPreset)
+        hadithAudioController.setPlaybackSpeed(nearestPreset)
         viewModelScope.launch {
-            repository.preferences.setAudioPlaybackSpeed(speed.rate)
+            repository.preferences.setAudioPlaybackSpeed(safeRate)
         }
     }
 

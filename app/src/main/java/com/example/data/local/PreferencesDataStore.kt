@@ -173,7 +173,7 @@ class PreferencesDataStore(context: Context) {
             languagePickerCompleted = pickerCompleted,
             shareCardDesignId = savedDesignId,
             ayahPassageLengthId = AyahPassageLength.fromId(prefs[Keys.AYAH_PASSAGE_LENGTH]).id,
-            audioPlaybackSpeed = AudioPlaybackSpeed.fromRate(prefs[Keys.AUDIO_PLAYBACK_SPEED]).rate,
+            audioPlaybackSpeed = AudioPlaybackSpeed.sanitizeRate(prefs[Keys.AUDIO_PLAYBACK_SPEED]),
             districtId = prefs[Keys.DISTRICT_ID] ?: "dhaka",
             useGps = prefs[Keys.USE_GPS] ?: false,
             gpsLatitude = prefs[Keys.GPS_LAT],
@@ -284,7 +284,7 @@ class PreferencesDataStore(context: Context) {
     }
 
     suspend fun setAudioPlaybackSpeed(rate: Float) {
-        val valid = AudioPlaybackSpeed.fromRate(rate).rate
+        val valid = AudioPlaybackSpeed.sanitizeRate(rate)
         dataStore.edit {
             it[Keys.AUDIO_PLAYBACK_SPEED] = valid
         }

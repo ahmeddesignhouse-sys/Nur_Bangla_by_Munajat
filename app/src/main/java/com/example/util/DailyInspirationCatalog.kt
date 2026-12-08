@@ -135,21 +135,46 @@ data class DailyHadithItem(
     val narratorBn: String,
     val narratorEn: String,
     val narratorHi: String = "",
-    val specialDay: String? = null
+    val specialDay: String? = null,
+    val introBn: String = "",
+    val introEn: String = "",
+    val introHi: String = "",
+    val bukhariNumber: Int? = null,
+    val hasAudio: Boolean = true
 ) {
     val hasHindiTranslation: Boolean
         get() = hindi.isNotBlank()
 
+    val isNoBanglaText: Boolean
+        get() = HadithAudioRepository.isBukhariNoBanglaNumber(bukhariNumber) ||
+            bangla.isBlank() ||
+            bangla.trim() == HadithAudioRepository.BUKHARI_NO_BANGLA_TEXT
+
+    val canPlayBookReaderAudio: Boolean
+        get() = hasAudio && !isNoBanglaText
+
     fun isHindiFallbackToEnglish(lang: String): Boolean =
         isHindiLang(lang) && hindi.isBlank()
 
+    fun intro(lang: String): String = when (normalizeLanguageCode(lang)) {
+        LANG_BN -> introBn.trim()
+        LANG_HI -> introHi.trim().ifBlank { introEn.trim() }
+        else -> introEn.trim()
+    }
+
     fun meaning(lang: String): String = when (normalizeLanguageCode(lang)) {
-        LANG_BN -> bangla
+        LANG_BN -> {
+            if (isNoBanglaText) {
+                HadithAudioRepository.BUKHARI_NO_BANGLA_TEXT
+            } else {
+                bangla
+            }
+        }
         LANG_HI -> hindi.takeIf { it.isNotBlank() } ?: english
         else -> english
     }
 
-    fun meaning(isEnglish: Boolean): String = if (isEnglish) english else bangla
+    fun meaning(isEnglish: Boolean): String = if (isEnglish) english else meaning(LANG_BN)
 
     fun source(lang: String): String = when (normalizeLanguageCode(lang)) {
         LANG_BN -> sourceBn

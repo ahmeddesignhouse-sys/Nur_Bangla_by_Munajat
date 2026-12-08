@@ -335,6 +335,7 @@ fun DuaAzkarScreen(
             initialDesignId = initialShareCardDesignId,
             initialAyahPassageLengthId = initialAyahPassageLengthId,
             initialPlaybackSpeed = AudioPlaybackSpeed.fromRate(initialAudioPlaybackSpeed),
+            initialPlaybackSpeedRate = AudioPlaybackSpeed.sanitizeRate(initialAudioPlaybackSpeed),
             quranReciterId = quranReciterId,
             onDesignSelected = onShareCardDesignChanged,
             onAyahPassageLengthSelected = onAyahPassageLengthChanged,

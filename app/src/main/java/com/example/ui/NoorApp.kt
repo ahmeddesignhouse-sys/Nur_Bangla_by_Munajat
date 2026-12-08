@@ -998,7 +998,9 @@ private fun MainNoorContent(
                                 FullScreenVideoPreviewScreen(
                                     request = req,
                                     playbackSpeed = AudioPlaybackSpeed.fromRate(uiState.settings.audioPlaybackSpeed),
+                                    playbackSpeedRate = AudioPlaybackSpeed.sanitizeRate(uiState.settings.audioPlaybackSpeed),
                                     onPlaybackSpeedSelected = viewModel::setAudioPlaybackSpeed,
+                                    onPlaybackSpeedRateSelected = viewModel::setAudioPlaybackSpeedRate,
                                     onStatusMessage = viewModel::showMessage,
                                     onClose = { navController.popBackStack() }
                                 )

@@ -146,6 +146,8 @@ data class VideoPreviewRequest(
     val music: ShareVideoMusic = ShareVideoMusic.DEFAULT,
     val volumePercent: Int = ShareCardVideoGenerator.DEFAULT_VOLUME_PERCENT,
     val playbackSpeed: AudioPlaybackSpeed = AudioPlaybackSpeed.DEFAULT,
+    val playbackSpeedRate: Float = playbackSpeed.rate,
+    val fixedAyahPassage: DailyAyahPassage? = null,
     val languageCode: String = LANG_BN
 )
 
@@ -206,7 +208,13 @@ internal fun resolveRecitationSeekTarget(
 fun FullScreenVideoPreviewScreen(
     request: VideoPreviewRequest,
     playbackSpeed: AudioPlaybackSpeed = request.playbackSpeed,
+    playbackSpeedRate: Float = if (kotlin.math.abs(request.playbackSpeedRate - request.playbackSpeed.rate) >= 0.005f) {
+        AudioPlaybackSpeed.sanitizeRate(request.playbackSpeedRate)
+    } else {
+        playbackSpeed.rate
+    },
     onPlaybackSpeedSelected: (AudioPlaybackSpeed) -> Unit = {},
+    onPlaybackSpeedRateSelected: ((Float) -> Unit)? = null,
     onStatusMessage: (String) -> Unit = {},
     onClose: () -> Unit,
     initialBitmap: Bitmap? = null
@@ -217,6 +225,7 @@ fun FullScreenVideoPreviewScreen(
     val entry = request.entry
     val itemType = request.itemType
     val duaItem = request.duaItem
+    val fixedAyahPassage = request.fixedAyahPassage
     val passageLength = request.passageLength
     val theme = request.theme
     val design = request.design
@@ -226,6 +235,20 @@ fun FullScreenVideoPreviewScreen(
     val music = request.music
     val volumePercent = request.volumePercent
     val languageCode = request.languageCode
+
+    // Local active speed rate supports presets (0.75x..1.5x) AND custom speeds (e.g. 0.95x)
+    var activeSpeedRate by remember(playbackSpeedRate, playbackSpeed) {
+        mutableFloatStateOf(AudioPlaybackSpeed.sanitizeRate(playbackSpeedRate))
+    }
+    val applySpeedRate: (Float) -> Unit = { newRate ->
+        val safe = AudioPlaybackSpeed.sanitizeRate(newRate)
+        activeSpeedRate = safe
+        if (onPlaybackSpeedRateSelected != null) {
+            onPlaybackSpeedRateSelected(safe)
+        } else {
+            onPlaybackSpeedSelected(AudioPlaybackSpeed.fromRate(safe))
+        }
+    }
 
     var storyBitmap by remember(
         entry.dateKey,
@@ -272,6 +295,7 @@ fun FullScreenVideoPreviewScreen(
                     itemType = itemType,
                     allowTallerCard = false,
                     reciterCreditLine = previewCredit,
+                    ayahPassageOverride = fixedAyahPassage,
                     ayahPassageLength = passageLength,
                     duaItem = duaItem
                 ).bitmap
@@ -320,7 +344,8 @@ fun FullScreenVideoPreviewScreen(
                         startAyah = entry.ayah,
                         reciter = reciter,
                         minTargetSeconds = ShareCardVideoGenerator.MIN_AYAH_VIDEO_DURATION_SECONDS.toDouble(),
-                        passageLength = passageLength
+                        passageLength = passageLength,
+                        fixedPassage = fixedAyahPassage
                     )
                 }
                 recitationLoading = false
@@ -489,6 +514,9 @@ fun FullScreenVideoPreviewScreen(
         entry.slot,
         itemType,
         duaItem?.id,
+        fixedAyahPassage?.surahNumber,
+        fixedAyahPassage?.startAyahNumber,
+        fixedAyahPassage?.endAyahNumber,
         passageLength,
         theme,
         design,
@@ -497,10 +525,45 @@ fun FullScreenVideoPreviewScreen(
         duration,
         music,
         volumePercent,
+        activeSpeedRate,
         languageCode,
         recitationFiles
     ) {
         mutableStateOf<File?>(null)
+    }
+
+    val activePassageSnapshot = resolvedPassage ?: fixedAyahPassage ?: if (itemType == ShareCardItemType.AYAH) {
+        DailyInspirationCatalog.buildAyahPassage(entry.ayah, passageLength)
+    } else {
+        null
+    }
+    val measuredAudioSecSnapshot: Double? = if (resolvedAyahDurationsMs.isNotEmpty()) {
+        val gapsMs = if (resolvedAyahDurationsMs.size > 1) (resolvedAyahDurationsMs.size - 1) * 260L else 0L
+        (resolvedAyahDurationsMs.sum() + gapsMs) / 1000.0
+    } else {
+        null
+    }
+    val durationLimitCheck = remember(
+        duration,
+        itemType,
+        activeSpeedRate,
+        activePassageSnapshot,
+        measuredAudioSecSnapshot,
+        passageLength
+    ) {
+        ShareCardVideoGenerator.evaluateExportVideoDuration(
+            requestedSeconds = duration.seconds,
+            itemType = itemType,
+            playbackSpeedRate = activeSpeedRate,
+            passage = activePassageSnapshot,
+            measuredAudioDurationSeconds = measuredAudioSecSnapshot,
+            passageLength = passageLength
+        )
+    }
+    val durationLimitNotice: String? = if (durationLimitCheck.exceedsLimit) {
+        ShareCardVideoGenerator.maxDurationExceededMessage(languageCode, durationLimitCheck.estimatedSeconds)
+    } else {
+        null
     }
 
     val previewSharePlatforms = remember(itemType) {
@@ -519,6 +582,15 @@ fun FullScreenVideoPreviewScreen(
 
     fun sharePreviewedVideo(platform: SocialSharePlatform?) {
         if (isEncodingForShare) return
+        if (durationLimitCheck.exceedsLimit) {
+            val limitMsg = ShareCardVideoGenerator.maxDurationExceededMessage(
+                lang = languageCode,
+                estimatedSeconds = durationLimitCheck.estimatedSeconds
+            )
+            previewShareNotice = limitMsg
+            onStatusMessage(limitMsg)
+            return
+        }
         if (recitationLoading) {
             val waitMsg = tr(
                 languageCode,
@@ -543,7 +615,7 @@ fun FullScreenVideoPreviewScreen(
             } else {
                 null
             }
-            val activePassage = resolvedPassage ?: if (itemType == ShareCardItemType.AYAH) {
+            val activePassage = resolvedPassage ?: fixedAyahPassage ?: if (itemType == ShareCardItemType.AYAH) {
                 DailyInspirationCatalog.buildAyahPassage(entry.ayah, passageLength)
             } else {
                 null
@@ -632,6 +704,7 @@ fun FullScreenVideoPreviewScreen(
                         itemType = itemType,
                         recitationFiles = activeFiles,
                         passageLength = passageLength,
+                        playbackSpeedRate = activeSpeedRate,
                         scrollingRendererFactory = scrollingFactory,
                         onProgress = { p -> shareEncodingProgress = (0.06f + p * 0.94f).coerceIn(0.06f, 1f) }
                     )
@@ -639,12 +712,17 @@ fun FullScreenVideoPreviewScreen(
                 isEncodingForShare = false
                 shareEncodingProgress = 0f
                 if (encodedRes.isFailure) {
-                    val err = tr(
-                        languageCode,
-                        "ভিডিও তৈরি করা যায়নি। আবার চেষ্টা করুন।",
-                        "Could not prepare MP4 video. Please try again.",
-                        "MP4 वीडियो तैयार नहीं हो सका। कृपया फिर से प्रयास करें।"
-                    )
+                    val cause = encodedRes.exceptionOrNull()
+                    val err = if (cause is com.example.util.VideoDurationLimitExceededException) {
+                        ShareCardVideoGenerator.maxDurationExceededMessage(languageCode, cause.estimatedSeconds)
+                    } else {
+                        tr(
+                            languageCode,
+                            "ভিডিও তৈরি করা যায়নি। আবার চেষ্টা করুন।",
+                            "Could not prepare MP4 video. Please try again.",
+                            "MP4 वीडियो तैयार नहीं हो सका। कृपया फिर से प्रयास करें।"
+                        )
+                    }
                     previewShareNotice = err
                     onStatusMessage(err)
                     return@launch
@@ -696,7 +774,7 @@ fun FullScreenVideoPreviewScreen(
     }
     var isUserScrubbing by remember { mutableStateOf(false) }
     val latestIsPlaying by rememberUpdatedState(isPlaying)
-    val latestPlaybackSpeed by rememberUpdatedState(playbackSpeed)
+    val latestPlaybackSpeedRate by rememberUpdatedState(activeSpeedRate)
 
     // Background music player (full chosen volume for fallback/Dua; soft ~10% underneath recitation/narration)
     val effectivePreviewMusic = if (!hasRecitation && music == ShareVideoMusic.NO_MUSIC && itemType == ShareCardItemType.DUA) {
@@ -753,13 +831,13 @@ fun FullScreenVideoPreviewScreen(
     var recitationCompleted by remember { mutableStateOf(false) }
     var recitationSeekHandler by remember { mutableStateOf<((Long, Boolean) -> Unit)?>(null) }
 
-    LaunchedEffect(playbackSpeed, isPlaying, activeRecitationPlayer) {
+    LaunchedEffect(activeSpeedRate, isPlaying, activeRecitationPlayer) {
         val p = activeRecitationPlayer ?: return@LaunchedEffect
         if (isPlaying) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 runCatching {
                     val params = p.playbackParams
-                    params.speed = playbackSpeed.rate
+                    params.speed = activeSpeedRate
                     p.playbackParams = params
                 }
             }
@@ -825,7 +903,7 @@ fun FullScreenVideoPreviewScreen(
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                             runCatching {
                                 val params = playbackParams
-                                params.speed = latestPlaybackSpeed.rate
+                                params.speed = latestPlaybackSpeedRate
                                 playbackParams = params
                             }
                         }
@@ -850,7 +928,7 @@ fun FullScreenVideoPreviewScreen(
                                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                                     runCatching {
                                         val params = existing.playbackParams
-                                        params.speed = latestPlaybackSpeed.rate
+                                        params.speed = latestPlaybackSpeedRate
                                         existing.playbackParams = params
                                     }
                                 }
@@ -913,11 +991,11 @@ fun FullScreenVideoPreviewScreen(
                     val pos = runCatching { p.currentPosition.toLong() }.getOrDefault(0L)
                     previewTimeMs = (activeAyahOffsetMs + pos).coerceIn(0L, totalPreviewMs)
                 } else {
-                    val next = previewTimeMs + (deltaMs * latestPlaybackSpeed.rate).toLong()
+                    val next = previewTimeMs + (deltaMs * latestPlaybackSpeedRate).toLong()
                     previewTimeMs = if (next >= totalPreviewMs) next % totalPreviewMs else next
                 }
             } else {
-                val next = previewTimeMs + (deltaMs * latestPlaybackSpeed.rate).toLong()
+                val next = previewTimeMs + (deltaMs * latestPlaybackSpeedRate).toLong()
                 previewTimeMs = if (next >= totalPreviewMs) next % totalPreviewMs else next
             }
         }
@@ -992,7 +1070,7 @@ fun FullScreenVideoPreviewScreen(
     } else {
         null
     }
-    val activePassageForCopy = resolvedPassage ?: if (itemType == ShareCardItemType.AYAH) {
+    val activePassageForCopy = resolvedPassage ?: fixedAyahPassage ?: if (itemType == ShareCardItemType.AYAH) {
         DailyInspirationCatalog.buildAyahPassage(entry.ayah, passageLength)
     } else {
         null
@@ -1037,14 +1115,28 @@ fun FullScreenVideoPreviewScreen(
             recitationCompleted = false
             recitationSeekHandler?.invoke(clampedTarget, isPlaying)
         },
-        playbackSpeed = playbackSpeed,
-        onPlaybackSpeedSelected = onPlaybackSpeedSelected,
+        playbackSpeed = AudioPlaybackSpeed.fromRate(activeSpeedRate),
+        playbackSpeedRate = activeSpeedRate,
+        onPlaybackSpeedSelected = { preset -> applySpeedRate(preset.rate) },
+        onPlaybackSpeedRateSelected = applySpeedRate,
+        durationLimitNotice = durationLimitNotice,
         recitationFailedMessage = recitationFailedMessage,
         previewShareNotice = previewShareNotice,
         shortenedPassageNote = activePassageForCopy?.shortenedNotice(languageCode),
         ayahCountIndicator = activePassageForCopy?.ayahCountIndicator(languageCode),
         showSharePicker = showSharePicker,
-        onToggleSharePicker = { showSharePicker = !showSharePicker },
+        onToggleSharePicker = {
+            if (durationLimitCheck.exceedsLimit) {
+                val limitMsg = ShareCardVideoGenerator.maxDurationExceededMessage(
+                    lang = languageCode,
+                    estimatedSeconds = durationLimitCheck.estimatedSeconds
+                )
+                previewShareNotice = limitMsg
+                onStatusMessage(limitMsg)
+            } else {
+                showSharePicker = !showSharePicker
+            }
+        },
         onCloseSharePicker = { showSharePicker = false },
         isEncodingForShare = isEncodingForShare,
         shareEncodingProgress = shareEncodingProgress,
@@ -1131,13 +1223,22 @@ internal fun FullScreenVideoPreviewContent(
     isPlaying: Boolean = true,
     onTogglePlayPause: () -> Unit = {},
     onSeekChange: (targetMs: Long, commitImmediately: Boolean) -> Unit = { _, _ -> },
-    onSeekFinished: () -> Unit = {}
+    onSeekFinished: () -> Unit = {},
+    playbackSpeedRate: Float = playbackSpeed.rate,
+    onPlaybackSpeedRateSelected: (Float) -> Unit = { rate -> onPlaybackSpeedSelected(AudioPlaybackSpeed.fromRate(rate)) },
+    durationLimitNotice: String? = null
 ) {
     val safeTotalMs = totalDurationMs.coerceAtLeast(1_000L)
     val clampedTimeMs = previewTimeMs.coerceIn(0L, safeTotalMs)
     val progressFraction = (clampedTimeMs.toFloat() / safeTotalMs.toFloat()).coerceIn(0f, 1f)
     val progressTimeLabel = "${formatPreviewTimeMmSs(clampedTimeMs, languageCode)} / ${formatPreviewTimeMmSs(safeTotalMs, languageCode)}"
     var selectedPreviewCopyFormat by remember { mutableStateOf(ShareCaptionFormat.FACEBOOK_REEL) }
+    var showCustomSpeedInput by remember { mutableStateOf(false) }
+    var customSpeedDraft by remember(playbackSpeedRate) {
+        mutableStateOf(AudioPlaybackSpeed.formatSpeedLabel(playbackSpeedRate).removeSuffix("x"))
+    }
+    var customSpeedError by remember { mutableStateOf<String?>(null) }
+    val isCustomSpeedActive = !AudioPlaybackSpeed.isPresetRate(playbackSpeedRate)
     val sliderInteractionSource = remember { MutableInteractionSource() }
     val isSliderDragged by sliderInteractionSource.collectIsDraggedAsState()
 
@@ -1318,7 +1419,9 @@ internal fun FullScreenVideoPreviewContent(
                             color = Color.Black.copy(alpha = 0.72f),
                             shape = RoundedCornerShape(10.dp),
                             border = BorderStroke(1.dp, Color.White.copy(alpha = 0.24f)),
-                            modifier = Modifier.testTag("preview_playback_speed_bar")
+                            modifier = Modifier
+                                .weight(1f, fill = false)
+                                .testTag("preview_playback_speed_bar")
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 3.dp, vertical = 3.dp),
@@ -1326,9 +1429,13 @@ internal fun FullScreenVideoPreviewContent(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 AudioPlaybackSpeed.entries.forEach { speed ->
-                                    val selected = playbackSpeed == speed
+                                    val selected = !isCustomSpeedActive && kotlin.math.abs(playbackSpeedRate - speed.rate) < 0.005f
                                     Surface(
-                                        onClick = { onPlaybackSpeedSelected(speed) },
+                                        onClick = {
+                                            showCustomSpeedInput = false
+                                            customSpeedError = null
+                                            onPlaybackSpeedSelected(speed)
+                                        },
                                         color = if (selected) Color(0xFFFFD875) else Color.White.copy(alpha = 0.14f),
                                         shape = RoundedCornerShape(8.dp),
                                         modifier = Modifier
@@ -1337,7 +1444,7 @@ internal fun FullScreenVideoPreviewContent(
                                     ) {
                                         Box(
                                             contentAlignment = Alignment.Center,
-                                            modifier = Modifier.padding(horizontal = 8.dp)
+                                            modifier = Modifier.padding(horizontal = 6.dp)
                                         ) {
                                             Text(
                                                 text = speed.label,
@@ -1348,6 +1455,39 @@ internal fun FullScreenVideoPreviewContent(
                                                 softWrap = false
                                             )
                                         }
+                                    }
+                                }
+                                Surface(
+                                    onClick = {
+                                        showCustomSpeedInput = !showCustomSpeedInput
+                                        customSpeedError = null
+                                    },
+                                    color = if (isCustomSpeedActive || showCustomSpeedInput) {
+                                        Color(0xFFFFD875)
+                                    } else {
+                                        Color.White.copy(alpha = 0.14f)
+                                    },
+                                    shape = RoundedCornerShape(8.dp),
+                                    modifier = Modifier
+                                        .height(28.dp)
+                                        .testTag("preview_speed_custom_chip")
+                                ) {
+                                    Box(
+                                        contentAlignment = Alignment.Center,
+                                        modifier = Modifier.padding(horizontal = 6.dp)
+                                    ) {
+                                        Text(
+                                            text = if (isCustomSpeedActive) {
+                                                AudioPlaybackSpeed.formatSpeedLabel(playbackSpeedRate)
+                                            } else {
+                                                tr(languageCode, "কাস্টম", "Custom", "कस्टम")
+                                            },
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = if (isCustomSpeedActive || showCustomSpeedInput) Color.Black else Color.White,
+                                            maxLines = 1,
+                                            softWrap = false
+                                        )
                                     }
                                 }
                             }
@@ -1501,6 +1641,25 @@ internal fun FullScreenVideoPreviewContent(
                     }
                 }
 
+                durationLimitNotice?.let { limitMsg ->
+                    Surface(
+                        color = Color(0xEB6B1D1D),
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, Color(0xFFFFB74D)),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("preview_duration_limit_notice")
+                    ) {
+                        Text(
+                            text = limitMsg,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color.White,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
+                        )
+                    }
+                }
+
                 previewShareNotice?.let { noticeMsg ->
                     Surface(
                         color = Color(0xE6103B2C),
@@ -1516,6 +1675,105 @@ internal fun FullScreenVideoPreviewContent(
                             color = Color.White,
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                         )
+                    }
+                }
+            }
+
+            // Compact Custom Speed Input overlay (e.g. 0.95x) anchored cleanly above the small bottom bar
+            if (showCustomSpeedInput && !showSharePicker) {
+                Surface(
+                    color = Color(0xF512161B),
+                    shape = RoundedCornerShape(14.dp),
+                    border = BorderStroke(1.dp, Color(0xFFFFD875).copy(alpha = 0.65f)),
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                        .testTag("preview_custom_speed_panel")
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            androidx.compose.material3.OutlinedTextField(
+                                value = customSpeedDraft,
+                                onValueChange = {
+                                    customSpeedDraft = it
+                                    customSpeedError = null
+                                },
+                                singleLine = true,
+                                label = {
+                                    Text(
+                                        text = tr(
+                                            languageCode,
+                                            "কাস্টম গতি (০.৫ – ২.০)",
+                                            "Custom speed (0.5 – 2.0)",
+                                            "कस्टम गति (०.५ – २.०)"
+                                        ),
+                                        fontSize = 11.sp
+                                    )
+                                },
+                                placeholder = { Text("0.95", fontSize = 12.sp) },
+                                colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                                    focusedTextColor = Color.White,
+                                    unfocusedTextColor = Color.White,
+                                    focusedBorderColor = Color(0xFFFFD875),
+                                    unfocusedBorderColor = Color.White.copy(alpha = 0.45f),
+                                    focusedLabelColor = Color(0xFFFFD875),
+                                    unfocusedLabelColor = Color.White.copy(alpha = 0.72f),
+                                    cursorColor = Color(0xFFFFD875)
+                                ),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("preview_custom_speed_input")
+                            )
+                            Button(
+                                onClick = {
+                                    val parsed = AudioPlaybackSpeed.parseCustomSpeed(customSpeedDraft)
+                                    if (parsed != null) {
+                                        customSpeedError = null
+                                        onPlaybackSpeedRateSelected(parsed)
+                                        showCustomSpeedInput = false
+                                    } else {
+                                        customSpeedError = tr(
+                                            languageCode,
+                                            "০.৫০ থেকে ২.০০ এর মধ্যে গতি লিখুন (যেমন 0.95)",
+                                            "Enter a speed between 0.50 and 2.00 (e.g. 0.95)",
+                                            "०.५० से २.०० के बीच गति दर्ज करें (जैसे 0.95)"
+                                        )
+                                    }
+                                },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = Color(0xFFFFD875),
+                                    contentColor = Color.Black
+                                ),
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier
+                                    .height(48.dp)
+                                    .testTag("preview_custom_speed_apply")
+                            ) {
+                                Text(
+                                    text = tr(languageCode, "প্রয়োগ", "Apply", "लागू करें"),
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 12.sp
+                                )
+                            }
+                        }
+                        customSpeedError?.let { err ->
+                            Text(
+                                text = err,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color(0xFFFFB74D),
+                                modifier = Modifier.testTag("preview_custom_speed_error")
+                            )
+                        }
                     }
                 }
             }

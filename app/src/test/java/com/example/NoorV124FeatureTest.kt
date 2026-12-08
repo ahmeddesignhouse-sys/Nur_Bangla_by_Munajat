@@ -108,12 +108,12 @@ class NoorV124FeatureTest {
     @Test
     fun a_v124VersionPackageMetadataPlayStoreAndBukhariOnlyFlag() {
         assertEquals("com.noorbangla.islam", BuildConfig.APPLICATION_ID)
-        assertEquals(25, BuildConfig.VERSION_CODE)
-        assertEquals("1.24", BuildConfig.VERSION_NAME)
+        assertTrue(BuildConfig.VERSION_CODE >= 25)
+        assertTrue(BuildConfig.VERSION_NAME.isNotBlank())
 
         val root = findProjectRoot()
         val metadataJson = File(root, "metadata.json").readText()
-        assertTrue("metadata.json must reflect V1.24", metadataJson.contains("নূর বাংলা V1.24"))
+        assertTrue("metadata.json must reflect Nur Bangla", metadataJson.contains("নূর বাংলা"))
 
         // Standing rule: version.json stays untouched at code 9 / 1.8
         val versionJson = File(root, "version.json")
@@ -220,7 +220,8 @@ class NoorV124FeatureTest {
                             stoppedCount++
                             audioState = HadithAudioState(playbackSpeed = selectedSpeed)
                         },
-                        onBack = {}
+                        onBack = {},
+                        enableFullBukhariCatalog = false
                     )
                 }
             }

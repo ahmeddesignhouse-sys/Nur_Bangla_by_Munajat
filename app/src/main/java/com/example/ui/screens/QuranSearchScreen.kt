@@ -75,6 +75,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.data.model.Ayah
 import com.example.data.model.Surah
 import com.example.ui.NoorUiState
 import com.example.ui.components.DailyShareSheet
@@ -82,6 +83,9 @@ import com.example.ui.theme.AmiriFontFamily
 import com.example.util.AudioPlaybackSpeed
 import com.example.util.AyahPassageLength
 import com.example.util.BanglaUtils
+import com.example.util.DailyAyahItem
+import com.example.util.DailyAyahPassage
+import com.example.util.DailyInspirationCatalog
 import com.example.util.DailyInspirationEntry
 import com.example.util.LocalAppLanguage
 import com.example.util.QuranAudioState
@@ -90,6 +94,79 @@ import com.example.util.ShareCardDesign
 import com.example.util.ShareCardItemType
 import com.example.util.isHindiLang
 import com.example.util.tr
+import java.util.Calendar
+
+private data class QuranShareSheetRequest(
+    val entry: DailyInspirationEntry,
+    val fixedAyahPassage: DailyAyahPassage? = null,
+    val readerSurah: Surah? = null
+)
+
+fun buildReaderAyahItem(surah: Surah, ayah: Ayah): DailyAyahItem {
+    return DailyAyahItem(
+        id = "reader_${surah.number}_${ayah.number}",
+        arabic = ayah.arabic,
+        bangla = ayah.bangla,
+        english = ayah.english,
+        hindi = "",
+        sourceBn = "কুরআন — ${surah.nameBangla} (${BanglaUtils.toBanglaNumber(surah.number)}:${BanglaUtils.toBanglaNumber(ayah.number)})",
+        sourceEn = "Quran — ${surah.nameEnglish} (${surah.number}:${ayah.number})",
+        sourceHi = "क़ुरआन — ${surah.nameEnglish} (${BanglaUtils.toHindiNumber(surah.number)}:${BanglaUtils.toHindiNumber(ayah.number)})"
+    )
+}
+
+fun buildReaderAyahPassage(surah: Surah, ayah: Ayah): DailyAyahPassage {
+    return DailyAyahPassage(
+        ayahs = listOf(buildReaderAyahItem(surah, ayah)),
+        surahNumber = surah.number,
+        startAyahNumber = ayah.number,
+        endAyahNumber = ayah.number,
+        surahNameBn = surah.nameBangla,
+        surahNameEn = surah.nameEnglish,
+        surahNameHi = surah.nameEnglish,
+        requestedCount = 1
+    )
+}
+
+fun buildReaderSurahPassage(
+    surah: Surah,
+    startAyah: Int = 1,
+    endAyah: Int = surah.ayahs.size
+): DailyAyahPassage {
+    val total = surah.ayahs.size.coerceAtLeast(1)
+    val safeStart = startAyah.coerceIn(1, total)
+    val safeEnd = endAyah.coerceIn(safeStart, total)
+    val selectedAyahs = surah.ayahs.filter { it.number in safeStart..safeEnd }
+        .ifEmpty { surah.ayahs.subList((safeStart - 1).coerceIn(0, surah.ayahs.lastIndex), safeEnd.coerceIn(1, surah.ayahs.size)) }
+    val items = selectedAyahs.map { buildReaderAyahItem(surah, it) }
+    val firstNum = selectedAyahs.firstOrNull()?.number ?: safeStart
+    val lastNum = selectedAyahs.lastOrNull()?.number ?: safeEnd
+    return DailyAyahPassage(
+        ayahs = items,
+        surahNumber = surah.number,
+        startAyahNumber = firstNum,
+        endAyahNumber = lastNum,
+        surahNameBn = surah.nameBangla,
+        surahNameEn = surah.nameEnglish,
+        surahNameHi = surah.nameEnglish,
+        requestedCount = items.size
+    )
+}
+
+fun buildReaderShareEntry(
+    passage: DailyAyahPassage,
+    hijriDayOffset: Int = 0,
+    baseEntry: DailyInspirationEntry? = null
+): DailyInspirationEntry {
+    val base = baseEntry ?: DailyInspirationCatalog.forDate(
+        calendar = Calendar.getInstance(),
+        hijriDayOffset = hijriDayOffset
+    )
+    return base.copy(
+        dateKey = "${base.dateKey}_s${passage.surahNumber}_${passage.startAyahNumber}_${passage.endAyahNumber}",
+        ayah = passage.ayahs.first()
+    )
+}
 
 @Composable
 fun QuranSearchScreen(
@@ -118,7 +195,7 @@ fun QuranSearchScreen(
     var showHafeziMode by remember { mutableStateOf(false) }
     var showOnlyBookmarks by remember { mutableStateOf(false) }
     var showReaderSettings by remember { mutableStateOf(false) }
-    var shareAyahEntry by remember { mutableStateOf<DailyInspirationEntry?>(null) }
+    var shareRequest by remember { mutableStateOf<QuranShareSheetRequest?>(null) }
     val audioState = uiState.quranAudioState
 
     val quranDark = uiState.settings.quranDarkMode
@@ -220,6 +297,29 @@ fun QuranSearchScreen(
                                         tint = MaterialTheme.colorScheme.primary
                                     )
                                 }
+                            }
+                            IconButton(
+                                onClick = {
+                                    val passage = buildReaderSurahPassage(surah)
+                                    shareRequest = QuranShareSheetRequest(
+                                        entry = buildReaderShareEntry(
+                                            passage = passage,
+                                            hijriDayOffset = uiState.settings.hijriDayOffset,
+                                            baseEntry = uiState.todayInspiration
+                                        ),
+                                        fixedAyahPassage = passage,
+                                        readerSurah = surah
+                                    )
+                                },
+                                modifier = Modifier
+                                    .minimumInteractiveComponentSize()
+                                    .testTag("reader_share_surah_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Share,
+                                    contentDescription = tr(lang, "সূরা শেয়ার করুন", "Share Surah", "सूरह शेयर करें"),
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
                             }
                             IconButton(onClick = { showReaderSettings = !showReaderSettings }) {
                                 Icon(
@@ -396,6 +496,29 @@ fun QuranSearchScreen(
                                         )
                                     }
                                     IconButton(
+                                        onClick = {
+                                            val passage = buildReaderAyahPassage(surah, ayah)
+                                            shareRequest = QuranShareSheetRequest(
+                                                entry = buildReaderShareEntry(
+                                                    passage = passage,
+                                                    hijriDayOffset = uiState.settings.hijriDayOffset,
+                                                    baseEntry = uiState.todayInspiration
+                                                ),
+                                                fixedAyahPassage = passage,
+                                                readerSurah = null
+                                            )
+                                        },
+                                        modifier = Modifier
+                                            .minimumInteractiveComponentSize()
+                                            .testTag("ayah_share_${surah.number}_${ayah.number}")
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Share,
+                                            contentDescription = tr(lang, "আয়াত শেয়ার করুন", "Share Ayah", "आयत शेयर करें"),
+                                            tint = readerSubText
+                                        )
+                                    }
+                                    IconButton(
                                         onClick = { onToggleBookmark(surah, ayah.number, ayah.arabic, ayah.bangla) },
                                         modifier = Modifier.minimumInteractiveComponentSize()
                                     ) {
@@ -443,15 +566,13 @@ fun QuranSearchScreen(
                 )
             }
         }
-        return
-    }
-
-    // Main Quran Index + Search + Sticky Audio Bar
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(readerBg)
-    ) {
+    } else {
+        // Main Quran Index + Search + Sticky Audio Bar
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(readerBg)
+        ) {
         LazyColumn(
             modifier = Modifier
                 .weight(1f)
@@ -576,7 +697,7 @@ fun QuranSearchScreen(
                             )
 
                             FilledTonalButton(
-                                onClick = { shareAyahEntry = dailyInspiration },
+                                onClick = { shareRequest = QuranShareSheetRequest(entry = dailyInspiration) },
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                                 shape = RoundedCornerShape(12.dp),
                                 modifier = Modifier
@@ -1039,22 +1160,26 @@ fun QuranSearchScreen(
             )
         }
     }
+    }
 
-    shareAyahEntry?.let { entry ->
+    shareRequest?.let { req ->
         DailyShareSheet(
-            entry = entry,
+            entry = req.entry,
             languageCode = lang,
             initialItemType = ShareCardItemType.AYAH,
+            fixedAyahPassage = req.fixedAyahPassage,
+            readerSurah = req.readerSurah,
             initialDesignId = uiState.settings.shareCardDesignId,
             initialAyahPassageLengthId = uiState.settings.ayahPassageLengthId,
             initialPlaybackSpeed = AudioPlaybackSpeed.fromRate(uiState.settings.audioPlaybackSpeed),
+            initialPlaybackSpeedRate = AudioPlaybackSpeed.sanitizeRate(uiState.settings.audioPlaybackSpeed),
             quranReciterId = uiState.settings.quranReciterId,
             onDesignSelected = onShareCardDesignChanged,
             onAyahPassageLengthSelected = onAyahPassageLengthChanged,
             onPlaybackSpeedSelected = onAudioPlaybackSpeedChanged,
             onOpenVideoPreview = onOpenVideoPreview,
             onStatusMessage = onStatusMessage,
-            onDismiss = { shareAyahEntry = null }
+            onDismiss = { shareRequest = null }
         )
     }
 }

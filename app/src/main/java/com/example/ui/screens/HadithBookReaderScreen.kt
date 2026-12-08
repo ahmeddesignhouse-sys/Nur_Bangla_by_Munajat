@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,19 +20,29 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.DownloadDone
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -49,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.util.AudioPlaybackSpeed
 import com.example.util.BanglaUtils
+import com.example.util.BukhariFullCatalogRepository
 import com.example.util.DailyHadithItem
 import com.example.util.DailyInspirationCatalog
 import com.example.util.HadithAudioRepository
@@ -58,6 +70,8 @@ import com.example.util.LANG_BN
 import com.example.util.LANG_HI
 import com.example.util.normalizeLanguageCode
 import com.example.util.tr
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 
 /**
  * Distraction-free Hadith Book Reader mode (v1.21 Feature 3, enhanced in v1.24).
@@ -79,11 +93,63 @@ fun HadithBookReaderScreen(
     onToggleHadithAudioPlayPause: () -> Unit = {},
     onAudioPlaybackSpeedChanged: (AudioPlaybackSpeed) -> Unit = {},
     onStopHadithAudio: () -> Unit = {},
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    enableFullBukhariCatalog: Boolean = true,
+    bukhariCatalogLoader: (suspend (Context, (Float) -> Unit) -> Result<List<DailyHadithItem>>)? = null
 ) {
     val context = LocalContext.current
     val normLang = normalizeLanguageCode(languageCode)
-    val hadiths = remember(book) { DailyInspirationCatalog.hadithsForBook(book) }
+    val bundledHadiths = remember(book) { DailyInspirationCatalog.hadithsForBook(book) }
+    var fullBukhariHadiths by remember(book) { mutableStateOf<List<DailyHadithItem>?>(null) }
+    var isDownloadingCatalog by remember(book) { mutableStateOf(false) }
+    var catalogDownloadProgress by remember(book) { mutableFloatStateOf(0f) }
+    var catalogDownloadFailed by remember(book) { mutableStateOf(false) }
+    var catalogRetryTrigger by remember(book) { mutableIntStateOf(0) }
+
+    LaunchedEffect(book, enableFullBukhariCatalog, catalogRetryTrigger) {
+        if (book != HadithBook.BUKHARI || !enableFullBukhariCatalog) {
+            fullBukhariHadiths = null
+            isDownloadingCatalog = false
+            catalogDownloadFailed = false
+            return@LaunchedEffect
+        }
+        isDownloadingCatalog = true
+        catalogDownloadFailed = false
+        catalogDownloadProgress = if (BukhariFullCatalogRepository.isCached(context)) 0.85f else 0.05f
+        val loader: suspend (Context, (Float) -> Unit) -> Result<List<DailyHadithItem>> =
+            bukhariCatalogLoader ?: { ctx, onProg ->
+                BukhariFullCatalogRepository.loadOrDownloadFullBukhari(
+                    context = ctx,
+                    onProgress = onProg
+                )
+            }
+        val result = loader(context) { p ->
+            if (isActive) {
+                launch {
+                    catalogDownloadProgress = p
+                }
+            }
+        }
+        if (!isActive) return@LaunchedEffect
+        isDownloadingCatalog = false
+        if (result.isSuccess) {
+            val loaded = result.getOrDefault(emptyList())
+            if (loaded.isNotEmpty()) {
+                fullBukhariHadiths = loaded
+                catalogDownloadFailed = false
+            } else {
+                catalogDownloadFailed = true
+            }
+        } else {
+            catalogDownloadFailed = true
+        }
+    }
+
+    val hadiths = if (book == HadithBook.BUKHARI && !fullBukhariHadiths.isNullOrEmpty()) {
+        fullBukhariHadiths!!
+    } else {
+        bundledHadiths
+    }
     val audioEnabled = book.bookReaderAudioEnabled
     val safeFontSp = fontSizeSp.coerceIn(14, 32)
     val bodyLineHeightSp = (safeFontSp * 1.65f)
@@ -145,6 +211,97 @@ fun HadithBookReaderScreen(
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary
                     )
+                }
+            }
+        }
+
+        // Compact one-time download progress bar when fetching the full 7,563 Bukhari catalog
+        if (book == HadithBook.BUKHARI && isDownloadingCatalog) {
+            Surface(
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("book_reader_catalog_download_bar")
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.CloudDownload,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        val pct = (catalogDownloadProgress * 100).toInt().coerceIn(0, 100)
+                        Text(
+                            text = tr(
+                                normLang,
+                                "পূর্ণ সহিহ বুখারী (৭,৫৬৩ হাদিস) ডাউনলোড হচ্ছে — একবার ডাউনলোড হলে অফলাইনে পড়তে পারবেন (${BanglaUtils.toBanglaNumber(pct)}%)",
+                                "Downloading full Sahih al-Bukhari (7,563 hadiths) for offline reading ($pct%)",
+                                "पूर्ण सहीह अल-बुख़ारी (७,५६३ हदीसें) ऑफ़लाइन पढ़ने हेतु डाउनलोड हो रही हैं (${BanglaUtils.toHindiNumber(pct)}%)"
+                            ),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                    }
+                    LinearProgressIndicator(
+                        progress = { catalogDownloadProgress.coerceIn(0.05f, 1f) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(4.dp)
+                            .clip(RoundedCornerShape(4.dp))
+                    )
+                }
+            }
+        } else if (book == HadithBook.BUKHARI && catalogDownloadFailed && fullBukhariHadiths == null) {
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("book_reader_catalog_offline_notice")
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = tr(
+                            normLang,
+                            "অফলাইন মোড: ${BanglaUtils.toBanglaNumber(bundledHadiths.size)}টি হাদিস দেখাচ্ছে। পূর্ণ ৭,৫৬৩ হাদিস পেতে ইন্টারনেট চালু করে চেষ্টা করুন।",
+                            "Offline: showing ${bundledHadiths.size} built-in hadiths. Connect to internet to download all 7,563.",
+                            "ऑफ़लाइन: ${BanglaUtils.toHindiNumber(bundledHadiths.size)} हदीसें दिख रही हैं। सभी ७,५६३ डाउनलोड करने के लिए इंटरनेट जोड़ें।"
+                        ),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f)
+                    )
+                    TextButton(
+                        onClick = { catalogRetryTrigger += 1 },
+                        modifier = Modifier.testTag("book_reader_catalog_retry_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Refresh,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.size(4.dp))
+                        Text(
+                            text = tr(normLang, "আবার চেষ্টা", "Retry", "पुनः प्रयास"),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
             }
         }
@@ -287,10 +444,11 @@ private fun BookReaderHadithEntry(
     isCached: Boolean,
     onPlayClick: () -> Unit
 ) {
+    val displayNumber = item.bukhariNumber ?: orderNumber
     val numberLabel = when (languageCode) {
-        LANG_BN -> "${book.titleBn} • হাদিস ${BanglaUtils.toBanglaNumber(orderNumber)}"
-        LANG_HI -> "${book.titleHi} • हदीस ${BanglaUtils.toHindiNumber(orderNumber)}"
-        else -> "${book.titleEn} • Hadith #$orderNumber"
+        LANG_BN -> "${book.titleBn} • হাদিস ${BanglaUtils.toBanglaNumber(displayNumber)}"
+        LANG_HI -> "${book.titleHi} • हदीस ${BanglaUtils.toHindiNumber(displayNumber)}"
+        else -> "${book.titleEn} • Hadith #$displayNumber"
     }
 
     val narratorText = item.narrator(languageCode).trim()
@@ -299,6 +457,9 @@ private fun BookReaderHadithEntry(
     } else {
         "— ${item.source(languageCode)}"
     }
+
+    val canShowPlayButton = audioEnabled && item.canPlayBookReaderAudio
+    val introHeading = item.intro(languageCode)
 
     val isThisActive = audioState.activeHadithId == item.id
     val isThisPlaying = isThisActive && audioState.isPlaying
@@ -310,7 +471,7 @@ private fun BookReaderHadithEntry(
             .testTag("book_reader_item_${item.id}"),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // Book name + hadith number header, with optional Bangla audio Play pill (Bukhari only in v1.24)
+        // Book name + hadith number header, with optional Bangla audio Play pill (Bukhari only; hidden on 34 no-Bangla entries)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -334,7 +495,7 @@ private fun BookReaderHadithEntry(
                 )
             }
 
-            if (audioEnabled) {
+            if (canShowPlayButton) {
                 Spacer(modifier = Modifier.size(8.dp))
                 val containerColor = if (isThisPlaying || isThisLoading) {
                     MaterialTheme.colorScheme.primary
@@ -354,16 +515,16 @@ private fun BookReaderHadithEntry(
                 val a11yDescription = if (isThisPlaying) {
                     tr(
                         languageCode,
-                        "বাংলা অডিও বিরতি দিন — হাদিস ${BanglaUtils.toBanglaNumber(orderNumber)}",
-                        "Pause Bangla audio for Hadith #$orderNumber",
-                        "बांग्ला ऑडियो रोकें — हदीस ${BanglaUtils.toHindiNumber(orderNumber)}"
+                        "বাংলা অডিও বিরতি দিন — হাদিস ${BanglaUtils.toBanglaNumber(displayNumber)}",
+                        "Pause Bangla audio for Hadith #$displayNumber",
+                        "बांग्ला ऑडियो रोकें — हदीस ${BanglaUtils.toHindiNumber(displayNumber)}"
                     )
                 } else {
                     tr(
                         languageCode,
-                        "বাংলা অডিও শুনুন — হাদিস ${BanglaUtils.toBanglaNumber(orderNumber)}",
-                        "Play Bangla audio for Hadith #$orderNumber",
-                        "बांग्ला ऑडियो सुनें — हदीस ${BanglaUtils.toHindiNumber(orderNumber)}"
+                        "বাংলা অডিও শুনুন — হাদিস ${BanglaUtils.toBanglaNumber(displayNumber)}",
+                        "Play Bangla audio for Hadith #$displayNumber",
+                        "बांग्ला ऑडियो सुनें — हदीस ${BanglaUtils.toHindiNumber(displayNumber)}"
                     )
                 }
 
@@ -420,6 +581,19 @@ private fun BookReaderHadithEntry(
             }
         }
 
+        if (introHeading.isNotEmpty()) {
+            Text(
+                text = introHeading,
+                fontSize = (safeFontSpForIntro(fontSizeSp)).sp,
+                lineHeight = (safeFontSpForIntro(fontSizeSp) * 1.4f).sp,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.secondary,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("book_reader_intro_${item.id}")
+            )
+        }
+
         if (languageCode == LANG_HI && !item.hasHindiTranslation) {
             Text(
                 text = DailyInspirationCatalog.HINDI_FALLBACK_NOTE,
@@ -433,7 +607,11 @@ private fun BookReaderHadithEntry(
             text = item.meaning(languageCode),
             fontSize = fontSizeSp.sp,
             lineHeight = bodyLineHeightSp.sp,
-            color = MaterialTheme.colorScheme.onBackground,
+            color = if (languageCode == LANG_BN && item.isNoBanglaText) {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            } else {
+                MaterialTheme.colorScheme.onBackground
+            },
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("book_reader_translation_${item.id}")
@@ -454,6 +632,8 @@ private fun BookReaderHadithEntry(
         )
     }
 }
+
+private fun safeFontSpForIntro(bodyFontSp: Int): Int = (bodyFontSp - 4).coerceIn(13, 20)
 
 @Composable
 private fun BookReaderSeparator(index: Int) {

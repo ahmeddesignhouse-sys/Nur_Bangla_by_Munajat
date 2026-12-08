@@ -225,12 +225,24 @@ sealed class RecitationVideoBundleResult {
  * - Direct video share to Facebook, Facebook Story, Instagram Story/Reels, WhatsApp Status,
  *   Telegram, plus zero-permission Gallery save (Movies/NurBangla).
  */
+class VideoDurationLimitExceededException(
+    val estimatedSeconds: Int,
+    val maxSeconds: Int = ShareCardVideoGenerator.MAX_EXPORT_VIDEO_DURATION_SECONDS
+) : IllegalArgumentException("Video length (${estimatedSeconds}s) exceeds maximum allowed ${maxSeconds}s")
+
+data class VideoDurationLimitCheck(
+    val estimatedSeconds: Int,
+    val maxAllowedSeconds: Int = ShareCardVideoGenerator.MAX_EXPORT_VIDEO_DURATION_SECONDS,
+    val exceedsLimit: Boolean
+)
+
 object ShareCardVideoGenerator {
 
     const val VIDEO_WIDTH = 1080
     const val VIDEO_HEIGHT = 1920
     const val VIDEO_FPS = 15
     const val MIN_AYAH_VIDEO_DURATION_SECONDS = 30
+    const val MAX_EXPORT_VIDEO_DURATION_SECONDS = 60
     const val MAX_VIDEO_DURATION_SECONDS = 90
     const val MAX_AYAH_VIDEO_DURATION_SECONDS = 300
     private const val VIDEO_BITRATE = 3_500_000
@@ -313,6 +325,221 @@ object ShareCardVideoGenerator {
     }
 
     /**
+     * Scales a raw millisecond duration by [speedRate] (e.g. 30_000ms at 1.25x -> 24_000ms,
+     * 30_000ms at 0.95x -> 31_579ms).
+     */
+    internal fun computeScaledDurationMs(rawDurationMs: Long, speedRate: Float): Long {
+        val safeSpeed = AudioPlaybackSpeed.sanitizeRate(speedRate).toDouble()
+        return kotlin.math.round(rawDurationMs.coerceAtLeast(1L).toDouble() / safeSpeed)
+            .toLong()
+            .coerceAtLeast(250L)
+    }
+
+    /**
+     * Scales per-ayah millisecond durations by [speedRate] so scrolling text timing matches the
+     * time-scaled audio track in the exported MP4.
+     */
+    internal fun computeSpeedScaledAyahDurationsMs(
+        rawDurationsMs: List<Long>,
+        speedRate: Float
+    ): List<Long> {
+        if (rawDurationsMs.isEmpty()) return emptyList()
+        return rawDurationsMs.map { computeScaledDurationMs(it, speedRate) }
+    }
+
+    /**
+     * Upfront check of whether the selected content, duration, and playback speed would exceed
+     * the strict 60-second ([MAX_EXPORT_VIDEO_DURATION_SECONDS]) maximum video export limit.
+     *
+     * Called BEFORE starting MediaCodec rendering so the user sees the notice immediately
+     * without waiting for a long render.
+     */
+    fun evaluateExportVideoDuration(
+        requestedSeconds: Int,
+        itemType: ShareCardItemType,
+        playbackSpeedRate: Float = AudioPlaybackSpeed.DEFAULT.rate,
+        passage: DailyAyahPassage? = null,
+        measuredAudioDurationSeconds: Double? = null,
+        passageLength: AyahPassageLength = AyahPassageLength.FULL
+    ): VideoDurationLimitCheck {
+        val safeSpeed = AudioPlaybackSpeed.sanitizeRate(playbackSpeedRate).toDouble()
+        val effectiveAudioSec: Double? = when {
+            measuredAudioDurationSeconds != null && measuredAudioDurationSeconds > 0.0 ->
+                measuredAudioDurationSeconds / safeSpeed
+            itemType == ShareCardItemType.AYAH && passage != null && passage.ayahs.isNotEmpty() -> {
+                val rawAyahSum = passage.ayahs.sumOf { DailyInspirationCatalog.estimateAyahRecitationSeconds(it) }
+                val rawGaps = if (passage.ayahs.size > 1) (passage.ayahs.size - 1) * (AYAH_GAP_MS / 1000.0) else 0.0
+                (rawAyahSum + rawGaps) / safeSpeed
+            }
+            else -> null
+        }
+
+        val estimatedSec = when {
+            effectiveAudioSec != null -> {
+                if (itemType == ShareCardItemType.AYAH && passageLength == AyahPassageLength.FULL && passage?.requestedCount == null) {
+                    val baseMin = maxOf(requestedSeconds, MIN_AYAH_VIDEO_DURATION_SECONDS)
+                        .coerceAtMost(MAX_EXPORT_VIDEO_DURATION_SECONDS)
+                    maxOf(baseMin, ceil(effectiveAudioSec + 0.8).toInt())
+                } else {
+                    ceil(effectiveAudioSec + 0.8).toInt().coerceAtLeast(2)
+                }
+            }
+            else -> {
+                // Non-recitation (music-only / Dua): scale requested duration when slowed down,
+                // or keep requestedSeconds if within 15/30/60s preset.
+                val scaledReq = ceil(requestedSeconds.coerceAtLeast(1).toDouble() / safeSpeed).toInt()
+                if (safeSpeed < 1.0) scaledReq else requestedSeconds.coerceAtLeast(1)
+            }
+        }
+
+        return VideoDurationLimitCheck(
+            estimatedSeconds = estimatedSec,
+            maxAllowedSeconds = MAX_EXPORT_VIDEO_DURATION_SECONDS,
+            exceedsLimit = estimatedSec > MAX_EXPORT_VIDEO_DURATION_SECONDS
+        )
+    }
+
+    /**
+     * Localized upfront notice shown whenever a video would exceed the 60-second maximum.
+     */
+    fun maxDurationExceededMessage(lang: String, estimatedSeconds: Int? = null): String {
+        val norm = normalizeLanguageCode(lang)
+        val estPart = if (estimatedSeconds != null && estimatedSeconds > MAX_EXPORT_VIDEO_DURATION_SECONDS) {
+            when (norm) {
+                LANG_BN -> " (আনুমানিক ${BanglaUtils.toBanglaNumber(estimatedSeconds)} সেকেন্ড)"
+                LANG_HI -> " (अनुमानित ${BanglaUtils.toHindiNumber(estimatedSeconds)} सेकंड)"
+                else -> " (estimated ${estimatedSeconds}s)"
+            }
+        } else {
+            ""
+        }
+        return when (norm) {
+            LANG_BN -> "ভিডিওর দৈর্ঘ্য ১ মিনিটের (৬০ সেকেন্ড) বেশি$estPart — সর্বোচ্চ ১ মিনিটের বেশি ভিডিও তৈরি করা যাবে না। কম আয়াত নির্বাচন করুন বা গতি বাড়ান।"
+            LANG_HI -> "वीडियो की अवधि १ मिनट (६० सेकंड) से अधिक है$estPart — १ मिनट से अधिक लंबा वीडियो नहीं बनाया जा सकता। कम आयतें चुनें या गति बढ़ाएँ।"
+            else -> "Video length exceeds the 1-minute (60s) maximum$estPart — cannot render beyond 1 minute. Choose fewer ayats or increase playback speed."
+        }
+    }
+
+    /**
+     * Builds the deterministic cached output MP4 filename including the playback speed tag
+     * so changing speed always writes to a distinct file and never serves a stale 1x render.
+     */
+    internal fun buildVideoOutputFilename(
+        dateKey: String,
+        itemType: ShareCardItemType,
+        durationSeconds: Int,
+        music: ShareVideoMusic,
+        volumePercent: Int,
+        hasRecitation: Boolean,
+        playbackSpeedRate: Float
+    ): String {
+        val safeSpeed = AudioPlaybackSpeed.sanitizeRate(playbackSpeedRate)
+        val speedTag = "_spd${(safeSpeed * 100f).roundToInt()}"
+        val recTag = if (hasRecitation) "_rec" else ""
+        return "nur_bangla_${dateKey}_${itemType.name.lowercase()}_${durationSeconds}s_${music.name.lowercase()}_v${volumePercent}${speedTag}${recTag}.mp4"
+    }
+
+    /**
+     * Pitch-preserving WSOLA (Waveform Similarity Overlap-Add) time-scaler for canonical 44.1 kHz
+     * stereo 16-bit PCM. Scales audio duration by `1 / speedRate` (e.g. `1.25x` -> 80% length,
+     * `0.95x` -> 105.26% length, `0.75x` -> 133.33% length) while keeping natural voice pitch.
+     */
+    internal fun timeScaleStereoPcm(pcm: ShortArray, speedRate: Float): ShortArray {
+        val safeSpeed = AudioPlaybackSpeed.sanitizeRate(speedRate)
+        if (pcm.size < TARGET_CHANNELS * 4 || kotlin.math.abs(safeSpeed - 1.0f) < 0.005f) {
+            return pcm
+        }
+        val srcFrames = pcm.size / TARGET_CHANNELS
+        val dstFrames = kotlin.math.round(srcFrames.toDouble() / safeSpeed.toDouble())
+            .toInt()
+            .coerceAtLeast(1)
+
+        // Very short buffers fall back to linear interpolation
+        val windowFrames = 1764 // 40ms @ 44.1 kHz
+        val synthesisHop = windowFrames / 2 // 20ms (50% Hann overlap sums to exact 1.0)
+        if (srcFrames <= windowFrames * 2 || dstFrames <= windowFrames) {
+            val dst = ShortArray(dstFrames * TARGET_CHANNELS)
+            val ratio = srcFrames.toDouble() / dstFrames.toDouble()
+            for (f in 0 until dstFrames) {
+                val pos = f * ratio
+                val i0 = pos.toInt().coerceIn(0, srcFrames - 1)
+                val i1 = (i0 + 1).coerceAtMost(srcFrames - 1)
+                val frac = (pos - i0).toFloat()
+                val l = pcm[i0 * 2] + (pcm[i1 * 2] - pcm[i0 * 2]) * frac
+                val r = pcm[i0 * 2 + 1] + (pcm[i1 * 2 + 1] - pcm[i0 * 2 + 1]) * frac
+                dst[f * 2] = l.roundToInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
+                dst[f * 2 + 1] = r.roundToInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
+            }
+            return dst
+        }
+
+        val hann = FloatArray(windowFrames) { i ->
+            (0.5 * (1.0 - cos(2.0 * PI * i.toDouble() / windowFrames.toDouble()))).toFloat()
+        }
+        val outAccumL = FloatArray(dstFrames)
+        val outAccumR = FloatArray(dstFrames)
+        val weightSum = FloatArray(dstFrames)
+
+        val searchRadius = 180 // ~4ms cross-correlation alignment window
+        var outPos = 0
+        var prevSrcEnd = 0
+
+        while (outPos < dstFrames) {
+            val nominalSrcStart = kotlin.math.round(outPos.toDouble() * safeSpeed.toDouble()).toInt()
+                .coerceIn(0, (srcFrames - windowFrames).coerceAtLeast(0))
+
+            // Fine phase alignment near nominalSrcStart against expected continuation from previous grain
+            val bestSrcStart = if (outPos == 0 || prevSrcEnd <= 0) {
+                nominalSrcStart
+            } else {
+                val minStart = (nominalSrcStart - searchRadius).coerceAtLeast(0)
+                val maxStart = (nominalSrcStart + searchRadius).coerceAtMost((srcFrames - windowFrames).coerceAtLeast(0))
+                val refStart = (prevSrcEnd - synthesisHop).coerceIn(0, (srcFrames - synthesisHop).coerceAtLeast(0))
+                var bestOffset = nominalSrcStart
+                var bestScore = Double.NEGATIVE_INFINITY
+                val step = 6 // coarse stride keeps DSP < 15ms on mobile CPUs
+                var cand = minStart
+                while (cand <= maxStart) {
+                    var dot = 0.0
+                    var idx = 0
+                    while (idx < synthesisHop) {
+                        dot += pcm[(refStart + idx) * 2].toDouble() * pcm[(cand + idx) * 2].toDouble()
+                        idx += step
+                    }
+                    if (dot > bestScore) {
+                        bestScore = dot
+                        bestOffset = cand
+                    }
+                    cand += step
+                }
+                bestOffset
+            }
+
+            val framesToCopy = minOf(windowFrames, dstFrames - outPos, srcFrames - bestSrcStart)
+            for (i in 0 until framesToCopy) {
+                val w = hann[i]
+                val sIdx = (bestSrcStart + i) * 2
+                val dIdx = outPos + i
+                outAccumL[dIdx] += pcm[sIdx] * w
+                outAccumR[dIdx] += pcm[sIdx + 1] * w
+                weightSum[dIdx] += w
+            }
+            prevSrcEnd = bestSrcStart + windowFrames
+            outPos += synthesisHop
+        }
+
+        val out = ShortArray(dstFrames * TARGET_CHANNELS)
+        for (i in 0 until dstFrames) {
+            val norm = if (weightSum[i] > 0.001f) 1f / weightSum[i] else 1f
+            out[i * 2] = (outAccumL[i] * norm).roundToInt()
+                .coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
+            out[i * 2 + 1] = (outAccumR[i] * norm).roundToInt()
+                .coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
+        }
+        return out
+    }
+
+    /**
      * Builds the ordered EveryAyah MP3 URLs for every ayat in [passage] using [reciter].
      */
     fun buildPassageRecitationUrls(
@@ -380,9 +607,10 @@ object ShareCardVideoGenerator {
         startAyah: DailyAyahItem,
         reciter: QuranReciter = QuranReciter.ALAFASY,
         minTargetSeconds: Double = MIN_AYAH_VIDEO_DURATION_SECONDS.toDouble(),
-        passageLength: AyahPassageLength = AyahPassageLength.FULL
+        passageLength: AyahPassageLength = AyahPassageLength.FULL,
+        fixedPassage: DailyAyahPassage? = null
     ): RecitationVideoBundleResult {
-        var passage = DailyInspirationCatalog.buildAyahPassageForVideo(
+        var passage = fixedPassage ?: DailyInspirationCatalog.buildAyahPassageForVideo(
             startAyah = startAyah,
             minTargetSeconds = minTargetSeconds,
             length = passageLength
@@ -409,9 +637,8 @@ object ShareCardVideoGenerator {
             durationsMs.add(measureAudioFileDurationMs(file) ?: fallbackMs)
         }
 
-        // Only auto-extend toward ~30s when user selected Full passage (v1.16).
-        // For fixed counts (1 / 3 / 5), keep the exact selected ayats without padding or extension.
-        if (passageLength == AyahPassageLength.FULL) {
+        // Only auto-extend toward ~30s when user selected Full passage on Daily Ayah (never extend a fixed reader passage).
+        if (fixedPassage == null && passageLength == AyahPassageLength.FULL) {
             fun totalSec(): Double {
                 val gaps = if (durationsMs.size > 1) (durationsMs.size - 1) * AYAH_GAP_MS.toLong() else 0L
                 return (durationsMs.sum() + gaps) / 1000.0
@@ -583,6 +810,7 @@ object ShareCardVideoGenerator {
         itemType: ShareCardItemType = ShareCardItemType.HADITH,
         recitationFiles: List<File> = emptyList(),
         passageLength: AyahPassageLength = AyahPassageLength.FULL,
+        playbackSpeedRate: Float = AudioPlaybackSpeed.DEFAULT.rate,
         scrollingRendererFactory: ((effectiveDurationSeconds: Int, decodedAyahDurationsMs: List<Long>) -> AyahScrollingVideoRenderer)? = null,
         onDurationResolved: (Int) -> Unit = {},
         onProgress: (Float) -> Unit = {}
@@ -594,23 +822,55 @@ object ShareCardVideoGenerator {
             }
         }
         val safeVol = volumePercent.coerceIn(10, 40)
+        val safeSpeedRate = AudioPlaybackSpeed.sanitizeRate(playbackSpeedRate)
 
         // Step 1: Decode EveryAyah recitation MP3s (Ayah) or Bangla narration Opus (Hadith) to 44.1kHz stereo PCM
+        // and apply user's chosen playback speed (preset or custom e.g. 0.95x / 1.25x).
         val decodedRecitation: DecodedRecitationSequence? = if (recitationFiles.isNotEmpty()) {
             decodeRecitationSequenceToCanonicalPcm(recitationFiles)
         } else {
             null
         }
-        val recitationPcm: ShortArray? = decodedRecitation?.pcm
+        val rawRecitationPcm: ShortArray? = decodedRecitation?.pcm
+        val recitationPcm: ShortArray? = rawRecitationPcm?.let { pcm ->
+            timeScaleStereoPcm(pcm, safeSpeedRate)
+        }
+        val scaledAyahDurationsMs: List<Long> = computeSpeedScaledAyahDurationsMs(
+            rawDurationsMs = decodedRecitation?.ayahDurationsMs.orEmpty(),
+            speedRate = safeSpeedRate
+        )
         val recitationDurationSec: Double? = recitationPcm?.let { pcm ->
             (pcm.size.toDouble() / TARGET_CHANNELS) / TARGET_SAMPLE_RATE.toDouble()
         }
-        val effectiveDurationSeconds = computeEffectiveVideoDurationSeconds(
-            requestedSeconds = duration.seconds,
-            recitationDurationSeconds = recitationDurationSec,
-            itemType = itemType,
-            passageLength = passageLength
-        )
+        val rawEffectiveDurationSeconds = if (recitationDurationSec != null) {
+            computeEffectiveVideoDurationSeconds(
+                requestedSeconds = duration.seconds,
+                recitationDurationSeconds = recitationDurationSec,
+                itemType = itemType,
+                passageLength = passageLength
+            )
+        } else {
+            // Music-only / scrolling text without recitation: apply user playback speed to duration
+            if (kotlin.math.abs(safeSpeedRate - 1.0f) >= 0.005f) {
+                ceil(duration.seconds.toDouble() / safeSpeedRate.toDouble()).toInt().coerceAtLeast(2)
+            } else {
+                computeEffectiveVideoDurationSeconds(
+                    requestedSeconds = duration.seconds,
+                    recitationDurationSeconds = null,
+                    itemType = itemType,
+                    passageLength = passageLength
+                )
+            }
+        }
+
+        // Feature 3 (v1.25): Enforce strict 60-second maximum — NEVER render past 1 minute.
+        if (rawEffectiveDurationSeconds > MAX_EXPORT_VIDEO_DURATION_SECONDS) {
+            throw VideoDurationLimitExceededException(
+                estimatedSeconds = rawEffectiveDurationSeconds,
+                maxSeconds = MAX_EXPORT_VIDEO_DURATION_SECONDS
+            )
+        }
+        val effectiveDurationSeconds = rawEffectiveDurationSeconds.coerceAtMost(MAX_EXPORT_VIDEO_DURATION_SECONDS)
         onDurationResolved(effectiveDurationSeconds)
 
         // v1.18 Fix 5: Ayah videos (always) and Hadith videos with narration MUST use the scrolling
@@ -623,16 +883,23 @@ object ShareCardVideoGenerator {
             }
             factory.invoke(
                 effectiveDurationSeconds,
-                decodedRecitation?.ayahDurationsMs.orEmpty()
+                scaledAyahDurationsMs
             )
         } else {
-            null
+            scrollingRendererFactory?.invoke(effectiveDurationSeconds, scaledAyahDurationsMs)
         }
 
-        val recTag = if (recitationPcm != null) "_rec" else ""
         val outFile = File(
             outDir,
-            "nur_bangla_${dateKey}_${itemType.name.lowercase()}_${effectiveDurationSeconds}s_${music.name.lowercase()}_v${safeVol}${recTag}.mp4"
+            buildVideoOutputFilename(
+                dateKey = dateKey,
+                itemType = itemType,
+                durationSeconds = effectiveDurationSeconds,
+                music = music,
+                volumePercent = safeVol,
+                hasRecitation = recitationPcm != null,
+                playbackSpeedRate = safeSpeedRate
+            )
         )
         if (outFile.exists()) outFile.delete()
 

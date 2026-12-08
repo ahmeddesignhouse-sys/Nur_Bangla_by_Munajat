@@ -87,7 +87,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.model.DuaItem
+import com.example.data.model.Surah
 import com.example.ui.screens.VideoPreviewRequest
+import com.example.ui.screens.buildReaderSurahPassage
 import com.example.ui.screens.duaVideoMusicOnlyNote
 import com.example.util.AppLinks
 import com.example.util.AudioPlaybackSpeed
@@ -116,6 +118,7 @@ import com.example.util.ShareVideoDuration
 import com.example.util.ShareVideoMusic
 import com.example.util.SocialShareOutcome
 import com.example.util.SocialSharePlatform
+import com.example.util.VideoDurationLimitExceededException
 import com.example.util.VideoShareDestination
 import com.example.util.tr
 import kotlinx.coroutines.Dispatchers
@@ -141,9 +144,12 @@ fun DailyShareSheet(
     languageCode: String = LocalAppLanguage.current,
     initialItemType: ShareCardItemType = ShareCardItemType.HADITH,
     duaItem: DuaItem? = null,
+    fixedAyahPassage: DailyAyahPassage? = null,
+    readerSurah: Surah? = null,
     initialDesignId: String = ShareCardDesign.DEFAULT.name,
     initialAyahPassageLengthId: String = AyahPassageLength.DEFAULT.id,
     initialPlaybackSpeed: AudioPlaybackSpeed = AudioPlaybackSpeed.DEFAULT,
+    initialPlaybackSpeedRate: Float = initialPlaybackSpeed.rate,
     quranReciterId: String = QuranReciter.ALAFASY.id,
     onDesignSelected: (ShareCardDesign) -> Unit = {},
     onAyahPassageLengthSelected: (AyahPassageLength) -> Unit = {},
@@ -159,8 +165,40 @@ fun DailyShareSheet(
     val activeReciter = remember(quranReciterId) { QuranReciter.fromId(quranReciterId) }
 
     val isDuaMode = duaItem != null
-    var selectedItemType by remember(initialItemType, isDuaMode) {
-        mutableStateOf(if (isDuaMode) ShareCardItemType.DUA else initialItemType)
+    val isReaderAyahMode = fixedAyahPassage != null || readerSurah != null
+    var selectedItemType by remember(initialItemType, isDuaMode, isReaderAyahMode) {
+        mutableStateOf(
+            when {
+                isDuaMode -> ShareCardItemType.DUA
+                isReaderAyahMode -> ShareCardItemType.AYAH
+                else -> initialItemType
+            }
+        )
+    }
+    var surahRangeStart by remember(readerSurah?.number, fixedAyahPassage?.startAyahNumber) {
+        mutableIntStateOf((fixedAyahPassage?.startAyahNumber ?: 1).coerceAtLeast(1))
+    }
+    var surahRangeEnd by remember(readerSurah?.number, fixedAyahPassage?.endAyahNumber) {
+        mutableIntStateOf(
+            (fixedAyahPassage?.endAyahNumber ?: readerSurah?.ayahs?.size ?: 1)
+                .coerceAtLeast(1)
+        )
+    }
+    val effectiveFixedPassage: DailyAyahPassage? = remember(
+        readerSurah,
+        fixedAyahPassage,
+        surahRangeStart,
+        surahRangeEnd
+    ) {
+        when {
+            readerSurah != null -> buildReaderSurahPassage(
+                surah = readerSurah,
+                startAyah = surahRangeStart,
+                endAyah = surahRangeEnd
+            )
+            fixedAyahPassage != null -> fixedAyahPassage
+            else -> null
+        }
     }
     var selectedDesign by remember(initialDesignId) {
         mutableStateOf(ShareCardDesign.fromId(initialDesignId))
@@ -171,12 +209,44 @@ fun DailyShareSheet(
     var selectedPlaybackSpeed by remember(initialPlaybackSpeed) {
         mutableStateOf(initialPlaybackSpeed)
     }
+    val selectedPlaybackSpeedRate = remember(initialPlaybackSpeedRate, selectedPlaybackSpeed) {
+        AudioPlaybackSpeed.sanitizeRate(initialPlaybackSpeedRate)
+    }
     var selectedFormat by remember { mutableStateOf(ShareCardFormat.STORY) }
     var selectedTheme by remember { mutableStateOf(ShareCardTheme.DARK_MOSQUE) }
     var selectedFontSize by remember { mutableStateOf(ShareCardFontSize.DEFAULT) }
     var selectedVideoDuration by remember { mutableStateOf(ShareVideoDuration.SEC_30) }
     var selectedVideoMusic by remember { mutableStateOf(ShareVideoMusic.DEFAULT) }
     var selectedVolumePercent by remember { mutableIntStateOf(ShareCardVideoGenerator.DEFAULT_VOLUME_PERCENT) }
+
+    val activeAyahPassageForEstimate: DailyAyahPassage? = remember(
+        selectedItemType,
+        effectiveFixedPassage,
+        entry.ayah,
+        selectedPassageLength
+    ) {
+        if (selectedItemType != ShareCardItemType.AYAH) {
+            null
+        } else {
+            effectiveFixedPassage ?: DailyInspirationCatalog.buildAyahPassage(entry.ayah, selectedPassageLength)
+        }
+    }
+    val videoDurationCheck = remember(
+        selectedVideoDuration,
+        selectedItemType,
+        selectedPlaybackSpeedRate,
+        activeAyahPassageForEstimate,
+        selectedPassageLength,
+        isReaderAyahMode
+    ) {
+        ShareCardVideoGenerator.evaluateExportVideoDuration(
+            requestedSeconds = selectedVideoDuration.seconds,
+            itemType = selectedItemType,
+            playbackSpeedRate = selectedPlaybackSpeedRate,
+            passage = activeAyahPassageForEstimate,
+            passageLength = if (isReaderAyahMode) AyahPassageLength.ONE else selectedPassageLength
+        )
+    }
 
     var previewBitmap by remember { mutableStateOf<Bitmap?>(null) }
     var designThumbnails by remember { mutableStateOf<Map<ShareCardDesign, Bitmap>>(emptyMap()) }
@@ -243,13 +313,14 @@ fun DailyShareSheet(
         }
     }
 
-    // Re-render live single-item card preview whenever item, dua, passage length, entry, language, design, format, theme, or font size changes
+    // Re-render live single-item card preview whenever item, dua, reader passage, passage length, entry, language, design, format, theme, or font size changes
     LaunchedEffect(
         entry.dateKey,
         entry.slot,
         lang,
         selectedItemType,
         duaItem?.id,
+        effectiveFixedPassage,
         selectedPassageLength,
         selectedDesign,
         selectedFormat,
@@ -267,6 +338,7 @@ fun DailyShareSheet(
                 design = selectedDesign,
                 itemType = selectedItemType,
                 allowTallerCard = true,
+                ayahPassageOverride = effectiveFixedPassage,
                 ayahPassageLength = selectedPassageLength,
                 duaItem = duaItem
             ).bitmap
@@ -279,13 +351,25 @@ fun DailyShareSheet(
         socialPlatform: SocialSharePlatform? = null
     ) {
         if (isWorking || isEncodingVideo) return
+        // Upfront 60-second maximum check BEFORE rendering (Feature 3)
+        if (videoDurationCheck.exceedsLimit) {
+            onStatusMessage(
+                ShareCardVideoGenerator.maxDurationExceededMessage(
+                    lang = lang,
+                    estimatedSeconds = videoDurationCheck.estimatedSeconds
+                )
+            )
+            return
+        }
         auditioningMusic = null
         isEncodingVideo = true
         videoProgress = 0.04f
         videoStatusText = null
         val itemTypeSnapshot = selectedItemType
         val duaSnapshot = duaItem
+        val fixedPassageSnapshot = effectiveFixedPassage
         val passageLengthSnapshot = selectedPassageLength
+        val speedRateSnapshot = selectedPlaybackSpeedRate
         val reciterSnapshot = activeReciter
         val designSnapshot = selectedDesign
         val themeSnapshot = selectedTheme
@@ -311,7 +395,8 @@ fun DailyShareSheet(
                             startAyah = entry.ayah,
                             reciter = reciterSnapshot,
                             minTargetSeconds = ShareCardVideoGenerator.MIN_AYAH_VIDEO_DURATION_SECONDS.toDouble(),
-                            passageLength = passageLengthSnapshot
+                            passageLength = passageLengthSnapshot,
+                            fixedPassage = fixedPassageSnapshot
                         )
                     }
                     when (bundleResult) {
@@ -320,9 +405,29 @@ fun DailyShareSheet(
                             recitationFiles = bundleResult.files
                             estimatedAyahDurationsMs = bundleResult.ayahDurationsMs
                             reciterCreditForVideo = reciterSnapshot.recitationCreditLine(lang)
+                            val measuredCheck = ShareCardVideoGenerator.evaluateExportVideoDuration(
+                                requestedSeconds = selectedVideoDuration.seconds,
+                                itemType = ShareCardItemType.AYAH,
+                                playbackSpeedRate = speedRateSnapshot,
+                                passage = bundleResult.passage,
+                                measuredAudioDurationSeconds = bundleResult.totalRecitationSeconds,
+                                passageLength = if (fixedPassageSnapshot != null) AyahPassageLength.ONE else passageLengthSnapshot
+                            )
+                            if (measuredCheck.exceedsLimit) {
+                                isEncodingVideo = false
+                                videoProgress = 0f
+                                videoStatusText = null
+                                onStatusMessage(
+                                    ShareCardVideoGenerator.maxDurationExceededMessage(
+                                        lang = lang,
+                                        estimatedSeconds = measuredCheck.estimatedSeconds
+                                    )
+                                )
+                                return@launch
+                            }
                         }
                         is RecitationVideoBundleResult.Failure -> {
-                            resolvedAyahPassage = bundleResult.fallbackPassage
+                            resolvedAyahPassage = fixedPassageSnapshot ?: bundleResult.fallbackPassage
                             recitationFiles = emptyList()
                             estimatedAyahDurationsMs = emptyList()
                             reciterCreditForVideo = null
@@ -462,7 +567,8 @@ fun DailyShareSheet(
                     volumePercent = selectedVolumePercent,
                     itemType = itemTypeSnapshot,
                     recitationFiles = recitationFiles,
-                    passageLength = passageLengthSnapshot,
+                    passageLength = if (fixedPassageSnapshot != null) AyahPassageLength.ONE else passageLengthSnapshot,
+                    playbackSpeedRate = speedRateSnapshot,
                     scrollingRendererFactory = scrollingFactory,
                     onDurationResolved = { sec -> resolvedDurationSeconds = sec },
                     onProgress = { p -> videoProgress = (0.10f + p * 0.90f).coerceIn(0.10f, 1f) }
@@ -472,13 +578,23 @@ fun DailyShareSheet(
                 isEncodingVideo = false
                 videoProgress = 0f
                 videoStatusText = null
-                onStatusMessage(
-                    tr(
-                        lang,
-                        "ভিডিও তৈরি করা যায়নি। আবার চেষ্টা করুন।",
-                        "Could not generate MP4 video. Please try again."
+                val ex = result.exceptionOrNull()
+                if (ex is VideoDurationLimitExceededException) {
+                    onStatusMessage(
+                        ShareCardVideoGenerator.maxDurationExceededMessage(
+                            lang = lang,
+                            estimatedSeconds = ex.estimatedSeconds
+                        )
                     )
-                )
+                } else {
+                    onStatusMessage(
+                        tr(
+                            lang,
+                            "ভিডিও তৈরি করা যায়নি। আবার চেষ্টা করুন।",
+                            "Could not generate MP4 video. Please try again."
+                        )
+                    )
+                }
                 return@launch
             }
             val videoFile = result.getOrThrow()
@@ -636,7 +752,7 @@ fun DailyShareSheet(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            // Single-Item Selector: Hadith OR Ayah for daily shares; fixed single Dua badge for Dua shares
+            // Single-Item Selector: fixed badge for Dua or Quran Reader Surah/Ayah; Hadith OR Ayah for daily shares
             if (isDuaMode && duaItem != null) {
                 Surface(
                     color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
@@ -652,6 +768,144 @@ fun DailyShareSheet(
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
                     )
+                }
+            } else if (isReaderAyahMode && effectiveFixedPassage != null) {
+                Surface(
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("share_item_reader_ayah_badge")
+                ) {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Text(
+                            text = effectiveFixedPassage.formattedTitleRange(lang),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                        Text(
+                            text = effectiveFixedPassage.ayahCountIndicator(lang),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
+                        )
+                    }
+                }
+                if (readerSurah != null && readerSurah.ayahs.size > 1) {
+                    val totalInSurah = readerSurah.ayahs.size
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("reader_surah_range_selector"),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Text(
+                            text = tr(
+                                lang,
+                                "সূরার আয়াত নির্বাচন করুন (পূর্ণ সূরা বা নির্দিষ্ট আয়াত)",
+                                "Select Surah Ayats (Whole Surah or Range)",
+                                "सूरह की आयतें चुनें (पूरी सूरह या सीमा)"
+                            ),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            item {
+                                val isFull = surahRangeStart == 1 && surahRangeEnd == totalInSurah
+                                FilterChip(
+                                    selected = isFull,
+                                    onClick = {
+                                        surahRangeStart = 1
+                                        surahRangeEnd = totalInSurah
+                                    },
+                                    enabled = !isWorking && !isEncodingVideo,
+                                    label = {
+                                        Text(
+                                            text = tr(
+                                                lang,
+                                                "পূর্ণ সূরা (${BanglaUtils.toBanglaNumber(totalInSurah)})",
+                                                "Whole Surah ($totalInSurah)",
+                                                "पूरी सूरह (${BanglaUtils.toHindiNumber(totalInSurah)})"
+                                            ),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            maxLines = 1
+                                        )
+                                    },
+                                    modifier = Modifier.testTag("reader_surah_range_full")
+                                )
+                            }
+                            if (totalInSurah > 3) {
+                                item {
+                                    val is1To3 = surahRangeStart == 1 && surahRangeEnd == 3
+                                    FilterChip(
+                                        selected = is1To3,
+                                        onClick = {
+                                            surahRangeStart = 1
+                                            surahRangeEnd = 3
+                                        },
+                                        enabled = !isWorking && !isEncodingVideo,
+                                        label = {
+                                            Text(
+                                                text = "${BanglaUtils.formatNumber(1, lang)}–${BanglaUtils.formatNumber(3, lang)}",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                maxLines = 1
+                                            )
+                                        },
+                                        modifier = Modifier.testTag("reader_surah_range_1_3")
+                                    )
+                                }
+                            }
+                            if (totalInSurah > 5) {
+                                item {
+                                    val is1To5 = surahRangeStart == 1 && surahRangeEnd == 5
+                                    FilterChip(
+                                        selected = is1To5,
+                                        onClick = {
+                                            surahRangeStart = 1
+                                            surahRangeEnd = 5
+                                        },
+                                        enabled = !isWorking && !isEncodingVideo,
+                                        label = {
+                                            Text(
+                                                text = "${BanglaUtils.formatNumber(1, lang)}–${BanglaUtils.formatNumber(5, lang)}",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                maxLines = 1
+                                            )
+                                        },
+                                        modifier = Modifier.testTag("reader_surah_range_1_5")
+                                    )
+                                }
+                            }
+                            if (totalInSurah > 10) {
+                                item {
+                                    val is1To10 = surahRangeStart == 1 && surahRangeEnd == 10
+                                    FilterChip(
+                                        selected = is1To10,
+                                        onClick = {
+                                            surahRangeStart = 1
+                                            surahRangeEnd = 10
+                                        },
+                                        enabled = !isWorking && !isEncodingVideo,
+                                        label = {
+                                            Text(
+                                                text = "${BanglaUtils.formatNumber(1, lang)}–${BanglaUtils.formatNumber(10, lang)}",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                maxLines = 1
+                                            )
+                                        },
+                                        modifier = Modifier.testTag("reader_surah_range_1_10")
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
             } else {
                 Text(
@@ -693,8 +947,8 @@ fun DailyShareSheet(
                 }
             }
 
-            // Feature 1 (v1.16): Ayah Passage Length Control (ONLY for Ayah share, never for Hadith)
-            if (selectedItemType == ShareCardItemType.AYAH) {
+            // Feature 1 (v1.16): Ayah Passage Length Control (ONLY for Daily Ayah share, never for Hadith or fixed reader share)
+            if (selectedItemType == ShareCardItemType.AYAH && !isReaderAyahMode) {
                 val activePassage = remember(entry.ayah, selectedPassageLength) {
                     DailyInspirationCatalog.buildAyahPassage(entry.ayah, selectedPassageLength)
                 }
@@ -1038,6 +1292,7 @@ fun DailyShareSheet(
                                 fontSize = selectedFontSize,
                                 design = selectedDesign,
                                 itemType = selectedItemType,
+                                ayahPassageOverride = effectiveFixedPassage,
                                 ayahPassageLength = selectedPassageLength,
                                 reciterCreditLine = if (selectedItemType == ShareCardItemType.AYAH) activeReciter.recitationCreditLine(lang) else null,
                                 duaItem = duaItem
@@ -1124,6 +1379,7 @@ fun DailyShareSheet(
                                                 fontSize = selectedFontSize,
                                                 design = selectedDesign,
                                                 itemType = selectedItemType,
+                                                ayahPassageOverride = effectiveFixedPassage,
                                                 ayahPassageLength = selectedPassageLength,
                                                 reciterCreditLine = if (selectedItemType == ShareCardItemType.AYAH) {
                                                     activeReciter.recitationCreditLine(lang)
@@ -1234,6 +1490,7 @@ fun DailyShareSheet(
                                             fontSize = selectedFontSize,
                                             design = selectedDesign,
                                             itemType = selectedItemType,
+                                            ayahPassageOverride = effectiveFixedPassage,
                                             ayahPassageLength = selectedPassageLength,
                                             reciterCreditLine = if (selectedItemType == ShareCardItemType.AYAH) {
                                                 activeReciter.recitationCreditLine(lang)
@@ -1280,6 +1537,7 @@ fun DailyShareSheet(
                                 design = selectedDesign,
                                 itemType = selectedItemType,
                                 allowTallerCard = true,
+                                ayahPassageOverride = effectiveFixedPassage,
                                 ayahPassageLength = selectedPassageLength,
                                 duaItem = duaItem
                             ).bitmap
@@ -1337,6 +1595,7 @@ fun DailyShareSheet(
                             entry = entry,
                             languageCode = lang,
                             itemType = selectedItemType,
+                            ayahPassageOverride = effectiveFixedPassage,
                             ayahPassageLength = selectedPassageLength,
                             reciterCreditLine = if (selectedItemType == ShareCardItemType.AYAH) {
                                 activeReciter.recitationCreditLine(lang)
@@ -1378,6 +1637,7 @@ fun DailyShareSheet(
                                     } else {
                                         null
                                     },
+                                    ayahPassageOverride = effectiveFixedPassage,
                                     ayahPassageLength = selectedPassageLength,
                                     duaItem = duaItem
                                 )
@@ -1448,6 +1708,7 @@ fun DailyShareSheet(
                                 } else {
                                     null
                                 },
+                                ayahPassageOverride = effectiveFixedPassage,
                                 ayahPassageLength = selectedPassageLength,
                                 duaItem = duaItem
                             )
@@ -1798,6 +2059,28 @@ fun DailyShareSheet(
                         }
                     }
 
+                    // Upfront 60-second maximum video length notice (Feature 3)
+                    if (videoDurationCheck.exceedsLimit) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.errorContainer,
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("video_duration_limit_notice")
+                        ) {
+                            Text(
+                                text = ShareCardVideoGenerator.maxDurationExceededMessage(
+                                    lang = lang,
+                                    estimatedSeconds = videoDurationCheck.estimatedSeconds
+                                ),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onErrorContainer,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
+                            )
+                        }
+                    }
+
                     // Preview Video (real full-screen screen) and Direct Share Video stacked vertically at full width
                     // so full Bangla / English / Hindi labels display cleanly with zero truncation.
                     Column(
@@ -1811,6 +2094,7 @@ fun DailyShareSheet(
                                     entry = entry,
                                     itemType = selectedItemType,
                                     duaItem = duaItem,
+                                    fixedAyahPassage = effectiveFixedPassage,
                                     passageLength = selectedPassageLength,
                                     theme = selectedTheme,
                                     design = selectedDesign,
@@ -1819,7 +2103,8 @@ fun DailyShareSheet(
                                     duration = selectedVideoDuration,
                                     music = selectedVideoMusic,
                                     volumePercent = selectedVolumePercent,
-                                    playbackSpeed = selectedPlaybackSpeed,
+                                    playbackSpeed = AudioPlaybackSpeed.fromRate(selectedPlaybackSpeedRate),
+                                    playbackSpeedRate = selectedPlaybackSpeedRate,
                                     languageCode = lang
                                 )
                                 onDismiss()
@@ -2133,6 +2418,7 @@ fun DailyShareSheet(
                                         design = selectedDesign,
                                         itemType = selectedItemType,
                                         allowTallerCard = true,
+                                        ayahPassageOverride = effectiveFixedPassage,
                                         ayahPassageLength = selectedPassageLength,
                                         duaItem = duaItem
                                     ).bitmap
@@ -2143,6 +2429,7 @@ fun DailyShareSheet(
                                         languageCode = lang,
                                         format = selectedFormat,
                                         itemType = selectedItemType,
+                                        ayahPassageOverride = effectiveFixedPassage,
                                         ayahPassageLength = selectedPassageLength,
                                         reciterCreditLine = if (selectedItemType == ShareCardItemType.AYAH) {
                                             activeReciter.recitationCreditLine(lang)

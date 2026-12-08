@@ -818,6 +818,7 @@ fun HadithTabScreen(
             initialDesignId = uiState.settings.shareCardDesignId,
             initialAyahPassageLengthId = uiState.settings.ayahPassageLengthId,
             initialPlaybackSpeed = AudioPlaybackSpeed.fromRate(uiState.settings.audioPlaybackSpeed),
+            initialPlaybackSpeedRate = AudioPlaybackSpeed.sanitizeRate(uiState.settings.audioPlaybackSpeed),
             quranReciterId = uiState.settings.quranReciterId,
             onDesignSelected = onShareCardDesignChanged,
             onAyahPassageLengthSelected = onAyahPassageLengthChanged,

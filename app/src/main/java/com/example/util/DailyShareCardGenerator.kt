@@ -1537,7 +1537,8 @@ object DailyShareCardGenerator {
         itemType: ShareCardItemType = ShareCardItemType.HADITH,
         ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT,
         reciterCreditLine: String? = null,
-        duaItem: DuaItem? = null
+        duaItem: DuaItem? = null,
+        ayahPassageOverride: DailyAyahPassage? = null
     ): Result<Uri> {
         val saveRes = saveCardPngToGallery(context, bitmap, entry.dateKey, format, itemType)
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
@@ -1548,6 +1549,7 @@ object DailyShareCardGenerator {
                     itemType = itemType,
                     lang = languageCode,
                     reciterCreditLine = if (itemType == ShareCardItemType.AYAH) reciterCreditLine else null,
+                    ayahPassageOverride = if (itemType == ShareCardItemType.AYAH) ayahPassageOverride else null,
                     ayahPassageLength = ayahPassageLength,
                     duaItem = duaItem
                 )
@@ -1609,7 +1611,8 @@ object DailyShareCardGenerator {
         itemType: ShareCardItemType = ShareCardItemType.HADITH,
         ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT,
         reciterCreditLine: String? = null,
-        duaItem: DuaItem? = null
+        duaItem: DuaItem? = null,
+        ayahPassageOverride: DailyAyahPassage? = null
     ): Result<Unit> {
         return runCatching {
             val rendered = renderDailyCard(
@@ -1622,6 +1625,7 @@ object DailyShareCardGenerator {
                 design = design,
                 itemType = itemType,
                 allowTallerCard = true,
+                ayahPassageOverride = if (itemType == ShareCardItemType.AYAH) ayahPassageOverride else null,
                 ayahPassageLength = ayahPassageLength,
                 duaItem = duaItem
             )
@@ -1630,6 +1634,7 @@ object DailyShareCardGenerator {
                 itemType = itemType,
                 lang = languageCode,
                 reciterCreditLine = if (itemType == ShareCardItemType.AYAH) reciterCreditLine else null,
+                ayahPassageOverride = if (itemType == ShareCardItemType.AYAH) ayahPassageOverride else null,
                 ayahPassageLength = ayahPassageLength,
                 duaItem = duaItem
             )
@@ -1711,7 +1716,8 @@ object DailyShareCardGenerator {
         itemType: ShareCardItemType = ShareCardItemType.HADITH,
         ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT,
         reciterCreditLine: String? = null,
-        duaItem: DuaItem? = null
+        duaItem: DuaItem? = null,
+        ayahPassageOverride: DailyAyahPassage? = null
     ): SocialShareOutcome {
         if (!platform.supportsImage) {
             return SocialShareOutcome.Failed(
@@ -1734,6 +1740,7 @@ object DailyShareCardGenerator {
                 design = design,
                 itemType = itemType,
                 allowTallerCard = true,
+                ayahPassageOverride = if (itemType == ShareCardItemType.AYAH) ayahPassageOverride else null,
                 ayahPassageLength = ayahPassageLength,
                 duaItem = duaItem
             )
@@ -1743,6 +1750,7 @@ object DailyShareCardGenerator {
                 itemType = itemType,
                 lang = languageCode,
                 reciterCreditLine = if (itemType == ShareCardItemType.AYAH) reciterCreditLine else null,
+                ayahPassageOverride = if (itemType == ShareCardItemType.AYAH) ayahPassageOverride else null,
                 ayahPassageLength = ayahPassageLength,
                 duaItem = duaItem
             )
@@ -1801,7 +1809,8 @@ object DailyShareCardGenerator {
         itemType: ShareCardItemType = ShareCardItemType.HADITH,
         ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT,
         reciterCreditLine: String? = null,
-        duaItem: DuaItem? = null
+        duaItem: DuaItem? = null,
+        ayahPassageOverride: DailyAyahPassage? = null
     ): Result<Unit> {
         return runCatching {
             val targetPackage = resolveInstalledPackage(context, target)
@@ -1818,6 +1827,7 @@ object DailyShareCardGenerator {
                 design = design,
                 itemType = itemType,
                 allowTallerCard = !isStoryTarget,
+                ayahPassageOverride = if (itemType == ShareCardItemType.AYAH) ayahPassageOverride else null,
                 ayahPassageLength = ayahPassageLength,
                 duaItem = duaItem
             )
@@ -1826,6 +1836,7 @@ object DailyShareCardGenerator {
                 itemType = itemType,
                 lang = languageCode,
                 reciterCreditLine = if (itemType == ShareCardItemType.AYAH) reciterCreditLine else null,
+                ayahPassageOverride = if (itemType == ShareCardItemType.AYAH) ayahPassageOverride else null,
                 ayahPassageLength = ayahPassageLength,
                 duaItem = duaItem
             )
@@ -1871,7 +1882,8 @@ object DailyShareCardGenerator {
                     itemType = itemType,
                     ayahPassageLength = ayahPassageLength,
                     reciterCreditLine = reciterCreditLine,
-                    duaItem = duaItem
+                    duaItem = duaItem,
+                    ayahPassageOverride = ayahPassageOverride
                 ).getOrThrow()
             }
         }
@@ -1912,7 +1924,8 @@ object DailyShareCardGenerator {
         itemType: ShareCardItemType = ShareCardItemType.HADITH,
         ayahPassageLength: AyahPassageLength = AyahPassageLength.DEFAULT,
         reciterCreditLine: String? = null,
-        duaItem: DuaItem? = null
+        duaItem: DuaItem? = null,
+        ayahPassageOverride: DailyAyahPassage? = null
     ): Result<Unit> {
         return runCatching {
             val sendIntent = Intent(Intent.ACTION_SEND).apply {
@@ -1923,6 +1936,7 @@ object DailyShareCardGenerator {
                         itemType = itemType,
                         lang = languageCode,
                         reciterCreditLine = if (itemType == ShareCardItemType.AYAH) reciterCreditLine else null,
+                        ayahPassageOverride = if (itemType == ShareCardItemType.AYAH) ayahPassageOverride else null,
                         ayahPassageLength = ayahPassageLength,
                         duaItem = duaItem
                     )
